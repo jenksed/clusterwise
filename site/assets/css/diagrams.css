@@ -1,0 +1,5 @@
+.diagram { max-width: var(--wide-measure); padding: var(--space-4); background: var(--surface-raised); border: 2px solid var(--line-strong); border-radius: var(--radius); box-shadow: var(--shadow); }
+.diagram img { width: 100%; height: auto; }
+.diagram figcaption { margin-top: var(--space-3); font-size: .94rem; font-weight: 800; }
+.diagram__description { margin-top: var(--space-3); padding-top: var(--space-3); border-top: var(--border); }
+.diagram__description ol { font-size: .9rem; }

@@ -1,0 +1,47 @@
+name: Publish committed Clusterwise site
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  verify-and-upload:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v6
+      - name: Verify contributor environment
+        run: make setup
+      - name: Validate source and committed output
+        run: |
+          make validate
+          make test
+          python3 scripts/link_check.py site
+      - name: Configure Pages
+        uses: actions/configure-pages@v5
+      - name: Upload the committed site artifact
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: site
+
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    needs: verify-and-upload
+    permissions:
+      pages: write
+      id-token: write
+    steps:
+      - name: Deploy the verified artifact
+        id: deployment
+        uses: actions/deploy-pages@v4

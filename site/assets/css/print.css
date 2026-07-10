@@ -1,0 +1,23 @@
+@page { margin: 1.7cm; }
+* { box-shadow: none !important; text-shadow: none !important; }
+html, body { background: #fff !important; color: #111 !important; font-size: 10.5pt; }
+.site-header, .breadcrumbs, .site-footer, .page-rail, .toc-rail, .copy-button, .nav-toggle, .hero__actions, .progress-control { display: none !important; }
+main, .page-shell, .index-shell, .home-section, .hero { display: block !important; width: auto !important; margin: 0 !important; padding: 0 !important; }
+.lesson-content { max-width: none; }
+.page-intro { padding-top: 0; }
+h1 { font-size: 25pt !important; }
+h2 { font-size: 17pt !important; }
+h3 { font-size: 13pt !important; }
+a { color: #111 !important; text-decoration: underline; }
+.pattern, .warning, .command-block, .output-block, .diagram, .related, .source-notes { break-inside: avoid; page-break-inside: avoid; color: #111 !important; background: #fff !important; border-color: #333 !important; }
+details:not([open]) > :not(summary) { display: block !important; }
+details summary { color: #111 !important; }
+pre { white-space: pre-wrap; overflow-wrap: anywhere; color: #111 !important; background: #f2f2f2 !important; border: 1px solid #555; }
+.command-meta { grid-template-columns: repeat(2, 1fr); }
+.command-meta div { background: #fff !important; }
+.diagram img { max-height: 18cm; }
+.learning-cycle, .principle-grid, .precision-grid, .contrast-grid { grid-template-columns: repeat(2, 1fr) !important; }
+.phase-summary, .split-section { display: block !important; }
+.phase-summary header { position: static; }
+.source-notes a[href^="https://"]::after { content: " (" attr(href) ")"; font-family: var(--font-mono); font-size: 8pt; overflow-wrap: anywhere; }
+.page-intro::after { content: "Printed from Clusterwise · Review the local source date before running commands."; display: block; margin-top: 1rem; font-size: 8pt; color: #444; }

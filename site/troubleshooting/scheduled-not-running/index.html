@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en" class="no-js">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="A first-response guide for Pods with recorded node assignment but incomplete container startup.">
+  <meta name="generator" content="Clusterwise standard-library static generator">
+  <meta name="clusterwise-route" content="troubleshooting/scheduled-not-running/index.html">
+  <title>Troubleshooting: scheduled, not running · Clusterwise</title>
+  <link rel="stylesheet" href="../../assets/css/tokens.css">
+  <link rel="stylesheet" href="../../assets/css/base.css">
+  <link rel="stylesheet" href="../../assets/css/layout.css">
+  <link rel="stylesheet" href="../../assets/css/typography.css">
+  <link rel="stylesheet" href="../../assets/css/patterns.css">
+  <link rel="stylesheet" href="../../assets/css/code.css">
+  <link rel="stylesheet" href="../../assets/css/navigation.css">
+  <link rel="stylesheet" href="../../assets/css/diagrams.css">
+  <link rel="stylesheet" href="../../assets/css/utilities.css">
+  <link rel="stylesheet" href="../../assets/css/print.css" media="print">
+  <script defer src="../../assets/js/navigation.js"></script>
+  <script defer src="../../assets/js/copy.js"></script>
+  <script defer src="../../assets/js/progress.js"></script>
+  
+</head>
+<body class="page-troubleshooting">
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+  <header class="site-header">
+    <div class="site-header__inner">
+      <a class="brand" href="../../index.html" aria-label="Clusterwise home">
+        <span class="brand__mark" aria-hidden="true">CW</span>
+        <span><strong>Clusterwise</strong><small>Learn from the machine upward</small></span>
+      </a>
+      <button class="nav-toggle js-only" type="button" aria-expanded="false" aria-controls="primary-navigation">Menu</button>
+      <nav id="primary-navigation" class="primary-nav" aria-label="Primary navigation">
+        <ul class="primary-nav__list"><li><a href="../../curriculum/index.html">Curriculum</a></li><li><a href="../../lessons/index.html">Lessons</a></li><li><a href="../../labs/index.html">Labs</a></li><li><a href="../../vocabulary/index.html">Vocabulary</a></li><li><a href="../index.html" aria-current="page">Troubleshooting</a></li><li><a href="../../hard-way/index.html">Hard Way</a></li><li><a href="../../interviews/index.html">Interviews</a></li><li><a href="../../portfolio/index.html">Portfolio</a></li><li><a href="../../search/index.html">Search</a></li></ul>
+      </nav>
+    </div>
+  </header>
+  <nav class="breadcrumbs" aria-label="Breadcrumb"><ol><li><a href="../../index.html">Home</a></li><li><a href="../index.html">Troubleshooting</a></li><li aria-current="page">Troubleshooting: scheduled, not running</li></ol></nav>
+  <main id="main-content" tabindex="-1">
+    <div class="page-shell"><aside class="page-rail"><p class="rail-label">Troubleshooting</p><p>implemented</p></aside><article class="lesson-content"><header class="page-intro"><p class="eyebrow">Troubleshooting</p><h1>Troubleshooting: scheduled, not running</h1><p class="lede">A first-response guide for Pods with recorded node assignment but incomplete container startup.</p><dl class="meta-list"><div><dt>Type</dt><dd>Troubleshooting</dd></div><div><dt>Status</dt><dd>implemented</dd></div><div><dt>Technical review</dt><dd>2026-07-09</dd></div><div><dt>Kubernetes scope</dt><dd>v1.32–v1.36 conceptual and kubectl scope; official v1.36 documentation reviewed</dd></div></dl></header><section id="start-where-the-evidence-places-you" class="content-section"><h2>Start where the evidence places you</h2><p>A recorded node assignment is a scoping fact. It means the first useful question is no longer only “Why is this Pod unscheduled?” The investigation moves toward container state, node conditions, dependency availability, and the kubelet/runtime path on the selected node.</p><p>It does not mean every later failure is the node&#x27;s fault. Workload configuration, registry access, credentials, volumes, admission-era defaults, and node health can all influence what happens next.</p></section><section id="first-response-evidence-order" class="pattern pattern--evidence_desk"><p class="pattern__label">Evidence Desk</p><h2>First-response evidence order</h2><p class="pattern__prompt">Collect enough state to narrow the layer before changing it.</p><ul><li>Assignment: is nodeName populated?</li><li>Container: Waiting, Running, or Terminated; which reason/message?</li><li>Events: which operation repeats and against which object/reference?</li><li>Scope: do healthy peers share the same node or dependency?</li><li>Node: which conditions or runtime signals support a node hypothesis?</li></ul></section><section id="observation-and-hypothesis" class="pattern pattern--contrast_desk"><p class="pattern__label">Contrast Desk</p><h2>Observation and hypothesis</h2><div class="contrast-grid"><article><h3>Observation</h3><p>The observer container is Waiting and recent events report failed pulls for a named image.</p></article><article><h3>Hypothesis</h3><p>The image reference is invalid, the registry is unreachable, credentials are missing, or policy/runtime behavior prevents the pull.</p></article></div><p class="pattern__prompt"><strong>Test the distinction:</strong> Which next evidence distinguishes reference error from authentication, reachability, policy, or node failure?</p></section><section id="mitigation-and-remediation" class="pattern pattern--contrast_desk"><p class="pattern__label">Contrast Desk</p><h2>Mitigation and remediation</h2><div class="contrast-grid"><article><h3>Mitigation</h3><p>Reduce immediate impact—for example, hold a rollout or use known healthy capacity.</p></article><article><h3>Remediation</h3><p>Correct the underlying evidenced condition—for example, fix the image reference in the delivery source.</p></article></div><p class="pattern__prompt"><strong>Test the distinction:</strong> Could the incident recur when the temporary action is removed? If yes, remediation is still open.</p></section><section id="a-bounded-first-update" class="pattern pattern--incident_desk"><p class="pattern__label">Incident Desk</p><h2>A bounded first update</h2><p class="pattern__prompt">Write without overclaiming cause or ETA.</p><ul><li>Impact and affected scope</li><li>Confirmed assignment and failed stage</li><li>Evidence and current hypothesis with confidence</li><li>Immediate mitigation or why none is required</li><li>Next check, owner, and next update expectation</li></ul></section><section id="troubleshooting-gate" class="pattern pattern--completion_gate"><p class="pattern__label">Completion Gate</p><h2>Troubleshooting gate</h2><p class="pattern__prompt">Use a fresh scenario, not the exact seeded lab wording.</p><ul><li>Narrow the failure past assignment using evidence.</li><li>Offer at least three plausible hypotheses before choosing a cause.</li><li>Choose a safe discriminating test.</li><li>Separate mitigation, remediation, and verification in the update.</li></ul><h3>Redact or protect</h3><ul><li>Credentials, private endpoints, customer details, and internal identifiers not needed for the reasoning</li></ul><div class="progress-control"><label><input type="checkbox" data-progress-id="troubleshooting-scheduled-not-running:completion"> Mark locally after you can prove this gate</label><p class="progress-note">Stored only in this browser when local storage is available. This check does not grade or verify your work.</p></div></section><section class="related"><h2>Related learning</h2><ul><li><a href="../../lessons/from-scheduled-to-running/index.html">From scheduled to running: four responsibilities, one Pod</a></li><li><a href="../../labs/scheduled-not-running/index.html">Failure lab: scheduled, not running</a></li><li><a href="../../vocabulary/assignment/index.html">Assignment</a></li><li><a href="../../portfolio/scheduling-handoff-investigation-record/index.html">Portfolio evidence: scheduling handoff investigation record</a></li></ul></section><section id="sources" class="source-notes"><h2>Sources and review boundary</h2><p>Sources support technical traceability. Clusterwise explanations and examples are original unless stated otherwise.</p><ul><li><a href="https://kubernetes.io/docs/concepts/workloads/pods/pod-lifecycle/">Pod Lifecycle</a><span>v1.36 documentation served 2026-07-09 · reviewed 2026-07-09</span></li><li><a href="https://kubernetes.io/docs/tasks/debug/debug-application/debug-pods/">Debug Pods</a><span>v1.36 documentation served 2026-07-09 · reviewed 2026-07-09</span></li><li><a href="https://kubernetes.io/docs/concepts/overview/components/">Kubernetes Components</a><span>v1.36 documentation served 2026-07-09 · reviewed 2026-07-09</span></li></ul></section></article><aside class="toc-rail"><nav class="page-toc" aria-label="On this page"><h2>On this page</h2><ol><li><a href="#start-where-the-evidence-places-you">Start where the evidence places you</a></li><li><a href="#first-response-evidence-order">First-response evidence order</a></li><li><a href="#observation-and-hypothesis">Observation and hypothesis</a></li><li><a href="#mitigation-and-remediation">Mitigation and remediation</a></li><li><a href="#a-bounded-first-update">A bounded first update</a></li><li><a href="#troubleshooting-gate">Troubleshooting gate</a></li><li><a href="#sources">Sources</a></li></ol></nav></aside></div>
+  </main>
+  <footer class="site-footer">
+    <div class="site-footer__inner">
+      <p><strong>Clusterwise</strong> is an original, offline-capable Kubernetes apprenticeship.</p>
+      <p>Foundation release 0.1.0 · No analytics · Progress stays in your browser.</p>
+      <nav aria-label="Project links">
+        <a href="../../curriculum/index.html">Curriculum</a>
+        <a href="../../portfolio/index.html">Evidence</a>
+        <a href="../../search/index.html">Search</a>
+      </nav>
+    </div>
+  </footer>
+  <div id="global-status" class="visually-hidden" aria-live="polite"></div>
+</body>
+</html>

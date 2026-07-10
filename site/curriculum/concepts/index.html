@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en" class="no-js">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Where foundation concepts are introduced and reinforced.">
+  <meta name="generator" content="Clusterwise standard-library static generator">
+  <meta name="clusterwise-route" content="curriculum/concepts/index.html">
+  <title>Concept map · Clusterwise</title>
+  <link rel="stylesheet" href="../../assets/css/tokens.css">
+  <link rel="stylesheet" href="../../assets/css/base.css">
+  <link rel="stylesheet" href="../../assets/css/layout.css">
+  <link rel="stylesheet" href="../../assets/css/typography.css">
+  <link rel="stylesheet" href="../../assets/css/patterns.css">
+  <link rel="stylesheet" href="../../assets/css/code.css">
+  <link rel="stylesheet" href="../../assets/css/navigation.css">
+  <link rel="stylesheet" href="../../assets/css/diagrams.css">
+  <link rel="stylesheet" href="../../assets/css/utilities.css">
+  <link rel="stylesheet" href="../../assets/css/print.css" media="print">
+  <script defer src="../../assets/js/navigation.js"></script>
+  <script defer src="../../assets/js/copy.js"></script>
+  <script defer src="../../assets/js/progress.js"></script>
+  
+</head>
+<body class="page-index">
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+  <header class="site-header">
+    <div class="site-header__inner">
+      <a class="brand" href="../../index.html" aria-label="Clusterwise home">
+        <span class="brand__mark" aria-hidden="true">CW</span>
+        <span><strong>Clusterwise</strong><small>Learn from the machine upward</small></span>
+      </a>
+      <button class="nav-toggle js-only" type="button" aria-expanded="false" aria-controls="primary-navigation">Menu</button>
+      <nav id="primary-navigation" class="primary-nav" aria-label="Primary navigation">
+        <ul class="primary-nav__list"><li><a href="../index.html" aria-current="page">Curriculum</a></li><li><a href="../../lessons/index.html">Lessons</a></li><li><a href="../../labs/index.html">Labs</a></li><li><a href="../../vocabulary/index.html">Vocabulary</a></li><li><a href="../../troubleshooting/index.html">Troubleshooting</a></li><li><a href="../../hard-way/index.html">Hard Way</a></li><li><a href="../../interviews/index.html">Interviews</a></li><li><a href="../../portfolio/index.html">Portfolio</a></li><li><a href="../../search/index.html">Search</a></li></ul>
+      </nav>
+    </div>
+  </header>
+  <nav class="breadcrumbs" aria-label="Breadcrumb"><ol><li><a href="../../index.html">Home</a></li><li><a href="../index.html">Curriculum</a></li><li aria-current="page">Concept map</li></ol></nav>
+  <main id="main-content" tabindex="-1">
+    <div class="index-shell"><header class="index-intro"><p class="eyebrow">Coverage, not a glossary</p><h1>Concept map</h1><p class="lede">Each concept identifies where it begins and where it returns through observation, failure, investigation, communication, and proof.</p></header><div class="concept-list"><article id="concept-cluster-component" class="concept-row"><h2>Cluster component responsibility</h2><p>A cluster component owns a bounded part of desired-state processing or node operation.</p><dl><div><dt>Introduced</dt><dd><a href="../../lessons/from-scheduled-to-running/index.html">From scheduled to running: four responsibilities, one Pod</a></dd></div><div><dt>Reinforced</dt><dd><a href="../../labs/observe-scheduling-handoff/index.html">Guided lab: observe the scheduling handoff</a> · <a href="../../hard-way/worker-responsibility-boundary/index.html">Hard Way companion: see the worker responsibility boundary</a></dd></div></dl></article><article id="concept-node-assignment" class="concept-row"><h2>Pod-to-node assignment</h2><p>A Pod&#x27;s selected node is persisted as API state and can be inspected separately from startup.</p><dl><div><dt>Introduced</dt><dd><a href="../../lessons/from-scheduled-to-running/index.html">From scheduled to running: four responsibilities, one Pod</a></dd></div><div><dt>Reinforced</dt><dd><a href="../../labs/observe-scheduling-handoff/index.html">Guided lab: observe the scheduling handoff</a> · <a href="../../labs/scheduled-not-running/index.html">Failure lab: scheduled, not running</a></dd></div></dl></article><article id="concept-binding" class="concept-row"><h2>Scheduling binding</h2><p>The scheduler reports its node choice to the API server through the binding stage.</p><dl><div><dt>Introduced</dt><dd><a href="../../lessons/from-scheduled-to-running/index.html">From scheduled to running: four responsibilities, one Pod</a></dd></div><div><dt>Reinforced</dt><dd><a href="../../labs/observe-scheduling-handoff/index.html">Guided lab: observe the scheduling handoff</a></dd></div></dl></article><article id="concept-kubelet-reconciliation" class="concept-row"><h2>Kubelet reconciliation</h2><p>The kubelet observes Pods assigned to its node and works to make their containers match the Pod specification.</p><dl><div><dt>Introduced</dt><dd><a href="../../lessons/from-scheduled-to-running/index.html">From scheduled to running: four responsibilities, one Pod</a></dd></div><div><dt>Reinforced</dt><dd><a href="../../labs/scheduled-not-running/index.html">Failure lab: scheduled, not running</a> · <a href="../../hard-way/worker-responsibility-boundary/index.html">Hard Way companion: see the worker responsibility boundary</a></dd></div></dl></article><article id="concept-container-runtime" class="concept-row"><h2>Container runtime responsibility</h2><p>The container runtime performs container lifecycle operations requested through the kubelet&#x27;s runtime integration.</p><dl><div><dt>Introduced</dt><dd><a href="../../lessons/from-scheduled-to-running/index.html">From scheduled to running: four responsibilities, one Pod</a></dd></div><div><dt>Reinforced</dt><dd><a href="../../labs/scheduled-not-running/index.html">Failure lab: scheduled, not running</a> · <a href="../../hard-way/worker-responsibility-boundary/index.html">Hard Way companion: see the worker responsibility boundary</a></dd></div></dl></article><article id="concept-container-state" class="concept-row"><h2>Container state</h2><p>Waiting, Running, and Terminated describe individual container lifecycle state, not the whole Pod&#x27;s responsibility chain.</p><dl><div><dt>Introduced</dt><dd><a href="../../lessons/from-scheduled-to-running/index.html">From scheduled to running: four responsibilities, one Pod</a></dd></div><div><dt>Reinforced</dt><dd><a href="../../troubleshooting/scheduled-not-running/index.html">Troubleshooting: scheduled, not running</a></dd></div></dl></article><article id="concept-evidence-boundary" class="concept-row"><h2>Evidence boundary</h2><p>An observation proves only a bounded claim and should be paired with what remains unknown.</p><dl><div><dt>Introduced</dt><dd><a href="../../lessons/from-scheduled-to-running/index.html">From scheduled to running: four responsibilities, one Pod</a></dd></div><div><dt>Reinforced</dt><dd><a href="../../labs/observe-scheduling-handoff/index.html">Guided lab: observe the scheduling handoff</a> · <a href="../../labs/scheduled-not-running/index.html">Failure lab: scheduled, not running</a> · <a href="../../portfolio/scheduling-handoff-investigation-record/index.html">Portfolio evidence: scheduling handoff investigation record</a></dd></div></dl></article><article id="concept-observed-state" class="concept-row"><h2>Observed state</h2><p>The current state reported through the API and component status, distinct from desired state and inferred cause.</p><dl><div><dt>Introduced</dt><dd><a href="../../lessons/from-scheduled-to-running/index.html">From scheduled to running: four responsibilities, one Pod</a></dd></div><div><dt>Reinforced</dt><dd><a href="../../labs/observe-scheduling-handoff/index.html">Guided lab: observe the scheduling handoff</a> · <a href="../../troubleshooting/scheduled-not-running/index.html">Troubleshooting: scheduled, not running</a></dd></div></dl></article></div></div>
+  </main>
+  <footer class="site-footer">
+    <div class="site-footer__inner">
+      <p><strong>Clusterwise</strong> is an original, offline-capable Kubernetes apprenticeship.</p>
+      <p>Foundation release 0.1.0 · No analytics · Progress stays in your browser.</p>
+      <nav aria-label="Project links">
+        <a href="../../curriculum/index.html">Curriculum</a>
+        <a href="../../portfolio/index.html">Evidence</a>
+        <a href="../../search/index.html">Search</a>
+      </nav>
+    </div>
+  </footer>
+  <div id="global-status" class="visually-hidden" aria-live="polite"></div>
+</body>
+</html>

@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en" class="no-js">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Meet a cluster as a set of API objects and cooperating components, then learn to trace declared intent into observable state.">
+  <meta name="generator" content="Clusterwise standard-library static generator">
+  <meta name="clusterwise-route" content="curriculum/phases/kubernetes-foundations/index.html">
+  <title>Kubernetes foundations · Clusterwise</title>
+  <link rel="stylesheet" href="../../../assets/css/tokens.css">
+  <link rel="stylesheet" href="../../../assets/css/base.css">
+  <link rel="stylesheet" href="../../../assets/css/layout.css">
+  <link rel="stylesheet" href="../../../assets/css/typography.css">
+  <link rel="stylesheet" href="../../../assets/css/patterns.css">
+  <link rel="stylesheet" href="../../../assets/css/code.css">
+  <link rel="stylesheet" href="../../../assets/css/navigation.css">
+  <link rel="stylesheet" href="../../../assets/css/diagrams.css">
+  <link rel="stylesheet" href="../../../assets/css/utilities.css">
+  <link rel="stylesheet" href="../../../assets/css/print.css" media="print">
+  <script defer src="../../../assets/js/navigation.js"></script>
+  <script defer src="../../../assets/js/copy.js"></script>
+  <script defer src="../../../assets/js/progress.js"></script>
+  
+</head>
+<body class="page-phase">
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+  <header class="site-header">
+    <div class="site-header__inner">
+      <a class="brand" href="../../../index.html" aria-label="Clusterwise home">
+        <span class="brand__mark" aria-hidden="true">CW</span>
+        <span><strong>Clusterwise</strong><small>Learn from the machine upward</small></span>
+      </a>
+      <button class="nav-toggle js-only" type="button" aria-expanded="false" aria-controls="primary-navigation">Menu</button>
+      <nav id="primary-navigation" class="primary-nav" aria-label="Primary navigation">
+        <ul class="primary-nav__list"><li><a href="../../index.html" aria-current="page">Curriculum</a></li><li><a href="../../../lessons/index.html">Lessons</a></li><li><a href="../../../labs/index.html">Labs</a></li><li><a href="../../../vocabulary/index.html">Vocabulary</a></li><li><a href="../../../troubleshooting/index.html">Troubleshooting</a></li><li><a href="../../../hard-way/index.html">Hard Way</a></li><li><a href="../../../interviews/index.html">Interviews</a></li><li><a href="../../../portfolio/index.html">Portfolio</a></li><li><a href="../../../search/index.html">Search</a></li></ul>
+      </nav>
+    </div>
+  </header>
+  <nav class="breadcrumbs" aria-label="Breadcrumb"><ol><li><a href="../../../index.html">Home</a></li><li><a href="../../index.html">Curriculum</a></li><li aria-current="page">Kubernetes foundations</li></ol></nav>
+  <main id="main-content" tabindex="-1">
+    <div class="page-shell"><aside class="page-rail"><p class="rail-label">Curriculum phase</p><p>implemented</p></aside><article class="lesson-content"><header class="page-intro"><p class="eyebrow">Curriculum phase</p><h1>Kubernetes foundations</h1><p class="lede">Meet a cluster as a set of API objects and cooperating components, then learn to trace declared intent into observable state.</p><dl class="meta-list"><div><dt>Type</dt><dd>Curriculum phase</dd></div><div><dt>Status</dt><dd>implemented</dd></div><div><dt>Technical review</dt><dd>2026-07-09</dd></div><div><dt>Kubernetes scope</dt><dd>v1.32–v1.36 conceptual scope; documentation reviewed at v1.36</dd></div></dl></header><section id="the-cluster-becomes-inspectable" class="content-section"><h2>The cluster becomes inspectable</h2><p>A first cluster can feel like one large machine that accepts commands and makes containers appear. This phase replaces that impression with a useful map: API objects record intent, control-plane components make decisions, and node components perform local work.</p><p>The foundation slice starts with one boundary that working operators use constantly. A scheduler can complete its job while a workload still fails later. Knowing that boundary changes which evidence you collect and which component you investigate.</p></section><section id="a-managed-control-plane-still-has-responsibilities" class="pattern pattern--production_reality"><p class="pattern__label">Production Reality</p><h2>A managed control plane still has responsibilities</h2><p>A managed Kubernetes provider may hide scheduler processes and API server hosts, but the conceptual responsibilities remain. Provider ownership changes what you can inspect directly; it does not turn scheduling, assignment, kubelet reconciliation, and container startup into one undifferentiated action.</p></section><section id="phase-evidence" class="pattern pattern--completion_gate"><p class="pattern__label">Completion Gate</p><h2>Phase evidence</h2><p class="pattern__prompt">Progress only when your explanation is grounded in observed state rather than component-name memorization.</p><ul><li>Locate major cluster components and state where they run.</li><li>Show a Pod&#x27;s recorded node assignment and separate it from container state.</li><li>Explain one failure using symptom, evidence, hypothesis, correction, and verification.</li></ul><h3>Redact or protect</h3><ul><li>Kubeconfig data, tokens, private endpoints, account names, and unnecessary internal addresses</li></ul><div class="progress-control"><label><input type="checkbox" data-progress-id="phase-2:completion"> Mark locally after you can prove this gate</label><p class="progress-note">Stored only in this browser when local storage is available. This check does not grade or verify your work.</p></div></section><section id="sources" class="source-notes"><h2>Sources and review boundary</h2><p>Sources support technical traceability. Clusterwise explanations and examples are original unless stated otherwise.</p><ul><li>Clusterwise Curriculum Plan<span>SHA-256 d6e8f2057a0171222d600c6c78e775879265a0e8fdb33587aeb789ac340ff0f0 · reviewed 2026-07-09</span></li><li><a href="https://kubernetes.io/docs/concepts/overview/components/">Kubernetes Components</a><span>v1.36 documentation served 2026-07-09 · reviewed 2026-07-09</span></li></ul></section></article><aside class="toc-rail"><nav class="page-toc" aria-label="On this page"><h2>On this page</h2><ol><li><a href="#the-cluster-becomes-inspectable">The cluster becomes inspectable</a></li><li><a href="#a-managed-control-plane-still-has-responsibilities">A managed control plane still has responsibilities</a></li><li><a href="#phase-evidence">Phase evidence</a></li><li><a href="#sources">Sources</a></li></ol></nav></aside></div>
+  </main>
+  <footer class="site-footer">
+    <div class="site-footer__inner">
+      <p><strong>Clusterwise</strong> is an original, offline-capable Kubernetes apprenticeship.</p>
+      <p>Foundation release 0.1.0 · No analytics · Progress stays in your browser.</p>
+      <nav aria-label="Project links">
+        <a href="../../../curriculum/index.html">Curriculum</a>
+        <a href="../../../portfolio/index.html">Evidence</a>
+        <a href="../../../search/index.html">Search</a>
+      </nav>
+    </div>
+  </footer>
+  <div id="global-status" class="visually-hidden" aria-live="polite"></div>
+</body>
+</html>
