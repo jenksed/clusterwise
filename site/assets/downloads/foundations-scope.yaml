@@ -1,0 +1,41 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: clusterwise-team-a
+  labels:
+    learning.clusterwise.dev/lab: selector-scope
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: clusterwise-team-b
+  labels:
+    learning.clusterwise.dev/lab: selector-scope
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: api
+  namespace: clusterwise-team-a
+  labels:
+    app: shop
+    tier: api
+    track: stable
+spec:
+  containers:
+    - name: observer
+      image: registry.k8s.io/pause:3.10
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: api
+  namespace: clusterwise-team-b
+  labels:
+    app: shop
+    tier: api
+    track: stabel
+spec:
+  containers:
+    - name: observer
+      image: registry.k8s.io/pause:3.10

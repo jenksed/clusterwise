@@ -8,7 +8,11 @@
     "lesson-resolution-before-reachability": ["lesson-address-route-port-path"],
     "lesson-identities-trust-chains": ["lesson-resolution-before-reachability"],
     "lesson-containers-are-isolated-processes": ["lesson-processes-execution-context", "lesson-services-lifecycle-evidence", "lesson-identities-trust-chains"],
-    "lesson-from-scheduled-to-running": ["lesson-containers-are-isolated-processes"]
+    "lesson-from-scheduled-to-running": ["lesson-containers-are-isolated-processes"],
+    "lesson-desired-state-reconciliation": ["lesson-from-scheduled-to-running"],
+    "lesson-pods-lifecycle-boundaries": ["lesson-desired-state-reconciliation"],
+    "lesson-labels-selectors-association": ["lesson-pods-lifecycle-boundaries"],
+    "lesson-namespaces-scope-not-security": ["lesson-labels-selectors-association"]
   },
   "capability_prerequisites": {
     "lesson-learning-from-evidence": ["Write a short prediction and compare it with evidence."],
@@ -26,6 +30,8 @@
     "lab-recover-missing-listener": ["Complete the guided loopback lab and retain the healthy baseline."],
     "lab-inspect-tls-identity": ["Complete DNS and TLS lessons and use only an approved public endpoint."],
     "lab-observe-container-process-boundary": ["Use an approved disposable local runtime and reviewed practice image."],
+    "lab-apply-observe-pod-state": ["Complete First cluster, declarative, and Pod lifecycle lessons; use a disposable cluster."],
+    "lab-repair-selector-scope": ["Complete labels/selectors and namespace lessons; use a disposable cluster."],
     "lab-observe-scheduling-handoff": ["Use kubectl against a disposable cluster and confirm the active context."],
     "lab-scheduled-not-running": ["Complete the guided scheduling-handoff lab and interpret Pod conditions/events."]
   },

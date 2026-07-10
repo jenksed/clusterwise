@@ -83,5 +83,30 @@
     "schema_version":1,"kind":"source","id":"source-containerd-docs","title":"containerd documentation","slug":"containerd-docs","summary":"Primary runtime documentation connecting images, containers, tasks, snapshots, and runtime execution.","status":"accepted","source_ids":[],"attribution_status":"reviewed-original",
     "review":{"last_technical_review":"2026-07-10","reviewer":"Clusterwise maintainers","tested_environments":["Documentation review; local container runtime unavailable for execution"],"kubernetes_versions":["Kubernetes v1.32–v1.36 conceptual dependency"]},
     "source_type":"upstream-project","publisher":"containerd project","url":"https://github.com/containerd/containerd/tree/main/docs","revision":"Repository default branch reviewed 2026-07-10","license":"Apache-2.0 at source","usage":"Verify image, container, task, runtime, and Kubernetes integration terminology.","accessed":"2026-07-10","version_sensitive":true
+  },
+  {
+    "schema_version":1,"kind":"source","id":"source-kubernetes-objects","title":"Objects In Kubernetes","slug":"kubernetes-objects","summary":"Official documentation for object intent, spec, status, metadata, and API-managed state.","status":"accepted","source_ids":[],"attribution_status":"reviewed-original",
+    "review":{"last_technical_review":"2026-07-10","reviewer":"Clusterwise maintainers","tested_environments":["Official v1.36 documentation review"],"kubernetes_versions":["v1.36"]},
+    "source_type":"primary-documentation","publisher":"Kubernetes project","url":"https://kubernetes.io/docs/concepts/overview/working-with-objects/","revision":"v1.36 documentation served 2026-07-10","license":"Kubernetes documentation license applies at source","usage":"Verify object, spec, status, metadata, desired-state, and controller claims.","accessed":"2026-07-10","version_sensitive":true
+  },
+  {
+    "schema_version":1,"kind":"source","id":"source-kubernetes-declarative-config","title":"Declarative Management of Kubernetes Objects","slug":"kubernetes-declarative-config","summary":"Official task guidance for file-based declarative object management with kubectl apply.","status":"accepted","source_ids":[],"attribution_status":"reviewed-original",
+    "review":{"last_technical_review":"2026-07-10","reviewer":"Clusterwise maintainers","tested_environments":["Official v1.36 documentation review; commands not executed against a live cluster"],"kubernetes_versions":["v1.36"]},
+    "source_type":"primary-documentation","publisher":"Kubernetes project","url":"https://kubernetes.io/docs/tasks/manage-kubernetes-objects/declarative-config/","revision":"v1.36 documentation served 2026-07-10","license":"Kubernetes documentation license applies at source","usage":"Verify kubectl apply workflow, file-based intent, and pruning/ownership cautions.","accessed":"2026-07-10","version_sensitive":true
+  },
+  {
+    "schema_version":1,"kind":"source","id":"source-kubernetes-pods","title":"Pods","slug":"kubernetes-pods","summary":"Official Pod concepts covering shared context, lifecycle, containers, and replacement behavior.","status":"accepted","source_ids":[],"attribution_status":"reviewed-original",
+    "review":{"last_technical_review":"2026-07-10","reviewer":"Clusterwise maintainers","tested_environments":["Official v1.36 documentation review"],"kubernetes_versions":["v1.36"]},
+    "source_type":"primary-documentation","publisher":"Kubernetes project","url":"https://kubernetes.io/docs/concepts/workloads/pods/","revision":"v1.36 documentation served 2026-07-10","license":"Kubernetes documentation license applies at source","usage":"Verify Pod as workload unit, shared context, and controller ownership guidance.","accessed":"2026-07-10","version_sensitive":true
+  },
+  {
+    "schema_version":1,"kind":"source","id":"source-kubernetes-labels","title":"Labels and Selectors","slug":"kubernetes-labels","summary":"Official metadata and selection semantics for labels and equality/set-based selectors.","status":"accepted","source_ids":[],"attribution_status":"reviewed-original",
+    "review":{"last_technical_review":"2026-07-10","reviewer":"Clusterwise maintainers","tested_environments":["Official v1.36 documentation review"],"kubernetes_versions":["v1.36"]},
+    "source_type":"primary-documentation","publisher":"Kubernetes project","url":"https://kubernetes.io/docs/concepts/overview/working-with-objects/labels/","revision":"v1.36 documentation served 2026-07-10","license":"Kubernetes documentation license applies at source","usage":"Verify label syntax, selector behavior, and non-unique selection semantics.","accessed":"2026-07-10","version_sensitive":true
+  },
+  {
+    "schema_version":1,"kind":"source","id":"source-kubernetes-namespaces","title":"Namespaces","slug":"kubernetes-namespaces","summary":"Official documentation for namespaced versus cluster-scoped resources and namespace usage.","status":"accepted","source_ids":[],"attribution_status":"reviewed-original",
+    "review":{"last_technical_review":"2026-07-10","reviewer":"Clusterwise maintainers","tested_environments":["Official v1.36 documentation review"],"kubernetes_versions":["v1.36"]},
+    "source_type":"primary-documentation","publisher":"Kubernetes project","url":"https://kubernetes.io/docs/concepts/overview/working-with-objects/namespaces/","revision":"v1.36 documentation served 2026-07-10","license":"Kubernetes documentation license applies at source","usage":"Verify namespace naming/scope behavior and distinguish organization from security isolation.","accessed":"2026-07-10","version_sensitive":true
   }
 ]

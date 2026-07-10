@@ -21,10 +21,10 @@ Status meanings:
 | `module-tls-pki` | 1 | TLS and PKI | DNS + networking | `content/lessons/identities-trust-chains.json` | public certificate inspection | systems casebook | Content complete | Reviewed | Open | Complete | Complete | Trust map and mismatch explanation | OpenSSL/network variation unexecuted |
 | `module-containers-beneath-kubernetes` | 1 | Containers beneath Kubernetes | process/service/network/trust | `content/lessons/containers-are-isolated-processes.json` | disposable runtime lab | systems casebook | Content complete | Reviewed | Open | Complete | Complete | Runtime/process boundary | Docker daemon unavailable |
 | `module-first-cluster` | 2 | First cluster | systems foundations | existing scheduler lesson | existing guided + failure labs | scheduling handoff record | Published baseline | Reviewed | Open | Complete | Complete | Scheduler-to-runtime investigation | cluster lab unexecuted |
-| `module-declarative-kubernetes` | 2 | Declarative Kubernetes | first cluster | planned | planned | planned | Planned | Open | Open | Planned | Planned | Planned | — |
-| `module-pods` | 2 | Pods | declarative model | planned | planned | planned | Planned | Open | Open | Planned | Planned | Planned | — |
-| `module-labels-selectors` | 2 | Labels and selectors | Pods | planned | planned | planned | Planned | Open | Open | Planned | Planned | Planned | — |
-| `module-namespaces-boundaries` | 2 | Namespaces and boundaries | API objects | planned | planned | planned | Planned | Open | Open | Planned | Planned | Planned | — |
+| `module-declarative-kubernetes` | 2 | Declarative Kubernetes | first cluster | `content/lessons/desired-state-reconciliation.json` | apply/observe lab | Kubernetes foundations record | Content complete | Reviewed | Open | Complete | Complete | intent/spec/status/behavior | cluster unavailable |
+| `module-pods` | 2 | Pods | declarative model | `content/lessons/pods-lifecycle-boundaries.json` | apply/observe lab | Kubernetes foundations record | Content complete | Reviewed | Open | Complete | Complete | lifecycle evidence interpretation | cluster unavailable |
+| `module-labels-selectors` | 2 | Labels and selectors | Pods | `content/lessons/labels-selectors-association.json` | selector/scope failure lab | Kubernetes foundations record | Content complete | Reviewed | Open | Complete | Complete | membership prediction/recovery | cluster unavailable |
+| `module-namespaces-boundaries` | 2 | Namespaces and boundaries | API objects | `content/lessons/namespaces-scope-not-security.json` | selector/scope failure lab | Kubernetes foundations record | Content complete | Reviewed | Open | Complete | Complete | scope diagnosis/control design | cluster unavailable |
 | `module-replicasets-deployments` | 3 | ReplicaSets and Deployments | Phase 2 | planned | planned | planned | Planned | Open | Open | Planned | Planned | Planned | — |
 | `module-workload-health` | 3 | Workload health | Pods + Deployments | planned | planned | planned | Planned | Open | Open | Planned | Planned | Planned | — |
 | `module-jobs-scheduled-work` | 3 | Jobs and scheduled work | Pods | planned | planned | planned | Planned | Open | Open | Planned | Planned | Planned | — |
@@ -58,3 +58,19 @@ Status meanings:
 Visuals completed: `learning-evidence-cycle.svg`, `career-capability-map.svg`, `process-execution-context.svg`, `service-lifecycle.svg`, `local-request-path.svg`, `dns-lookup-path.svg`, `tls-trust-chain.svg`, and `container-process-boundary.svg`. All have embedded titles/descriptions and adjacent lesson descriptions.
 
 Vocabulary introduced/reinforced in this batch: symptom, evidence, verification, scope, process, service, daemon, port, socket, listener, reachability, resolution, route, timeout, connection refusal, certificate authority, identity, authentication, trust, runtime, and isolation. Each registry entry declares introduction and reinforcement locations; critical contrasts are tested in lessons and labs.
+
+## Phase 2 artifact ledger
+
+| Stable ID | Type | Status | Lab/technical status | Primary completion evidence |
+|---|---|---|---|---|
+| `lesson-desired-state-reconciliation` | lesson | Content complete | v1.36 docs reviewed; lab open | source/spec/status/behavior comparison |
+| `lesson-pods-lifecycle-boundaries` | lesson | Content complete | v1.36 docs reviewed; lab open | phase/container/readiness/owner interpretation |
+| `lesson-labels-selectors-association` | lesson | Content complete | v1.36 docs reviewed; lab open | predicted and observed selected sets |
+| `lesson-namespaces-scope-not-security` | lesson | Content complete | v1.36 docs reviewed; lab open | wrong-scope diagnosis + isolation controls |
+| `lab-apply-observe-pod-state` | guided lab | Content complete | Unexecuted | apply versus convergence receipt + cleanup |
+| `lab-repair-selector-scope` | failure lab | Content complete | Unexecuted | scope/selector evidence + support update + cleanup |
+| `troubleshooting-kubernetes-foundations` | troubleshooting | Content complete | Scenario reviewed | unfamiliar foundation failure method |
+| `interview-explain-declarative-pods-scope` | interview | Content complete | Rubric reviewed | normal path + randomized failure |
+| `evidence-kubernetes-foundations-record` | evidence | Content complete | Publication waits for learner execution | four-boundary record and validation matrix |
+
+Phase 2 visuals: `reconciliation-loop.svg`, `pod-lifecycle.svg`, `labels-selectors.svg`, and `namespace-scope.svg`. Vocabulary introduced/reinforced: desired state, observed state, reconciliation, controller, Pod phase, container state, label, selector, namespace, scope, assignment, and verification.

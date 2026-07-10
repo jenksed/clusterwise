@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en" class="no-js">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Treat manifests as reviewed intent, API objects as persisted state, and reconciliation as ongoing work rather than a one-time command.">
+  <meta name="generator" content="Clusterwise standard-library static generator">
+  <meta name="clusterwise-route" content="curriculum/modules/declarative-kubernetes/index.html">
+  <title>Declarative Kubernetes · Clusterwise</title>
+  <link rel="stylesheet" href="../../../assets/css/tokens.css">
+  <link rel="stylesheet" href="../../../assets/css/base.css">
+  <link rel="stylesheet" href="../../../assets/css/layout.css">
+  <link rel="stylesheet" href="../../../assets/css/typography.css">
+  <link rel="stylesheet" href="../../../assets/css/patterns.css">
+  <link rel="stylesheet" href="../../../assets/css/code.css">
+  <link rel="stylesheet" href="../../../assets/css/navigation.css">
+  <link rel="stylesheet" href="../../../assets/css/diagrams.css">
+  <link rel="stylesheet" href="../../../assets/css/utilities.css">
+  <link rel="stylesheet" href="../../../assets/css/print.css" media="print">
+  <script defer src="../../../assets/js/navigation.js"></script>
+  <script defer src="../../../assets/js/copy.js"></script>
+  <script defer src="../../../assets/js/progress.js"></script>
+  
+</head>
+<body class="page-module">
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+  <header class="site-header">
+    <div class="site-header__inner">
+      <a class="brand" href="../../../index.html" aria-label="Clusterwise home">
+        <span class="brand__mark" aria-hidden="true">CW</span>
+        <span><strong>Clusterwise</strong><small>Learn from the machine upward</small></span>
+      </a>
+      <button class="nav-toggle js-only" type="button" aria-expanded="false" aria-controls="primary-navigation">Menu</button>
+      <nav id="primary-navigation" class="primary-nav" aria-label="Primary navigation">
+        <ul class="primary-nav__list"><li><a href="../../../start-here/index.html">Start here</a></li><li><a href="../../index.html" aria-current="page">Curriculum</a></li><li><a href="../../../lessons/index.html">Lessons</a></li><li><a href="../../../labs/index.html">Labs</a></li><li><a href="../../../vocabulary/index.html">Vocabulary</a></li><li><a href="../../../troubleshooting/index.html">Troubleshooting</a></li><li><a href="../../../hard-way/index.html">Hard Way</a></li><li><a href="../../../interviews/index.html">Interviews</a></li><li><a href="../../../portfolio/index.html">Portfolio</a></li><li><a href="../../../search/index.html">Search</a></li></ul>
+      </nav>
+    </div>
+  </header>
+  <nav class="breadcrumbs" aria-label="Breadcrumb"><ol><li><a href="../../../index.html">Home</a></li><li><a href="../../index.html">Curriculum</a></li><li><a href="../../phases/kubernetes-foundations/index.html">Kubernetes foundations</a></li><li aria-current="page">Declarative Kubernetes</li></ol></nav>
+  <main id="main-content" tabindex="-1">
+    <div class="page-shell"><aside class="page-rail"><p class="rail-label">Module</p><p>implemented</p></aside><article class="lesson-content"><header class="page-intro"><p class="eyebrow">Module</p><h1>Declarative Kubernetes</h1><p class="lede">Treat manifests as reviewed intent, API objects as persisted state, and reconciliation as ongoing work rather than a one-time command.</p><dl class="meta-list"><div><dt>Type</dt><dd>Module</dd></div><div><dt>Status</dt><dd>implemented</dd></div><div><dt>Estimated effort</dt><dd>3–4 hours</dd></div><div><dt>Technical review</dt><dd>2026-07-10</dd></div><div><dt>Kubernetes scope</dt><dd>v1.32–v1.36 conceptual scope; v1.36 docs reviewed</dd></div></dl></header><section id="a-manifest-is-a-proposal-to-the-api" class="content-section"><h2>A manifest is a proposal to the API</h2><p>Declarative work describes a condition that should hold. A client sends object intent to the API; admission and validation may change or reject it; controllers and node components then act over time. The command is not the whole deployment.</p><p>The file, live object, controller status, and actual user behavior can diverge. Reliable work names which source is authoritative and which evidence verifies convergence.</p></section><section id="desired-and-observed" class="pattern pattern--contrast_desk"><p class="pattern__label">Contrast Desk</p><h2>Desired and observed</h2><div class="contrast-grid"><article><h3>Desired state</h3><p>Intent in object spec and reviewed configuration: what should exist or behave.</p></article><article><h3>Observed state</h3><p>What components currently report or what direct checks establish at a time.</p></article></div><p class="pattern__prompt"><strong>Test the distinction:</strong> If spec requests one image while status reports a waiting container for another historical attempt, which fields describe intent and progress?</p></section><section id="module-gate" class="pattern pattern--completion_gate"><p class="pattern__label">Completion Gate</p><h2>Module gate</h2><p class="pattern__prompt">Use a disposable namespace and preserved manifest.</p><ul><li>Explain manifest/API/controller boundaries.</li><li>Show spec and status evidence.</li><li>Identify source of truth and field ownership.</li><li>Explain drift and rollback.</li><li>Verify intended behavior, not apply exit alone.</li></ul><h3>Redact or protect</h3><ul><li>Kubeconfig data, internal endpoints, proprietary manifests, and Secret values</li></ul><div class="progress-control"><label><input type="checkbox" data-progress-id="module-declarative-kubernetes:completion"> Mark locally after you can prove this gate</label><p class="progress-note">Stored only in this browser when local storage is available. This check does not grade or verify your work.</p></div></section><section class="related"><h2>Related learning</h2><ul><li><a href="../../../portfolio/kubernetes-foundations-object-record/index.html">Portfolio evidence: Kubernetes foundations object record</a></li></ul></section><section id="sources" class="source-notes"><h2>Sources and review boundary</h2><p>Sources support technical traceability. Clusterwise explanations and examples are original unless stated otherwise.</p><ul><li><a href="https://kubernetes.io/docs/concepts/overview/working-with-objects/">Objects In Kubernetes</a><span>v1.36 documentation served 2026-07-10 · reviewed 2026-07-10</span></li><li><a href="https://kubernetes.io/docs/tasks/manage-kubernetes-objects/declarative-config/">Declarative Management of Kubernetes Objects</a><span>v1.36 documentation served 2026-07-10 · reviewed 2026-07-10</span></li><li><a href="https://kubernetes.io/docs/concepts/overview/components/">Kubernetes Components</a><span>v1.36 documentation served 2026-07-09 · reviewed 2026-07-09</span></li></ul></section></article><aside class="toc-rail"><nav class="page-toc" aria-label="On this page"><h2>On this page</h2><ol><li><a href="#a-manifest-is-a-proposal-to-the-api">A manifest is a proposal to the API</a></li><li><a href="#desired-and-observed">Desired and observed</a></li><li><a href="#module-gate">Module gate</a></li><li><a href="#sources">Sources</a></li></ol></nav></aside></div>
+  </main>
+  <footer class="site-footer">
+    <div class="site-footer__inner">
+      <p><strong>Clusterwise</strong> is an original, offline-capable Kubernetes apprenticeship.</p>
+      <p>Foundation release 0.1.0 · No analytics · Progress stays in your browser.</p>
+      <nav aria-label="Project links">
+        <a href="../../../curriculum/index.html">Curriculum</a>
+        <a href="../../../portfolio/index.html">Evidence</a>
+        <a href="../../../search/index.html">Search</a>
+      </nav>
+    </div>
+  </footer>
+  <div id="global-status" class="visually-hidden" aria-live="polite"></div>
+</body>
+</html>

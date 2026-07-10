@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en" class="no-js">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Practice one connected explanation from manifest intent and reconciliation through Pod lifecycle, label selection, namespace scope, and evidence-led troubleshooting.">
+  <meta name="generator" content="Clusterwise standard-library static generator">
+  <meta name="clusterwise-route" content="interviews/explain-declarative-pods-scope/index.html">
+  <title>Interview loop: explain declarative objects, Pods, selection, and scope · Clusterwise</title>
+  <link rel="stylesheet" href="../../assets/css/tokens.css">
+  <link rel="stylesheet" href="../../assets/css/base.css">
+  <link rel="stylesheet" href="../../assets/css/layout.css">
+  <link rel="stylesheet" href="../../assets/css/typography.css">
+  <link rel="stylesheet" href="../../assets/css/patterns.css">
+  <link rel="stylesheet" href="../../assets/css/code.css">
+  <link rel="stylesheet" href="../../assets/css/navigation.css">
+  <link rel="stylesheet" href="../../assets/css/diagrams.css">
+  <link rel="stylesheet" href="../../assets/css/utilities.css">
+  <link rel="stylesheet" href="../../assets/css/print.css" media="print">
+  <script defer src="../../assets/js/navigation.js"></script>
+  <script defer src="../../assets/js/copy.js"></script>
+  <script defer src="../../assets/js/progress.js"></script>
+  
+</head>
+<body class="page-interview">
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+  <header class="site-header">
+    <div class="site-header__inner">
+      <a class="brand" href="../../index.html" aria-label="Clusterwise home">
+        <span class="brand__mark" aria-hidden="true">CW</span>
+        <span><strong>Clusterwise</strong><small>Learn from the machine upward</small></span>
+      </a>
+      <button class="nav-toggle js-only" type="button" aria-expanded="false" aria-controls="primary-navigation">Menu</button>
+      <nav id="primary-navigation" class="primary-nav" aria-label="Primary navigation">
+        <ul class="primary-nav__list"><li><a href="../../start-here/index.html">Start here</a></li><li><a href="../../curriculum/index.html">Curriculum</a></li><li><a href="../../lessons/index.html">Lessons</a></li><li><a href="../../labs/index.html">Labs</a></li><li><a href="../../vocabulary/index.html">Vocabulary</a></li><li><a href="../../troubleshooting/index.html">Troubleshooting</a></li><li><a href="../../hard-way/index.html">Hard Way</a></li><li><a href="../index.html" aria-current="page">Interviews</a></li><li><a href="../../portfolio/index.html">Portfolio</a></li><li><a href="../../search/index.html">Search</a></li></ul>
+      </nav>
+    </div>
+  </header>
+  <nav class="breadcrumbs" aria-label="Breadcrumb"><ol><li><a href="../../index.html">Home</a></li><li><a href="../index.html">Interview practice</a></li><li aria-current="page">Interview loop: explain declarative objects, Pods, selection, and scope</li></ol></nav>
+  <main id="main-content" tabindex="-1">
+    <div class="page-shell"><aside class="page-rail"><p class="rail-label">Interview practice</p><p>implemented</p></aside><article class="lesson-content"><header class="page-intro"><p class="eyebrow">Interview practice</p><h1>Interview loop: explain declarative objects, Pods, selection, and scope</h1><p class="lede">Practice one connected explanation from manifest intent and reconciliation through Pod lifecycle, label selection, namespace scope, and evidence-led troubleshooting.</p><dl class="meta-list"><div><dt>Type</dt><dd>Interview practice</dd></div><div><dt>Status</dt><dd>implemented</dd></div><div><dt>Technical review</dt><dd>2026-07-10</dd></div><div><dt>Kubernetes scope</dt><dd>v1.32–v1.36</dd></div></dl></header><section id="round-one-the-normal-path" class="pattern pattern--interview_loop"><p class="pattern__label">Interview Loop</p><h2>Round one: the normal path</h2><p class="pattern__prompt">Use verbs and boundaries.</p><ul><li>Review/apply intent</li><li>API spec/status</li><li>Controller reconciliation</li><li>Scheduling/node/runtime</li><li>Pod/container/readiness</li><li>Labels/selectors</li><li>Namespace scope</li><li>User verification</li></ul></section><section id="round-two-failure" class="pattern pattern--interview_loop"><p class="pattern__label">Interview Loop</p><h2>Round two: failure</h2><p class="pattern__prompt">Choose Running-not-ready or empty selector.</p><ul><li>State exact symptom/scope</li><li>Collect direct evidence</li><li>Separate fact/hypothesis</li><li>Choose smallest correction at source</li><li>Verify both Kubernetes state and user behavior</li></ul></section><section id="interview-gate" class="pattern pattern--completion_gate"><p class="pattern__label">Completion Gate</p><h2>Interview gate</h2><p class="pattern__prompt">Pass both normal-flow and failure rubrics.</p><ul><li>Accurate boundaries</li><li>Precise vocabulary</li><li>Evidence limitations</li><li>Safe action</li><li>Production controls</li><li>Honest lab status</li></ul><h3>Redact or protect</h3><ul><li>Private clusters, employers, customers, and incidents</li></ul><div class="progress-control"><label><input type="checkbox" data-progress-id="interview-explain-declarative-pods-scope:completion"> Mark locally after you can prove this gate</label><p class="progress-note">Stored only in this browser when local storage is available. This check does not grade or verify your work.</p></div></section><section class="related"><h2>Related learning</h2><ul><li><a href="../../lessons/desired-state-reconciliation/index.html">Desired state and reconciliation: the API is not a remote shell</a></li><li><a href="../../lessons/pods-lifecycle-boundaries/index.html">Pods: lifecycle signals without false certainty</a></li><li><a href="../../lessons/labels-selectors-association/index.html">Labels and selectors: dynamic association</a></li><li><a href="../../lessons/namespaces-scope-not-security/index.html">Namespaces: scope is not a security wall</a></li><li><a href="../../troubleshooting/kubernetes-foundations/index.html">Kubernetes foundations first response</a></li><li><a href="../../portfolio/kubernetes-foundations-object-record/index.html">Portfolio evidence: Kubernetes foundations object record</a></li></ul></section><section id="sources" class="source-notes"><h2>Sources and review boundary</h2><p>Sources support technical traceability. Clusterwise explanations and examples are original unless stated otherwise.</p><ul><li><a href="https://kubernetes.io/docs/concepts/overview/working-with-objects/">Objects In Kubernetes</a><span>v1.36 documentation served 2026-07-10 · reviewed 2026-07-10</span></li><li><a href="https://kubernetes.io/docs/concepts/workloads/pods/">Pods</a><span>v1.36 documentation served 2026-07-10 · reviewed 2026-07-10</span></li><li><a href="https://kubernetes.io/docs/concepts/workloads/pods/pod-lifecycle/">Pod Lifecycle</a><span>v1.36 documentation served 2026-07-09 · reviewed 2026-07-09</span></li><li><a href="https://kubernetes.io/docs/concepts/overview/working-with-objects/labels/">Labels and Selectors</a><span>v1.36 documentation served 2026-07-10 · reviewed 2026-07-10</span></li><li><a href="https://kubernetes.io/docs/concepts/overview/working-with-objects/namespaces/">Namespaces</a><span>v1.36 documentation served 2026-07-10 · reviewed 2026-07-10</span></li></ul></section></article><aside class="toc-rail"><nav class="page-toc" aria-label="On this page"><h2>On this page</h2><ol><li><a href="#round-one-the-normal-path">Round one: the normal path</a></li><li><a href="#round-two-failure">Round two: failure</a></li><li><a href="#interview-gate">Interview gate</a></li><li><a href="#sources">Sources</a></li></ol></nav></aside></div>
+  </main>
+  <footer class="site-footer">
+    <div class="site-footer__inner">
+      <p><strong>Clusterwise</strong> is an original, offline-capable Kubernetes apprenticeship.</p>
+      <p>Foundation release 0.1.0 · No analytics · Progress stays in your browser.</p>
+      <nav aria-label="Project links">
+        <a href="../../curriculum/index.html">Curriculum</a>
+        <a href="../../portfolio/index.html">Evidence</a>
+        <a href="../../search/index.html">Search</a>
+      </nav>
+    </div>
+  </footer>
+  <div id="global-status" class="visually-hidden" aria-live="polite"></div>
+</body>
+</html>

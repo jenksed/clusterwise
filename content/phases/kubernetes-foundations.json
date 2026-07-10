@@ -9,9 +9,9 @@
   "source_ids": ["source-curriculum-overview", "source-kubernetes-components"],
   "attribution_status": "reviewed-original",
   "review": {
-    "last_technical_review": "2026-07-09",
+    "last_technical_review": "2026-07-10",
     "reviewer": "Clusterwise maintainers",
-    "tested_environments": ["Static content and primary-source review; live cluster lab validation remains open"],
+    "tested_environments": ["Official v1.36 documentation and static content review; live cluster lab validation remains open because Docker/kind was unavailable"],
     "kubernetes_versions": ["v1.32–v1.36 conceptual scope; documentation reviewed at v1.36"]
   },
   "order": 2,
@@ -29,7 +29,7 @@
       "title": "The cluster becomes inspectable",
       "paragraphs": [
         "A first cluster can feel like one large machine that accepts commands and makes containers appear. This phase replaces that impression with a useful map: API objects record intent, control-plane components make decisions, and node components perform local work.",
-        "The foundation slice starts with one boundary that working operators use constantly. A scheduler can complete its job while a workload still fails later. Knowing that boundary changes which evidence you collect and which component you investigate."
+        "The path begins with the scheduler-to-runtime boundary, then adds declarative reconciliation, Pod lifecycle, dynamic label selection, and namespace scope. Together they turn kubectl output into a responsibility and evidence map rather than a list of fields."
       ]
     },
     {
@@ -45,7 +45,9 @@
       "prompt": "Progress only when your explanation is grounded in observed state rather than component-name memorization.",
       "items": [
         "Locate major cluster components and state where they run.",
-        "Show a Pod's recorded node assignment and separate it from container state.",
+        "Show a Pod's recorded node assignment and separate phase, conditions, readiness, and container state.",
+        "Predict and verify a label selector's set in an explicit namespace.",
+        "Explain why namespace scope requires additional controls for isolation.",
         "Explain one failure using symptom, evidence, hypothesis, correction, and verification."
       ],
       "redact": ["Kubeconfig data, tokens, private endpoints, account names, and unnecessary internal addresses"]

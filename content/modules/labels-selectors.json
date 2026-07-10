@@ -1,0 +1,23 @@
+{
+  "schema_version":1,"kind":"module","id":"module-labels-selectors","title":"Labels and selectors","slug":"labels-selectors","summary":"Use labels as stable identity dimensions and selectors as explicit set membership—the association mechanism behind controllers, Services, and policy.","status":"implemented","source_ids":["source-kubernetes-labels","source-kubernetes-objects"],"attribution_status":"reviewed-original",
+  "review":{"last_technical_review":"2026-07-10","reviewer":"Clusterwise maintainers","tested_environments":["Official v1.36 documentation review; selector/scope lab not executed against a live cluster"],"kubernetes_versions":["v1.32–v1.36; v1.36 docs reviewed"]},
+  "phase_id":"phase-2","order":3,"estimated_effort":"3–4 hours","prerequisite_lessons":["lesson-pods-lifecycle-boundaries"],"prerequisite_capabilities":["Inspect Pod identity/lifecycle and read object metadata/spec/status."],
+  "outcomes":["Explain labels, selectors, annotations, and naming roles.","Predict equality and set-based selection.","Detect selector mismatch without changing healthy Pods.","Design stable label dimensions for application, component, environment, version, and ownership."],
+  "concepts_introduced":["concept-label-selection"],"concepts_reinforced":["concept-evidence-boundary","concept-declarative-reconciliation"],
+  "vocabulary_introduced":["term-label","term-selector"],"vocabulary_reinforced":["term-scope","term-evidence","term-verification"],
+  "contrast_pairs":["contrast-label-annotation","contrast-fact-inference"],"common_misconception":"Labels are decorative tags, or a selector points to a fixed object list.",
+  "visual_requirement":"A set-membership diagram where selectors dynamically include/exclude objects and a mismatch produces an empty set.",
+  "guided_exercise":{"title":"Predict selector membership","description":"Label disposable Pods and predict results before equality/set-based queries.","outcome_ids":["outcome-selector-membership"]},
+  "failure_exercise":{"title":"The empty selector","description":"Investigate a selector returning no objects because of namespace and label mismatch.","outcome_ids":["outcome-selector-recovery"]},
+  "communication_exercise":{"title":"Association incident note","description":"Record intended selector, observed labels, selected set, impact, correction source, and verification.","outcome_ids":["outcome-selector-update"]},
+  "interview_connection":"Explain how labels/selectors create dynamic associations and how selector mismatch can remove backends without deleting Pods.",
+  "production_translation":"Label schemas affect automation, cost, ownership, observability, policy, and routing. Changes require compatibility review because multiple controllers/queries may depend on the same dimensions.",
+  "evidence_ids":["evidence-kubernetes-foundations-record"],"completion_gate":"Predict and verify selection, diagnose a mismatch, and document a stable label contract plus production consumers.",
+  "safety_notes":["Use only disposable objects.","Do not relabel production workloads without mapping every selector/policy consumer."],
+  "lesson_ids":["lesson-labels-selectors-association"],"lab_ids":["lab-repair-selector-scope"],
+  "blocks":[
+    {"type":"prose","title":"Selectors create relationships without hard-coded names","paragraphs":["A label attaches key/value identity metadata to an object. A selector describes requirements and dynamically matches the current set. Controllers, Services, and policies use that indirection to follow replaceable Pods.","Annotations carry non-identifying metadata that selectors do not query. Names identify individual objects within scope; labels classify many objects across replacement." ]},
+    {"type":"wrong_turn","title":"Fix the empty result by relabeling everything","claim":"The selector returns no Pods, so add the expected label to every Pod.","why_plausible":"Changing labels can make membership appear immediately.","accurate_part":"A label mismatch is a common reason for an empty selected set.","correction":"Confirm namespace, intended selector, controller/source labels, and every dependent consumer. Correct the source of truth or query—not arbitrary live objects.","operational_consequence":"Broad relabeling can route traffic, apply policy, or attach controllers to unintended workloads."},
+    {"type":"completion_gate","title":"Module gate","prompt":"Use the selector/scope lab.","items":["Explain label, selector, annotation, and name.","Predict membership before query.","Diagnose empty results across namespace and labels.","Identify downstream consumers.","Write a stable label contract."],"redact":["Internal ownership, tenant, environment, and customer label values"]}
+  ]
+}
