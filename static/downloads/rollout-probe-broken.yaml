@@ -1,0 +1,40 @@
+# Clusterwise lab seed: rollout and probe recovery (seeded bad release)
+# Applies a template change to the same Deployment: the readiness probe now
+# checks a path that does not exist, so new Pods never become ready and the
+# rolling update stalls. This is the incident you will investigate.
+# Apply ONLY over the healthy baseline in the clusterwise-workloads namespace.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: web
+  namespace: clusterwise-workloads
+  labels:
+    app: web
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: web
+  template:
+    metadata:
+      labels:
+        app: web
+    spec:
+      containers:
+        - name: server
+          image: registry.k8s.io/e2e-test-images/agnhost:2.47
+          args: ["netexec", "--http-port=8080"]
+          ports:
+            - containerPort: 8080
+          readinessProbe:
+            httpGet:
+              path: /healthz-status
+              port: 8080
+            periodSeconds: 5
+            failureThreshold: 3
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              memory: 128Mi

@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en" class="no-js">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Connect requests to scheduling and allocation, limits to CPU/memory enforcement, and QoS/pressure/eviction to observable workload outcomes.">
+  <meta name="generator" content="Clusterwise standard-library static generator">
+  <meta name="clusterwise-route" content="curriculum/modules/resource-management/index.html">
+  <title>Resource management · Clusterwise</title>
+  <link rel="stylesheet" href="../../../assets/css/tokens.css">
+  <link rel="stylesheet" href="../../../assets/css/base.css">
+  <link rel="stylesheet" href="../../../assets/css/layout.css">
+  <link rel="stylesheet" href="../../../assets/css/typography.css">
+  <link rel="stylesheet" href="../../../assets/css/patterns.css">
+  <link rel="stylesheet" href="../../../assets/css/code.css">
+  <link rel="stylesheet" href="../../../assets/css/navigation.css">
+  <link rel="stylesheet" href="../../../assets/css/diagrams.css">
+  <link rel="stylesheet" href="../../../assets/css/utilities.css">
+  <link rel="stylesheet" href="../../../assets/css/print.css" media="print">
+  <script defer src="../../../assets/js/navigation.js"></script>
+  <script defer src="../../../assets/js/copy.js"></script>
+  <script defer src="../../../assets/js/progress.js"></script>
+  
+</head>
+<body class="page-module">
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+  <header class="site-header">
+    <div class="site-header__inner">
+      <a class="brand" href="../../../index.html" aria-label="Clusterwise home">
+        <span class="brand__mark" aria-hidden="true">CW</span>
+        <span><strong>Clusterwise</strong><small>Learn from the machine upward</small></span>
+      </a>
+      <button class="nav-toggle js-only" type="button" aria-expanded="false" aria-controls="primary-navigation">Menu</button>
+      <nav id="primary-navigation" class="primary-nav" aria-label="Primary navigation">
+        <ul class="primary-nav__list"><li><a href="../../../start-here/index.html">Start here</a></li><li><a href="../../index.html" aria-current="page">Curriculum</a></li><li><a href="../../../lessons/index.html">Lessons</a></li><li><a href="../../../labs/index.html">Labs</a></li><li><a href="../../../vocabulary/index.html">Vocabulary</a></li><li><a href="../../../troubleshooting/index.html">Troubleshooting</a></li><li><a href="../../../hard-way/index.html">Hard Way</a></li><li><a href="../../../interviews/index.html">Interviews</a></li><li><a href="../../../portfolio/index.html">Portfolio</a></li><li><a href="../../../search/index.html">Search</a></li></ul>
+      </nav>
+    </div>
+  </header>
+  <nav class="breadcrumbs" aria-label="Breadcrumb"><ol><li><a href="../../../index.html">Home</a></li><li><a href="../../index.html">Curriculum</a></li><li><a href="../../phases/workloads-scheduling/index.html">Workloads and scheduling</a></li><li aria-current="page">Resource management</li></ol></nav>
+  <main id="main-content" tabindex="-1">
+    <div class="page-shell"><aside class="page-rail"><p class="rail-label">Module</p><p>implemented</p></aside><article class="lesson-content"><header class="page-intro"><p class="eyebrow">Module</p><h1>Resource management</h1><p class="lede">Connect requests to scheduling and allocation, limits to CPU/memory enforcement, and QoS/pressure/eviction to observable workload outcomes.</p><dl class="meta-list"><div><dt>Type</dt><dd>Module</dd></div><div><dt>Status</dt><dd>implemented</dd></div><div><dt>Estimated effort</dt><dd>5–6 hours</dd></div><div><dt>Technical review</dt><dd>2026-07-10</dd></div><div><dt>Kubernetes scope</dt><dd>v1.32–v1.36</dd></div></dl></header><section id="two-numbers-answer-different-questions" class="content-section"><h2>Two numbers answer different questions</h2><p>Requests tell the scheduler the resources to account for when fitting a Pod and influence runtime allocation/QoS. Limits set upper boundaries enforced differently by resource: CPU can be throttled; memory over-limit can lead to OOM termination.</p><p>Node pressure eviction is a node-level decision and differs from container OOMKilled. QoS classes influence eviction behavior but do not make a workload immune or guarantee performance.</p></section><section id="request-and-limit" class="pattern pattern--contrast_desk"><p class="pattern__label">Contrast Desk</p><h2>Request and limit</h2><div class="contrast-grid"><article><h3>Request</h3><p>Scheduling/accounting expectation and basis for fit; not a private physical reservation in every sense.</p></article><article><h3>Limit</h3><p>Runtime upper boundary with resource-specific enforcement; not a performance promise.</p></article></div><p class="pattern__prompt"><strong>Test the distinction:</strong> Which can keep a Pod Pending before it runs? Which can throttle/terminate after startup?</p></section><section id="module-gate" class="pattern pattern--completion_gate"><p class="pattern__label">Completion Gate</p><h2>Module gate</h2><p class="pattern__prompt">Use scheduling events and a new runtime scenario.</p><ul><li>Explain fit by requests.</li><li>Explain CPU/memory limits.</li><li>Distinguish OOMKilled/eviction.</li><li>Read QoS/pressure evidence.</li><li>Create sizing verification plan.</li></ul><h3>Redact or protect</h3><ul><li>Capacity, cost, workload, metrics, and node data</li></ul><div class="progress-control"><label><input type="checkbox" data-progress-id="module-resource-management:completion"> Mark locally after you can prove this gate</label><p class="progress-note">Stored only in this browser when local storage is available. This check does not grade or verify your work.</p></div></section><section class="related"><h2>Related learning</h2><ul><li><a href="../../../portfolio/workloads-scheduling-record/index.html">Portfolio evidence: workload operations record</a></li></ul></section><section id="sources" class="source-notes"><h2>Sources and review boundary</h2><p>Sources support technical traceability. Clusterwise explanations and examples are original unless stated otherwise.</p><ul><li><a href="https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/">Resource Management for Pods and Containers</a><span>v1.36 documentation served 2026-07-10 · reviewed 2026-07-10</span></li><li><a href="https://kubernetes.io/docs/concepts/workloads/pods/pod-lifecycle/">Pod Lifecycle</a><span>v1.36 documentation served 2026-07-09 · reviewed 2026-07-09</span></li></ul></section></article><aside class="toc-rail"><nav class="page-toc" aria-label="On this page"><h2>On this page</h2><ol><li><a href="#two-numbers-answer-different-questions">Two numbers answer different questions</a></li><li><a href="#request-and-limit">Request and limit</a></li><li><a href="#module-gate">Module gate</a></li><li><a href="#sources">Sources</a></li></ol></nav></aside></div>
+  </main>
+  <footer class="site-footer">
+    <div class="site-footer__inner">
+      <p><strong>Clusterwise</strong> is an original, offline-capable Kubernetes apprenticeship.</p>
+      <p>Foundation release 0.1.0 · No analytics · Progress stays in your browser.</p>
+      <nav aria-label="Project links">
+        <a href="../../../curriculum/index.html">Curriculum</a>
+        <a href="../../../portfolio/index.html">Evidence</a>
+        <a href="../../../search/index.html">Search</a>
+      </nav>
+    </div>
+  </footer>
+  <div id="global-status" class="visually-hidden" aria-live="polite"></div>
+</body>
+</html>

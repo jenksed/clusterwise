@@ -146,6 +146,19 @@ def start_here_main(project: Project, route: Path) -> str:
         ("20", "Portfolio evidence", "prove", "evidence-scheduling-handoff-record", "Build a sanitized investigation record with verification and production limitations."),
         ("21", "Optional depth", "read", "kth-worker-responsibility-boundary", "Connect the model to a pinned Kubernetes the Hard Way worker procedure."),
     ])
+    workload_steps = render_steps([
+        ("22", "Lesson · read", "read", "lesson-controllers-rollouts", "Trace Deployment, ReplicaSet revisions, rolling updates, conditions, and controlled rollback."),
+        ("23", "Lesson · read", "read", "lesson-workload-health-signals", "Assign startup, readiness, liveness, and external verification to their consumers and actions."),
+        ("24", "Recovery lab · run", "run", "lab-rollout-probe-recovery", "Reproduce a readiness-stalled rollout, investigate it from evidence, and recover through the controller."),
+        ("25", "Lesson · read", "read", "lesson-jobs-completion-semantics", "Reason about Job completion, retries, CronJob schedules, concurrency, and rerun safety."),
+        ("26", "Lesson · read", "read", "lesson-stateful-daemon-workloads", "Choose between stable ordinal identity and eligible-node coverage, and read each controller's evidence."),
+        ("27", "Guided lab · run", "run", "lab-observe-workload-patterns", "Observe Job, CronJob, StatefulSet, and DaemonSet objectives side by side in one disposable namespace."),
+        ("28", "Lesson · read", "read", "lesson-scheduling-constraints", "Follow filtering and scoring, read FailedScheduling censuses, and investigate Pending safely."),
+        ("29", "Lesson · read", "read", "lesson-requests-limits-pressure", "Connect requests to placement and QoS, limits to throttling and OOM, and pressure to eviction."),
+        ("30", "Investigation lab · run", "run", "lab-scheduling-resource-pressure", "Diagnose and correct two seeded unschedulable Pods without touching any node."),
+        ("31", "Troubleshooting · read", "read", "troubleshooting-workloads-scheduling", "Apply one first-response method across rollout, probe, batch, pattern, scheduling, and resource failures."),
+        ("32", "Interview + evidence · prove", "prove", "evidence-workloads-scheduling-record", "Assemble the workload operations record and practice the full workloads interview loop."),
+    ])
 
     careers = [
         ("Kubernetes &amp; cloud support", "Triage, evidence collection, safe mitigation, customer communication, and escalation."),
@@ -192,13 +205,15 @@ def start_here_main(project: Project, route: Path) -> str:
 
   <section class="start-block" aria-labelledby="path-heading">
     <h2 id="path-heading">The published path, in order</h2>
-    <p>Eight modules are published across orientation, systems foundations, and the first cluster. Follow the sequence; pages marked <em>run</em> require the environment named by that lab, and unexecuted variations stay visibly labeled.</p>
+    <p>The published path spans orientation, systems foundations, the first cluster boundary, and the complete workloads-and-scheduling phase. Follow the sequence; pages marked <em>run</em> require the environment named by that lab, and unexecuted variations stay visibly labeled.</p>
     <h3>Phase 0 · Learn and aim</h3>
     {orientation_steps}
     <h3>Phase 1 · Build the machine-upward model</h3>
     {systems_steps}
     <h3>Phase 2 · Apply it to the first cluster boundary</h3>
     {cluster_steps}
+    <h3>Phase 3 · Operate workloads, placement, and resources</h3>
+    {workload_steps}
   </section>
 
   <section class="start-block" aria-labelledby="evidence-heading">
@@ -208,7 +223,7 @@ def start_here_main(project: Project, route: Path) -> str:
 
   <section class="start-block" aria-labelledby="next-heading">
     <h2 id="next-heading">When you finish, and when you return</h2>
-    <p>Finish each module at its evidence-based gate, not when the page ends. The systems casebook and scheduling investigation record are the current path's cumulative proof. Continue through the <a href="{e(href(route, INDEX_ROUTES['curriculum']))}">curriculum overview</a> only where a module is marked available.</p>
+    <p>Finish each module at its evidence-based gate, not when the page ends. The systems casebook, the scheduling investigation record, and the workload operations record are the current path's cumulative proof. Continue through the <a href="{e(href(route, INDEX_ROUTES['curriculum']))}">curriculum overview</a> only where a module is marked available.</p>
     <p><a class="button" href="{link('lesson-learning-from-evidence')}">Begin step 1 now</a></p>
   </section>
 </div>'''

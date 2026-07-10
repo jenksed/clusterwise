@@ -12,7 +12,13 @@
     "lesson-desired-state-reconciliation": ["lesson-from-scheduled-to-running"],
     "lesson-pods-lifecycle-boundaries": ["lesson-desired-state-reconciliation"],
     "lesson-labels-selectors-association": ["lesson-pods-lifecycle-boundaries"],
-    "lesson-namespaces-scope-not-security": ["lesson-labels-selectors-association"]
+    "lesson-namespaces-scope-not-security": ["lesson-labels-selectors-association"],
+    "lesson-controllers-rollouts": ["lesson-namespaces-scope-not-security"],
+    "lesson-workload-health-signals": ["lesson-controllers-rollouts"],
+    "lesson-jobs-completion-semantics": ["lesson-workload-health-signals"],
+    "lesson-stateful-daemon-workloads": ["lesson-jobs-completion-semantics"],
+    "lesson-scheduling-constraints": ["lesson-stateful-daemon-workloads"],
+    "lesson-requests-limits-pressure": ["lesson-scheduling-constraints"]
   },
   "capability_prerequisites": {
     "lesson-learning-from-evidence": ["Write a short prediction and compare it with evidence."],
@@ -33,7 +39,16 @@
     "lab-apply-observe-pod-state": ["Complete First cluster, declarative, and Pod lifecycle lessons; use a disposable cluster."],
     "lab-repair-selector-scope": ["Complete labels/selectors and namespace lessons; use a disposable cluster."],
     "lab-observe-scheduling-handoff": ["Use kubectl against a disposable cluster and confirm the active context."],
-    "lab-scheduled-not-running": ["Complete the guided scheduling-handoff lab and interpret Pod conditions/events."]
+    "lab-scheduled-not-running": ["Complete the guided scheduling-handoff lab and interpret Pod conditions/events."],
+    "lesson-controllers-rollouts": ["Explain declarative reconciliation, Pod lifecycle, labels/selectors, and namespace scope."],
+    "lesson-workload-health-signals": ["Operate Deployment rollout evidence and interpret Pod conditions and container states."],
+    "lesson-jobs-completion-semantics": ["Explain controller ownership, Pod lifecycle, restart policies, and process exit semantics."],
+    "lesson-stateful-daemon-workloads": ["Explain controller ownership, label selection, and storage/network identity basics."],
+    "lesson-scheduling-constraints": ["Explain the scheduler-to-kubelet handoff, label selection, and resource requests."],
+    "lesson-requests-limits-pressure": ["Explain process/cgroup foundations, scheduling filters, and Pod lifecycle."],
+    "lab-rollout-probe-recovery": ["Complete the controllers/rollouts and workload-health lessons; use a disposable cluster."],
+    "lab-observe-workload-patterns": ["Complete the jobs/completion and stateful/daemon lessons; use a disposable cluster."],
+    "lab-scheduling-resource-pressure": ["Complete the scheduling and requests/limits lessons; use a disposable cluster."]
   },
   "future_revisit_edges": [
     {"from":"lesson-processes-execution-context","to":"module-node-failures","purpose":"Revisit processes, resources, filesystems, and node evidence under Kubernetes node failure."},

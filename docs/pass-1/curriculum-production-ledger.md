@@ -25,12 +25,12 @@ Status meanings:
 | `module-pods` | 2 | Pods | declarative model | `content/lessons/pods-lifecycle-boundaries.json` | apply/observe lab | Kubernetes foundations record | Content complete | Reviewed | Open | Complete | Complete | lifecycle evidence interpretation | cluster unavailable |
 | `module-labels-selectors` | 2 | Labels and selectors | Pods | `content/lessons/labels-selectors-association.json` | selector/scope failure lab | Kubernetes foundations record | Content complete | Reviewed | Open | Complete | Complete | membership prediction/recovery | cluster unavailable |
 | `module-namespaces-boundaries` | 2 | Namespaces and boundaries | API objects | `content/lessons/namespaces-scope-not-security.json` | selector/scope failure lab | Kubernetes foundations record | Content complete | Reviewed | Open | Complete | Complete | scope diagnosis/control design | cluster unavailable |
-| `module-replicasets-deployments` | 3 | ReplicaSets and Deployments | Phase 2 | planned | planned | planned | Planned | Open | Open | Planned | Planned | Planned | — |
-| `module-workload-health` | 3 | Workload health | Pods + Deployments | planned | planned | planned | Planned | Open | Open | Planned | Planned | Planned | — |
-| `module-jobs-scheduled-work` | 3 | Jobs and scheduled work | Pods | planned | planned | planned | Planned | Open | Open | Planned | Planned | Planned | — |
-| `module-stateful-node-scoped-workloads` | 3 | StatefulSets and DaemonSets | controllers | planned | planned | planned | Planned | Open | Open | Planned | Planned | Planned | — |
-| `module-scheduling` | 3 | Scheduling | scheduler boundary + Pods | planned | planned | planned | Planned | Open | Open | Planned | Planned | Planned | — |
-| `module-resource-management` | 3 | Resource management | scheduling + containers | planned | planned | planned | Planned | Open | Open | Planned | Planned | Planned | — |
+| `module-replicasets-deployments` | 3 | ReplicaSets and Deployments | Phase 2 | `content/lessons/controllers-rollouts.json` | rollout/probe recovery lab | workload operations record | Content complete | Reviewed | Open | Complete | Complete | Stalled-rollout recovery via controller | rollout lab unexecuted (no disposable cluster) |
+| `module-workload-health` | 3 | Workload health | controllers/rollouts | `content/lessons/workload-health-signals.json` | rollout/probe recovery lab | workload operations record | Content complete | Reviewed | Open | Complete | Complete | Four-layer probe design + cascade reasoning | probe lab unexecuted (no disposable cluster) |
+| `module-jobs-scheduled-work` | 3 | Jobs and scheduled work | workload health | `content/lessons/jobs-completion-semantics.json` | workload patterns lab | workload operations record | Content complete | Reviewed | Open | Complete | Complete | Completion ledger + rerun-safety decision | patterns lab unexecuted (no disposable cluster) |
+| `module-stateful-node-scoped-workloads` | 3 | StatefulSets and DaemonSets | jobs/completion | `content/lessons/stateful-daemon-workloads.json` | workload patterns lab | workload operations record | Content complete | Reviewed | Open | Complete | Complete | Identity/coverage diagnosis | patterns lab unexecuted (no disposable cluster) |
+| `module-scheduling` | 3 | Scheduling | stateful/daemon | `content/lessons/scheduling-constraints.json` | scheduling/resource lab | workload operations record | Content complete | Reviewed | Open | Complete | Complete | FailedScheduling census investigation | scheduling lab unexecuted (no disposable cluster) |
+| `module-resource-management` | 3 | Resource management | scheduling | `content/lessons/requests-limits-pressure.json` | scheduling/resource lab | workload operations record | Content complete | Reviewed | Open | Complete | Complete | Request/limit/QoS/eviction reasoning | resource lab unexecuted (no disposable cluster) |
 | `module-pod-networking` | 4 | Pod networking | systems networking + Pods | planned | planned | planned | Planned | Open | Open | Planned | Planned | Planned | — |
 | `module-services` | 4 | Services | labels + Pod networking | planned | planned | planned | Planned | Open | Open | Planned | Planned | Planned | — |
 | `module-kubernetes-dns` | 4 | DNS in Kubernetes | Services + DNS | planned | planned | planned | Planned | Open | Open | Planned | Planned | Planned | — |
@@ -74,3 +74,23 @@ Vocabulary introduced/reinforced in this batch: symptom, evidence, verification,
 | `evidence-kubernetes-foundations-record` | evidence | Content complete | Publication waits for learner execution | four-boundary record and validation matrix |
 
 Phase 2 visuals: `reconciliation-loop.svg`, `pod-lifecycle.svg`, `labels-selectors.svg`, and `namespace-scope.svg`. Vocabulary introduced/reinforced: desired state, observed state, reconciliation, controller, Pod phase, container state, label, selector, namespace, scope, assignment, and verification.
+
+## Phase 3 artifact ledger
+
+| Stable ID | Type | Status | Lab/technical status | Primary completion evidence |
+|---|---|---|---|---|
+| `phase-3` | phase | Content complete | Mixed; labs unexecuted | workload operations record gate |
+| `lesson-controllers-rollouts` | lesson | Content complete | v1.36 docs reviewed; lab open | two-revision ownership + recovery order |
+| `lesson-workload-health-signals` | lesson | Content complete | v1.36 docs reviewed; lab open | four-layer assignment + probe sizing |
+| `lesson-jobs-completion-semantics` | lesson | Content complete | v1.36 docs reviewed; lab open | retry arithmetic + rerun decision |
+| `lesson-stateful-daemon-workloads` | lesson | Content complete | v1.36 docs reviewed; lab open | controller selection + missing-member diagnosis |
+| `lesson-scheduling-constraints` | lesson | Content complete | v1.36 docs reviewed; lab open | filter/score sorting + census reading |
+| `lesson-requests-limits-pressure` | lesson | Content complete | v1.36 docs reviewed; lab open | mechanism tracing + sizing proposal |
+| `lab-rollout-probe-recovery` | recovery lab | Content complete | Unexecuted; no disposable cluster in authoring environment | stall prediction/evidence/rollback/update |
+| `lab-observe-workload-patterns` | guided lab | Content complete | Unexecuted; no disposable cluster in authoring environment | four-objective ownership summary |
+| `lab-scheduling-resource-pressure` | investigation lab | Content complete | Unexecuted; no disposable cluster in authoring environment | two censuses + minimal corrections |
+| `troubleshooting-workloads-scheduling` | troubleshooting | Content complete | Scenario reviewed | objective-first workload method |
+| `interview-explain-workloads-scheduling` | interview | Content complete | Rubric reviewed | three rounds incl. rapid distinctions |
+| `evidence-workloads-scheduling-record` | evidence | Content complete | Publication waits for learner execution | evidence table + three updates + validation matrix |
+
+Phase 3 visuals: `deployment-replicaset-revisions.svg`, `workload-health-signals.svg`, `job-cronjob-timeline.svg`, `statefulset-daemonset-patterns.svg`, `scheduler-filter-score.svg`, and `resources-qos-eviction.svg`. Downloads: `rollout-probe-recovery.yaml`, `rollout-probe-broken.yaml`, `workload-patterns.yaml`, and `scheduling-pressure.yaml` (all namespace-scoped, unprivileged, registry.k8s.io images only). Vocabulary introduced/reinforced: replica, rollout, readiness, liveness, retry, constraint, request, limit, throttling, and eviction.
