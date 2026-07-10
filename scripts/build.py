@@ -64,9 +64,10 @@ def home_main(project: Project, route: Path) -> str:
     <p class="hero__scope">New here? <a href="{e(href(route, INDEX_ROUTES['start-here']))}">Start here</a> explains who this is for, what you need, and the exact order to follow.</p>
   </div>
   <aside class="hero__note" aria-label="Current release scope">
+    <img class="hero__otto" src="{e(href(route, Path('assets/brand/otto-primary.svg')))}" alt="" width="132" height="115">
     <p class="pattern__label">Foundation release · v0.1</p>
     <h2>Foundations before orchestration</h2>
-    <p>{published_count} of 76 modules are published today: learning and career orientation, six systems-foundation modules, and the First cluster responsibility sequence. Every unexecuted lab remains visibly below validated status.</p>
+    <p>{published_count} of 76 modules are published today: learning and career orientation, systems foundations, the first Kubernetes sequence, and the complete workloads-and-scheduling phase. Every unexecuted lab remains visibly below validated status.</p>
     <a href="{e(href(route, INDEX_ROUTES['curriculum']))}">See what is published and what is planned</a>
   </aside>
 </section>
@@ -169,11 +170,14 @@ def start_here_main(project: Project, route: Path) -> str:
     career_cards = "".join(f'<article><h3>{title}</h3><p>{text}</p></article>' for title, text in careers)
 
     return f'''<div class="index-shell start-here">
-  <header class="index-intro">
+  <header class="index-intro index-intro--otto">
+    <img class="intro-otto" src="{e(href(route, Path('assets/brand/otto-primary.svg')))}" alt="Otto, the Clusterwise octopus learning companion, holding a terminal, a magnifying glass, and a YAML file" width="184" height="160">
+    <div>
     <p class="eyebrow">Start here</p>
     <h1>Your first path through Clusterwise</h1>
     <p class="lede">Clusterwise teaches you to observe Kubernetes, investigate failures from evidence, explain them precisely, and preserve proof of what you can do &mdash; building from the machine upward, not from memorized commands.</p>
     <div class="index-actions"><a class="button" href="{link('lesson-learning-from-evidence')}">Begin step 1</a><a class="text-link" href="{e(href(route, INDEX_ROUTES['curriculum']))}">See the full 13-phase plan</a></div>
+    </div>
   </header>
 
   <section class="start-block" aria-labelledby="who-heading">
@@ -388,6 +392,8 @@ def build_site(output: Path, root: Path = ROOT) -> int:
     shutil.copytree(root / "static" / "js", assets / "js", dirs_exist_ok=True)
     shutil.copytree(root / "static" / "svg", assets / "svg", dirs_exist_ok=True)
     shutil.copytree(root / "static" / "downloads", assets / "downloads", dirs_exist_ok=True)
+    shutil.copytree(root / "static" / "brand", assets / "brand", dirs_exist_ok=True)
+    shutil.copytree(root / "static" / "fonts", assets / "fonts", dirs_exist_ok=True)
     build_index(assets / "search" / "index.json", root)
     return 0
 

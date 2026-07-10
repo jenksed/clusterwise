@@ -8,6 +8,7 @@ button { color: inherit; }
 a { color: var(--cluster-blue-dark); text-decoration-thickness: .11em; text-underline-offset: .18em; }
 a:hover { color: var(--cluster-blue); }
 :focus-visible { outline: .2rem solid var(--focus); outline-offset: .2rem; }
+pre :focus-visible, .command-block pre a:focus-visible { outline-color: var(--focus-on-dark); }
 ::selection { background: var(--cluster-blue-soft); color: var(--ink); }
 [hidden] { display: none !important; }
 .no-js .js-only { display: none !important; }

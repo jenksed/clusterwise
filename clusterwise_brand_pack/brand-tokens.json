@@ -1,0 +1,15 @@
+{
+  "brand": "Clusterwise",
+  "tagline": "Kubernetes, understood.",
+  "colors": {
+    "navy": "#0F172A",
+    "blue": "#2563EB",
+    "yellow": "#FBBF24",
+    "aqua": "#22D3EE",
+    "offWhite": "#F7F7F7"
+  },
+  "type": {
+    "display": "Space Grotesk",
+    "technical": "JetBrains Mono"
+  }
+}

@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1450" height="420" viewBox="0 0 1450 420"><g transform="translate(20 20) scale(.72)">
+    <g stroke-linecap="round" stroke-linejoin="round">
+      <ellipse cx="230" cy="352" rx="150" ry="22" fill="#000" opacity=".08"/>
+      <path d="M160 247 C112 245 100 286 65 267 C40 254 43 223 59 209" fill="none" stroke="#0F172A" stroke-width="28"/>
+      <path d="M176 270 C129 288 120 327 78 321 C49 317 44 293 53 278" fill="none" stroke="#0F172A" stroke-width="28"/>
+      <path d="M205 286 C178 322 184 354 145 367 C113 378 95 360 98 340" fill="none" stroke="#0F172A" stroke-width="28"/>
+      <path d="M300 247 C348 245 360 286 395 267 C420 254 417 223 401 209" fill="none" stroke="#0F172A" stroke-width="28"/>
+      <path d="M284 270 C331 288 340 327 382 321 C411 317 416 293 407 278" fill="none" stroke="#0F172A" stroke-width="28"/>
+      <path d="M255 286 C282 322 276 354 315 367 C347 378 365 360 362 340" fill="none" stroke="#0F172A" stroke-width="28"/>
+      <path d="M230 65 C155 65 135 124 142 193 C148 250 177 286 230 286 C283 286 312 250 318 193 C325 124 305 65 230 65 Z" fill="#0F172A"/>
+      <ellipse cx="194" cy="163" rx="25" ry="31" fill="white"/><ellipse cx="266" cy="163" rx="25" ry="31" fill="white"/>
+      <circle cx="202" cy="169" r="12" fill="#081126"/><circle cx="274" cy="169" r="12" fill="#081126"/>
+      <circle cx="207" cy="164" r="4" fill="white"/><circle cx="279" cy="164" r="4" fill="white"/>
+      <path d="M210 207 Q230 224 250 207" fill="none" stroke="#081126" stroke-width="7"/>
+      <path d="M183 125 Q194 116 206 124 M254 124 Q267 115 278 125" fill="none" stroke="#081126" stroke-width="7"/>
+      <path d="M185 91 Q208 74 237 82" fill="none" stroke="#40508B" stroke-width="10" opacity=".5"/>
+      <path d="M284 47 l8 -28 M305 57 l20 -21 M314 79 l29 -5" fill="none" stroke="#FBBF24" stroke-width="10"/>
+      <path d="M186 247 L230 222 L274 247 L274 300 L230 324 L186 300 Z" fill="#2563EB" stroke="white" stroke-width="5"/>
+      <circle cx="230" cy="273" r="23" fill="none" stroke="white" stroke-width="5"/>
+      <path d="M230 243v60 M200 273h60 M209 252l42 42 M251 252l-42 42" stroke="white" stroke-width="4"/>
+      <circle cx="230" cy="273" r="8" fill="white"/>
+    
+        <g transform="translate(40 160) rotate(-5)"><rect width="70" height="52" rx="8" fill="#081126"/><path d="M20 17l11 10-11 10 M39 38h15" stroke="white" stroke-width="5" fill="none"/></g>
+        <g transform="translate(343 132)"><circle cx="33" cy="33" r="27" fill="#B9EEFF" stroke="#081126" stroke-width="8"/><path d="M15 25 Q29 10 47 19" stroke="white" stroke-width="7" fill="none" opacity=".8"/><path d="M14 54L-5 78" stroke="#081126" stroke-width="11"/></g>
+        <g transform="translate(350 218) rotate(4)"><path d="M0 0h54l17 17v76H0z" fill="white" stroke="#081126" stroke-width="6"/><path d="M54 0v18h17" fill="none" stroke="#081126" stroke-width="5"/><text x="10" y="43" font-family="monospace" font-size="17" font-weight="bold" fill="#081126">YAML</text><path d="M11 56h42M11 68h32" stroke="#2563EB" stroke-width="4"/></g>
+        </g></g><text x="390" y="180" font-family="Arial, Helvetica, sans-serif" font-size="116" font-weight="700" letter-spacing="-5" fill="#0F172A">clusterwise</text><text x="408" y="242" font-family="Arial, Helvetica, sans-serif" font-size="25" font-weight="600" letter-spacing="7" fill="#2563EB">KUBERNETES, UNDERSTOOD.</text></svg>

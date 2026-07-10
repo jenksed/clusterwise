@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="460" height="400" viewBox="0 0 460 400"><rect width="460" height="400" fill="#0F172A"/>
+    <g stroke-linecap="round" stroke-linejoin="round">
+      <ellipse cx="230" cy="352" rx="150" ry="22" fill="#000" opacity=".08"/>
+      <path d="M160 247 C112 245 100 286 65 267 C40 254 43 223 59 209" fill="none" stroke="#FFFFFF" stroke-width="28"/>
+      <path d="M176 270 C129 288 120 327 78 321 C49 317 44 293 53 278" fill="none" stroke="#FFFFFF" stroke-width="28"/>
+      <path d="M205 286 C178 322 184 354 145 367 C113 378 95 360 98 340" fill="none" stroke="#FFFFFF" stroke-width="28"/>
+      <path d="M300 247 C348 245 360 286 395 267 C420 254 417 223 401 209" fill="none" stroke="#FFFFFF" stroke-width="28"/>
+      <path d="M284 270 C331 288 340 327 382 321 C411 317 416 293 407 278" fill="none" stroke="#FFFFFF" stroke-width="28"/>
+      <path d="M255 286 C282 322 276 354 315 367 C347 378 365 360 362 340" fill="none" stroke="#FFFFFF" stroke-width="28"/>
+      <path d="M230 65 C155 65 135 124 142 193 C148 250 177 286 230 286 C283 286 312 250 318 193 C325 124 305 65 230 65 Z" fill="#FFFFFF"/>
+      <ellipse cx="194" cy="163" rx="25" ry="31" fill="white"/><ellipse cx="266" cy="163" rx="25" ry="31" fill="white"/>
+      <circle cx="202" cy="169" r="12" fill="#081126"/><circle cx="274" cy="169" r="12" fill="#081126"/>
+      <circle cx="207" cy="164" r="4" fill="white"/><circle cx="279" cy="164" r="4" fill="white"/>
+      <path d="M210 207 Q230 224 250 207" fill="none" stroke="#081126" stroke-width="7"/>
+      <path d="M183 125 Q194 116 206 124 M254 124 Q267 115 278 125" fill="none" stroke="#081126" stroke-width="7"/>
+      <path d="M185 91 Q208 74 237 82" fill="none" stroke="#40508B" stroke-width="10" opacity=".5"/>
+      <path d="M284 47 l8 -28 M305 57 l20 -21 M314 79 l29 -5" fill="none" stroke="#FFFFFF" stroke-width="10"/>
+      <path d="M186 247 L230 222 L274 247 L274 300 L230 324 L186 300 Z" fill="#FFFFFF" stroke="white" stroke-width="5"/>
+      <circle cx="230" cy="273" r="23" fill="none" stroke="white" stroke-width="5"/>
+      <path d="M230 243v60 M200 273h60 M209 252l42 42 M251 252l-42 42" stroke="white" stroke-width="4"/>
+      <circle cx="230" cy="273" r="8" fill="white"/>
+    </g></svg>

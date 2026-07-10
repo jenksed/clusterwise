@@ -14,7 +14,7 @@ pre code { font: inherit; white-space: pre; }
 .copy-button:hover { background: var(--cluster-blue-dark); }
 .command-risk { padding: var(--space-3); color: var(--danger-dark); background: var(--danger-soft); border-left: 4px solid var(--danger); }
 .expected, .variability { color: var(--ink-muted); }
-.output-block { border-color: var(--ink); background: #eef0ed; }
+.output-block { border-color: var(--ink); background: var(--surface-inset); }
 .output-block .pattern__label { padding-top: var(--space-5); color: var(--ink); }
 .serve-note pre { margin-bottom: var(--space-3); }
 @media (max-width: 42rem) {

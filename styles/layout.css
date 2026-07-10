@@ -13,6 +13,10 @@
 .hero__lede { max-width: 54ch; font-size: clamp(1.2rem, 1.04rem + .8vw, 1.65rem); }
 .hero__actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-5); margin-top: var(--space-6); }
 .hero__note { padding: var(--space-6); background: var(--surface-raised); border: 1px solid var(--line); border-top: 5px solid var(--cluster-blue); border-radius: var(--radius); box-shadow: var(--shadow); transform: rotate(.7deg); }
+.hero__otto { width: clamp(6.5rem, 10vw, 8.25rem); height: auto; margin-bottom: var(--space-4); }
+.index-intro--otto { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--space-6); align-items: start; }
+.intro-otto { width: clamp(7rem, 14vw, 11.5rem); height: auto; margin-top: var(--space-3); }
+@media (max-width: 44rem) { .index-intro--otto { grid-template-columns: 1fr; } .intro-otto { margin-top: 0; } }
 .home-section { padding: var(--space-8) 0; border-top: var(--border); }
 .split-section { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(2rem, 8vw, 8rem); align-items: start; }
 .serve-note { padding: var(--space-5); border: 2px solid var(--line-strong); background: var(--surface); }

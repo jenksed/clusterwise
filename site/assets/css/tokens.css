@@ -1,29 +1,54 @@
+/* Clusterwise design tokens.
+   Brand source: clusterwise_brand_pack/ (brand-tokens.json, COLOR_TOKENS.css,
+   Clusterwise_Brand_Guide.pdf). Raw brand values are mapped onto the semantic
+   tokens below; components must consume the semantic names, never raw hex.
+
+   Brand palette
+     Deep Navy    #0F172A  structure, text, terminal surfaces
+     Warm White   #F7F7F7  page background
+     Cluster Blue #2563EB  actions and links
+     Spark Yellow #FBBF24  discovery moments (never a warning substitute)
+     Signal Aqua  #22D3EE  progress/feedback accents on dark surfaces only
+
+   Accessibility notes
+     - Text tokens hold >= 4.5:1 on their intended surfaces.
+     - Spark Yellow and Signal Aqua are accent/background colors only; the
+       text-capable members of their families are --caution and --progress.
+     - Success, warning, and danger keep distinct hues plus supporting text
+       and iconography; brand colors never replace state semantics. */
 :root {
   color-scheme: light;
-  --paper: #f7f3e8;
-  --surface: #fffdf7;
+  --paper: #f7f7f7;
+  --surface: #ffffff;
   --surface-raised: #ffffff;
-  --ink: #20251f;
-  --ink-muted: #596158;
-  --line: #c9c8bb;
-  --line-strong: #767c73;
-  --cluster-blue: #326b9b;
-  --cluster-blue-dark: #214f76;
-  --cluster-blue-soft: #dceaf5;
-  --verified: #26734d;
-  --verified-soft: #dcefe4;
-  --caution: #7a5000;
-  --caution-soft: #fff0c9;
-  --danger: #a53232;
-  --danger-dark: #742626;
-  --danger-soft: #f8dfdc;
-  --violet: #70518c;
-  --violet-soft: #f2eafa;
-  --terminal: #17201c;
-  --terminal-elevated: #222d27;
-  --terminal-ink: #eef6ee;
-  --terminal-muted: #b8c8bc;
-  --focus: #8b36c7;
+  --surface-inset: #eef1f6;
+  --ink: #0f172a;
+  --ink-muted: #46536b;
+  --line: #d7dce4;
+  --line-strong: #64748b;
+  --cluster-blue: #2563eb;
+  --cluster-blue-dark: #1d4ed8;
+  --cluster-blue-soft: #dbeafe;
+  --discovery: #fbbf24;
+  --discovery-soft: #fef3c7;
+  --verified: #15803d;
+  --verified-soft: #dcfce7;
+  --caution: #92400e;
+  --caution-soft: #fef3c7;
+  --danger: #b91c1c;
+  --danger-dark: #7f1d1d;
+  --danger-soft: #fee2e2;
+  --violet: #6d28d9;
+  --violet-soft: #f1ecfd;
+  --progress: #0e7490;
+  --progress-bright: #22d3ee;
+  --progress-soft: #cffafe;
+  --terminal: #0f172a;
+  --terminal-elevated: #1e293b;
+  --terminal-ink: #e2e8f0;
+  --terminal-muted: #94a3b8;
+  --focus: #1d4ed8;
+  --focus-on-dark: #22d3ee;
   --space-1: .25rem;
   --space-2: .5rem;
   --space-3: .75rem;
@@ -36,9 +61,9 @@
   --radius: .625rem;
   --radius-lg: 1.25rem;
   --border: 1px solid var(--line);
-  --shadow: 0 12px 35px rgb(32 37 31 / .08);
-  --font-sans: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  --font-mono: ui-monospace, "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+  --shadow: 0 12px 35px rgb(15 23 42 / .08);
+  --font-sans: "Space Grotesk", "Avenir Next", "Trebuchet MS", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Consolas, "Liberation Mono", monospace;
   --measure: 68ch;
   --wide-measure: 88ch;
   --header-height: 4.6rem;

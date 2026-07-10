@@ -1,7 +1,8 @@
-.site-header { position: sticky; z-index: var(--z-header); top: 0; min-height: var(--header-height); background: rgb(255 253 247 / .96); border-bottom: 1px solid var(--line); backdrop-filter: blur(12px); }
+.site-header { position: sticky; z-index: var(--z-header); top: 0; min-height: var(--header-height); background: rgb(247 247 247 / .94); border-bottom: 1px solid var(--line); backdrop-filter: blur(12px); }
 .site-header__inner { min-height: var(--header-height); display: flex; align-items: center; justify-content: space-between; gap: var(--space-5); }
 .brand { display: inline-flex; align-items: center; gap: var(--space-3); color: var(--ink); text-decoration: none; }
-.brand__mark { display: grid; place-items: center; width: 2.5rem; height: 2.5rem; color: #fff; background: var(--cluster-blue-dark); border-radius: 50% 50% 46% 54%; font: 800 .8rem var(--font-mono); transform: rotate(-4deg); }
+.brand__mark { width: 2.6rem; height: 2.26rem; flex: none; }
+.brand strong { font-size: 1.18rem; letter-spacing: -.02em; }
 .brand > span:last-child { display: grid; line-height: 1.15; }
 .brand small { color: var(--ink-muted); font-size: .7rem; font-weight: 600; }
 .primary-nav__list { display: flex; align-items: center; gap: clamp(.4rem, 1.3vw, 1rem); max-width: none; margin: 0; padding: 0; list-style: none; font-size: .76rem; font-weight: 750; }
@@ -17,7 +18,11 @@
 .page-toc ol { padding-left: 1.1rem; font-size: .78rem; line-height: 1.35; }
 .page-toc li + li { margin-top: var(--space-2); }
 .page-toc a { color: var(--ink-muted); }
-.site-footer { padding: var(--space-7) 0; color: var(--ink-muted); background: #e8e5da; border-top: 1px solid var(--line-strong); }
+.site-footer { padding: var(--space-7) 0; color: #cbd5e1; background: var(--terminal); }
+.site-footer strong { color: #fff; }
+.site-footer a { color: #e2e8f0; }
+.site-footer a:hover { color: var(--progress-bright); }
+.site-footer :focus-visible { outline-color: var(--focus-on-dark); }
 .site-footer__inner { display: grid; grid-template-columns: 1fr 1fr auto; gap: var(--space-5); font-size: .85rem; }
 .site-footer nav { display: flex; flex-wrap: wrap; gap: var(--space-4); }
 @media (min-width: 64.01rem) { .nav-toggle { display: none; } }
