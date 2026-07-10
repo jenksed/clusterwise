@@ -35,12 +35,47 @@
         "Prove": ["evidence-scheduling-handoff-record"],
         "Revisit": ["module-troubleshooting-method"]
       }
+    },
+    {
+      "concept_id":"concept-learning-evidence",
+      "stages":{"Encounter":["lesson-learning-from-evidence"],"Understand":["lesson-learning-from-evidence"],"Name":["term-evidence"],"Predict":["lesson-learning-from-evidence"],"Observe":["lab-build-learning-evidence-plan"],"Apply":["lab-build-learning-evidence-plan"],"Break":["lesson-learning-from-evidence"],"Investigate":["lesson-learning-from-evidence"],"Recover":["lab-build-learning-evidence-plan"],"Communicate":["interview-explain-learning-path"],"Translate":["lesson-map-career-capabilities"],"Prove":["evidence-learning-career-plan"],"Revisit":["module-troubleshooting-method"]}
+    },
+    {
+      "concept_id":"concept-process-execution",
+      "stages":{"Encounter":["lesson-processes-execution-context"],"Understand":["lesson-processes-execution-context"],"Name":["term-process"],"Predict":["lesson-processes-execution-context"],"Observe":["lab-inspect-process-service-boundary"],"Apply":["lab-inspect-process-service-boundary"],"Break":["lesson-services-lifecycle-evidence"],"Investigate":["troubleshooting-systems-first-response"],"Recover":["lab-inspect-process-service-boundary"],"Communicate":["interview-explain-systems-foundations"],"Translate":["lesson-containers-are-isolated-processes"],"Prove":["evidence-systems-foundations-casebook"],"Revisit":["module-node-failures"]}
+    },
+    {
+      "concept_id":"concept-service-lifecycle",
+      "stages":{"Encounter":["lesson-services-lifecycle-evidence"],"Understand":["lesson-services-lifecycle-evidence"],"Name":["term-service"],"Predict":["lesson-services-lifecycle-evidence"],"Observe":["lab-inspect-process-service-boundary"],"Apply":["lab-inspect-process-service-boundary"],"Break":["lesson-services-lifecycle-evidence"],"Investigate":["troubleshooting-systems-first-response"],"Recover":["lab-inspect-process-service-boundary"],"Communicate":["interview-explain-systems-foundations"],"Translate":["lesson-containers-are-isolated-processes"],"Prove":["evidence-systems-foundations-casebook"],"Revisit":["module-workers"]}
+    },
+    {
+      "concept_id":"concept-network-path",
+      "stages":{"Encounter":["lesson-address-route-port-path"],"Understand":["lesson-address-route-port-path"],"Name":["term-route","term-port","term-socket"],"Predict":["lesson-address-route-port-path"],"Observe":["lab-trace-local-network-request"],"Apply":["lab-trace-local-network-request"],"Break":["lab-recover-missing-listener"],"Investigate":["lab-recover-missing-listener"],"Recover":["lab-recover-missing-listener"],"Communicate":["troubleshooting-systems-first-response"],"Translate":["lesson-address-route-port-path"],"Prove":["evidence-systems-foundations-casebook"],"Revisit":["module-pod-networking"]}
+    },
+    {
+      "concept_id":"concept-name-resolution",
+      "stages":{"Encounter":["lesson-resolution-before-reachability"],"Understand":["lesson-resolution-before-reachability"],"Name":["term-resolution"],"Predict":["lesson-resolution-before-reachability"],"Observe":["lab-trace-local-network-request"],"Apply":["lab-trace-local-network-request"],"Break":["lab-recover-missing-listener"],"Investigate":["troubleshooting-systems-first-response"],"Recover":["lab-recover-missing-listener"],"Communicate":["interview-explain-systems-foundations"],"Translate":["lesson-resolution-before-reachability"],"Prove":["evidence-systems-foundations-casebook"],"Revisit":["module-kubernetes-dns"]}
+    },
+    {
+      "concept_id":"concept-trust-chain",
+      "stages":{"Encounter":["lesson-identities-trust-chains"],"Understand":["lesson-identities-trust-chains"],"Name":["term-certificate-authority","term-identity","term-trust"],"Predict":["lesson-identities-trust-chains"],"Observe":["lab-inspect-tls-identity"],"Apply":["lab-inspect-tls-identity"],"Break":["lesson-identities-trust-chains"],"Investigate":["troubleshooting-systems-first-response"],"Recover":["lab-inspect-tls-identity"],"Communicate":["interview-explain-systems-foundations"],"Translate":["lesson-identities-trust-chains"],"Prove":["evidence-systems-foundations-casebook"],"Revisit":["module-certificate-authority"]}
+    },
+    {
+      "concept_id":"concept-container-isolation",
+      "stages":{"Encounter":["lesson-containers-are-isolated-processes"],"Understand":["lesson-containers-are-isolated-processes"],"Name":["term-runtime","term-isolation"],"Predict":["lesson-containers-are-isolated-processes"],"Observe":["lab-observe-container-process-boundary"],"Apply":["lab-observe-container-process-boundary"],"Break":["lesson-containers-are-isolated-processes"],"Investigate":["troubleshooting-systems-first-response"],"Recover":["lab-observe-container-process-boundary"],"Communicate":["interview-explain-systems-foundations"],"Translate":["lesson-from-scheduled-to-running"],"Prove":["evidence-systems-foundations-casebook"],"Revisit":["module-pods"]}
     }
   ],
   "outcomes": [
     {"id":"outcome-trace-handoff","statement":"Trace a Pod from unscheduled API object to node-local container creation.","activities":["lesson-from-scheduled-to-running","lab-observe-scheduling-handoff"],"evidence":["evidence-scheduling-handoff-record"]},
     {"id":"outcome-bound-claims","statement":"State what assignment and container-state evidence proves and does not prove.","activities":["lab-observe-scheduling-handoff","lab-scheduled-not-running"],"evidence":["evidence-scheduling-handoff-record"]},
     {"id":"outcome-investigate-startup","statement":"Investigate a Pod that is assigned but not running without blaming the scheduler by default.","activities":["lab-scheduled-not-running","troubleshooting-scheduled-not-running"],"evidence":["evidence-scheduling-handoff-record"]},
-    {"id":"outcome-communicate-handoff","statement":"Write and speak a precise explanation of the component boundary and remaining unknowns.","activities":["troubleshooting-scheduled-not-running","interview-explain-scheduling-handoff"],"evidence":["evidence-scheduling-handoff-record"]}
+    {"id":"outcome-communicate-handoff","statement":"Write and speak a precise explanation of the component boundary and remaining unknowns.","activities":["troubleshooting-scheduled-not-running","interview-explain-scheduling-handoff"],"evidence":["evidence-scheduling-handoff-record"]},
+    {"id":"outcome-learning-loop","statement":"Use prediction, evidence, retrieval, and verification to demonstrate transferable learning.","activities":["lesson-learning-from-evidence","lab-build-learning-evidence-plan"],"evidence":["evidence-learning-career-plan"]},
+    {"id":"outcome-career-map","statement":"Map role responsibilities to capability dependencies and honest evidence.","activities":["lesson-map-career-capabilities","interview-explain-learning-path"],"evidence":["evidence-learning-career-plan"]},
+    {"id":"outcome-process-context","statement":"Inspect and explain a process execution context without unnecessary privilege.","activities":["lesson-processes-execution-context","lab-inspect-process-service-boundary"],"evidence":["evidence-systems-foundations-casebook"]},
+    {"id":"outcome-service-evidence","statement":"Trace a managed service across unit, process, journal, listener, and application evidence.","activities":["lesson-services-lifecycle-evidence","lab-inspect-process-service-boundary"],"evidence":["evidence-systems-foundations-casebook"]},
+    {"id":"outcome-network-recovery","statement":"Trace a request, investigate a missing listener, apply the smallest correction, and verify recovery.","activities":["lab-trace-local-network-request","lab-recover-missing-listener"],"evidence":["evidence-systems-foundations-casebook"]},
+    {"id":"outcome-tls-boundary","statement":"Explain certificate identity/trust verification and diagnose a mismatch safely.","activities":["lesson-identities-trust-chains","lab-inspect-tls-identity"],"evidence":["evidence-systems-foundations-casebook"]},
+    {"id":"outcome-container-boundary","statement":"Explain and observe a container as runtime-managed host processes with bounded isolation.","activities":["lesson-containers-are-isolated-processes","lab-observe-container-process-boundary"],"evidence":["evidence-systems-foundations-casebook"]}
   ]
 }

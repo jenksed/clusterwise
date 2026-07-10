@@ -49,7 +49,8 @@ def simple_crumbs(route: Path, title: str, parent: tuple[str, Path] | None = Non
 
 
 def home_main(project: Project, route: Path) -> str:
-    lesson = project.documents_by_id["lesson-from-scheduled-to-running"]
+    lesson = project.documents_by_id["lesson-learning-from-evidence"]
+    published_count = sum(1 for module in project.registries["modules"] if module["id"] in project.documents_by_id)
     return f'''
 <section class="hero">
   <div class="hero__content">
@@ -58,14 +59,14 @@ def home_main(project: Project, route: Path) -> str:
     <p class="hero__lede">Learn to observe Kubernetes, investigate failures from evidence, explain findings precisely, and preserve credible proof of what you can do.</p>
     <div class="hero__actions">
       <a class="button" href="{e(href(route, INDEX_ROUTES['start-here']))}">Start here</a>
-      <a class="text-link" href="{e(href(route, lesson.route))}">Skip to the foundation lesson</a>
+      <a class="text-link" href="{e(href(route, lesson.route))}">Begin the first lesson</a>
     </div>
     <p class="hero__scope">New here? <a href="{e(href(route, INDEX_ROUTES['start-here']))}">Start here</a> explains who this is for, what you need, and the exact order to follow.</p>
   </div>
   <aside class="hero__note" aria-label="Current release scope">
     <p class="pattern__label">Foundation release · v0.1</p>
-    <h2>One complete sequence, honestly labeled</h2>
-    <p>One module of 76 is published today: a full trace of a Pod from scheduler selection to kubelet and runtime action, then a failure investigation after assignment. The other 12 phases are designed and in development.</p>
+    <h2>Foundations before orchestration</h2>
+    <p>{published_count} of 76 modules are published today: learning and career orientation, six systems-foundation modules, and the First cluster responsibility sequence. Every unexecuted lab remains visibly below validated status.</p>
     <a href="{e(href(route, INDEX_ROUTES['curriculum']))}">See what is published and what is planned</a>
   </aside>
 </section>
@@ -103,49 +104,48 @@ def home_main(project: Project, route: Path) -> str:
 
 def start_here_main(project: Project, route: Path) -> str:
     docs = project.documents_by_id
-    module = docs["module-first-cluster"]
 
     def link(doc_id: str) -> str:
         return e(href(route, docs[doc_id].route))
 
-    steps = [
-        ("1", "Lesson", "read",
-         "From scheduled to running", "lesson-from-scheduled-to-running",
-         "40–55 min",
-         "Build the mental model first: where the API server, scheduler, kubelet, and runtime live, and why “the scheduler started it” is wrong. No cluster needed for this step."),
-        ("2", "Guided lab", "run",
-         "Observe the scheduling handoff", "lab-observe-scheduling-handoff",
-         "30–45 min",
-         "In your own disposable cluster, create one Pod and collect assignment, container-state, and event evidence. This is where reading becomes observation."),
-        ("3", "Failure lab", "run",
-         "Scheduled, not running", "lab-scheduled-not-running",
-         "45–60 min",
-         "Investigate a seeded startup failure after assignment succeeds. Practice separating what evidence proves from what it only suggests, then recover the workload."),
-        ("4", "Troubleshooting", "read",
-         "Scheduled but not running: first response", "troubleshooting-scheduled-not-running",
-         "20–30 min",
-         "See the same failure as a structured first-response method: symptom, scope, evidence, hypothesis, mitigation, remediation, verification."),
-        ("5", "Interview practice", "read",
-         "Explain the scheduling handoff", "interview-explain-scheduling-handoff",
-         "20–30 min",
-         "Turn the work into an interview-ready explanation judged on reasoning, not memorized phrasing. Practice saying what each observation does and does not prove."),
-        ("6", "Portfolio evidence", "prove",
-         "Preserve a scheduling-handoff investigation record", "evidence-scheduling-handoff-record",
-         "30–45 min",
-         "Assemble a sanitized, credible artifact another engineer could continue from. This is the proof you bring to interviews."),
-        ("7", "Optional depth", "read",
-         "Kubernetes the Hard Way: worker responsibility boundary", "kth-worker-responsibility-boundary",
-         "read + optional build",
-         "Optional. Connect the same responsibility boundary to a cluster you build from components. Deepen the model before later phases."),
-    ]
-    step_items = []
-    for number, kind_label, mode, title, doc_id, effort, description in steps:
-        step_items.append(
-            f'<li class="path-step path-step--{mode}"><div class="path-step__index" aria-hidden="true">{e(number)}</div>'
-            f'<div class="path-step__body"><p class="path-step__kind">{e(kind_label)} · {e(effort)}</p>'
-            f'<h3><a href="{link(doc_id)}">{e(title)}</a></h3><p>{e(description)}</p></div></li>'
-        )
-    steps_html = '<ol class="path-steps">' + "".join(step_items) + "</ol>"
+    def render_steps(steps: list[tuple[str, str, str, str, str]]) -> str:
+        items = []
+        for number, kind_label, mode, doc_id, description in steps:
+            doc = docs[doc_id]
+            items.append(
+                f'<li class="path-step path-step--{mode}"><div class="path-step__index" aria-hidden="true">{e(number)}</div>'
+                f'<div class="path-step__body"><p class="path-step__kind">{e(kind_label)}</p>'
+                f'<h3><a href="{link(doc_id)}">{e(doc.title)}</a></h3><p>{e(description)}</p></div></li>'
+            )
+        return '<ol class="path-steps">' + "".join(items) + "</ol>"
+
+    orientation_steps = render_steps([
+        ("1", "Lesson · read", "read", "lesson-learning-from-evidence", "Learn the prediction, observation, interpretation, retrieval, and proof cycle."),
+        ("2", "Lesson · read", "read", "lesson-map-career-capabilities", "Turn role descriptions into responsibility, capability, dependency, and evidence targets."),
+        ("3", "Design lab · prove", "prove", "lab-build-learning-evidence-plan", "Create the private journal, retrieval prompts, redaction rules, and career-evidence ledger you will use throughout the course."),
+        ("4", "Interview + evidence · prove", "prove", "evidence-learning-career-plan", "Publish only a reviewed, bounded plan and practice explaining how you learn."),
+    ])
+    systems_steps = render_steps([
+        ("5", "Lesson · read", "read", "lesson-processes-execution-context", "See every command and container as a process with identity, permissions, files, resources, and lifecycle."),
+        ("6", "Lesson + Linux lab", "run", "lesson-services-lifecycle-evidence", "Separate process, service, daemon, manager state, logs, listener, and application behavior."),
+        ("7", "Lesson · read", "read", "lesson-address-route-port-path", "Trace address, route, TCP port/socket/listener, refusal, timeout, and HTTP boundaries."),
+        ("8", "Lesson · read", "read", "lesson-resolution-before-reachability", "Place DNS/local resolution before the separate reachability and application path."),
+        ("9", "Guided lab · run", "run", "lab-trace-local-network-request", "Collect route, listener, TCP, localhost, and HTTP evidence on a loopback-only endpoint."),
+        ("10", "Failure lab · run", "run", "lab-recover-missing-listener", "Investigate and recover a validated refusal without changing shared networking."),
+        ("11", "Lesson + lab", "run", "lesson-identities-trust-chains", "Map requested identity, SANs, issuer chain, trust anchor, validity, and authentication boundaries."),
+        ("12", "Lesson + lab", "run", "lesson-containers-are-isolated-processes", "Connect images and runtimes to host-kernel processes, namespaces, cgroups, listeners, and application health."),
+        ("13", "Troubleshooting · read", "read", "troubleshooting-systems-first-response", "Use one layered first-response method across process, service, DNS, network, TLS, and runtime failures."),
+        ("14", "Interview + evidence · prove", "prove", "evidence-systems-foundations-casebook", "Assemble only executed evidence, mark unexecuted labs, and practice the full systems explanation."),
+    ])
+    cluster_steps = render_steps([
+        ("15", "Lesson · read", "read", "lesson-from-scheduled-to-running", "Trace scheduler selection, API assignment, kubelet observation, and runtime action."),
+        ("16", "Guided lab · run", "run", "lab-observe-scheduling-handoff", "Collect assignment, container-state, and event evidence in a disposable cluster."),
+        ("17", "Failure lab · run", "run", "lab-scheduled-not-running", "Investigate a startup failure after assignment succeeds, then recover it."),
+        ("18", "Troubleshooting · read", "read", "troubleshooting-scheduled-not-running", "Rehearse the first-response method for the same component boundary."),
+        ("19", "Interview practice", "read", "interview-explain-scheduling-handoff", "Explain the boundary using evidence rather than memorized component definitions."),
+        ("20", "Portfolio evidence", "prove", "evidence-scheduling-handoff-record", "Build a sanitized investigation record with verification and production limitations."),
+        ("21", "Optional depth", "read", "kth-worker-responsibility-boundary", "Connect the model to a pinned Kubernetes the Hard Way worker procedure."),
+    ])
 
     careers = [
         ("Kubernetes &amp; cloud support", "Triage, evidence collection, safe mitigation, customer communication, and escalation."),
@@ -160,7 +160,7 @@ def start_here_main(project: Project, route: Path) -> str:
     <p class="eyebrow">Start here</p>
     <h1>Your first path through Clusterwise</h1>
     <p class="lede">Clusterwise teaches you to observe Kubernetes, investigate failures from evidence, explain them precisely, and preserve proof of what you can do &mdash; building from the machine upward, not from memorized commands.</p>
-    <div class="index-actions"><a class="button" href="{link('lesson-from-scheduled-to-running')}">Begin step 1: the foundation lesson</a><a class="text-link" href="{e(href(route, INDEX_ROUTES['curriculum']))}">See the full 13-phase plan</a></div>
+    <div class="index-actions"><a class="button" href="{link('lesson-learning-from-evidence')}">Begin step 1</a><a class="text-link" href="{e(href(route, INDEX_ROUTES['curriculum']))}">See the full 13-phase plan</a></div>
   </header>
 
   <section class="start-block" aria-labelledby="who-heading">
@@ -171,10 +171,10 @@ def start_here_main(project: Project, route: Path) -> str:
 
   <section class="start-block" aria-labelledby="need-heading">
     <h2 id="need-heading">What you need first</h2>
-    <p>Useful but not mandatory: comfort with a terminal, and a basic sense of processes, files, and containers. If a term is unfamiliar, that is expected &mdash; the lessons name their assumptions. For the labs you provide your own environment; Clusterwise never touches your machine, credentials, or cluster.</p>
+    <p>No Kubernetes knowledge is required. The path begins with learning practice, process and service foundations, networking, DNS, trust, and containers before the first cluster sequence. For labs you provide your own disposable environment; Clusterwise never touches your machine, credentials, or cluster.</p>
     <ul class="start-checklist">
       <li><strong>A terminal</strong> you are comfortable typing into.</li>
-      <li><strong>kubectl</strong> and a disposable single-node cluster (for example kind, minikube, or k3s) for the two labs in steps 2 and 3.</li>
+      <li><strong>Later:</strong> a disposable systemd Linux VM, local container runtime, and single-node Kubernetes cluster for environment-specific labs.</li>
       <li><strong>A plain-text notes file or repository</strong> to keep a short learning journal and sanitized evidence.</li>
       <li><strong>No accounts, no cloud spend, no build step.</strong> The reading works fully offline.</li>
     </ul>
@@ -191,9 +191,14 @@ def start_here_main(project: Project, route: Path) -> str:
   </section>
 
   <section class="start-block" aria-labelledby="path-heading">
-    <h2 id="path-heading">The path (one published module, in order)</h2>
-    <p>Today one module of 76 is published: <a href="{e(href(route, module.route))}">First cluster</a>. It is a complete sequence, and it is the right place to begin. Follow these seven steps in order. Steps marked <em>run</em> need your cluster; the rest are read-only.</p>
-    {steps_html}
+    <h2 id="path-heading">The published path, in order</h2>
+    <p>Eight modules are published across orientation, systems foundations, and the first cluster. Follow the sequence; pages marked <em>run</em> require the environment named by that lab, and unexecuted variations stay visibly labeled.</p>
+    <h3>Phase 0 · Learn and aim</h3>
+    {orientation_steps}
+    <h3>Phase 1 · Build the machine-upward model</h3>
+    {systems_steps}
+    <h3>Phase 2 · Apply it to the first cluster boundary</h3>
+    {cluster_steps}
   </section>
 
   <section class="start-block" aria-labelledby="evidence-heading">
@@ -203,8 +208,8 @@ def start_here_main(project: Project, route: Path) -> str:
 
   <section class="start-block" aria-labelledby="next-heading">
     <h2 id="next-heading">When you finish, and when you return</h2>
-    <p>You have finished this module when you can pass its <a href="{e(href(route, module.route))}#module-gate">completion gate</a>: narrate the four-component handoff without the diagram, point to assignment and container-state evidence, recover the failure lab, and write a bounded incident update. After that, the next phases are still in development &mdash; check the <a href="{e(href(route, INDEX_ROUTES['curriculum']))}">curriculum overview</a> for what is published. Returning later? Your local progress checkboxes and your journal tell you where you stopped.</p>
-    <p><a class="button" href="{link('lesson-from-scheduled-to-running')}">Begin step 1 now</a></p>
+    <p>Finish each module at its evidence-based gate, not when the page ends. The systems casebook and scheduling investigation record are the current path's cumulative proof. Continue through the <a href="{e(href(route, INDEX_ROUTES['curriculum']))}">curriculum overview</a> only where a module is marked available.</p>
+    <p><a class="button" href="{link('lesson-learning-from-evidence')}">Begin step 1 now</a></p>
   </section>
 </div>'''
 
@@ -338,7 +343,7 @@ def build_site(output: Path, root: Path = ROOT) -> int:
         write_page(output, route, render_page(template, route, title, summary, main, simple_crumbs(route, title, parent), "page-index"))
 
     route = INDEX_ROUTES["prerequisites"]
-    write_page(output, route, render_page(template, route, "Prerequisite map", "Declared capabilities and planned concept revisits for the foundation slice.", prerequisites_main(project, route), simple_crumbs(route, "Prerequisite map", ("Curriculum", INDEX_ROUTES["curriculum"])), "page-index"))
+    write_page(output, route, render_page(template, route, "Prerequisite map", "Declared capabilities and planned concept revisits across the published path.", prerequisites_main(project, route), simple_crumbs(route, "Prerequisite map", ("Curriculum", INDEX_ROUTES["curriculum"])), "page-index"))
     route = INDEX_ROUTES["concepts"]
     write_page(output, route, render_page(template, route, "Concept map", "Where foundation concepts are introduced and reinforced.", concepts_main(project, route), simple_crumbs(route, "Concept map", ("Curriculum", INDEX_ROUTES["curriculum"])), "page-index"))
 

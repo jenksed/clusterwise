@@ -1,0 +1,17 @@
+{
+  "schema_version":1,"kind":"interview","id":"interview-explain-learning-path","title":"Interview loop: explain how you learn and prove capability","slug":"explain-learning-path","summary":"Practice an evidence-backed answer about learning unfamiliar systems, choosing a role direction, and distinguishing lab capability from production ownership.","status":"implemented","source_ids":["source-engineering-contract","source-curriculum-overview"],"attribution_status":"original",
+  "review":{"last_technical_review":"2026-07-10","reviewer":"Clusterwise maintainers","tested_environments":["Question and rubric review; no recorded mock interview required"],"kubernetes_versions":["Version-independent"]},
+  "question":"How do you learn an unfamiliar technical system, and what evidence tells you that you can use the knowledge rather than only recognize it?",
+  "follow_up_questions":["How did you choose which Kubernetes capabilities to prioritize?","Describe a prediction that your lab evidence corrected.","How do you talk about lab experience without claiming production ownership?","What remains outside your current experience and how would you investigate it?"],
+  "capabilities_evaluated":["Learning method","Evidence reasoning","Career prioritization","Professional honesty","Communication","Growth planning"],
+  "evaluation_criteria":["Describes prediction, observation, interpretation, retrieval, changed example, communication, and proof.","Names a direct artifact and its limitation.","Maps learning priority to role responsibility and dependency.","Separates controlled lab work from production stakes without minimizing transferable skill.","Acknowledges uncertainty and proposes a concrete next investigation."],
+  "strong_answer_shape":["Start with a real learning problem.","Explain the prediction/evidence loop.","Name what changed in the mental model.","Point to a sanitized artifact and completion gate.","State production difference and next capability target."],
+  "warning_signs":["Lists courses or hours without demonstrating transfer.","Treats certification or page completion as proof.","Inflates lab work into production operation.","Claims certainty without evidence or limitation.","Has no next learning step."],
+  "practice_method":"Answer in 90 seconds, score each criterion, inspect the learning/evidence plan, then answer again in 60 seconds with one concrete example and one limitation.",
+  "related_ids":["lesson-learning-from-evidence","lesson-map-career-capabilities","lab-build-learning-evidence-plan","evidence-learning-career-plan"],
+  "blocks":[
+    {"type":"interview_loop","title":"Round one: method","prompt":"Explain the method without naming every course feature.","items":["Prediction exposes the model.","Observation supplies evidence.","Interpretation bounds claims.","Retrieval and changed examples test transfer.","Communication and artifacts make capability reviewable." ]},
+    {"type":"evidence_desk","title":"Ground it in one artifact","prompt":"Choose one record and answer these questions.","items":["What did you personally do?","What capability does it demonstrate?","What evidence supports that?","What does it not demonstrate?","What would production add?" ]},
+    {"type":"completion_gate","title":"Interview gate","prompt":"Have another person score the criteria, not likeness to a script.","items":["Clear method","Concrete example","Bounded evidence","Honest environment","Role relevance","Actionable next step"],"redact":["Employer/customer details and private job-search information"]}
+  ]
+}

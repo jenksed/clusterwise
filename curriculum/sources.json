@@ -38,5 +38,50 @@
     "schema_version":1,"kind":"source","id":"source-kubernetes-the-hard-way","title":"Kubernetes the Hard Way","slug":"kubernetes-the-hard-way","summary":"External canonical cluster bootstrap project used by the companion page.","status":"accepted","source_ids":[],"attribution_status":"includes-attributed-material",
     "review":{"last_technical_review":"2026-07-09","reviewer":"Clusterwise maintainers","tested_environments":["Upstream document review; lab not executed in this repository environment"],"kubernetes_versions":["v1.32.3"]},
     "source_type":"upstream-project","publisher":"Kelsey Hightower and contributors","url":"https://github.com/kelseyhightower/kubernetes-the-hard-way","revision":"52eb26dad1a3e9e8083a899bc854421eb4842a73","license":"Apache-2.0 at upstream source","usage":"Link to the worker bootstrap procedure and identify containerd/kubelet service boundaries; no upstream prose or commands are bundled.","accessed":"2026-07-09","version_sensitive":true
+  },
+  {
+    "schema_version":1,"kind":"source","id":"source-linux-man-pages","title":"Linux man-pages project","slug":"linux-man-pages","summary":"Primary Linux interfaces and command behavior documentation used for process, signal, file, and execution-context claims.","status":"accepted","source_ids":[],"attribution_status":"reviewed-original",
+    "review":{"last_technical_review":"2026-07-10","reviewer":"Clusterwise maintainers","tested_environments":["Documentation review; macOS command variations identified separately"],"kubernetes_versions":["Not applicable"]},
+    "source_type":"primary-documentation","publisher":"Linux man-pages project","url":"https://www.kernel.org/doc/man-pages/","revision":"Online documentation reviewed 2026-07-10","license":"Licenses apply at source","usage":"Verify Linux process, signal, permission, file descriptor, and system-call terminology.","accessed":"2026-07-10","version_sensitive":true
+  },
+  {
+    "schema_version":1,"kind":"source","id":"source-systemd-manual","title":"systemd manual","slug":"systemd-manual","summary":"Primary documentation for units, service state, journal evidence, restart policy, and service-manager behavior.","status":"accepted","source_ids":[],"attribution_status":"reviewed-original",
+    "review":{"last_technical_review":"2026-07-10","reviewer":"Clusterwise maintainers","tested_environments":["Primary documentation review; systemd lab not executed on the macOS authoring host"],"kubernetes_versions":["Not applicable"]},
+    "source_type":"primary-documentation","publisher":"systemd project","url":"https://www.freedesktop.org/software/systemd/man/latest/","revision":"Latest manual served 2026-07-10","license":"LGPL and documentation terms apply at source","usage":"Verify unit, service lifecycle, journal, and systemctl claims.","accessed":"2026-07-10","version_sensitive":true
+  },
+  {
+    "schema_version":1,"kind":"source","id":"source-rfc-1122","title":"RFC 1122: Requirements for Internet Hosts","slug":"rfc-1122","summary":"Internet host requirements used for IP, routing, and loopback foundations.","status":"accepted","source_ids":[],"attribution_status":"reviewed-original",
+    "review":{"last_technical_review":"2026-07-10","reviewer":"Clusterwise maintainers","tested_environments":["RFC review and macOS 26.5.2 loopback observation"],"kubernetes_versions":["Not applicable"]},
+    "source_type":"standard","publisher":"RFC Editor","url":"https://www.rfc-editor.org/rfc/rfc1122.html","revision":"RFC 1122","license":"RFC publication terms apply at source","usage":"Verify host routing and loopback concepts; explanations are original.","accessed":"2026-07-10","version_sensitive":false
+  },
+  {
+    "schema_version":1,"kind":"source","id":"source-rfc-9293","title":"RFC 9293: Transmission Control Protocol","slug":"rfc-9293","summary":"Current TCP specification used for socket, listener, connection, closed-state, and reset behavior.","status":"accepted","source_ids":[],"attribution_status":"reviewed-original",
+    "review":{"last_technical_review":"2026-07-10","reviewer":"Clusterwise maintainers","tested_environments":["RFC review and macOS 26.5.2 loopback connection/refusal observation"],"kubernetes_versions":["Not applicable"]},
+    "source_type":"standard","publisher":"RFC Editor","url":"https://www.rfc-editor.org/rfc/rfc9293.html","revision":"RFC 9293","license":"RFC publication terms apply at source","usage":"Verify TCP listening, connection, and reset concepts; user-facing explanations are original.","accessed":"2026-07-10","version_sensitive":false
+  },
+  {
+    "schema_version":1,"kind":"source","id":"source-rfc-1034","title":"RFC 1034: Domain Names — Concepts and Facilities","slug":"rfc-1034","summary":"Foundational DNS architecture and resolver documentation.","status":"accepted","source_ids":[],"attribution_status":"reviewed-original",
+    "review":{"last_technical_review":"2026-07-10","reviewer":"Clusterwise maintainers","tested_environments":["RFC review and local resolver observation"],"kubernetes_versions":["Not applicable"]},
+    "source_type":"standard","publisher":"RFC Editor","url":"https://www.rfc-editor.org/rfc/rfc1034.html","revision":"RFC 1034","license":"RFC publication terms apply at source","usage":"Verify resolver, name-server, caching, and namespace concepts; explanations are original.","accessed":"2026-07-10","version_sensitive":false
+  },
+  {
+    "schema_version":1,"kind":"source","id":"source-rfc-6761","title":"RFC 6761: Special-Use Domain Names","slug":"rfc-6761","summary":"Standard describing special handling for localhost names and loopback results.","status":"accepted","source_ids":[],"attribution_status":"reviewed-original",
+    "review":{"last_technical_review":"2026-07-10","reviewer":"Clusterwise maintainers","tested_environments":["RFC review and localhost resolution on macOS 26.5.2"],"kubernetes_versions":["Not applicable"]},
+    "source_type":"standard","publisher":"RFC Editor","url":"https://www.rfc-editor.org/rfc/rfc6761.html","revision":"RFC 6761","license":"RFC publication terms apply at source","usage":"Verify localhost special-use behavior and explain why it is not a remote DNS test.","accessed":"2026-07-10","version_sensitive":false
+  },
+  {
+    "schema_version":1,"kind":"source","id":"source-openssl-docs","title":"OpenSSL documentation","slug":"openssl-docs","summary":"Primary command and library documentation for certificate parsing and verification exercises.","status":"accepted","source_ids":[],"attribution_status":"reviewed-original",
+    "review":{"last_technical_review":"2026-07-10","reviewer":"Clusterwise maintainers","tested_environments":["Documentation review; local LibreSSL/OpenSSL variations disclosed in lab"],"kubernetes_versions":["Not applicable"]},
+    "source_type":"primary-documentation","publisher":"OpenSSL project","url":"https://docs.openssl.org/3.5/","revision":"OpenSSL 3.5 documentation reviewed 2026-07-10","license":"Apache-2.0 at source","usage":"Verify certificate inspection, hostname verification, and trust-chain command semantics.","accessed":"2026-07-10","version_sensitive":true
+  },
+  {
+    "schema_version":1,"kind":"source","id":"source-oci-runtime-spec","title":"OCI Runtime Specification","slug":"oci-runtime-spec","summary":"Primary container runtime contract covering lifecycle, namespaces, mounts, process configuration, and resource behavior.","status":"accepted","source_ids":[],"attribution_status":"reviewed-original",
+    "review":{"last_technical_review":"2026-07-10","reviewer":"Clusterwise maintainers","tested_environments":["Specification review; runtime lab not executed because Docker daemon was unavailable"],"kubernetes_versions":["Container concepts supporting Kubernetes v1.32–v1.36"]},
+    "source_type":"upstream-project","publisher":"Open Container Initiative","url":"https://github.com/opencontainers/runtime-spec","revision":"Repository default branch reviewed 2026-07-10","license":"Apache-2.0 at source","usage":"Verify container lifecycle, process, namespace, mount, and resource-boundary concepts.","accessed":"2026-07-10","version_sensitive":true
+  },
+  {
+    "schema_version":1,"kind":"source","id":"source-containerd-docs","title":"containerd documentation","slug":"containerd-docs","summary":"Primary runtime documentation connecting images, containers, tasks, snapshots, and runtime execution.","status":"accepted","source_ids":[],"attribution_status":"reviewed-original",
+    "review":{"last_technical_review":"2026-07-10","reviewer":"Clusterwise maintainers","tested_environments":["Documentation review; local container runtime unavailable for execution"],"kubernetes_versions":["Kubernetes v1.32–v1.36 conceptual dependency"]},
+    "source_type":"upstream-project","publisher":"containerd project","url":"https://github.com/containerd/containerd/tree/main/docs","revision":"Repository default branch reviewed 2026-07-10","license":"Apache-2.0 at source","usage":"Verify image, container, task, runtime, and Kubernetes integration terminology.","accessed":"2026-07-10","version_sensitive":true
   }
 ]

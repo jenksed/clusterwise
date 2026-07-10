@@ -1,0 +1,19 @@
+{
+  "schema_version":1,"kind":"evidence","id":"evidence-learning-career-plan","title":"Portfolio evidence: learning and career capability plan","slug":"learning-career-capability-plan","summary":"Publish a sanitized plan linking role responsibilities to capability dependencies, retrieval practice, evidence targets, and honest limitations.","status":"implemented","source_ids":["source-engineering-contract","source-curriculum-overview"],"attribution_status":"original",
+  "review":{"last_technical_review":"2026-07-10","reviewer":"Clusterwise maintainers","tested_environments":["Artifact, credibility, and redaction review"],"kubernetes_versions":["Version-independent"]},
+  "capabilities_proven":["Evidence-led learning design","Responsibility-to-capability mapping","Dependency-based prioritization","Professional honesty","Redaction and evidence planning"],
+  "artifact_format":"A two-page Markdown plan with a role-capability table, learning-cycle example, 30-day sequence, retrieval prompts, and evidence/redaction policy.",
+  "capture_steps":["Select two public role profiles in one role family.","Extract recurring responsibilities and group them into capabilities.","Map dependencies and Clusterwise modules.","Add one evidence target and limitation per capability.","Include one prediction-observation-correction example.","Write public/private evidence handling rules.","Review claims and redact before publishing."],
+  "required_elements":["Target responsibility set","Role-capability-evidence matrix","Dependency rationale","One complete learning loop","Retrieval schedule","Evidence quality criteria","Redaction policy","Next completion gate"],
+  "redaction_requirements":["Remove personal application data and private recruiter/employer material.","Do not include credentials, private endpoints, internal incidents, or raw environment dumps.","Do not identify a lab as production work."],
+  "credibility_checks":["Every claimed capability points to direct work or is labeled planned.","Evidence limitations are visible.","Tool names do not replace capabilities.","The sequence follows dependencies.","Public content has a separate redaction review."],
+  "portfolio_use":"Use the plan to show deliberate growth and evidence discipline; update status through reviewed diffs rather than rewriting history.",
+  "interview_use":"Use one row to explain why you prioritized a foundation, what you practiced, what proved progress, and what remains next.",
+  "completion_criteria":["A reviewer can follow responsibility to evidence.","One learning loop shows a corrected model.","Claims are honest and specific.","No private material remains.","The next systems module is actionable."],
+  "related_ids":["lesson-learning-from-evidence","lesson-map-career-capabilities","lab-build-learning-evidence-plan","interview-explain-learning-path"],
+  "blocks":[
+    {"type":"prose","title":"Show how you choose and verify learning","paragraphs":["A strong plan is not impressive because it is long. It is credible because priorities follow role responsibilities and technical dependencies, and because each completed capability has a reviewable gate.","Keep planned work visible as planned. Status honesty makes later completed evidence more valuable." ]},
+    {"type":"prove_it","title":"Required table","prompt":"Create one row per priority capability.","items":["Responsibility","Capability","Dependency","Learning activity","Completion gate","Evidence artifact","Status","Limitation/production difference"],"redact":["Personal application and employer details"]},
+    {"type":"completion_gate","title":"Publication gate","prompt":"Ask a technical peer and a privacy-minded reviewer.","items":["Dependency logic is clear.","Evidence is bounded.","No inflated experience claims.","Redaction is complete.","Next action is concrete."],"redact":["Keep private if any claim or identifier cannot be reviewed"]}
+  ]
+}

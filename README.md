@@ -16,7 +16,7 @@ python3 -m http.server -d site 8080
 
 Open `http://localhost:8080`. After cloning or extracting a release, core reading, diagrams, navigation, and search work without an internet connection. JavaScript improves search, copying, narrow-screen navigation, and optional local progress; the curriculum remains readable and navigable without it.
 
-The current repository is the foundation release: one complete vertical slice proving how Clusterwise teaches the scheduler → API assignment → kubelet → container runtime responsibility boundary. It is not yet the complete 13-phase curriculum.
+The current repository publishes the learner path through orientation, systems foundations, and the first Kubernetes component-responsibility sequence. It is not yet the complete 13-phase curriculum; every module index distinguishes available content from planned work, and every lab records its execution status.
 
 ## What Clusterwise is—and is not
 

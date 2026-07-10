@@ -1,6 +1,6 @@
 [
-  {"id": "phase-0", "order": 0, "title": "Learning and career orientation", "summary": "Learn how Clusterwise uses evidence and choose a career direction.", "status": "proposed"},
-  {"id": "phase-1", "order": 1, "title": "Systems foundations", "summary": "Build the Linux, networking, DNS, PKI, and container model Kubernetes depends on.", "status": "proposed"},
+  {"id": "phase-0", "order": 0, "title": "Learning and career orientation", "summary": "Learn how Clusterwise uses evidence and choose a career direction.", "status": "implemented"},
+  {"id": "phase-1", "order": 1, "title": "Systems foundations", "summary": "Build the Linux, networking, DNS, PKI, and container model Kubernetes depends on.", "status": "implemented"},
   {"id": "phase-2", "order": 2, "title": "Kubernetes foundations", "summary": "Meet the cluster, API objects, Pods, metadata, reconciliation, and namespaces.", "status": "implemented"},
   {"id": "phase-3", "order": 3, "title": "Workloads and scheduling", "summary": "Operate controllers, health, batch work, placement, and resource boundaries.", "status": "proposed"},
   {"id": "phase-4", "order": 4, "title": "Kubernetes networking", "summary": "Trace Pod, Service, DNS, ingress, gateway, and policy paths.", "status": "proposed"},

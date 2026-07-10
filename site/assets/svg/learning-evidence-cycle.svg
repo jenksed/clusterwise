@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 520" role="img" aria-labelledby="title desc">
+  <title id="title">Evidence-led learning cycle</title><desc id="desc">Seven stages form a cycle: predict, observe, interpret, retrieve, apply, communicate, and prove. A central note says every claim includes a limitation and verification.</desc>
+  <defs><marker id="a" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto"><path d="M0 0L0 6L9 3Z" fill="#326b9b"/></marker><style>.b{fill:#fff;stroke:#3d463e;stroke-width:2}.n{fill:#e4eef7;stroke:#326b9b;stroke-width:3}.t{font:700 20px system-ui;fill:#20251f}.s{font:500 15px system-ui;fill:#3f483f}.f{fill:none;stroke:#326b9b;stroke-width:3;marker-end:url(#a)}</style></defs>
+  <rect width="1000" height="520" rx="18" fill="#f7f3e8"/><text x="50" y="48" class="t">Learn in a loop, not a line</text><text x="50" y="75" class="s">Prediction makes the model visible; evidence and retrieval make it usable.</text>
+  <g text-anchor="middle"><rect x="55" y="125" width="190" height="74" rx="14" class="n"/><text x="150" y="158" class="t">1 · Predict</text><text x="150" y="182" class="s">Commit the current model</text>
+  <rect x="405" y="100" width="190" height="74" rx="14" class="b"/><text x="500" y="133" class="t">2 · Observe</text><text x="500" y="157" class="s">Collect bounded state</text>
+  <rect x="755" y="125" width="190" height="74" rx="14" class="b"/><text x="850" y="158" class="t">3 · Interpret</text><text x="850" y="182" class="s">Proof, suggestion, limits</text>
+  <rect x="755" y="315" width="190" height="74" rx="14" class="b"/><text x="850" y="348" class="t">4 · Retrieve</text><text x="850" y="372" class="s">Close the source; recall</text>
+  <rect x="405" y="340" width="190" height="74" rx="14" class="b"/><text x="500" y="373" class="t">5 · Apply</text><text x="500" y="397" class="s">Change the example</text>
+  <rect x="55" y="315" width="190" height="74" rx="14" class="b"/><text x="150" y="348" class="t">6 · Communicate</text><text x="150" y="372" class="s">Make reasoning useful</text>
+  <rect x="405" y="220" width="190" height="74" rx="14" fill="#fff0c9" stroke="#8a5b00" stroke-width="2"/><text x="500" y="253" class="t">7 · Prove</text><text x="500" y="277" class="s">Sanitized evidence + gate</text></g>
+  <path d="M245 150L405 130M595 130L755 150M875 199V315M755 375L595 390M405 390L245 365M150 315V199M245 180L405 235M595 235L755 180" class="f"/>
+  <text x="500" y="475" class="t" text-anchor="middle">Every claim names what it does not prove and how recovery will be verified.</text>
+</svg>

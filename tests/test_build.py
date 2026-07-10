@@ -11,6 +11,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 
 from build import INDEX_ROUTES, build_site  # noqa: E402
+from lib.project import load_project  # noqa: E402
 
 
 class BuildTests(unittest.TestCase):
@@ -36,6 +37,7 @@ class BuildTests(unittest.TestCase):
             "assets/js/search.js",
             "assets/search/index.json",
             "assets/svg/scheduler-kubelet-runtime-flow.svg",
+            "assets/svg/local-request-path.svg",
             "assets/downloads/scheduled-not-running.yaml",
         ]
         for relative in required:
@@ -44,9 +46,10 @@ class BuildTests(unittest.TestCase):
 
     def test_search_index_contains_every_content_document(self):
         records = json.loads((self.site / "assets/search/index.json").read_text(encoding="utf-8"))
-        self.assertEqual(len(records), 10)
+        self.assertEqual(len(records), len(load_project(ROOT).documents))
         ids = {record["id"] for record in records}
         self.assertIn("lesson-from-scheduled-to-running", ids)
+        self.assertIn("lesson-address-route-port-path", ids)
         self.assertIn("term-assignment", ids)
         self.assertTrue(all(not str(record["url"]).startswith("/") for record in records))
 

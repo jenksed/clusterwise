@@ -1,0 +1,24 @@
+{
+  "schema_version":1,"kind":"module","id":"module-career-orientation","title":"Career orientation","slug":"career-orientation","summary":"Map Kubernetes-adjacent roles to responsibilities, capabilities, evidence, and an honest first learning plan.","status":"implemented","source_ids":["source-curriculum-overview","source-engineering-contract"],"attribution_status":"original",
+  "review":{"last_technical_review":"2026-07-10","reviewer":"Clusterwise maintainers","tested_environments":["Role-capability and instructional review"],"kubernetes_versions":["Version-independent"]},
+  "phase_id":"phase-0","order":1,"estimated_effort":"90–120 minutes",
+  "prerequisite_lessons":["lesson-learning-from-evidence"],"prerequisite_capabilities":["Write bounded evidence claims and maintain a learning journal."],
+  "outcomes":["Compare support, platform, operations, and customer-facing responsibilities.","Choose a near-term capability target rather than an inflated title target.","Identify credible evidence and gaps.","Write an honest introduction for interviews or mentoring conversations."],
+  "concepts_introduced":["concept-career-capability"],"concepts_reinforced":["concept-learning-evidence"],
+  "vocabulary_introduced":["term-scope"],"vocabulary_reinforced":["term-evidence","term-verification"],
+  "contrast_pairs":["contrast-fact-inference"],"common_misconception":"A job title has one universal responsibility set and a certification proves readiness for it.",
+  "visual_requirement":"A capability map connecting role families to troubleshooting, platform, communication, automation, and evidence responsibilities.",
+  "guided_exercise":{"title":"Map responsibilities to proof","description":"Analyze two role descriptions and convert recurring responsibilities into capability/evidence targets.","outcome_ids":["outcome-career-map"]},
+  "failure_exercise":{"title":"The inflated portfolio claim","description":"Rewrite a claim that confuses a disposable lab with production ownership.","outcome_ids":["outcome-honest-positioning"]},
+  "communication_exercise":{"title":"A precise professional introduction","description":"Explain what you have practiced, what evidence exists, and what responsibility you are ready to grow into.","outcome_ids":["outcome-career-communication"]},
+  "interview_connection":"Answer ‘Tell me about your Kubernetes experience’ without minimizing genuine lab capability or inventing production responsibility.",
+  "production_translation":"Role boundaries vary by organization. The transferable skill is reading responsibility, ownership, escalation, and evidence expectations rather than assuming a title.",
+  "evidence_ids":["evidence-learning-career-plan"],"completion_gate":"Produce a role-capability matrix, gap-ranked learning plan, and evidence-backed 60-second professional introduction.",
+  "safety_notes":["Do not upload employer or customer job material containing private information.","Do not represent lab work as production ownership."],
+  "lesson_ids":["lesson-map-career-capabilities"],"lab_ids":["lab-build-learning-evidence-plan"],
+  "blocks":[
+    {"type":"prose","title":"Aim at work, not a label","paragraphs":["Kubernetes support may emphasize reproduction, logs, escalation, and customer clarity. Platform support may add cluster lifecycle, automation, policy, and internal enablement. Production support adds impact, mitigation, on-call handoff, and recovery discipline.","The overlap is valuable: systems reasoning, evidence collection, safe action, clear communication, and honest uncertainty. Those are the capabilities this course repeatedly exercises."]},
+    {"type":"wrong_turn","title":"The certificate is the capability","claim":"After I pass a Kubernetes exam, I will be ready for any Kubernetes role.","why_plausible":"A credential provides a visible milestone and job descriptions often list certifications.","accurate_part":"Structured exam preparation can build terminology, recall, and breadth, and a credential may help screening.","correction":"Readiness depends on the responsibilities of a particular role and evidence that you can perform, investigate, communicate, and learn within them.","operational_consequence":"Overweighting recall can leave troubleshooting, systems foundations, communication, and evidence gaps invisible until an interview or incident."},
+    {"type":"completion_gate","title":"Module gate","prompt":"Use two real role descriptions or responsibility profiles.","items":["Identify repeated responsibilities.","Map each to a capability and evidence artifact.","Rank gaps by dependency and job value.","Deliver an honest introduction grounded in completed work."],"redact":["Company-internal or personally identifying application material"]}
+  ]
+}

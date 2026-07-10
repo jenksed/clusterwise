@@ -1,11 +1,41 @@
 {
-  "lesson_prerequisites": {"lesson-from-scheduled-to-running": []},
+  "lesson_prerequisites": {
+    "lesson-learning-from-evidence": [],
+    "lesson-map-career-capabilities": ["lesson-learning-from-evidence"],
+    "lesson-processes-execution-context": ["lesson-map-career-capabilities"],
+    "lesson-services-lifecycle-evidence": ["lesson-processes-execution-context"],
+    "lesson-address-route-port-path": ["lesson-services-lifecycle-evidence"],
+    "lesson-resolution-before-reachability": ["lesson-address-route-port-path"],
+    "lesson-identities-trust-chains": ["lesson-resolution-before-reachability"],
+    "lesson-containers-are-isolated-processes": ["lesson-processes-execution-context", "lesson-services-lifecycle-evidence", "lesson-identities-trust-chains"],
+    "lesson-from-scheduled-to-running": ["lesson-containers-are-isolated-processes"]
+  },
   "capability_prerequisites": {
-    "lesson-from-scheduled-to-running": ["Recognize a Pod, node, and control plane at a basic level."],
+    "lesson-learning-from-evidence": ["Write a short prediction and compare it with evidence."],
+    "lesson-map-career-capabilities": ["Separate observation from inference and bound an evidence claim."],
+    "lesson-processes-execution-context": ["Use a terminal and preserve a sanitized evidence note."],
+    "lesson-services-lifecycle-evidence": ["Inspect process identity, ownership, files, and lifecycle."],
+    "lesson-address-route-port-path": ["Distinguish process, service, listener, and application behavior."],
+    "lesson-resolution-before-reachability": ["Trace an address, route, transport endpoint, and application request."],
+    "lesson-identities-trust-chains": ["Separate name resolution, connection, and application behavior."],
+    "lesson-containers-are-isolated-processes": ["Understand processes, services, endpoints, and trust at a foundation level."],
+    "lesson-from-scheduled-to-running": ["Explain process, service, listener, runtime, and container boundaries at a basic level."],
+    "lab-build-learning-evidence-plan": ["Complete the two orientation lessons."],
+    "lab-inspect-process-service-boundary": ["Use a resettable systemd Linux VM and complete process/service lessons."],
+    "lab-trace-local-network-request": ["Complete process, service, and request-path lessons."],
+    "lab-recover-missing-listener": ["Complete the guided loopback lab and retain the healthy baseline."],
+    "lab-inspect-tls-identity": ["Complete DNS and TLS lessons and use only an approved public endpoint."],
+    "lab-observe-container-process-boundary": ["Use an approved disposable local runtime and reviewed practice image."],
     "lab-observe-scheduling-handoff": ["Use kubectl against a disposable cluster and confirm the active context."],
     "lab-scheduled-not-running": ["Complete the guided scheduling-handoff lab and interpret Pod conditions/events."]
   },
   "future_revisit_edges": [
+    {"from":"lesson-processes-execution-context","to":"module-node-failures","purpose":"Revisit processes, resources, filesystems, and node evidence under Kubernetes node failure."},
+    {"from":"lesson-services-lifecycle-evidence","to":"module-workers","purpose":"Apply service lifecycle evidence to kubelet, containerd, and other worker components."},
+    {"from":"lesson-address-route-port-path","to":"module-pod-networking","purpose":"Map host networking boundaries onto namespaces, veth, CNI, Pod IPs, and cross-node routing."},
+    {"from":"lesson-resolution-before-reachability","to":"module-kubernetes-dns","purpose":"Revisit resolution through CoreDNS, Service records, namespaces, and search domains."},
+    {"from":"lesson-identities-trust-chains","to":"module-certificate-authority","purpose":"Apply PKI identity and trust to Kubernetes component certificates and rotation."},
+    {"from":"lesson-containers-are-isolated-processes","to":"module-pods","purpose":"Revisit runtime/process boundaries in Pod lifecycle and multi-container behavior."},
     {"from":"lesson-from-scheduled-to-running","to":"module-scheduling","purpose":"Revisit scheduling with resources, constraints, affinity, taints, capacity, and failure domains."},
     {"from":"lab-scheduled-not-running","to":"module-workload-failures","purpose":"Revisit node-local startup failures among broader workload failure modes."}
   ]

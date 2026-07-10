@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en" class="no-js">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Inspect a public or disposable certificate, map identity and chain evidence, test hostname verification, and explain a mismatch without disabling security as remediation.">
+  <meta name="generator" content="Clusterwise standard-library static generator">
+  <meta name="clusterwise-route" content="labs/inspect-tls-identity/index.html">
+  <title>Guided lab: inspect TLS identity and trust · Clusterwise</title>
+  <link rel="stylesheet" href="../../assets/css/tokens.css">
+  <link rel="stylesheet" href="../../assets/css/base.css">
+  <link rel="stylesheet" href="../../assets/css/layout.css">
+  <link rel="stylesheet" href="../../assets/css/typography.css">
+  <link rel="stylesheet" href="../../assets/css/patterns.css">
+  <link rel="stylesheet" href="../../assets/css/code.css">
+  <link rel="stylesheet" href="../../assets/css/navigation.css">
+  <link rel="stylesheet" href="../../assets/css/diagrams.css">
+  <link rel="stylesheet" href="../../assets/css/utilities.css">
+  <link rel="stylesheet" href="../../assets/css/print.css" media="print">
+  <script defer src="../../assets/js/navigation.js"></script>
+  <script defer src="../../assets/js/copy.js"></script>
+  <script defer src="../../assets/js/progress.js"></script>
+  
+</head>
+<body class="page-lab">
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+  <header class="site-header">
+    <div class="site-header__inner">
+      <a class="brand" href="../../index.html" aria-label="Clusterwise home">
+        <span class="brand__mark" aria-hidden="true">CW</span>
+        <span><strong>Clusterwise</strong><small>Learn from the machine upward</small></span>
+      </a>
+      <button class="nav-toggle js-only" type="button" aria-expanded="false" aria-controls="primary-navigation">Menu</button>
+      <nav id="primary-navigation" class="primary-nav" aria-label="Primary navigation">
+        <ul class="primary-nav__list"><li><a href="../../start-here/index.html">Start here</a></li><li><a href="../../curriculum/index.html">Curriculum</a></li><li><a href="../../lessons/index.html">Lessons</a></li><li><a href="../index.html" aria-current="page">Labs</a></li><li><a href="../../vocabulary/index.html">Vocabulary</a></li><li><a href="../../troubleshooting/index.html">Troubleshooting</a></li><li><a href="../../hard-way/index.html">Hard Way</a></li><li><a href="../../interviews/index.html">Interviews</a></li><li><a href="../../portfolio/index.html">Portfolio</a></li><li><a href="../../search/index.html">Search</a></li></ul>
+      </nav>
+    </div>
+  </header>
+  <nav class="breadcrumbs" aria-label="Breadcrumb"><ol><li><a href="../../index.html">Home</a></li><li><a href="../index.html">External lab</a></li><li aria-current="page">Guided lab: inspect TLS identity and trust</li></ol></nav>
+  <main id="main-content" tabindex="-1">
+    <div class="page-shell"><aside class="page-rail"><p class="rail-label">External lab</p><p>implemented</p></aside><article class="lesson-content"><header class="page-intro"><p class="eyebrow">External lab</p><h1>Guided lab: inspect TLS identity and trust</h1><p class="lede">Inspect a public or disposable certificate, map identity and chain evidence, test hostname verification, and explain a mismatch without disabling security as remediation.</p><dl class="meta-list"><div><dt>Type</dt><dd>External lab</dd></div><div><dt>Status</dt><dd>implemented</dd></div><div><dt>Difficulty</dt><dd>foundation</dd></div><div><dt>Guidance</dt><dd>guided</dd></div><div><dt>Estimated effort</dt><dd>40–60 minutes</dd></div><div><dt>Technical review</dt><dd>2026-07-10</dd></div><div><dt>Kubernetes scope</dt><dd>PKI foundations supporting Kubernetes v1.32–v1.36</dd></div></dl></header><aside id="public-server-certificates-only" class="warning warning--danger" aria-labelledby="public-server-certificates-only-title"><span class="warning__mark" aria-hidden="true">!</span><div><p class="pattern__label">Danger</p><h2 id="public-server-certificates-only-title">Public server certificates only</h2><p>Do not inspect or publish private production endpoints, client credentials, private keys, kubeconfigs, or internal trust inventories. Never add insecure mode as a lasting configuration.</p></div></aside><section id="record-openssl-version" class="command-block command-block--read-only"><header><div><p class="pattern__label">Command context</p><h2>Record OpenSSL version</h2></div><button class="copy-button js-only" type="button" data-copy-target="command-lab-inspect-tls-identity-1">Copy command</button></header><dl class="command-meta"><div><dt>Machine</dt><dd>Approved workstation</dd></div><div><dt>User</dt><dd>normal user</dd></div><div><dt>Directory</dt><dd>any directory</dd></div><div><dt>Purpose</dt><dd>Record tool semantics for reproducibility</dd></div><div><dt>Changes state</dt><dd>No</dd></div><div><dt>Safe to rerun</dt><dd>Yes</dd></div></dl><pre class="command" tabindex="0"><code id="command-lab-inspect-tls-identity-1">openssl version -a</code></pre><p>OpenSSL and LibreSSL versions support different flags and defaults. Record the implementation before interpreting results.</p><p class="expected"><strong>Expected state:</strong> Version/build information is printed; redact local paths if needed.</p></section><section id="inspect-the-public-server-certificate" class="command-block command-block--read-only"><header><div><p class="pattern__label">Command context</p><h2>Inspect the public server certificate</h2></div><button class="copy-button js-only" type="button" data-copy-target="command-lab-inspect-tls-identity-2">Copy command</button></header><dl class="command-meta"><div><dt>Machine</dt><dd>Approved workstation with outbound HTTPS</dd></div><div><dt>User</dt><dd>normal user</dd></div><div><dt>Directory</dt><dd>any directory</dd></div><div><dt>Purpose</dt><dd>Request the public server&#x27;s certificate chain and print selected end-entity fields</dd></div><div><dt>Changes state</dt><dd>No</dd></div><div><dt>Safe to rerun</dt><dd>Yes</dd></div></dl><pre class="command" tabindex="0"><code id="command-lab-inspect-tls-identity-2">openssl s_client -connect kubernetes.io:443 -servername kubernetes.io -showcerts &lt;/dev/null 2&gt;/dev/null | openssl x509 -noout -subject -issuer -dates -ext subjectAltName -fingerprint -sha256</code></pre><p>SNI requests kubernetes.io identity; the pipeline prints public certificate metadata. Network, server certificate, and tool output can change.</p><p class="expected"><strong>Expected state:</strong> Subject, issuer, validity dates, SANs including kubernetes.io, and SHA-256 fingerprint are printed. This pass did not execute the command end to end.</p></section><section id="map-the-verification-questions" class="pattern pattern--evidence_desk"><p class="pattern__label">Evidence Desk</p><h2>Map the verification questions</h2><p class="pattern__prompt">Do not call the certificate trusted from fields alone.</p><ul><li>Requested name and resolved/connected endpoint context</li><li>SAN match</li><li>Observation time within validity</li><li>Issuer and chain material presented</li><li>Local trust-anchor/policy result</li><li>Key purpose/constraints</li><li>Private-key proof occurs in handshake</li><li>Authorization remains separate</li></ul></section><section id="what-would-mismatch-mean" class="pattern pattern--brain_check"><p class="pattern__label">Brain Check</p><h2>What would mismatch mean?</h2><p class="pattern__prompt">The connection endpoint is reachable, but the requested hostname is absent from SANs. What has failed?</p><details><summary>Compare your prediction</summary><p><strong>Answer:</strong> Server identity verification for the requested name. Correct the endpoint name or certificate issuance/SAN source, then verify normally; do not treat insecure mode as remediation.</p><ul><li>Transport reachability completed.</li><li>The peer presented some certificate.</li><li>The certificate did not establish the intended identity under the name check.</li></ul></details></section><section id="lab-gate" class="pattern pattern--completion_gate"><p class="pattern__label">Completion Gate</p><h2>Lab gate</h2><p class="pattern__prompt">Use actual public output only if you executed it.</p><ul><li>Record tool/version and time.</li><li>Map SAN, issuer, validity, fingerprint, and chain context.</li><li>State what each field does not prove.</li><li>Explain mismatch remediation.</li><li>Separate authentication and authorization.</li><li>Disclose that this repository pass did not execute the lab.</li></ul><h3>Redact or protect</h3><ul><li>Private endpoints, local trust inventory, usernames, paths, and all private key material</li></ul><div class="progress-control"><label><input type="checkbox" data-progress-id="lab-inspect-tls-identity:completion"> Mark locally after you can prove this gate</label><p class="progress-note">Stored only in this browser when local storage is available. This check does not grade or verify your work.</p></div></section><section class="related"><h2>Related learning</h2><ul><li><a href="../../lessons/identities-trust-chains/index.html">TLS identities and trust chains</a></li><li><a href="../../interviews/explain-systems-foundations/index.html">Interview loop: explain a request from process to trusted endpoint</a></li><li><a href="../../portfolio/systems-foundations-casebook/index.html">Portfolio evidence: systems foundations casebook</a></li></ul></section><section id="sources" class="source-notes"><h2>Sources and review boundary</h2><p>Sources support technical traceability. Clusterwise explanations and examples are original unless stated otherwise.</p><ul><li><a href="https://docs.openssl.org/3.5/">OpenSSL documentation</a><span>OpenSSL 3.5 documentation reviewed 2026-07-10 · reviewed 2026-07-10</span></li></ul></section></article><aside class="toc-rail"><nav class="page-toc" aria-label="On this page"><h2>On this page</h2><ol><li><a href="#public-server-certificates-only">Public server certificates only</a></li><li><a href="#record-openssl-version">Record OpenSSL version</a></li><li><a href="#inspect-the-public-server-certificate">Inspect the public server certificate</a></li><li><a href="#map-the-verification-questions">Map the verification questions</a></li><li><a href="#what-would-mismatch-mean">What would mismatch mean?</a></li><li><a href="#lab-gate">Lab gate</a></li><li><a href="#sources">Sources</a></li></ol></nav></aside></div>
+  </main>
+  <footer class="site-footer">
+    <div class="site-footer__inner">
+      <p><strong>Clusterwise</strong> is an original, offline-capable Kubernetes apprenticeship.</p>
+      <p>Foundation release 0.1.0 · No analytics · Progress stays in your browser.</p>
+      <nav aria-label="Project links">
+        <a href="../../curriculum/index.html">Curriculum</a>
+        <a href="../../portfolio/index.html">Evidence</a>
+        <a href="../../search/index.html">Search</a>
+      </nav>
+    </div>
+  </footer>
+  <div id="global-status" class="visually-hidden" aria-live="polite"></div>
+</body>
+</html>
