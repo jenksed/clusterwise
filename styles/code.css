@@ -1,0 +1,25 @@
+pre { max-width: 100%; margin: var(--space-4) 0; padding: var(--space-4); overflow-x: auto; color: var(--terminal-ink); background: var(--terminal); border-radius: var(--radius-sm); font-size: .88rem; line-height: 1.6; tab-size: 2; }
+pre code { font: inherit; white-space: pre; }
+.command-block, .output-block { overflow: hidden; border: 2px solid var(--line-strong); border-radius: var(--radius); background: var(--surface-raised); }
+.command-block > header, .command-block > p, .command-block > dl, .output-block > p, .output-block > h2 { margin-left: var(--space-5); margin-right: var(--space-5); }
+.command-block > header { display: flex; justify-content: space-between; gap: var(--space-4); align-items: start; padding-top: var(--space-5); }
+.command-block pre, .output-block pre { margin: var(--space-5) 0; border-radius: 0; }
+.command-block--stateful { border-color: var(--caution); }
+.command-block--stateful .pattern__label { color: var(--caution); }
+.command-meta { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1px; background: var(--line); border: var(--border); }
+.command-meta div { min-width: 0; padding: var(--space-3); background: var(--surface); }
+.command-meta dt { color: var(--ink-muted); font-size: .7rem; font-weight: 850; letter-spacing: .06em; text-transform: uppercase; }
+.command-meta dd { margin: .15rem 0 0; overflow-wrap: anywhere; font-size: .86rem; }
+.copy-button { min-height: 2.5rem; padding: .45rem .8rem; color: #fff; background: var(--ink); border: 2px solid var(--ink); border-radius: var(--radius-sm); font-size: .82rem; font-weight: 800; cursor: pointer; }
+.copy-button:hover { background: var(--cluster-blue-dark); }
+.command-risk { padding: var(--space-3); color: var(--danger-dark); background: var(--danger-soft); border-left: 4px solid var(--danger); }
+.expected, .variability { color: var(--ink-muted); }
+.output-block { border-color: var(--ink); background: #eef0ed; }
+.output-block .pattern__label { padding-top: var(--space-5); color: var(--ink); }
+.serve-note pre { margin-bottom: var(--space-3); }
+@media (max-width: 42rem) {
+  .command-block > header { display: block; }
+  .copy-button { margin-top: var(--space-3); }
+  .command-meta { grid-template-columns: 1fr; }
+  .command-block > header, .command-block > p, .command-block > dl, .output-block > p, .output-block > h2 { margin-left: var(--space-4); margin-right: var(--space-4); }
+}
