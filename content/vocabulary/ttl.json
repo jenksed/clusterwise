@@ -1,0 +1,56 @@
+{
+  "schema_version": 1,
+  "kind": "vocabulary",
+  "id": "term-ttl",
+  "title": "TTL (time to live)",
+  "slug": "ttl",
+  "summary": "The duration a record or packet may be cached or forwarded before being discarded.",
+  "status": "implemented",
+  "source_ids": ["source-rfc-1034"],
+  "attribution_status": "reviewed-original",
+  "review": {
+    "last_technical_review": "2026-07-10",
+    "reviewer": "Clusterwise maintainers",
+    "tested_environments": ["Term usage reviewed"],
+    "kubernetes_versions": ["Foundational"]
+  },
+  "term": "TTL",
+  "plain_definition": "How long a record may be cached or a packet may be forwarded before being discarded.",
+  "technical_definition": "In DNS, TTL is a numeric field on a record that tells caches the maximum duration for which they may keep that record. Caches are not required to honor it exactly. In IP packets, TTL is a hop counter that decreases at each router; when it reaches zero, the packet is discarded.",
+  "correct_usage": "The record TTL is 300 seconds, so the resolver may keep it for up to five minutes.",
+  "common_misuse": "TTL is a guarantee; TTL is an upper bound, not a contract that every cache obeys identically.",
+  "related_terms": ["term-resolution"],
+  "contrast_terms": [],
+  "first_introduction": "lesson-resolution-before-reachability",
+  "reinforcement_locations": ["lab-trace-local-network-request"],
+  "troubleshooting_usage": "Include the TTL in your evidence so the reader knows how stale the cached answer could be.",
+  "incident_usage": "Stale records are a common cause of partial failures; record TTL and timestamp together.",
+  "support_usage": "Ask for the TTL when stale data is suspected.",
+  "interview_usage": "Explain that TTL is an upper bound, that different caches may honor it differently, and that packet TTL is a different concept from DNS TTL.",
+  "production_relevance": "Kubernetes DNS records have TTLs that affect how quickly Service IP changes propagate. Understanding TTL helps reason about propagation during changes.",
+  "pronunciation": "T-T-L",
+  "acronym_expansion": "TTL = time to live",
+  "scope_limitations": "TTL does not prevent a cache from evicting earlier for memory or policy reasons.",
+  "progression": ["Introduced", "Recognized", "Recalled", "Contrasted", "Used in context", "Applied during investigation", "Used in written communication", "Used in spoken explanation", "Used in an unfamiliar scenario"],
+  "blocks": [
+    {
+      "type": "prose",
+      "title": "TTL is an upper bound",
+      "paragraphs": [
+        "DNS TTL says 'this answer may be cached for up to N seconds.' It is an upper bound, not a guarantee. Some caches keep records longer when they are under memory pressure; some evict earlier.",
+        "When you compare answers from two resolvers, the TTL is one piece of context. A cache that returned the same answer with a low TTL may have just queried; a cache that returned the same answer with a high TTL may have stale data."
+      ]
+    },
+    {
+      "type": "completion_gate",
+      "title": "Vocabulary gate",
+      "prompt": "Use the term in one new sentence.",
+      "items": [
+        "State the TTL you saw on a recent dig response.",
+        "Explain why TTL is an upper bound and not a guarantee.",
+        "Distinguish DNS TTL from packet TTL."
+      ],
+      "redact": ["Internal domain names"]
+    }
+  ]
+}

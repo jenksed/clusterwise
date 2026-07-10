@@ -1,0 +1,56 @@
+{
+  "schema_version": 1,
+  "kind": "vocabulary",
+  "id": "term-namespace",
+  "title": "Namespace (operating system)",
+  "slug": "os-namespace",
+  "summary": "A kernel mechanism that limits what a process can see in a selected resource class.",
+  "status": "implemented",
+  "source_ids": ["source-linux-man-pages"],
+  "attribution_status": "reviewed-original",
+  "review": {
+    "last_technical_review": "2026-07-10",
+    "reviewer": "Clusterwise maintainers",
+    "tested_environments": ["Term usage reviewed"],
+    "kubernetes_versions": ["Foundational"]
+  },
+  "term": "namespace",
+  "plain_definition": "A kernel mechanism that gives a process its own view of a resource such as PIDs, mounts, or network interfaces.",
+  "technical_definition": "Linux namespaces include PID, network, mount, UTS, IPC, user, and cgroup namespaces. A process inside a PID namespace sees its own PID 1; from the host, the same process has a different PID. Namespaces are what makes a container look like a separate machine to the process inside it.",
+  "correct_usage": "PID namespaces let containers see their own PID 1 while the host sees the process with its host PID.",
+  "common_misuse": "Namespaces are full isolation; namespaces change what a process can see and use, but the host kernel is still shared.",
+  "related_terms": ["term-runtime", "term-isolation", "term-process"],
+  "contrast_terms": [],
+  "first_introduction": "lesson-containers-are-isolated-processes",
+  "reinforcement_locations": ["lab-observe-container-process-boundary"],
+  "troubleshooting_usage": "When a process cannot see something you expect, check whether it is in a namespace.",
+  "incident_usage": "Note the namespace scope when describing what a process could or could not access.",
+  "support_usage": "Ask whether the affected process was inside a container and what namespace settings applied.",
+  "interview_usage": "Explain that namespaces scope the view of selected resources under a shared kernel.",
+  "production_relevance": "Namespaces are the foundation of container isolation. Kubernetes surfaces them as Pod sandboxes and supports additional security contexts and policies on top.",
+  "pronunciation": "NAYM-spays",
+  "acronym_expansion": "",
+  "scope_limitations": "Namespaces do not by themselves prevent kernel-level attacks or limit resource use; cgroups handle resources, and additional hardening handles the rest.",
+  "progression": ["Introduced", "Recognized", "Recalled", "Contrasted", "Used in context", "Applied during investigation", "Used in written communication", "Used in spoken explanation", "Used in an unfamiliar scenario"],
+  "blocks": [
+    {
+      "type": "prose",
+      "title": "What namespaces change",
+      "paragraphs": [
+        "Namespaces change what a process can see. A network namespace gives a process its own interfaces. A mount namespace gives it its own filesystem view. A PID namespace gives it its own PID counter.",
+        "Namespaces do not change the kernel. The host kernel schedules every process. A kernel vulnerability affects every container."
+      ]
+    },
+    {
+      "type": "completion_gate",
+      "title": "Vocabulary gate",
+      "prompt": "Use the term in one new sentence.",
+      "items": [
+        "Name three Linux namespaces.",
+        "Explain why PID 1 inside a container is special.",
+        "State one limitation of namespace-based isolation."
+      ],
+      "redact": ["Internal namespace settings from production"]
+    }
+  ]
+}

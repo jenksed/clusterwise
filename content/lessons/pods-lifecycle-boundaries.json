@@ -1,25 +1,220 @@
 {
-  "schema_version":1,"kind":"lesson","id":"lesson-pods-lifecycle-boundaries","title":"Pods: lifecycle signals without false certainty","slug":"pods-lifecycle-boundaries","summary":"Read Pod identity, assignment, phase, conditions, init/container states, restarts, logs, readiness, termination, and controller ownership as distinct evidence.","status":"implemented","source_ids":["source-kubernetes-pods","source-kubernetes-pod-lifecycle","source-kubernetes-components"],"attribution_status":"reviewed-original",
-  "review":{"last_technical_review":"2026-07-10","reviewer":"Clusterwise maintainers","tested_environments":["Official v1.36 documentation review; live lifecycle lab not executed"],"kubernetes_versions":["v1.32–v1.36; v1.36 docs reviewed"]},
-  "phase_id":"phase-2","module_id":"module-pods","lesson_type":"concept","difficulty":"beginner","estimated_effort":"75–95 minutes","prerequisite_lessons":["lesson-desired-state-reconciliation"],"prerequisite_capabilities":["Explain object spec/status, reconciliation, and scheduler-to-runtime handoff."],
-  "learning_outcomes":["Explain Pod identity and shared network/storage context.","Distinguish phase, conditions, per-container state, last state, restarts, readiness, and logs.","Explain init containers and restart policy.","Connect standalone Pod evidence to controller ownership and replacement.","Troubleshoot without calling phase root cause."],
-  "concepts_introduced":["concept-pod-lifecycle"],"concepts_reinforced":["concept-container-state","concept-container-isolation","concept-node-assignment","concept-declarative-reconciliation"],"vocabulary_introduced":["term-pod-phase","term-container-state"],"vocabulary_reinforced":["term-waiting","term-assignment","term-runtime","term-observed-state","term-verification"],"contrast_pairs":["contrast-pod-phase-container-state","contrast-assignment-startup","contrast-service-application"],"common_misconception":"Pod phase is the cause and Running means every container and user path is healthy.",
-  "required_visual":"pod-lifecycle.svg","required_patterns":["brain_check","wrong_turn","diagram","component_conversation","contrast_desk","evidence_desk","say_it_precisely","production_reality","interview_loop","completion_gate"],
-  "guided_activity":{"title":"Read one Pod across evidence","description":"Annotate metadata/spec, assignment, phase, conditions, init/container states, restarts, events, logs, readiness, and owner.","outcome_ids":["outcome-pod-lifecycle"]},"external_lab_ids":["lab-apply-observe-pod-state"],
-  "failure_exercise":{"title":"Running but unavailable","description":"Choose evidence when phase is Running but readiness is false or a sidecar restarts.","outcome_ids":["outcome-pod-health-boundary"]},"communication_exercise":{"title":"Pod lifecycle update","description":"Write scope, assignment, phase, per-container detail, readiness, evidence, hypothesis, and next check.","outcome_ids":["outcome-pod-update"]},
-  "interview_connection":"Explain what a Pod is and how phase, container state, readiness, restarts, and controller ownership differ.","production_translation":"Production changes controller templates rather than standalone Pods, preserves previous logs/events, accounts for disruption and rollout, and validates service behavior.","evidence_ids":["evidence-kubernetes-foundations-record"],"completion_gate":"Interpret a fresh Pod status accurately, connect it to ownership, and propose the next safe evidence without phase-as-cause language.",
-  "cleanup_requirement":"Delete only the related disposable namespace after inventory and evidence capture.","safety_classification":"low-risk","kubernetes_version_relevance":"Core phases/container states are stable across v1.32–v1.36; fields and condition details are kind/version specific.","related_ids":["lab-apply-observe-pod-state","lab-scheduled-not-running","lesson-labels-selectors-association","interview-explain-declarative-pods-scope","evidence-kubernetes-foundations-record"],
-  "blocks":[
-    {"type":"brain_check","title":"Running and not ready","prompt":"A Pod phase is Running, readiness is false, and one container has restarted three times. Can it be called healthy?","answer":"No. Running says at least one container is running/starting/restarting under phase semantics. Readiness and restart/last-state evidence show the workload is not yet safe to call healthy.","reasoning":["Phase is a high-level summary.","Container states/restarts provide detail.","Readiness is a traffic/availability signal defined by probes/conditions." ]},
-    {"type":"diagram","title":"Pod lifecycle evidence, not one linear state machine","src":"assets/svg/pod-lifecycle.svg","alt":"A Pod object moves from creation and scheduling through init and app container states, conditions and readiness, restart loops, termination, and possible controller replacement, with separate phase and container-state evidence.","long_description":["The API accepts a Pod object and scheduling records a node assignment.","The kubelet/runtime establish sandbox and init-container progress before regular containers according to the Pod spec.","Each container reports Waiting, Running, or Terminated plus reason, last state, and restart count.","Pod phase and conditions summarize different lifecycle aspects; readiness determines whether the Pod should receive traffic through consumers that honor it.","Termination ends that Pod identity; a controller may create a replacement Pod with a new UID." ]},
-    {"type":"prose","title":"Shared context, separate containers","paragraphs":["Containers in a Pod share one network namespace, so they share IP/port space and can communicate over localhost. They can share declared volumes. They still have separate images, processes, lifecycle state, logs, resources, and security context.","Init containers run to completion in order before app containers start. Sidecar patterns and restartable init behavior require version-aware reading; begin with the declared Pod spec and actual per-container status rather than a memorized generic order." ]},
-    {"type":"component_conversation","title":"Lifecycle evidence speaks","conceptual_notice":"This is a mental model, not an exact kubelet/runtime call sequence.","lines":[{"speaker":"Pod spec","line":"These containers, volumes, policies, and restart behavior are requested."},{"speaker":"Scheduler","line":"The Pod has a recorded node assignment."},{"speaker":"Kubelet/runtime","line":"We work through sandbox, images, init, and app container lifecycle."},{"speaker":"Container status","line":"I report Waiting, Running, or Terminated detail per container."},{"speaker":"Pod conditions/phase","line":"We summarize selected lifecycle facts; we are not root cause."},{"speaker":"Controller","line":"If I own the intent, I may replace this Pod identity."}],"precise_model":"Use owner, events, conditions, and per-container status together; do not infer a complete causal sequence from phase alone."},
-    {"type":"contrast_desk","title":"Pod phase and container state","left_label":"Pod phase","left_text":"A high-level summary across the Pod lifecycle.","right_label":"Container state","right_text":"Detailed current state for one container, with reason/message plus last state/restarts where reported.","test":"Which evidence would show ImagePullBackOff? Which would show the entire Pod is Running at a high level?"},
-    {"type":"wrong_turn","title":"Delete the bad Pod","claim":"The Pod is failing, so delete it and Kubernetes will fix it.","why_plausible":"A controller often creates a replacement, which may become healthy.","accurate_part":"Replacement can be a valid mitigation for a transient Pod/node condition and controllers manage replaceable identities.","correction":"Capture evidence and identify the owner/source. If the template, dependency, capacity, or policy is wrong, replacement repeats the failure. Use approved restart/rollout paths with verification.","operational_consequence":"Blind deletion destroys evidence, can increase impact, and may create a loop of identical failures."},
-    {"type":"evidence_desk","title":"Pod first-response order","prompt":"Read from identity to detail.","items":["Namespace/name/UID and owner references","spec.nodeName and scheduling events","Phase and conditions","Init/container current and last states","Restart count and termination reason/exit","Readiness and probe events","Current/previous logs with redaction","Controller rollout and peer comparison" ]},
-    {"type":"say_it_precisely","title":"Use phase as a clue","avoid":"The Pod is Running, so Kubernetes is fine.","prefer":"The Pod is assigned and phase Running. The api container is Running but not ready; its previous state terminated with exit code 1 and restart count is 3. I am checking current/previous logs and readiness events before attributing cause.","why":"The preferred statement preserves high-level and per-container evidence without claiming cluster health or cause."},
-    {"type":"production_reality","title":"Pod identity is temporary; workload evidence must survive","paragraphs":["Production observability exports logs, metrics, events, traces, and rollout history beyond one Pod lifetime. Incidents correlate Pod UID, controller revision, node, image digest, configuration, and dependency timing.","Eviction, disruption, node replacement, rollouts, and autoscaling create normal Pod churn. Evidence and automation must follow workload identity without treating every replacement as failure." ]},
-    {"type":"interview_loop","title":"Explain one Pod without overclaiming","prompt":"Use a Running-but-not-ready case.","items":["Pod purpose and shared context","Controller ownership/replacement","Assignment","Phase versus container state","Restarts/last state/logs","Readiness versus process running","Production evidence persistence" ]},
-    {"type":"completion_gate","title":"Lesson gate","prompt":"Interpret a Pod you have not seen before.","items":["Identify owner and identity.","Read assignment, phase, conditions, and every container.","Explain init/restart behavior.","Choose next safe evidence.","Write a bounded update and production difference."],"redact":["Tokens, Secret/config values, private images, node/cluster identifiers, proprietary logs, and customer data"]}
+  "schema_version": 1,
+  "kind": "lesson",
+  "id": "lesson-pods-lifecycle-boundaries",
+  "title": "Pods: lifecycle signals without false certainty",
+  "slug": "pods-lifecycle-boundaries",
+  "summary": "Read Pod identity, assignment, phase, conditions, init and container states, restarts, readiness, and controller ownership as distinct evidence.",
+  "status": "implemented",
+  "source_ids": ["source-kubernetes-pods", "source-kubernetes-pod-lifecycle", "source-kubernetes-components", "source-linux-foundation-lfs158"],
+  "attribution_status": "reviewed-original",
+  "review": {
+    "last_technical_review": "2026-07-10",
+    "reviewer": "Clusterwise maintainers",
+    "tested_environments": ["v1.36 documentation review; live lifecycle lab requires a disposable cluster"],
+    "kubernetes_versions": ["v1.32–v1.36; v1.36 docs reviewed"]
+  },
+  "phase_id": "phase-2",
+  "module_id": "module-pods",
+  "lesson_type": "concept",
+  "difficulty": "beginner",
+  "estimated_effort": "60–80 minutes",
+  "prerequisite_lessons": ["lesson-desired-state-reconciliation"],
+  "prerequisite_capabilities": [
+    "Read kubectl get and describe output on a disposable cluster.",
+    "Explain spec and status, owner references, and reconciliation."
+  ],
+  "learning_outcomes": [
+    "Explain Pod identity, the shared network and storage context, and what is per-container.",
+    "Distinguish phase, conditions, per-container current and last state, restarts, and readiness.",
+    "Explain init containers, sidecar patterns, and restart policy at a foundation level.",
+    "Connect standalone Pod evidence to controller ownership and replacement.",
+    "Investigate a stuck Pod without calling phase the cause."
+  ],
+  "concepts_introduced": ["concept-pod-lifecycle"],
+  "concepts_reinforced": ["concept-container-state", "concept-container-isolation", "concept-node-assignment", "concept-declarative-reconciliation"],
+  "vocabulary_introduced": ["term-pod-phase", "term-container-state"],
+  "vocabulary_reinforced": ["term-waiting", "term-assignment", "term-runtime", "term-observed-state", "term-verification"],
+  "contrast_pairs": ["contrast-pod-phase-container-state", "contrast-assignment-startup"],
+  "common_misconception": "Pod phase is the cause of the problem and Running means every container and user path is healthy.",
+  "guided_activity": {
+    "title": "Read one Pod across evidence",
+    "description": "Annotate metadata, spec, assignment, phase, conditions, init and container states, restarts, events, readiness, and owner.",
+    "outcome_ids": ["outcome-pod-lifecycle"]
+  },
+  "external_lab_ids": ["lab-apply-observe-pod-state"],
+  "failure_exercise": {
+    "title": "Running but unavailable",
+    "description": "Choose the right evidence when phase is Running but readiness is false or a sidecar restarts.",
+    "outcome_ids": ["outcome-pod-health-boundary"]
+  },
+  "communication_exercise": {
+    "title": "Pod lifecycle update",
+    "description": "Write scope, assignment, phase, per-container detail, readiness, evidence, hypothesis, and next check.",
+    "outcome_ids": ["outcome-pod-update"]
+  },
+  "interview_connection": "Explain what a Pod is, why controllers replace Pods, and how phase, container state, and readiness differ.",
+  "production_translation": "Production changes controller templates rather than standalone Pods, preserves previous logs and events, accounts for disruption and rollout, and validates service behavior.",
+  "evidence_ids": ["evidence-kubernetes-foundations-record"],
+  "completion_gate": "Interpret a fresh Pod status accurately, connect it to ownership, and propose the next safe evidence without using phase as cause.",
+  "required_patterns": ["brain_check", "command", "output", "wrong_turn", "retrieval_check", "production_reality", "completion_gate"],
+  "required_visual": "pod-lifecycle.svg",
+  "cleanup_requirement": "Inventory and delete only the related disposable namespace after evidence capture.",
+  "safety_classification": "low-risk",
+  "kubernetes_version_relevance": "Core phases and container states are stable across v1.32–v1.36; fields and condition details are kind and version specific.",
+  "related_ids": ["lesson-kubectl-first-steps", "lesson-desired-state-reconciliation", "lab-apply-observe-pod-state", "lab-scheduled-not-running", "lesson-labels-selectors-association", "interview-explain-declarative-pods-scope", "evidence-kubernetes-foundations-record"],
+  "blocks": [
+    {
+      "type": "brain_check",
+      "title": "Running and not ready",
+      "prompt": "A Pod phase is Running, readiness is false, and one container has restarted three times. Can it be called healthy?",
+      "answer": "No. Running means at least one container is currently in a started state under phase semantics. Readiness and restart and last-state evidence show the workload is not yet safe to call healthy.",
+      "reasoning": [
+        "Phase is a high-level summary.",
+        "Container states and restarts provide detail.",
+        "Readiness is a traffic and availability signal defined by probes and conditions."
+      ]
+    },
+    {
+      "type": "prose",
+      "title": "Shared context, separate containers",
+      "paragraphs": [
+        "Containers in a Pod share one network namespace. They can reach each other on localhost and share the same IP and port space. They can share declared volumes. They still have separate images, processes, lifecycle state, logs, resources, and security context.",
+        "Init containers run to completion in order before app containers start. Sidecar patterns put a long-running helper container in the same Pod. Restartable init behavior is a feature you can opt into. Always begin with the actual Pod spec and the actual per-container status rather than a memorized generic order."
+      ]
+    },
+    {
+      "type": "command",
+      "title": "Read phase, per-container state, and readiness",
+      "context": {
+        "machine": "disposable cluster",
+        "user": "your normal unprivileged user",
+        "directory": "any directory",
+        "purpose": "Use custom-columns to compare spec and status boundaries",
+        "changes_state": false,
+        "safe_to_rerun": true
+      },
+      "command": "kubectl get pod handoff-observer -n clusterwise-handoff -o custom-columns='NAME:.metadata.name,PHASE:.status.phase,READY:.status.containerStatuses[0].ready,RESTARTS:.status.containerStatuses[0].restartCount,STATE:.status.containerStatuses[0].state,REASON:.status.containerStatuses[0].state.waiting.reason'",
+      "explanation": "custom-columns lets you pick exactly the fields that distinguish phase from per-container state. A blank REASON means the container is not currently Waiting.",
+      "expected_state": "One row. PHASE is Running for a healthy Pod. READY is True. RESTARTS is 0. STATE shows running. REASON is blank."
+    },
+    {
+      "type": "diagram",
+      "title": "Pod lifecycle evidence, not one linear state machine",
+      "src": "assets/svg/pod-lifecycle.svg",
+      "alt": "A Pod object moves from creation and scheduling through init and app container states, conditions and readiness, restart loops, termination, and possible controller replacement, with separate phase and container-state evidence.",
+      "long_description": [
+        "The API accepts a Pod object and scheduling records a node assignment.",
+        "The kubelet and runtime establish sandbox and init-container progress before regular containers according to the Pod spec.",
+        "Each container reports Waiting, Running, or Terminated with reason, last state, and restart count.",
+        "Pod phase and conditions summarize different lifecycle aspects. Readiness determines whether the Pod should receive traffic through consumers that honor it.",
+        "Termination ends that Pod identity. A controller may create a replacement Pod with a new UID."
+      ]
+    },
+    {
+      "type": "prose",
+      "title": "Conditions are typed observations",
+      "paragraphs": [
+        "Conditions are typed observation records on an object. For Pods the common ones are Initialized, ContainersReady, Ready, and PodScheduled. Each has a status (True, False, or Unknown), a reason, a message, and a lastTransitionTime.",
+        "When you read a Pod, list the conditions and read them as answers to specific questions. PodScheduled is the scheduler's answer. ContainersReady is the runtime's answer. Ready is the Pod's overall answer to consumers."
+      ]
+    },
+    {
+      "type": "output",
+      "title": "What conditions and last state look like for a healthy Pod",
+      "output": "Conditions:\n  Type              Status\n  Initialized       True\n  Ready             True\n  ContainersReady   True\n  PodScheduled      True\n\nlastState: {\"waiting\":null,\"running\":null,\"terminated\":null}",
+      "interpretation": "All four conditions are True for a healthy Pod. lastState is empty because the container has not terminated; only after a restart does lastState contain the previous container's exit state.",
+      "variability_note": "Timestamps and order vary. The shape — one row per condition with Type and Status, then per-container lastState — is stable."
+    },
+    {
+      "type": "command",
+      "title": "Read conditions and last-state",
+      "context": {
+        "machine": "disposable cluster",
+        "user": "your normal unprivileged user",
+        "directory": "any directory",
+        "purpose": "Read Pod conditions and per-container last state",
+        "changes_state": false,
+        "safe_to_rerun": true
+      },
+      "command": "kubectl get pod handoff-observer -n clusterwise-handoff -o jsonpath='{range .status.conditions[*]}{.type}=\"\"{.status}{\"\\n\"}{end}{.status.containerStatuses[0].lastState}'",
+      "explanation": "The first template prints each condition's type and status. The second prints the container's lastState, which is empty for a Pod that has never restarted.",
+      "expected_state": "Several condition lines with True/False/Unknown. An empty lastState for a never-crashed Pod, or the previous state for one that has restarted."
+    },
+    {
+      "type": "wrong_turn",
+      "title": "Delete the bad Pod",
+      "claim": "The Pod is failing, so delete it and Kubernetes will fix it.",
+      "why_plausible": "A controller often creates a replacement, which may become healthy.",
+      "accurate_part": "Replacement can be valid mitigation for a transient Pod or node condition, and controllers do manage replaceable identities.",
+      "correction": "Capture evidence first. Identify the owner and the source of truth. If the template, dependency, capacity, or policy is wrong, replacement repeats the failure. Use approved restart and rollout paths with verification.",
+      "operational_consequence": "Blind deletion destroys evidence, can increase impact, and may create a loop of identical failures."
+    },
+    {
+      "type": "prose",
+      "title": "Restart policy is a Pod-level decision",
+      "paragraphs": [
+        "restartPolicy is a Pod-level field. Always and OnFailure restart containers when they exit. Never does not. Controllers add their own restart behavior on top of Pod restart: a Deployment replaces the Pod, a Job manages completions, a StatefulSet preserves identity.",
+        "When you read restart counts, remember that restartCount is what the kubelet has done, not what the application has done. A node reboot can bump the counter; a SIGKILL from outside can do the same."
+      ]
+    },
+    {
+      "type": "evidence_desk",
+      "title": "Pod first-response order",
+      "prompt": "Read from identity to detail.",
+      "items": [
+        "Namespace, name, UID, and owner references",
+        "spec.nodeName and scheduling events",
+        "Phase and conditions",
+        "Init and container current and last states",
+        "Restart count and termination reason and exit code",
+        "Readiness and probe events",
+        "Current and previous logs with redaction",
+        "Controller rollout and peer comparison"
+      ]
+    },
+    {
+      "type": "production_reality",
+      "title": "Pod identity is temporary; workload evidence must survive",
+      "paragraphs": [
+        "Production observability exports logs, metrics, events, traces, and rollout history beyond one Pod lifetime. Incidents correlate Pod UID, controller revision, node, image digest, configuration, and dependency timing.",
+        "Eviction, disruption, node replacement, rollouts, and autoscaling create normal Pod churn. Evidence and automation must follow workload identity without treating every replacement as failure."
+      ]
+    },
+    {
+      "type": "brain_check",
+      "title": "Pick the right kubectl command",
+      "prompt": "A Pod reports phase Running, READY 0/1, RESTARTS 5, and container state shows CrashLoopBackOff. Which command most directly tells you why the container keeps crashing?",
+      "answer": "kubectl logs <pod> --previous reads the previous container's logs and usually contains the crash message. kubectl describe pod <pod> shows the last termination reason and message. Both are more useful than kubectl get for this question.",
+      "reasoning": [
+        "CrashLoopBackOff is application-level evidence; logs and detailed state explain it.",
+        "The --previous flag reads the logs from the previous container instance.",
+        "kubectl get will print CrashLoopBackOff but not why."
+      ]
+    },
+    {
+      "type": "retrieval_check",
+      "title": "Without the page",
+      "paragraphs": [
+        "Explain what is shared and what is per-container in a Pod.",
+        "Predict what kubectl get pod -o custom-columns shows for a stuck Pod.",
+        "Explain why conditions are typed and what each common Pod condition answers.",
+        "State what owner references add to selectors.",
+        "Explain why deletion is not a fix for a failing Pod."
+      ]
+    },
+    {
+      "type": "completion_gate",
+      "title": "Lesson gate",
+      "prompt": "Use a fresh disposable cluster.",
+      "items": [
+        "Identify owner and identity for a Pod you have not seen.",
+        "Read assignment, phase, conditions, and every container state.",
+        "Explain init order and restart policy.",
+        "Choose the next safe evidence when phase is Running but readiness is false.",
+        "Write a bounded update and production difference."
+      ],
+      "redact": ["tokens", "Secret values", "private image references", "internal node names", "proprietary logs", "customer data"]
+    }
   ]
 }

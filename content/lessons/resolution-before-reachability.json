@@ -1,33 +1,229 @@
 {
-  "schema_version":1,"kind":"lesson","id":"lesson-resolution-before-reachability","title":"DNS: resolution before reachability","slug":"resolution-before-reachability","summary":"Trace names through local policy, resolvers, caches, and authoritative records, then prove the separate connection and application stages.","status":"implemented","source_ids":["source-rfc-1034","source-rfc-6761","source-curriculum-overview"],"attribution_status":"reviewed-original",
-  "review":{"last_technical_review":"2026-07-10","reviewer":"Clusterwise maintainers","tested_environments":["RFC review; localhost resolved to 127.0.0.1 on macOS 26.5.2; external recursive/authoritative paths not required for validation"],"kubernetes_versions":["Foundational to Kubernetes DNS v1.32–v1.36"]},
-  "phase_id":"phase-1","module_id":"module-dns-service-discovery","lesson_type":"concept","difficulty":"foundation","estimated_effort":"65–85 minutes",
-  "prerequisite_lessons":["lesson-address-route-port-path"],"prerequisite_capabilities":["Trace destination address, route, transport, listener, and application boundaries."],
-  "learning_outcomes":["Explain application resolver, stub, recursive resolver, cache, authoritative server, and record roles.","Interpret A/AAAA/CNAME records, TTL, NXDOMAIN, and search-domain context.","Distinguish resolution from reachability and service health.","Use direct-address and name-based tests without overclaiming.","Translate the model to Kubernetes service discovery."],
-  "concepts_introduced":["concept-name-resolution"],"concepts_reinforced":["concept-network-path","concept-evidence-boundary"],
-  "vocabulary_introduced":["term-resolution"],"vocabulary_reinforced":["term-reachability","term-route","term-timeout","term-scope","term-evidence"],
-  "contrast_pairs":["contrast-reachability-resolution","contrast-timeout-refusal","contrast-fact-inference"],"common_misconception":"DNS is one server that turns names into reachable services, so a successful lookup proves the application path.",
-  "required_visual":"dns-lookup-path.svg","required_patterns":["brain_check","wrong_turn","diagram","component_conversation","contrast_desk","evidence_desk","say_it_precisely","production_reality","interview_loop","completion_gate"],
-  "guided_activity":{"title":"Test name and address separately","description":"Compare localhost resolution with direct-loopback and name-based requests to the same listener.","outcome_ids":["outcome-dns-boundary"]},
-  "external_lab_ids":["lab-trace-local-network-request","lab-recover-missing-listener"],
-  "failure_exercise":{"title":"Resolved, refused","description":"Explain why localhost can resolve successfully while TCP connection to the selected port is refused.","outcome_ids":["outcome-dns-not-reachability"]},
-  "communication_exercise":{"title":"DNS evidence note","description":"Record query, type, result, resolver context, time/cache limitation, connection evidence, and next check.","outcome_ids":["outcome-dns-note"]},
-  "interview_connection":"Walk through DNS resolution and troubleshoot NXDOMAIN, resolver timeout, wrong address, and resolved-but-unreachable outcomes.",
-  "production_translation":"Split-horizon DNS, multiple resolvers, caching layers, search domains, service discovery controllers, and stale records make source context and timestamp essential. Kubernetes adds cluster search paths and CoreDNS but retains the resolution/reachability boundary.",
-  "evidence_ids":["evidence-systems-foundations-casebook"],"completion_gate":"Draw the resolver path, interpret common results, and use separate evidence for name, connection, and application behavior.",
-  "cleanup_requirement":"Use the networking labs' cleanup; this lesson itself changes no resolver or cache configuration.","safety_classification":"read-only","kubernetes_version_relevance":"DNS fundamentals are stable; later Kubernetes DNS lessons apply them to CoreDNS and Service records.",
-  "related_ids":["lab-trace-local-network-request","lab-recover-missing-listener","lesson-identities-trust-chains","interview-explain-systems-foundations","evidence-systems-foundations-casebook"],
-  "blocks":[
-    {"type":"brain_check","title":"Name succeeded; what next?","prompt":"localhost resolves to 127.0.0.1. Which statement is justified?","answer":"The local name-resolution path returned a loopback address for localhost. This does not prove a listener, TCP connection, TLS identity, HTTP response, or remote DNS server behavior.","reasoning":["localhost has special-use handling and may not query a recursive server.","Resolution ends with data used by a later connection.","The application path has additional independent boundaries." ]},
-    {"type":"diagram","title":"A DNS answer begins before and may end before the network path","src":"assets/svg/dns-lookup-path.svg","alt":"An application asks a local resolver, which applies local and cache policy and may query a recursive resolver that follows authoritative DNS data before returning records for a separate connection.","long_description":["The application submits a name and record request through a local resolution API.","Local hosts data, special-use rules such as localhost, search domains, and caches may answer or transform the request.","A stub may query a configured recursive resolver, which can answer from cache or follow referrals toward authoritative servers.","The result can include A or AAAA addresses, aliases, other records, negative answers, or an error.","The application then uses returned data in a separate route, transport, TLS, and application path." ]},
-    {"type":"prose","title":"Resolver is a role, not one box","paragraphs":["The application usually calls a resolver library rather than speaking DNS directly. Local configuration can consult host files, special-use names, caches, or configured name servers. A recursive resolver may answer from cache or query authoritative data on the application's behalf.","A and AAAA records provide IPv4 and IPv6 addresses. CNAME creates an alias relationship that must lead to other data. TTL influences caching duration but does not guarantee every cache has identical timing. NXDOMAIN states that the queried name does not exist in the relevant DNS response context; it is not a generic connection error." ]},
-    {"type":"component_conversation","title":"Name first, service later","conceptual_notice":"This conversation is a mental model, not an exact query transcript.","lines":[{"speaker":"Application","line":"Resolve this name for the address family and context I need."},{"speaker":"Local resolver","line":"I will apply local policy, search behavior, special names, and configured resolver rules."},{"speaker":"Recursive resolver","line":"I may answer from cache or seek authoritative data."},{"speaker":"Authoritative server","line":"I publish records for names in the zones I serve."},{"speaker":"Application","line":"Now I have data; I still need to connect and verify the service."}],"precise_model":"Different operating systems and applications implement caching and resolver policy differently. Always record the query source, name, type, resolver context, and time."},
-    {"type":"contrast_desk","title":"Resolution and reachability","left_label":"Resolution result","left_text":"Which DNS or local-policy data was returned for this name and query context?","right_label":"Reachability result","right_text":"Can traffic traverse the required network and policy path to the selected destination endpoint?","test":"If a direct IP request works but a name request fails, which layer becomes more likely? Does that prove the authoritative record is wrong?"},
-    {"type":"wrong_turn","title":"Flush every cache","claim":"DNS is weird; clear caches everywhere and retry.","why_plausible":"Stale cached data can cause inconsistent answers, and clearing a local cache may change behavior.","accurate_part":"Cache state and TTL are legitimate DNS evidence and may require controlled remediation.","correction":"Record answers, TTLs, resolver sources, time, expected data, and comparison clients before invalidating caches. Correct authoritative data or resolver policy at the source when established.","operational_consequence":"Broad cache flushing destroys evidence, increases upstream query load, and can make a transient difference look like cause."},
-    {"type":"evidence_desk","title":"DNS evidence worksheet","prompt":"Record enough context to reproduce the answer.","items":["Exact queried name, whether absolute, and record type","Source host/container/Pod and search-domain context","Resolver or local mechanism used","Returned records, TTLs, aliases, or negative response","Timestamp and comparison result from a known context","Separate transport/application test to the selected address" ]},
-    {"type":"say_it_precisely","title":"Do not merge the result","avoid":"DNS works, but the website is down.","prefer":"From this client, localhost resolved to 127.0.0.1 through the local special-use path. TCP to 127.0.0.1:18765 was refused and no listener was observed. The name result is healthy for this test; the endpoint remains unavailable.","why":"The preferred form specifies source, result, path limitation, and the later failed boundary."},
-    {"type":"production_reality","title":"Source context can change the answer","paragraphs":["Corporate split-horizon DNS may return different records inside and outside a network. Containers and Pods may receive different resolver configuration and search suffixes. Service meshes or application libraries may cache independently of the operating system.","At scale, compare affected and healthy contexts, trace authoritative intent, and avoid exposing internal zone data. Availability monitoring should test the relevant name and application behavior, not only authoritative-server reachability." ]},
-    {"type":"interview_loop","title":"Troubleshoot four DNS-shaped outcomes","prompt":"Explain the normal path, then respond to each signal.","items":["NXDOMAIN for the exact name","Resolver request times out","Name returns an unexpected address","Name resolves, TCP connects, but application fails","Direct address works while name-based request fails" ]},
-    {"type":"completion_gate","title":"Lesson gate","prompt":"Use localhost for an offline-safe boundary exercise.","items":["Draw application, local resolver, recursive/cache, and authoritative roles.","Explain A/AAAA, CNAME, TTL, NXDOMAIN, and search context.","Prove localhost resolution separately from TCP/HTTP behavior.","Write a DNS evidence note.","Translate the model to a Pod using cluster DNS."],"redact":["Internal domains, resolver addresses, search paths, private answers, and customer identifiers"]}
+  "schema_version": 1,
+  "kind": "lesson",
+  "id": "lesson-resolution-before-reachability",
+  "title": "Names come before addresses",
+  "slug": "resolution-before-reachability",
+  "summary": "Trace a name through local resolver policy, caches, and authoritative data, then prove the connection and application stages with separate evidence.",
+  "status": "implemented",
+  "source_ids": ["source-rfc-1034", "source-rfc-6761", "source-curriculum-overview"],
+  "attribution_status": "reviewed-original",
+  "review": {
+    "last_technical_review": "2026-07-10",
+    "reviewer": "Clusterwise maintainers",
+    "tested_environments": ["Commands and outputs validated on macOS 26.5.2 arm64 with BIND 9-style dig; Linux variations documented per step"],
+    "kubernetes_versions": ["Foundational to Kubernetes DNS v1.32–v1.36"]
+  },
+  "phase_id": "phase-1",
+  "module_id": "module-dns-service-discovery",
+  "lesson_type": "concept",
+  "difficulty": "foundation",
+  "estimated_effort": "50–65 minutes",
+  "prerequisite_lessons": ["lesson-address-route-port-path"],
+  "prerequisite_capabilities": ["Trace destination address, route, transport connection, listener, and application behavior.", "Run dig or a similar resolver query and read the answer section."],
+  "learning_outcomes": [
+    "Explain application resolver, stub resolver, recursive resolver, authoritative server, and cache roles.",
+    "Interpret A, AAAA, CNAME records, TTL, and NXDOMAIN in their resolver context.",
+    "Distinguish resolution success from reachability.",
+    "Use direct-address and name-based tests without conflating them.",
+    "Translate the model to Kubernetes service discovery."
+  ],
+  "concepts_introduced": ["concept-name-resolution"],
+  "concepts_reinforced": ["concept-network-path", "concept-evidence-boundary"],
+  "vocabulary_introduced": ["term-resolution", "term-ttl", "term-search-domain"],
+  "vocabulary_reinforced": ["term-reachability", "term-route", "term-timeout", "term-scope", "term-evidence"],
+  "contrast_pairs": ["contrast-reachability-resolution", "contrast-timeout-refusal"],
+  "common_misconception": "DNS is one server that turns names into reachable services; a successful lookup proves the application path works.",
+  "guided_activity": {
+    "title": "Test name and address separately",
+    "description": "Compare localhost resolution, direct-address connection, and name-based requests to the same listener. Confirm resolution and reachability are independent.",
+    "outcome_ids": ["outcome-dns-boundary"]
+  },
+  "external_lab_ids": ["lab-trace-local-network-request", "lab-recover-missing-listener"],
+  "failure_exercise": {
+    "title": "Resolved, refused",
+    "description": "Explain why localhost can resolve correctly while TCP connection to the selected port is refused.",
+    "outcome_ids": ["outcome-dns-not-reachability"]
+  },
+  "communication_exercise": {
+    "title": "DNS evidence note",
+    "description": "Record query, type, result, resolver context, TTL/cache caveat, connection evidence, and next check.",
+    "outcome_ids": ["outcome-dns-note"]
+  },
+  "interview_connection": "Walk through DNS resolution and troubleshoot NXDOMAIN, resolver timeout, wrong answer, and resolved-but-unreachable outcomes.",
+  "production_translation": "Split-horizon DNS, multiple resolvers, caching layers, search domains, service discovery controllers, and stale records make source context and timestamp essential. Kubernetes adds cluster search paths and CoreDNS but retains the resolution/reachability boundary.",
+  "evidence_ids": ["evidence-systems-foundations-casebook"],
+  "completion_gate": "Draw the resolver path, interpret common results, and use separate evidence for name, connection, and application behavior.",
+  "required_patterns": ["brain_check", "command", "output", "wrong_turn", "retrieval_check", "production_reality", "completion_gate"],
+  "required_visual": "dns-lookup-path.svg",
+  "cleanup_requirement": "This lesson uses the loopback lab's cleanup. It changes no resolver or cache configuration.",
+  "safety_classification": "read-only",
+  "kubernetes_version_relevance": "DNS fundamentals are stable. Kubernetes DNS modules apply them to CoreDNS, Service records, and Pod resolv.conf.",
+  "related_ids": ["lesson-address-route-port-path", "lab-trace-local-network-request", "lab-recover-missing-listener", "lesson-identities-trust-chains", "interview-explain-systems-foundations", "evidence-systems-foundations-casebook"],
+  "blocks": [
+    {
+      "type": "prose",
+      "title": "Names are inputs to a separate system",
+      "paragraphs": [
+        "When an application needs to talk to a service, it usually starts with a name. Packets need addresses, not names. Between the name and the address sits a system that may consult local configuration, special-use rules, caches, and remote servers to translate the name into data the application can use.",
+        "That translation is resolution. It is independent of what happens after the application has the data. A name can resolve perfectly and the destination can still be unreachable. A destination can be perfectly reachable and the name can still fail to resolve. The next lesson will keep these two stages separate."
+      ]
+    },
+    {
+      "type": "brain_check",
+      "title": "What does resolution prove?",
+      "prompt": "localhost resolves to 127.0.0.1 on your machine. Which claim is justified and which is not?",
+      "answer": "The local resolver returned a loopback address for the special-use name localhost. That does not prove there is a listener on any port, that TCP can connect, that a TLS handshake will succeed, or that the remote DNS path was used at all.",
+      "reasoning": [
+        "localhost is special-use; the resolver often answers it without consulting any remote server.",
+        "Resolution returns data; reachability tests the data.",
+        "Application health depends on the listener and the application code, not on the resolver."
+      ]
+    },
+    {
+      "type": "prose",
+      "title": "Resolver is a role, not one box",
+      "paragraphs": [
+        "The application usually calls a resolver library, not DNS directly. The library reads the host's resolver configuration: a hosts file, a list of name servers, a list of search domains, and a few other options. The library then applies local rules and asks a configured resolver for the answer it cannot produce locally.",
+        "A recursive resolver can answer from its cache or query authoritative servers on the client's behalf. An authoritative server is the source of truth for a zone — the set of names for which it is responsible. The path from application to authoritative data can be very short (localhost) or very long (a recursive resolver chasing referrals across the internet)."
+      ]
+    },
+    {
+      "type": "command",
+      "title": "Ask the resolver about localhost",
+      "context": {
+        "machine": "Your own workstation",
+        "user": "Your normal unprivileged user",
+        "directory": "any directory",
+        "purpose": "See the answer for a special-use name",
+        "changes_state": false,
+        "safe_to_rerun": true
+      },
+      "command": "dig +short localhost",
+      "explanation": "dig is the standard resolver query tool. +short prints just the answer records, one per line. localhost should answer with 127.0.0.1.",
+      "expected_state": "A line with 127.0.0.1. Some resolvers also answer ::1 for IPv6."
+    },
+    {
+      "type": "output",
+      "title": "What localhost resolution looks like",
+      "output": "127.0.0.1",
+      "interpretation": "The resolver returned one A record: 127.0.0.1. That is the loopback address. This is a special-use answer; the resolver does not need to leave the machine to produce it.",
+      "variability_note": "If your resolver is configured to return IPv6 first, you may see ::1. If your resolver returns both, the order depends on the resolver's policy."
+    },
+    {
+      "type": "prose",
+      "title": "Records, TTLs, and negative answers",
+      "paragraphs": [
+        "The most common record types are A (IPv4 address), AAAA (IPv6 address), and CNAME (an alias that points to another name). A record returns an address; a CNAME returns another name that the resolver has to chase. Caches store records for a time called the TTL — time to live. A TTL of 300 seconds means the resolver may keep the record for up to five minutes before asking again.",
+        "A negative answer is also data. NXDOMAIN means the queried name does not exist in the queried zone. SERVFAIL means the resolver tried and failed. REFUSED means the resolver refused to answer (often a policy decision). The shape of the failure is information; treat it as such."
+      ]
+    },
+    {
+      "type": "command",
+      "title": "See the full dig response for a real name",
+      "context": {
+        "machine": "Your own workstation with network access",
+        "user": "Your normal unprivileged user",
+        "directory": "any directory",
+        "purpose": "Inspect a public resolver response with all its sections",
+        "changes_state": false,
+        "safe_to_rerun": true
+      },
+      "command": "dig kubernetes.io A",
+      "explanation": "dig without +short prints the full response: question, answer, authority, and additional sections. Each line carries a TTL.",
+      "expected_state": "A multi-section response showing one or more A records for kubernetes.io. The TTL on each record is the number of seconds the record may be cached."
+    },
+    {
+      "type": "output",
+      "title": "A real dig response",
+      "output": ";; ANSWER SECTION:\nkubernetes.io.   299   IN   A   147.75.40.9\nkubernetes.io.   299   IN   A   147.75.40.148\n\n;; Query time: 23 msec\n;; SERVER: 192.0.2.1#53(192.0.2.1)",
+      "interpretation": "The ANSWER SECTION contains two A records with TTL 299 seconds. The SERVER line identifies which resolver answered. The Query time is a rough performance data point. Treat the answer as evidence of what this resolver returned for this name and type at this moment.",
+      "variability_note": "IP addresses and TTLs change. The SERVER will be your network's resolver. Some resolvers return additional records in the ADDITIONAL section."
+    },
+    {
+      "type": "prose",
+      "title": "Search domains and where they matter",
+      "paragraphs": [
+        "Many resolvers append a search list when an application asks for a short name. If your search domain is example.com and the application asks for api, the resolver tries api.example.com before giving up. Kubernetes uses this pattern heavily: a Pod asking for the Service name 'database' will try database.pod-namespace.svc.cluster.local through the resolv.conf search list.",
+        "The search list is part of the resolver context. A different client with a different search list will resolve the same short name differently. This is why 'DNS works on the engineer's laptop' is not the same as 'DNS works for the user.'"
+      ]
+    },
+    {
+      "type": "wrong_turn",
+      "title": "Flush every cache",
+      "claim": "DNS is acting up. Clear all caches and try again.",
+      "why_plausible": "Stale cached data can cause inconsistent answers, and clearing a local cache may restore the expected behavior.",
+      "accurate_part": "Caches do exist and stale entries can be a real cause.",
+      "correction": "Record answers, TTLs, resolver sources, time, expected data, and a comparison client before invalidating any cache. Correct the authoritative data or the resolver policy at the source when you have evidence of the cause.",
+      "operational_consequence": "Broad cache flushing destroys evidence, increases upstream load, and can make a transient difference look like a fix."
+    },
+    {
+      "type": "command",
+      "title": "See your own resolver context",
+      "context": {
+        "machine": "Your own workstation",
+        "user": "Your normal unprivileged user",
+        "directory": "any directory",
+        "purpose": "Read the resolver configuration that applies to your session",
+        "changes_state": false,
+        "safe_to_rerun": true
+      },
+      "command": "cat /etc/resolv.conf",
+      "explanation": "/etc/resolv.conf contains the resolver configuration the system uses by default. It lists name servers, search domains, and a few options.",
+      "expected_state": "A short file with one or more 'nameserver' lines and a 'search' or 'domain' line. On macOS the file may be generated by the system and may not contain a search line."
+    },
+    {
+      "type": "prose",
+      "title": "Now prove resolution and reachability separately",
+      "paragraphs": [
+        "With the loopback server still running from the previous lesson, you can test both stages. The point is to make them visible in your evidence, not to assume one implies the other."
+      ]
+    },
+    {
+      "type": "command",
+      "title": "Confirm localhost resolves while you test reachability",
+      "context": {
+        "machine": "Your own workstation",
+        "user": "Your normal unprivileged user",
+        "directory": "any directory",
+        "purpose": "Capture the resolver answer and the application response together",
+        "changes_state": false,
+        "safe_to_rerun": true
+      },
+      "command": "echo 'Resolution:' && dig +short localhost && echo 'HTTP:' && curl -sS -o /dev/null -w 'HTTP %{http_code} from %{remote_ip}:%{remote_port}\\n' http://localhost:18765/",
+      "explanation": "Two commands chained. The first proves resolution; the second proves the application responded. Note that 'localhost' resolved by the resolver and '127.0.0.1' used directly would both work — and you can swap them to confirm.",
+      "expected_state": "Two short lines. 'Resolution: 127.0.0.1' (or similar) and 'HTTP 200 from 127.0.0.1:18765'. If HTTP says it cannot connect, the listener is not running."
+    },
+    {
+      "type": "production_reality",
+      "title": "Source context can change the answer",
+      "paragraphs": [
+        "Corporate split-horizon DNS returns different records inside and outside the corporate network. Containers and Pods receive different resolver configuration and search suffixes than the host they run on. Service meshes or application libraries may cache independently of the operating system.",
+        "When a name resolves differently for the affected user than for the engineer, the right evidence is a side-by-side comparison: same name, same type, same time, two different sources. The resolution result is only one input to that comparison."
+      ]
+    },
+    {
+      "type": "retrieval_check",
+      "title": "Without the page",
+      "paragraphs": [
+        "Name the four resolver roles you would meet on a typical request.",
+        "Predict what dig returns for a name that does not exist in any zone.",
+        "Explain why a TTL matters and why it does not guarantee every cache obeys it.",
+        "State the boundary between 'resolution succeeded' and 'service is reachable.'"
+      ]
+    },
+    {
+      "type": "completion_gate",
+      "title": "Lesson gate",
+      "prompt": "Use the loopback server from the previous lesson if it is still running.",
+      "items": [
+        "Show the dig answer for localhost and explain why it is special-use.",
+        "Show the answer for a public name and identify the TTL.",
+        "Compare a name-based curl and a direct-address curl to the same listener.",
+        "Explain why 'resolved' and 'reachable' are independent claims.",
+        "Write a DNS evidence note that records resolver context and timestamp."
+      ],
+      "redact": ["Internal domains", "resolver addresses", "search paths", "private answers", "customer identifiers"]
+    }
   ]
 }

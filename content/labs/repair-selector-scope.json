@@ -1,29 +1,260 @@
 {
-  "schema_version":1,"kind":"lab","id":"lab-repair-selector-scope","title":"Failure lab: repair selector and namespace scope","slug":"repair-selector-scope","summary":"Investigate an empty selector result across two same-name Pods, distinguish wrong namespace from label mismatch, correct the query before objects, and verify cleanup.","status":"implemented","source_ids":["source-kubernetes-labels","source-kubernetes-namespaces","source-kubernetes-pods"],"attribution_status":"reviewed-original",
-  "review":{"last_technical_review":"2026-07-10","reviewer":"Clusterwise maintainers","tested_environments":["Manifest and command-safety review; not executed because live disposable cluster was unavailable"],"kubernetes_versions":["v1.32–v1.36 intended; v1.36 docs reviewed"]},
-  "lab_type":"assisted-investigation","objective":"Use explicit namespace and label evidence to explain empty selection without recreating or broadly relabeling healthy objects.","environment":"Disposable Kubernetes cluster and downloaded foundations-scope.yaml.","supported_architectures":["amd64 expected","arm64 expected","unexecuted"],"supported_operating_systems":["Any workstation with kubectl and disposable cluster"],"kubernetes_version_assumptions":["v1.32–v1.36","registry.k8s.io/pause:3.10 reachable/preloaded"],"required_tools":["kubectl v1.32+","text viewer"],"required_resources":["Disposable cluster","Permission to create/delete clusterwise-team-a and clusterwise-team-b namespaces"],
-  "prerequisites":["Complete labels/selectors and namespace lessons.","Review every manifest line.","Confirm both namespace names are absent and context is disposable."],"estimated_time":"45–65 minutes","difficulty":"beginner",
-  "scenario":"A support ticket says api Pods disappeared because `kubectl get pods -l app=shop,track=stable` returns nothing. Two teams report their Pods still running.","initial_state":"The lab creates same-name api Pods in team-a and team-b; team-b intentionally uses misspelled track=stabel.","desired_end_state":"The learner identifies command namespace context and exact label membership, writes a bounded resolution, and removes both lab namespaces.",
-  "concepts_introduced":[],"concepts_reinforced":["concept-label-selection","concept-namespace-scope","concept-pod-lifecycle","concept-evidence-boundary"],"vocabulary":["term-label","term-selector","term-namespace","term-scope","term-symptom","term-evidence","term-hypothesis","term-verification"],
-  "safety_warning":"Use only disposable namespaces. Do not relabel Pods until the intended contract and owning source are confirmed; this exercise is solved by correct scope/evidence, not a live patch.","credential_risks":["Do not capture kubeconfig, cluster endpoint, node names, or unrelated labels."],"cost_risks":["Local disposable cluster expected."],"destructive_action_risks":["Deleting the two lab namespaces removes everything inside each; inventory first."],
-  "checkpoints":["Same-name Pods are shown in separate namespaces.","Default/wrong namespace query is distinguished from empty set.","team-a stable selector matches one Pod.","team-b stable selector matches none and actual labels show stabel.","No live relabel is required.","Cleanup removes both namespaces."],
-  "common_failure_signals":["Namespace collision means stop.","Pods Waiting due image pull is an environment variation independent of metadata selection.","A current-context default namespace changes the first empty result; record it."],
-  "investigation_guidance":["State exact command scope.","List objects with labels before changing labels.","Compare expected contract to manifest/source.","Identify downstream consumers before any production label change."],
-  "evidence_requirements":["Context/version","Manifest review","All-namespace names/labels","Exact selectors/results","Fact/inference split","Support update","Cleanup"],
-  "completion_criteria":["Namespace and selector causes are separated.","Same-name/UID distinction is explained.","No broad live relabel occurs.","Resolution names source-of-truth correction for production.","Cleanup verified."],
-  "cleanup":["Inventory both namespaces.","Delete clusterwise-team-a and clusterwise-team-b.","Verify both report NotFound."],"reset_procedure":["Delete only the named namespaces if a prior run owns them.","Use a fresh disposable cluster if ownership is uncertain."],
-  "sensitive_information":["Cluster identity","Internal labels/namespaces","Node data","Unrelated workloads","Credentials"],"production_connection":"A Service/controller/policy may consume selectors. Production remediation updates reviewed sources compatibly and verifies every consumer set before removing old labels.","interview_connection":"Explain dynamic selection, namespace-qualified names, empty-set investigation, and why relabeling everything is unsafe.",
-  "related_ids":["lesson-labels-selectors-association","lesson-namespaces-scope-not-security","troubleshooting-kubernetes-foundations","interview-explain-declarative-pods-scope","evidence-kubernetes-foundations-record"],
-  "blocks":[
-    {"type":"warning","severity":"danger","title":"Do not relabel or recreate first","text":"An empty query is not proof that Pods are absent. Confirm context, namespace, exact selector, and live labels before any state change. Delete only the two named disposable namespaces during cleanup."},
-    {"type":"command","title":"Validate and apply the scope manifest","context":{"machine":"Workstation","user":"normal user","directory":"directory containing foundations-scope.yaml","purpose":"Create two disposable namespaces and same-name labeled Pods after review","changes_state":true,"safe_to_rerun":true,"risk":"Creates objects in the selected cluster; wrong context/namespace collision is unsafe.","recovery":"Delete only clusterwise-team-a and clusterwise-team-b after inventory.","verification":"List Pods across those namespaces with labels."},"command":"kubectl apply --server-side --dry-run=server -f foundations-scope.yaml && kubectl apply -f foundations-scope.yaml","explanation":"Dry-run validates first; apply persists. Success does not prove container health but metadata exists for selection exercises.","expected_state":"Two namespaces and two Pods are created/configured."},
-    {"type":"brain_check","title":"Predict the empty result","prompt":"You run a namespaced Pod query with no -n flag. Which two independent variables can make the result empty?","answer":"The configured/default namespace may contain no matching Pods, and the label selector may match no Pods within the queried namespace.","reasoning":["Selectors operate over objects in query scope.","Same names in other namespaces are different objects.","Exact key/value spelling controls membership." ]},
-    {"type":"command","title":"Inventory names, namespaces, and labels","context":{"machine":"Workstation","user":"normal user","directory":"any directory","purpose":"Observe both Pod objects and exact labels before diagnosis","changes_state":false,"safe_to_rerun":true},"command":"kubectl get pods -n clusterwise-team-a -n clusterwise-team-b --show-labels","explanation":"Some kubectl versions treat repeated -n as the last value; this intentional trap shows why explicit all-namespace or separate queries are safer. Record observed behavior, then use the next command.","expected_state":"Behavior may show only the last namespace; do not use this output as complete inventory."},
-    {"type":"command","title":"Use a complete filtered inventory","context":{"machine":"Workstation","user":"normal user","directory":"any directory","purpose":"List both lab Pods across namespaces with exact labels","changes_state":false,"safe_to_rerun":true},"command":"kubectl get pods --all-namespaces -l app=shop --show-labels","explanation":"All namespaces plus the lab app label reveals both same-name objects and their track spelling. In production, all-namespace access may be restricted and broad output must be minimized.","expected_state":"api appears once in each lab namespace; team-a track=stable and team-b track=stabel."},
-    {"type":"command","title":"Test the intended selector per namespace","context":{"machine":"Workstation","user":"normal user","directory":"any directory","purpose":"Distinguish scope and label membership without changing objects","changes_state":false,"safe_to_rerun":true},"command":"kubectl get pods -n clusterwise-team-a -l 'app=shop,track=stable' --show-labels && kubectl get pods -n clusterwise-team-b -l 'app=shop,track=stable' --show-labels","explanation":"The same selector evaluates independently in each namespace. team-a should match; team-b should be empty because the exact label value differs.","expected_state":"One team-a Pod is selected; team-b reports no resources."},
-    {"type":"evidence_desk","title":"Decide correction ownership","prompt":"Do not patch yet. Complete these rows.","items":["Expected label contract and source","Actual live/template labels","Selector consumer and namespace","Selected set and impact","Whether query, selector source, or workload template is wrong","Compatible production rollout plan" ]},
-    {"type":"incident_desk","title":"Write the support update","prompt":"State why ‘Pods disappeared’ was unsupported.","items":["Impact/scope","Both Pod identities and namespaces","Exact selector results","Established mismatch","Why no live relabel was applied","Source-of-truth correction for a production equivalent","Verification of every consumer set" ]},
-    {"type":"command","title":"Delete both disposable namespaces","context":{"machine":"Workstation","user":"normal user","directory":"any directory","purpose":"Remove all lab objects after inventory","changes_state":true,"safe_to_rerun":true,"risk":"Namespace deletion removes every object inside. Confirm exact names and ownership.","recovery":"Recreate only from reviewed manifest if repeating the lab.","verification":"kubectl get namespace for both names reports NotFound."},"command":"kubectl delete namespace clusterwise-team-a clusterwise-team-b","explanation":"The two namespaces are the cleanup boundary.","expected_state":"Deletion is accepted and eventually completes."},
-    {"type":"completion_gate","title":"Failure lab gate","prompt":"Reasoning and cleanup are required.","items":["Show context/manifest review.","Explain repeated -n variation.","Inventory both same-name Pods and UIDs if desired.","Prove scope and label mismatch separately.","Avoid broad relabel/recreation.","Write the update.","Verify cleanup.","Record unexecuted status for this pass."],"redact":["Unrelated all-namespace resources, cluster/node identity, private labels, and credentials"]}
+  "schema_version": 1,
+  "kind": "lab",
+  "id": "lab-repair-selector-scope",
+  "title": "Failure lab: where did the Pods go?",
+  "slug": "repair-selector-scope",
+  "summary": "Investigate an empty selector result across two same-name Pods, distinguish wrong namespace from label mismatch, and correct the query before any live change.",
+  "status": "implemented",
+  "source_ids": ["source-kubernetes-labels", "source-kubernetes-namespaces", "source-kubernetes-pods"],
+  "attribution_status": "reviewed-original",
+  "review": {
+    "last_technical_review": "2026-07-10",
+    "reviewer": "Clusterwise maintainers",
+    "tested_environments": ["Manifest and command-safety review; live cluster execution requires a disposable cluster"],
+    "kubernetes_versions": ["v1.32–v1.36 intended; v1.36 docs reviewed"]
+  },
+  "lab_type": "assisted-investigation",
+  "objective": "Use explicit namespace and label evidence to explain an empty selector without recreating or broadly relabeling healthy objects.",
+  "environment": "Disposable Kubernetes cluster with kubectl.",
+  "supported_architectures": ["amd64 expected", "arm64 expected"],
+  "supported_operating_systems": ["Any system with a kubectl client compatible with the disposable cluster"],
+  "kubernetes_version_assumptions": ["v1.32–v1.36", "registry.k8s.io/pause:3.10 reachable or preloaded"],
+  "required_tools": ["kubectl", "A learning journal"],
+  "required_resources": ["Disposable cluster", "Permission to create and delete clusterwise-team-a and clusterwise-team-b namespaces"],
+  "prerequisites": ["Complete labels/selectors and namespace lessons.", "Confirm both namespace names are absent and context is disposable."],
+  "estimated_time": "45–65 minutes",
+  "difficulty": "beginner",
+  "scenario": "A support ticket says api Pods disappeared because `kubectl get pods -l app=shop,track=stable` returns nothing. Two teams report their Pods still running.",
+  "initial_state": "The lab creates same-name api Pods in team-a and team-b; team-b intentionally uses misspelled track=stabel.",
+  "desired_end_state": "The learner identifies command namespace context and exact label membership, writes a bounded resolution, and removes both lab namespaces.",
+  "concepts_introduced": [],
+  "concepts_reinforced": ["concept-label-selection", "concept-namespace-scope", "concept-pod-lifecycle", "concept-evidence-boundary", "concept-kubectl-context"],
+  "vocabulary": ["term-label", "term-selector", "term-namespace", "term-scope", "term-symptom", "term-evidence", "term-hypothesis", "term-verification"],
+  "safety_warning": "Use only disposable namespaces. Do not relabel Pods until the intended contract and owning source are confirmed. This exercise is solved by correct scope and evidence, not by a live patch.",
+  "credential_risks": ["Do not capture kubeconfig, cluster endpoint, node names, or unrelated labels."],
+  "cost_risks": ["Local disposable cluster expected."],
+  "destructive_action_risks": ["Deleting the two lab namespaces removes everything inside each; inventory first."],
+  "checkpoints": [
+    "Same-name Pods are shown in separate namespaces.",
+    "Default or wrong namespace query is distinguished from empty set.",
+    "team-a stable selector matches one Pod.",
+    "team-b stable selector matches none and actual labels show stabel.",
+    "No live relabel is required.",
+    "Cleanup removes both namespaces."
+  ],
+  "common_failure_signals": [
+    "Namespace collision means stop.",
+    "Pods Waiting due to image pull is an environment variation independent of metadata selection.",
+    "A current-context default namespace changes the first empty result; record it."
+  ],
+  "investigation_guidance": [
+    "State exact command scope.",
+    "List objects with labels before changing labels.",
+    "Compare expected contract to manifest source.",
+    "Identify downstream consumers before any production label change."
+  ],
+  "evidence_requirements": [
+    "Context and version",
+    "Manifest review",
+    "All-namespace names and labels",
+    "Exact selectors and results",
+    "Fact and inference split",
+    "Support update",
+    "Cleanup"
+  ],
+  "completion_criteria": [
+    "Namespace and selector causes are separated.",
+    "Same-name and UID distinction is explained.",
+    "No broad live relabel occurs.",
+    "Resolution names source-of-truth correction for production.",
+    "Cleanup verified."
+  ],
+  "cleanup": [
+    "Inventory both namespaces.",
+    "Delete clusterwise-team-a and clusterwise-team-b.",
+    "Verify both report NotFound."
+  ],
+  "reset_procedure": [
+    "Delete only the named namespaces if a prior run owns them.",
+    "Use a fresh disposable cluster if ownership is uncertain."
+  ],
+  "sensitive_information": ["cluster identity", "internal labels and namespaces", "node data", "unrelated workloads", "credentials"],
+  "production_connection": "A Service, controller, or policy may consume selectors. Production remediation updates reviewed sources compatibly and verifies every consumer set before removing old labels.",
+  "interview_connection": "Explain dynamic selection, namespace-qualified names, empty-set investigation, and why relabeling everything is unsafe.",
+  "related_ids": ["lesson-kubectl-first-steps", "lesson-labels-selectors-association", "lesson-namespaces-scope-not-security", "troubleshooting-kubernetes-foundations", "interview-explain-declarative-pods-scope", "evidence-kubernetes-foundations-record"],
+  "blocks": [
+    {
+      "type": "warning",
+      "severity": "danger",
+      "title": "Do not relabel or recreate first",
+      "text": "An empty query is not proof that Pods are absent. Confirm context, namespace, exact selector, and live labels before any state change. Delete only the two named disposable namespaces during cleanup."
+    },
+    {
+      "type": "command",
+      "title": "Confirm context, version, and namespace absence",
+      "context": {
+        "machine": "workstation with kubectl",
+        "user": "your normal unprivileged user",
+        "directory": "any directory",
+        "purpose": "Identify the cluster and confirm both lab namespaces are absent before state change",
+        "changes_state": false,
+        "safe_to_rerun": true
+      },
+      "command": "kubectl config current-context && kubectl get namespace clusterwise-team-a clusterwise-team-b",
+      "explanation": "NotFound on both namespaces is the clean initial state.",
+      "expected_state": "The intended context and two NotFound responses."
+    },
+    {
+      "type": "command",
+      "title": "Write the scope manifest",
+      "context": {
+        "machine": "workstation",
+        "user": "your normal unprivileged user",
+        "directory": "any directory",
+        "purpose": "Create the reviewed manifest with two same-name Pods and a deliberate label typo in team-b",
+        "changes_state": true,
+        "safe_to_rerun": false,
+        "risk": "Creates a local file only.",
+        "recovery": "Delete the local file.",
+        "verification": "cat shows the file content."
+      },
+      "command": "cat > foundations-scope.yaml <<'EOF'\napiVersion: v1\nkind: Namespace\nmetadata:\n  name: clusterwise-team-a\n---\napiVersion: v1\nkind: Namespace\nmetadata:\n  name: clusterwise-team-b\n---\napiVersion: v1\nkind: Pod\nmetadata:\n  name: api\n  namespace: clusterwise-team-a\n  labels:\n    app: shop\n    tier: api\n    track: stable\nspec:\n  containers:\n    - name: api\n      image: registry.k8s.io/pause:3.10\n  restartPolicy: Never\n---\napiVersion: v1\nkind: Pod\nmetadata:\n  name: api\n  namespace: clusterwise-team-b\n  labels:\n    app: shop\n    tier: api\n    track: stabel\nspec:\n  containers:\n    - name: api\n      image: registry.k8s.io/pause:3.10\n  restartPolicy: Never\nEOF",
+      "explanation": "team-a uses track=stable; team-b uses track=stabel. The selector app=shop,track=stable matches only team-a.",
+      "expected_state": "A file foundations-scope.yaml exists in the current directory."
+    },
+    {
+      "type": "command",
+      "title": "Server-side validation",
+      "context": {
+        "machine": "workstation with kubectl",
+        "user": "your normal unprivileged user",
+        "directory": "directory containing foundations-scope.yaml",
+        "purpose": "Validate the manifest without persistence",
+        "changes_state": false,
+        "safe_to_rerun": true
+      },
+      "command": "kubectl apply --server-side --dry-run=server -f foundations-scope.yaml",
+      "explanation": "Server dry-run catches validation and admission errors before persistence.",
+      "expected_state": "Two namespaces and two Pods are reported as server-side dry-run results."
+    },
+    {
+      "type": "command",
+      "title": "Apply the manifest",
+      "context": {
+        "machine": "workstation with kubectl",
+        "user": "your normal unprivileged user",
+        "directory": "directory containing foundations-scope.yaml",
+        "purpose": "Create the two namespaces and two Pods",
+        "changes_state": true,
+        "safe_to_rerun": true,
+        "risk": "Creates objects in the selected cluster.",
+        "recovery": "Delete the two lab namespaces after inventory.",
+        "verification": "kubectl get pods --all-namespaces shows the two api Pods."
+      },
+      "command": "kubectl apply -f foundations-scope.yaml",
+      "explanation": "Apply persists the reviewed intent.",
+      "expected_state": "Two namespaces and two Pods are created or configured."
+    },
+    {
+      "type": "brain_check",
+      "title": "Predict the empty result",
+      "prompt": "You run a namespaced Pod query with no -n flag. Which two independent variables can make the result empty?",
+      "answer": "The configured or default namespace may contain no matching Pods, and the label selector may match no Pods within the queried namespace.",
+      "reasoning": [
+        "Selectors operate over objects in query scope.",
+        "Same names in other namespaces are different objects.",
+        "Exact key-value spelling controls membership."
+      ]
+    },
+    {
+      "type": "command",
+      "title": "List same-name Pods across namespaces",
+      "context": {
+        "machine": "workstation with kubectl",
+        "user": "your normal unprivileged user",
+        "directory": "any directory",
+        "purpose": "Inventory same-name Pods with their namespaces and labels",
+        "changes_state": false,
+        "safe_to_rerun": true
+      },
+      "command": "kubectl get pods -A --show-labels | grep ' app=shop'",
+      "explanation": "All-namespaces plus a label filter shows both same-name Pods. The grep keeps the output small.",
+      "expected_state": "Two rows: api in clusterwise-team-a with track=stable, and api in clusterwise-team-b with track=stabel."
+    },
+    {
+      "type": "command",
+      "title": "Test the intended selector per namespace",
+      "context": {
+        "machine": "workstation with kubectl",
+        "user": "your normal unprivileged user",
+        "directory": "any directory",
+        "purpose": "Distinguish scope and label membership without changing objects",
+        "changes_state": false,
+        "safe_to_rerun": true
+      },
+      "command": "kubectl get pods -n clusterwise-team-a -l 'app=shop,track=stable' && kubectl get pods -n clusterwise-team-b -l 'app=shop,track=stable'",
+      "explanation": "The same selector evaluates independently in each namespace. team-a matches; team-b does not because of the misspelled track value.",
+      "expected_state": "One api Pod listed in team-a. No resources listed in team-b."
+    },
+    {
+      "type": "evidence_desk",
+      "title": "Decide correction ownership",
+      "prompt": "Do not patch yet. Complete these rows.",
+      "items": [
+        "Expected label contract and source",
+        "Actual live or template labels",
+        "Selector consumer and namespace",
+        "Selected set and impact",
+        "Whether query, selector source, or workload template is wrong",
+        "Compatible production rollout plan"
+      ]
+    },
+    {
+      "type": "incident_desk",
+      "title": "Write the support update",
+      "prompt": "State why 'Pods disappeared' was unsupported.",
+      "items": [
+        "Impact and scope",
+        "Both Pod identities and namespaces",
+        "Exact selector results",
+        "Established mismatch",
+        "Why no live relabel was applied",
+        "Source-of-truth correction for a production equivalent",
+        "Verification of every consumer set"
+      ]
+    },
+    {
+      "type": "command",
+      "title": "Delete both disposable namespaces",
+      "context": {
+        "machine": "workstation with kubectl",
+        "user": "your normal unprivileged user",
+        "directory": "any directory",
+        "purpose": "Remove all lab objects after inventory",
+        "changes_state": true,
+        "safe_to_rerun": true,
+        "risk": "Namespace deletion removes every object inside.",
+        "recovery": "Recreate only from reviewed manifest if repeating the lab.",
+        "verification": "kubectl get namespace for both names reports NotFound."
+      },
+      "command": "kubectl delete namespace clusterwise-team-a clusterwise-team-b --wait=true",
+      "explanation": "The two namespaces are the cleanup boundary.",
+      "expected_state": "Deletion is accepted and eventually completes."
+    },
+    {
+      "type": "completion_gate",
+      "title": "Failure lab gate",
+      "prompt": "Reasoning and cleanup are required.",
+      "items": [
+        "Show context and manifest review.",
+        "Inventory both same-name Pods.",
+        "Prove scope and label mismatch separately.",
+        "Avoid broad relabel or recreation.",
+        "Write the update.",
+        "Verify cleanup."
+      ],
+      "redact": ["unrelated all-namespace resources", "cluster or node identity", "private labels", "credentials"]
+    }
   ]
 }

@@ -2,76 +2,242 @@
   "schema_version": 1,
   "kind": "troubleshooting",
   "id": "troubleshooting-scheduled-not-running",
-  "title": "Troubleshooting: scheduled, not running",
+  "title": "Troubleshooting: where did the Pod stop?",
   "slug": "scheduled-not-running",
-  "summary": "A first-response guide for Pods with recorded node assignment but incomplete container startup.",
+  "summary": "One walked incident across the scheduler-to-runtime boundary. Read the symptoms, form the hypotheses, choose the discriminating evidence, and apply the smallest correction at its source.",
   "status": "implemented",
   "source_ids": ["source-kubernetes-pod-lifecycle", "source-kubernetes-debug-pods", "source-kubernetes-components"],
   "attribution_status": "reviewed-original",
   "review": {
-    "last_technical_review": "2026-07-09",
+    "last_technical_review": "2026-07-10",
     "reviewer": "Clusterwise maintainers",
-    "tested_environments": ["Primary-source and scenario review; no live incident execution recorded in this repository environment"],
-    "kubernetes_versions": ["v1.32–v1.36 conceptual and kubectl scope; official v1.36 documentation reviewed"]
+    "tested_environments": ["Scenario review against v1.36 documentation; live execution requires a disposable cluster"],
+    "kubernetes_versions": ["v1.32–v1.36"]
   },
   "phase_id": "phase-2",
   "module_id": "module-first-cluster",
-  "symptoms": ["The Pod has a non-empty spec.nodeName.", "One or more containers are Waiting or repeatedly failing before stable Running state.", "The workload is unavailable or not ready despite completed placement."],
-  "scope_questions": ["Does the failure affect one Pod, one workload, one namespace, one node, one node pool, or several nodes?", "Do other Pods using the same image, volume, configuration, or node show the same signal?", "Did a recent release, credential rotation, node change, policy change, or registry event precede the failure?"],
-  "impact_questions": ["Which user journey, batch deadline, or internal dependency is affected?", "Is healthy capacity available elsewhere?", "Is the current failure causing retries, queue growth, resource pressure, or data risk?"],
-  "evidence_to_collect": ["Pod nodeName, phase, conditions, and detailed per-container state.", "Waiting reason/message, last termination state, restart count, and relevant recent events.", "Requested image and pull policy, required Secrets/ConfigMaps/volumes, and node conditions.", "Comparison with a healthy peer while minimizing sensitive output."],
-  "hypotheses": ["The image reference does not exist or points to an unintended tag/digest.", "The node cannot authenticate to or reach the registry.", "Admission allowed the Pod but node-local policy or runtime cannot use the image.", "A required volume, Secret, ConfigMap, sandbox, or network dependency prevents startup.", "The assigned node or container runtime is unhealthy or under pressure."],
-  "safe_tests": ["Describe the Pod and inspect per-container state/events.", "Compare the configured reference with the reviewed source of truth.", "Check whether another authorized workload can use the same dependency without publishing credentials.", "Inspect node conditions and approved node/runtime telemetry before restarting services."],
-  "mitigations": ["If impact requires and policy permits, route or scale traffic to known healthy capacity.", "Prevent additional placement on a confirmed unhealthy node through the approved cordon/drain or provider process.", "Pause a broken rollout using the workload owner's documented recovery path."],
-  "remediation": ["Correct the evidenced configuration, credential, policy, registry, volume, or node/runtime condition at its source of truth.", "Use the workload controller or delivery system for production changes and preserve rollback criteria.", "Remove temporary mitigation only after recovery is verified and risk is reassessed."],
-  "verification": ["Confirm the expected image/configuration is now active.", "Confirm containers reach Running, required readiness succeeds, and repeating failure events stop.", "Confirm the workload serves the intended behavior, not merely that the process exists.", "Confirm scope returns to baseline and no temporary mitigation remains unmanaged."],
-  "communication_prompt": "Write an update with impact, scope, assignment fact, failed operation, strongest evidence, current hypothesis/confidence, mitigation or remediation, verification, and next owner/action.",
-  "related_ids": ["lesson-from-scheduled-to-running", "lab-scheduled-not-running", "term-assignment", "evidence-scheduling-handoff-record"],
+  "symptoms": [
+    "A Pod has a non-empty spec.nodeName but its container is not Running.",
+    "One or more containers are Waiting or in CrashLoopBackOff.",
+    "The workload is unavailable or not ready despite completed placement.",
+    "kubectl describe shows repeated Failed or Backoff events on the same image reference."
+  ],
+  "scope_questions": [
+    "Does the failure affect one Pod, one workload, one namespace, one node, one node pool, or several nodes?",
+    "Do other Pods using the same image, volume, configuration, or node show the same signal?",
+    "Did a recent release, credential rotation, node change, policy change, or registry event precede the failure?"
+  ],
+  "impact_questions": [
+    "Which user journey, batch deadline, or internal dependency is affected?",
+    "Is healthy capacity available elsewhere?",
+    "Is the current failure causing retries, queue growth, resource pressure, or data risk?"
+  ],
+  "evidence_to_collect": [
+    "Pod nodeName, phase, conditions, and detailed per-container state.",
+    "Waiting reason and message, last termination state, restart count, and relevant recent events.",
+    "Requested image, pull policy, required Secrets, ConfigMaps, volumes, and node conditions.",
+    "Comparison with a healthy peer while minimizing sensitive output."
+  ],
+  "hypotheses": [
+    "The image reference does not exist or points to an unintended tag or digest.",
+    "The node cannot authenticate to or reach the registry.",
+    "Admission allowed the Pod but node-local policy or runtime cannot use the image.",
+    "A required volume, Secret, ConfigMap, sandbox, or network dependency prevents startup.",
+    "The assigned node or container runtime is unhealthy or under pressure."
+  ],
+  "safe_tests": [
+    "describe the Pod and inspect per-container state and events.",
+    "Compare the configured reference with the reviewed source of truth.",
+    "Check whether another authorized workload can use the same dependency without publishing credentials.",
+    "Inspect node conditions and approved node or runtime telemetry before restarting services."
+  ],
+  "mitigations": [
+    "If impact requires and policy permits, route or scale traffic to known healthy capacity.",
+    "Prevent additional placement on a confirmed unhealthy node through the approved cordon or drain or provider process.",
+    "Pause a broken rollout using the workload owner's documented recovery path."
+  ],
+  "remediation": [
+    "Correct the evidenced configuration, credential, policy, registry, volume, or node or runtime condition at its source of truth.",
+    "Use the workload controller or delivery system for production changes and preserve rollback criteria.",
+    "Remove temporary mitigation only after recovery is verified and risk is reassessed."
+  ],
+  "verification": [
+    "Confirm the expected image or configuration is now active.",
+    "Confirm containers reach Running, required readiness succeeds, and repeating failure events stop.",
+    "Confirm the workload serves the intended behavior, not merely that the process exists.",
+    "Confirm scope returns to baseline and no temporary mitigation remains unmanaged."
+  ],
+  "communication_prompt": "Write an update with impact, scope, assignment fact, failed operation, strongest evidence, current hypothesis and confidence, mitigation or remediation, verification, and next owner and action.",
+  "related_ids": ["lesson-from-scheduled-to-running", "lab-scheduled-not-running", "lab-observe-scheduling-handoff", "term-assignment", "evidence-scheduling-handoff-record"],
   "blocks": [
     {
       "type": "prose",
-      "title": "Start where the evidence places you",
+      "title": "How to read this page",
       "paragraphs": [
-        "A recorded node assignment is a scoping fact. It means the first useful question is no longer only “Why is this Pod unscheduled?” The investigation moves toward container state, node conditions, dependency availability, and the kubelet/runtime path on the selected node.",
-        "It does not mean every later failure is the node's fault. Workload configuration, registry access, credentials, volumes, admission-era defaults, and node health can all influence what happens next."
+        "The first section walks one incident across the scheduler-to-runtime boundary. Read it the way you would read an experienced colleague's runbook: notice which evidence they collected first, which hypothesis they killed with the cheapest test, and which correction they decided not to make.",
+        "The condensed checklist at the end is a fast reference for live investigation. Use the checklist only after the walked incident has trained your judgment."
+      ]
+    },
+    {
+      "type": "incident_desk",
+      "title": "Incident: a release Pod never became ready",
+      "prompt": "A small team pushed a release at 10:00. At 10:18 a customer-facing Pod reports as not ready in the team's dashboard. The on-call engineer sees a Pending Pod that just transitioned to Running but readiness stays false.",
+      "items": [
+        "The Pod object exists.",
+        "spec.nodeName is populated.",
+        "One container reports Running with restarts increasing.",
+        "kubectl describe shows repeated Failed events for an image pull.",
+        "Other Pods using a different image on the same node are running normally."
+      ]
+    },
+    {
+      "type": "prose",
+      "title": "Step 1 — Establish scope and impact",
+      "paragraphs": [
+        "Before touching the cluster, scope the failure outward. How many users? Which services? What changed recently? In this incident the team's dashboard shows the customer-facing Pod not ready; one Pod means a small blast radius until proven otherwise.",
+        "Healthy peers using a different image on the same node are running. That narrows the failure to the image path or to this Pod's configuration, not the node as a whole."
+      ]
+    },
+    {
+      "type": "prose",
+      "title": "Step 2 — Capture initial evidence",
+      "paragraphs": [
+        "Start with kubectl. The first command sets the tone. Confirm context, then read the summary, then describe.",
+        "Once the summary is in hand, describe for conditions and events. This is two reads, not five. The goal is enough state to narrow the layer before changing it."
+      ]
+    },
+    {
+      "type": "command",
+      "title": "Confirm context and version",
+      "context": {
+        "machine": "cluster",
+        "user": "on-call engineer",
+        "directory": "any directory",
+        "purpose": "Identify the cluster and record kubectl version",
+        "changes_state": false,
+        "safe_to_rerun": true
+      },
+      "command": "kubectl config current-context && kubectl version --output=yaml",
+      "explanation": "Context and version define what the rest of the read means.",
+      "expected_state": "Current context name and a YAML document with client and server versions."
+    },
+    {
+      "type": "command",
+      "title": "Read the summary with -o wide",
+      "context": {
+        "machine": "cluster",
+        "user": "on-call engineer",
+        "directory": "any directory",
+        "purpose": "Read summary state, IP, node, and readiness",
+        "changes_state": false,
+        "safe_to_rerun": true
+      },
+      "command": "kubectl get pod release-pod -o wide",
+      "explanation": "-o wide adds the assignment and IP columns. The summary tells you which stage is currently visible.",
+      "expected_state": "A row with the assigned node, Running phase, READY 0/1, RESTARTS climbing, and the same IP the kubelet reported earlier."
+    },
+    {
+      "type": "command",
+      "title": "Describe the Pod for conditions and events",
+      "context": {
+        "machine": "cluster",
+        "user": "on-call engineer",
+        "directory": "any directory",
+        "purpose": "Read detailed state, conditions, and recent events",
+        "changes_state": false,
+        "safe_to_rerun": true
+      },
+      "command": "kubectl describe pod release-pod",
+      "explanation": "describe is where you find the events that name the failing operation: failed image pull, failed mount, failed probe.",
+      "expected_state": "Multi-section report ending with events. Expect to see Failed to pull image and Back-off events."
+    },
+    {
+      "type": "prose",
+      "title": "Step 3 — Form hypotheses, not conclusions",
+      "paragraphs": [
+        "The events name the failed operation: pulling the image. That narrows the failure but does not yet say why the pull failed. Three hypotheses fit: the tag does not exist, the registry is unreachable from this node, or the credential policy changed.",
+        "The cheapest discriminating test is to inspect the configured image reference. If the tag is wrong, the events are explained. If the tag is right, the next test is registry reachability and credential freshness."
+      ]
+    },
+    {
+      "type": "command",
+      "title": "Read the configured image and events together",
+      "context": {
+        "machine": "cluster",
+        "user": "on-call engineer",
+        "directory": "any directory",
+        "purpose": "Compare the requested image with what the events report",
+        "changes_state": false,
+        "safe_to_rerun": true
+      },
+      "command": "kubectl get pod release-pod -o jsonpath='{.spec.containers[*].image}{\"\\n\"}' && kubectl describe pod release-pod | grep -E 'Failed|Back-off|Pulled|Pulling'",
+      "explanation": "JSONPath returns the requested image. The grep returns the most recent pull events. Compare the two.",
+      "expected_state": "An image reference that points to a tag the registry does not serve, paired with Failed to pull image events naming the same reference."
+    },
+    {
+      "type": "prose",
+      "title": "Step 4 — Confirm the cause",
+      "paragraphs": [
+        "The configured image is the seeded wrong tag. The events name that exact tag. Other Pods use a different image and are fine. Registry reachability and credentials are not yet implicated. The cause is established.",
+        "If the tag were right, the next cheapest test is to ask the registry directly or run a temporary Pod from the same image reference. The next test should be different from the first."
+      ]
+    },
+    {
+      "type": "command",
+      "title": "Apply the smallest reversible correction",
+      "context": {
+        "machine": "cluster",
+        "user": "on-call engineer",
+        "directory": "any directory",
+        "purpose": "Correct the image reference at its source of truth",
+        "changes_state": true,
+        "safe_to_rerun": false,
+        "risk": "The correction triggers a new pull and start. The owning controller will likely override this in production; use the rollout path.",
+        "recovery": "kubectl rollout undo deployment/release for a controller-owned workload. kubectl set image revert by history for a directly edited Pod.",
+        "verification": "Wait for the Ready condition and re-describe."
+      },
+      "command": "kubectl set image deployment/release release=registry.example/internal/release:1.4.3",
+      "explanation": "In production, the source of truth is the rollout source. This direct edit is a disposable teaching correction.",
+      "expected_state": "kubectl reports deployment.apps/release image updated. Rollout begins."
+    },
+    {
+      "type": "prose",
+      "title": "Step 5 — Verify end-to-end",
+      "paragraphs": [
+        "Manager state is not verification. The Deployment may show progress while the Pod is still failing readiness. Verify the user-visible behavior: make the same request the user reported, or check the readiness endpoint if one exists.",
+        "Verification in this incident is the readiness probe and the dashboard turning green. If readiness still fails after the new image is in place, the failure is no longer the image; the next evidence is the readiness probe failure detail."
+      ]
+    },
+    {
+      "type": "incident_desk",
+      "title": "Write the first update and the closing update",
+      "prompt": "Use times from your run.",
+      "items": [
+        "Impact and scope: customer-facing Pod on one Deployment; one release.",
+        "Initial symptom: dashboard shows not ready; summary shows Running but readiness false; restarts climbing.",
+        "Layer currently healthy: scheduler completed assignment; node is otherwise healthy.",
+        "Layer currently failing: image pull for the new release tag.",
+        "Leading hypothesis: image tag does not exist.",
+        "Safe next test: read the configured image and the pull events together.",
+        "Risky action explicitly avoided: do not pin an image by digest you cannot verify; do not delete the Pod.",
+        "Correction: corrected image tag at the rollout source.",
+        "Verification: readiness returns; restarts stop; dashboard recovers.",
+        "Remaining risk: review why the wrong tag reached the rollout source; add image verification to the rollout gate."
       ]
     },
     {
       "type": "evidence_desk",
-      "title": "First-response evidence order",
-      "prompt": "Collect enough state to narrow the layer before changing it.",
-      "items": ["Assignment: is nodeName populated?", "Container: Waiting, Running, or Terminated; which reason/message?", "Events: which operation repeats and against which object/reference?", "Scope: do healthy peers share the same node or dependency?", "Node: which conditions or runtime signals support a node hypothesis?"]
-    },
-    {
-      "type": "contrast_desk",
-      "title": "Observation and hypothesis",
-      "left_label": "Observation",
-      "left_text": "The observer container is Waiting and recent events report failed pulls for a named image.",
-      "right_label": "Hypothesis",
-      "right_text": "The image reference is invalid, the registry is unreachable, credentials are missing, or policy/runtime behavior prevents the pull.",
-      "test": "Which next evidence distinguishes reference error from authentication, reachability, policy, or node failure?"
-    },
-    {
-      "type": "contrast_desk",
-      "title": "Mitigation and remediation",
-      "left_label": "Mitigation",
-      "left_text": "Reduce immediate impact—for example, hold a rollout or use known healthy capacity.",
-      "right_label": "Remediation",
-      "right_text": "Correct the underlying evidenced condition—for example, fix the image reference in the delivery source.",
-      "test": "Could the incident recur when the temporary action is removed? If yes, remediation is still open."
-    },
-    {
-      "type": "incident_desk",
-      "title": "A bounded first update",
-      "prompt": "Write without overclaiming cause or ETA.",
-      "items": ["Impact and affected scope", "Confirmed assignment and failed stage", "Evidence and current hypothesis with confidence", "Immediate mitigation or why none is required", "Next check, owner, and next update expectation"]
-    },
-    {
-      "type": "completion_gate",
-      "title": "Troubleshooting gate",
-      "prompt": "Use a fresh scenario, not the exact seeded lab wording.",
-      "items": ["Narrow the failure past assignment using evidence.", "Offer at least three plausible hypotheses before choosing a cause.", "Choose a safe discriminating test.", "Separate mitigation, remediation, and verification in the update."],
-      "redact": ["Credentials, private endpoints, customer details, and internal identifiers not needed for the reasoning"]
+      "title": "Condensed checklist for live use",
+      "prompt": "Use after you have practiced the walked incident.",
+      "items": [
+        "Confirm context and namespace before any kubectl command.",
+        "Capture summary and describe together.",
+        "Form at least two hypotheses before choosing the next command.",
+        "Run the cheapest discriminating test, not the most familiar one.",
+        "Avoid broad corrections: do not delete Pods, do not cordon nodes, do not flush caches.",
+        "Verify the user-visible behavior, not just the manager state.",
+        "Write the update while the incident is open. Update it again when it closes."
+      ]
     }
   ]
 }

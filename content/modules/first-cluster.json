@@ -2,39 +2,38 @@
   "schema_version": 1,
   "kind": "module",
   "id": "module-first-cluster",
-  "title": "First cluster",
+  "title": "First cluster: who runs what",
   "slug": "first-cluster",
   "summary": "Turn a cluster from a mysterious destination into a map of control-plane decisions, API state, and node-local action.",
   "status": "implemented",
-  "source_ids": ["source-curriculum-overview", "source-kubernetes-components", "source-kubernetes-scheduler", "source-kubernetes-pod-lifecycle"],
+  "source_ids": ["source-curriculum-overview", "source-kubernetes-components", "source-kubernetes-scheduler", "source-kubernetes-pod-lifecycle", "source-linux-foundation-lfs158"],
   "attribution_status": "reviewed-original",
   "review": {
-    "last_technical_review": "2026-07-09",
+    "last_technical_review": "2026-07-10",
     "reviewer": "Clusterwise maintainers",
-    "tested_environments": ["Primary-source and command safety review; live cluster procedure not executed in this repository environment"],
-    "kubernetes_versions": ["v1.32–v1.36 conceptual and kubectl scope; v1.36 documentation review"]
+    "tested_environments": ["v1.36 documentation review; live cluster execution requires a disposable cluster (minikube, kind, or equivalent)"],
+    "kubernetes_versions": ["v1.32–v1.36 conceptual and kubectl scope; v1.36 documentation reviewed"]
   },
   "phase_id": "phase-2",
   "order": 0,
-  "estimated_effort": "2–3 hours for the foundation slice",
-  "prerequisite_lessons": [],
+  "estimated_effort": "2.5–3.5 hours",
+  "prerequisite_lessons": ["lesson-kubectl-first-steps"],
   "prerequisite_capabilities": [
-    "Use a terminal and recognize a process, service, socket, and container at a basic level.",
-    "Use kubectl with an intentionally selected context.",
-    "Recognize a Kubernetes Pod and node without needing to explain their full lifecycle yet."
+    "Use kubectl context, get, describe, and -o wide against a disposable cluster.",
+    "Recognize a process, service, listener, container, and TLS identity from Phase 1."
   ],
   "outcomes": [
-    "Locate the API server and scheduler in the control plane and the kubelet and runtime on a node.",
+    "Locate the API server and scheduler in the control plane and the kubelet and runtime on nodes.",
     "Trace an unscheduled Pod through selection, binding, assignment, kubelet observation, and runtime action.",
     "Distinguish assignment evidence from container startup evidence.",
     "Investigate and communicate a scheduled-but-not-running failure without blaming the scheduler by default."
   ],
   "concepts_introduced": ["concept-cluster-component", "concept-node-assignment", "concept-binding", "concept-kubelet-reconciliation", "concept-container-runtime", "concept-container-state", "concept-evidence-boundary"],
-  "concepts_reinforced": ["concept-observed-state"],
+  "concepts_reinforced": ["concept-observed-state", "concept-kubectl-context"],
   "vocabulary_introduced": ["term-api-server", "term-scheduler", "term-feasible-node", "term-binding", "term-assignment", "term-kubelet", "term-container-runtime", "term-waiting", "term-observed-state"],
-  "vocabulary_reinforced": ["term-assignment", "term-kubelet", "term-container-runtime", "term-observed-state"],
+  "vocabulary_reinforced": ["term-context", "term-namespace", "term-evidence", "term-verification"],
   "contrast_pairs": ["contrast-selection-execution", "contrast-assignment-startup", "contrast-observation-hypothesis"],
-  "common_misconception": "The scheduler starts a Pod or its containers after selecting a node.",
+  "common_misconception": "The scheduler starts a Pod's containers after it selects a node.",
   "visual_requirement": "An accessible four-component flow diagram showing the scheduler decision, API state, kubelet observation, and runtime request without implying a literal direct scheduler-to-kubelet command.",
   "guided_exercise": {
     "title": "Observe the scheduling handoff",
@@ -42,8 +41,8 @@
     "outcome_ids": ["outcome-trace-handoff", "outcome-bound-claims"]
   },
   "failure_exercise": {
-    "title": "Scheduled, not running",
-    "description": "Investigate a seeded image-startup failure after assignment has completed.",
+    "title": "Where did the Pod stop?",
+    "description": "Investigate a Pod whose containers cannot start, prove which stage has evidence and which stage is failing, and apply the smallest correction at its source.",
     "outcome_ids": ["outcome-bound-claims", "outcome-investigate-startup"]
   },
   "communication_exercise": {
@@ -54,7 +53,7 @@
   "interview_connection": "Explain what happens after the scheduler selects a node, then support the explanation with fields, conditions, and events you would inspect.",
   "production_translation": "Managed services change access and ownership boundaries, while component responsibilities and the need to separate placement from node-local execution remain.",
   "evidence_ids": ["evidence-scheduling-handoff-record"],
-  "completion_gate": "Explain the handoff accurately, collect bounded evidence in a disposable cluster, recover the seeded failure, and produce a sanitized investigation record another engineer could continue from.",
+  "completion_gate": "Explain the handoff accurately, collect bounded evidence in a disposable cluster, recover a stuck Pod, and produce a sanitized investigation record another engineer could continue from.",
   "safety_notes": [
     "Run state-changing work only in the disposable namespaces named by each lab.",
     "Confirm the current kubectl context before creation or deletion.",
@@ -68,7 +67,7 @@
       "title": "One word can send an investigation to the wrong layer",
       "paragraphs": [
         "When someone says the scheduler failed to start a container, they have merged at least two responsibility boundaries. That imprecision is not merely academic: it can send an operator toward control-plane logs when the useful evidence is on a selected node or in the container's waiting reason.",
-        "This module builds the responsibility map first, observes it in API state, then tests it against a realistic startup failure."
+        "This module builds the responsibility map first, observes it in API state, then tests it against a realistic stuck-Pod failure."
       ]
     },
     {
@@ -86,11 +85,11 @@
       "prompt": "Use your own evidence, not the wording of this page.",
       "items": [
         "Draw and explain the four-component handoff.",
-        "Show where assignment and container state appear.",
+        "Show where assignment and container state appear in kubectl output.",
         "Recover the failure lab and verify healthy state.",
         "Write an incident update that separates fact, hypothesis, and next action."
       ],
-      "redact": ["Credentials and environment identifiers not required to demonstrate the capability"]
+      "redact": ["credentials and environment identifiers not required to demonstrate the capability"]
     }
   ]
 }

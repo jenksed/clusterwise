@@ -1,30 +1,115 @@
 {
-  "schema_version":1,"kind":"lesson","id":"lesson-map-career-capabilities","title":"Map roles to capabilities and honest proof","slug":"map-career-capabilities","summary":"Read job responsibilities as capability signals, choose a focused path, and describe lab experience without inflating it into production ownership.","status":"implemented","source_ids":["source-curriculum-overview","source-engineering-contract"],"attribution_status":"original",
-  "review":{"last_technical_review":"2026-07-10","reviewer":"Clusterwise maintainers","tested_environments":["Instructional, role-family, and evidence-claim review"],"kubernetes_versions":["Version-independent"]},
-  "phase_id":"phase-0","module_id":"module-career-orientation","lesson_type":"communication","difficulty":"foundation","estimated_effort":"50–70 minutes",
-  "prerequisite_lessons":["lesson-learning-from-evidence"],"prerequisite_capabilities":["Write a bounded claim and distinguish observed evidence from inference."],
-  "learning_outcomes":["Compare job families by recurring responsibility.","Map responsibilities to capabilities and evidence.","Prioritize dependencies rather than chasing every listed tool.","Explain completed lab work honestly and confidently.","Identify a next role-adjacent practice target."],
-  "concepts_introduced":["concept-career-capability"],"concepts_reinforced":["concept-learning-evidence"],
-  "vocabulary_introduced":["term-scope"],"vocabulary_reinforced":["term-evidence","term-verification","term-hypothesis"],
-  "contrast_pairs":["contrast-fact-inference"],"common_misconception":"A long list of tools is a curriculum, or a lab gives permission to claim production experience.",
-  "required_visual":"career-capability-map.svg","required_patterns":["diagram","contrast_desk","wrong_turn","interview_loop","prove_it","production_reality","completion_gate"],
-  "guided_activity":{"title":"Decode two role descriptions","description":"Extract responsibilities, group capabilities, identify dependencies, and attach credible evidence targets.","outcome_ids":["outcome-career-map"]},
-  "external_lab_ids":["lab-build-learning-evidence-plan"],
-  "failure_exercise":{"title":"The tool-list plan","description":"Replace a plan of disconnected tools with a responsibility-and-dependency learning sequence.","outcome_ids":["outcome-prioritized-plan"]},
-  "communication_exercise":{"title":"Tell me about your experience","description":"Give a 60-second answer that separates direct lab practice, conceptual understanding, and untested production responsibility.","outcome_ids":["outcome-honest-introduction"]},
-  "interview_connection":"Use a completed Clusterwise case record to answer experience questions with situation, action, evidence, limitation, and next learning step.",
-  "production_translation":"Organizations split ownership differently. Read escalation, change, customer, on-call, automation, and reliability responsibilities in context rather than assuming a universal title.",
-  "evidence_ids":["evidence-learning-career-plan"],"completion_gate":"Create a defensible role-capability-evidence map and deliver an honest introduction scored against the lesson criteria.",
-  "cleanup_requirement":"Delete or sanitize copied job material that contains personal or private information.","safety_classification":"read-only","kubernetes_version_relevance":"Role responsibilities evolve, but the capability/evidence method is version-independent.",
-  "related_ids":["lab-build-learning-evidence-plan","interview-explain-learning-path","evidence-learning-career-plan"],
-  "blocks":[
-    {"type":"prose","title":"Titles blur; responsibilities reveal","paragraphs":["A support engineer may reproduce failures, gather logs, write customer updates, and escalate product defects. A platform engineer may operate shared clusters, automate delivery, define guardrails, and support internal users. Production support may own impact assessment, mitigation, handoff, and recovery verification.","The recurring foundation is systems reasoning plus communication. Map each responsibility to an observable capability and an artifact that could support a conversation without pretending a lab had production stakes."]},
-    {"type":"diagram","title":"Role families share a capability core","src":"assets/svg/career-capability-map.svg","alt":"A capability map linking support, platform, production, and customer-facing roles to shared investigation, systems, communication, automation, and evidence skills.","long_description":["Support and customer-facing roles emphasize scoping, reproduction, evidence, expectation setting, escalation, and clear explanations.","Platform and junior infrastructure roles emphasize systems foundations, cluster operation, automation, guardrails, reliability, and internal support.","Production roles emphasize impact, safe mitigation, verification, on-call handoff, and learning from incidents.","All role families share precise vocabulary, evidence-based troubleshooting, bounded claims, safe change, and continuous learning." ]},
-    {"type":"contrast_desk","title":"Tool and capability","left_label":"Tool","left_text":"A command, product, cloud service, or interface used to perform work.","right_label":"Capability","right_text":"A transferable ability such as tracing a request, diagnosing a failed service, verifying a rollout, or writing an escalation.","test":"If the tool changes next year, which part of your evidence still demonstrates useful reasoning?"},
-    {"type":"wrong_turn","title":"I ran it, so I operated it","claim":"I managed a production Kubernetes incident because I completed a local failure lab.","why_plausible":"The technical actions can resemble real investigation and recovery steps.","accurate_part":"A well-designed lab can demonstrate component understanding, troubleshooting method, safe correction, verification, and communication.","correction":"Describe the environment and stakes honestly: a controlled disposable lab that developed and demonstrated specific transferable capabilities.","operational_consequence":"Inflated claims are fragile under follow-up questions and obscure which production practices—ownership, scale, change control, customer impact—remain to learn."},
-    {"type":"interview_loop","title":"Build an honest experience answer","prompt":"Answer ‘What Kubernetes experience do you have?’ before reading anyone else's script.","items":["Name the environment and scope.","Describe one capability you exercised.","Point to evidence or an artifact.","State a limitation or production difference.","Name the next responsibility you are preparing for."]},
-    {"type":"prove_it","title":"Role-capability-evidence ledger","prompt":"For each recurring responsibility, create a row.","items":["Responsibility in plain language","Capability required","Current evidence","Evidence limitation","Dependency gap","Next practice and completion gate"],"redact":["Company names if unnecessary", "Applicant identifiers", "Compensation or private recruiter details"]},
-    {"type":"production_reality","title":"A job description is a hypothesis","paragraphs":["Descriptions mix essential work, preferred tools, team aspirations, and broad screening language. Validate the responsibility model through interviews, public engineering material, mentors, and repeated patterns across postings.","Your plan should remain adaptable: build foundations first, then use evidence from applications and conversations to refine the next tranche." ]},
-    {"type":"completion_gate","title":"Lesson gate","prompt":"Use at least two role descriptions from the same role family.","items":["Extract five recurring responsibilities.","Map dependencies and capabilities.","Attach one credible evidence target to each.","Rank the next three learning actions.","Deliver a 60-second evidence-backed introduction."],"redact":["Personal application details and any private employer material"]}
+  "schema_version": 1,
+  "kind": "lesson",
+  "id": "lesson-map-career-capabilities",
+  "title": "Roles, responsibilities, and the evidence you can point to",
+  "slug": "map-career-capabilities",
+  "summary": "Read job responsibilities as capability signals, choose a focused path, and describe lab experience honestly without inflating it into production ownership.",
+  "status": "implemented",
+  "source_ids": ["source-curriculum-overview", "source-engineering-contract"],
+  "attribution_status": "original",
+  "review": {
+    "last_technical_review": "2026-07-10",
+    "reviewer": "Clusterwise maintainers",
+    "tested_environments": ["Instructional, role-family, and evidence-claim review"],
+    "kubernetes_versions": ["Version-independent"]
+  },
+  "phase_id": "phase-0",
+  "module_id": "module-career-orientation",
+  "lesson_type": "communication",
+  "difficulty": "foundation",
+  "estimated_effort": "25–40 minutes",
+  "prerequisite_lessons": ["lesson-learning-from-evidence"],
+  "prerequisite_capabilities": ["Write a bounded claim and distinguish observed evidence from inference."],
+  "learning_outcomes": [
+    "Compare support, platform, operations, and customer-facing responsibilities.",
+    "Map recurring responsibilities to capabilities and to evidence you can point to.",
+    "Prioritize dependencies rather than chasing every listed tool.",
+    "Describe completed lab work honestly and confidently.",
+    "Identify one near-term role-adjacent practice target."
+  ],
+  "concepts_introduced": ["concept-career-capability"],
+  "concepts_reinforced": ["concept-learning-evidence"],
+  "vocabulary_introduced": ["term-scope"],
+  "vocabulary_reinforced": ["term-evidence", "term-verification", "term-hypothesis"],
+  "contrast_pairs": ["contrast-fact-inference"],
+  "common_misconception": "A long list of tools is a curriculum, and a lab gives permission to claim production experience.",
+  "guided_activity": {
+    "title": "Decode two role descriptions",
+    "description": "Extract responsibilities, group capabilities, identify dependencies, and attach credible evidence targets.",
+    "outcome_ids": ["outcome-career-map"]
+  },
+  "failure_exercise": {
+    "title": "The tool-list plan",
+    "description": "Replace a plan of disconnected tools with a responsibility-and-dependency learning sequence.",
+    "outcome_ids": ["outcome-prioritized-plan"]
+  },
+  "communication_exercise": {
+    "title": "Tell me about your experience",
+    "description": "Give a 60-second answer that separates direct lab practice, conceptual understanding, and untested production responsibility.",
+    "outcome_ids": ["outcome-honest-introduction"]
+  },
+  "interview_connection": "Answer 'tell me about your Kubernetes experience' without minimizing genuine lab capability or inventing production ownership.",
+  "production_translation": "Role boundaries vary by organization. Read escalation, change, customer, on-call, automation, and reliability responsibilities in context rather than assuming a universal title.",
+  "evidence_ids": ["evidence-learning-career-plan"],
+  "completion_gate": "Produce a defensible role-capability-evidence map and deliver an honest introduction scored against the lesson criteria.",
+  "external_lab_ids": ["lab-build-learning-evidence-plan"],
+  "required_patterns": ["wrong_turn", "interview_loop", "production_reality", "completion_gate"],
+  "required_visual": "career-capability-map.svg",
+  "cleanup_requirement": "Delete or sanitize copied job material that contains personal or private information.",
+  "safety_classification": "read-only",
+  "kubernetes_version_relevance": "Role responsibilities evolve, but the capability and evidence method is version-independent.",
+  "related_ids": ["lab-build-learning-evidence-plan", "interview-explain-learning-path", "evidence-learning-career-plan"],
+  "blocks": [
+    {
+      "type": "prose",
+      "title": "Aim at work, not a label",
+      "paragraphs": [
+        "A support engineer may reproduce failures, gather logs, write customer updates, and escalate product defects. A platform engineer may operate shared clusters, automate delivery, define guardrails, and support internal users. Production support adds impact assessment, mitigation, handoff, and recovery discipline. The titles overlap; the responsibilities diverge.",
+        "The recurring foundation is systems reasoning plus communication. Map each responsibility to an observable capability and to an artifact that supports a conversation without pretending a lab had production stakes."
+      ]
+    },
+    {
+      "type": "wrong_turn",
+      "title": "I ran it, so I operated it",
+      "claim": "I managed a production Kubernetes incident because I completed a local failure lab.",
+      "why_plausible": "The technical actions can resemble real investigation and recovery steps.",
+      "accurate_part": "A well-designed lab can demonstrate component understanding, troubleshooting method, safe correction, verification, and communication.",
+      "correction": "Describe the environment and stakes honestly: a controlled disposable lab that developed and demonstrated specific transferable capabilities.",
+      "operational_consequence": "Inflated claims are fragile under follow-up questions and obscure which production practices — ownership, scale, change control, customer impact — remain to learn."
+    },
+    {
+      "type": "interview_loop",
+      "title": "Build an honest experience answer",
+      "prompt": "Answer 'What Kubernetes experience do you have?' before reading anyone else's script.",
+      "items": [
+        "Name the environment and scope.",
+        "Describe one capability you exercised.",
+        "Point to evidence or an artifact.",
+        "State a limitation or production difference.",
+        "Name the next responsibility you are preparing for."
+      ]
+    },
+    {
+      "type": "production_reality",
+      "title": "A job description is a hypothesis",
+      "paragraphs": [
+        "Descriptions mix essential work, preferred tools, team aspirations, and broad screening language. Validate the responsibility model through interviews, public engineering material, mentors, and repeated patterns across postings.",
+        "Your plan should remain adaptable: build foundations first, then use evidence from applications and conversations to refine the next tranche."
+      ]
+    },
+    {
+      "type": "completion_gate",
+      "title": "Lesson gate",
+      "prompt": "Use at least two role descriptions from the same role family.",
+      "items": [
+        "Extract five recurring responsibilities.",
+        "Map dependencies and capabilities.",
+        "Attach one credible evidence target to each.",
+        "Rank the next three learning actions.",
+        "Deliver a 60-second evidence-backed introduction."
+      ],
+      "redact": ["Company-internal or personally identifying application material"]
+    }
   ]
 }

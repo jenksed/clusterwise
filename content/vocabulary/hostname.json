@@ -1,0 +1,56 @@
+{
+  "schema_version": 1,
+  "kind": "vocabulary",
+  "id": "term-hostname",
+  "title": "Hostname",
+  "slug": "hostname",
+  "summary": "The name other machines use to refer to this one.",
+  "status": "implemented",
+  "source_ids": ["source-linux-man-pages"],
+  "attribution_status": "reviewed-original",
+  "review": {
+    "last_technical_review": "2026-07-10",
+    "reviewer": "Clusterwise maintainers",
+    "tested_environments": ["Term usage reviewed"],
+    "kubernetes_versions": ["Foundational"]
+  },
+  "term": "hostname",
+  "plain_definition": "A name assigned to a machine so other machines can refer to it.",
+  "technical_definition": "A hostname is a single label stored on the host. On most operating systems it is set once and rarely changed. It is included in uname output and is the name your shell prompt often reminds you of, because typing the wrong hostname can mean talking to the wrong machine.",
+  "correct_usage": "The hostname is workshop-1; I confirmed it before running kubectl.",
+  "common_misuse": "The hostname is the same as the domain name; the hostname is the local label, distinct from a fully qualified domain name.",
+  "related_terms": ["term-kernel", "term-resolution"],
+  "contrast_terms": [],
+  "first_introduction": "lesson-how-to-read-a-machine",
+  "reinforcement_locations": ["lab-meet-your-machine"],
+  "troubleshooting_usage": "Confirm the hostname before changing shared state, especially across SSH sessions.",
+  "incident_usage": "Include the hostname in every command output; hostname confusion is a common source of bad changes.",
+  "support_usage": "Ask for the hostname when the failure crosses hosts.",
+  "interview_usage": "Explain that the hostname identifies the local machine, not the cluster, the application, or the user.",
+  "production_relevance": "Kubernetes nodes have a node name; in self-managed clusters it usually matches the hostname, but in managed clusters it is assigned by the provider.",
+  "pronunciation": "HOST-naym",
+  "acronym_expansion": "",
+  "scope_limitations": "A hostname does not identify the application or the user. Two hosts can share a hostname label inside different networks.",
+  "progression": ["Introduced", "Recognized", "Recalled", "Contrasted", "Used in context", "Applied during investigation", "Used in written communication", "Used in spoken explanation", "Used in an unfamiliar scenario"],
+  "blocks": [
+    {
+      "type": "prose",
+      "title": "Hostname is the local label",
+      "paragraphs": [
+        "The hostname is the label your machine carries for others to use. It is set once and rarely changed. It is not the same as a domain name or a Kubernetes node name, even when the labels happen to match.",
+        "Always confirm the hostname before issuing a destructive command. Typing into the wrong shell is one of the most common production mistakes."
+      ]
+    },
+    {
+      "type": "completion_gate",
+      "title": "Vocabulary gate",
+      "prompt": "Use the term in one new sentence.",
+      "items": [
+        "Record the hostname of the host you are on.",
+        "Distinguish hostname from username.",
+        "Explain why hostname confirmation matters in SSH sessions."
+      ],
+      "redact": ["Real hostnames that identify your location"]
+    }
+  ]
+}

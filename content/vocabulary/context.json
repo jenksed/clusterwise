@@ -1,0 +1,57 @@
+{
+  "schema_version": 1,
+  "kind": "vocabulary",
+  "id": "term-context",
+  "title": "Kubectl context",
+  "slug": "context",
+  "summary": "A named bundle of cluster, user, and default namespace that kubectl uses to address requests.",
+  "status": "implemented",
+  "source_ids": ["source-kubernetes-components", "source-kubernetes-objects"],
+  "attribution_status": "reviewed-original",
+  "review": {
+    "last_technical_review": "2026-07-10",
+    "reviewer": "Clusterwise maintainers",
+    "tested_environments": ["Term usage reviewed across Phase 2 lessons and labs"],
+    "kubernetes_versions": ["v1.32–v1.36"]
+  },
+  "term": "kubectl context",
+  "plain_definition": "A named bundle in kubeconfig that combines a cluster, a user identity, and a default namespace so kubectl knows where to send requests.",
+  "technical_definition": "kubectl reads contexts from kubeconfig. The active context is the one kubectl will address unless overridden by flags. A context is not authentication; it is configuration. The actual authentication is performed by the cluster using the user's credentials.",
+  "correct_usage": "Run kubectl config current-context before any state-changing command, and verify the printed context matches the disposable environment you intended.",
+  "common_misuse": "Assuming kubectl always talks to the cluster you were thinking about. The active context is whatever the kubeconfig names, including stale or remote contexts.",
+  "related_terms": ["term-namespace", "term-evidence", "term-verification"],
+  "contrast_terms": [],
+  "first_introduction": "lesson-kubectl-first-steps",
+  "reinforcement_locations": ["lesson-from-scheduled-to-running", "lab-observe-scheduling-handoff", "lab-apply-observe-pod-state", "lab-repair-selector-scope"],
+  "troubleshooting_usage": "Confirm the context before any state change. A wrong context sends the change to the wrong cluster.",
+  "incident_usage": "Include the active context name in the first line of every incident update.",
+  "support_usage": "Ask for the active context, the kubectl version, and the namespace when a user reports a problem.",
+  "interview_usage": "Confirming the context is the first evidence a disciplined engineer collects. Saying so up front signals the habit.",
+  "interview_connection": "Confirming the context is the first evidence a disciplined engineer collects. Saying so up front signals the habit.",
+  "production_relevance": "Production engineers often have many contexts. Confirming the right one is the first defense against writing to the wrong cluster.",
+  "pronunciation": "CON-text",
+  "acronym_expansion": "",
+  "scope_limitations": "Context does not prove authentication succeeded. It does not change cluster authorization. It only tells kubectl which cluster, user, and namespace to address.",
+  "progression": ["Introduced", "Recognized", "Recalled", "Contrasted", "Used in context", "Applied during investigation", "Used in written communication", "Used in spoken explanation", "Used in an unfamiliar scenario"],
+  "blocks": [
+    {
+      "type": "prose",
+      "title": "Context is configuration, not authentication",
+      "paragraphs": [
+        "A kubectl context is a configuration entry. It names a cluster to talk to, a user identity the cluster will authenticate, and a default namespace. Authentication is still performed by the cluster against the user's credentials.",
+        "A context does not guarantee you have permission to do anything. It only tells kubectl where to send the request."
+      ]
+    },
+    {
+      "type": "completion_gate",
+      "title": "Vocabulary gate",
+      "prompt": "Use the term in one new sentence.",
+      "items": [
+        "Name three pieces of information a context stores.",
+        "Distinguish context from authentication.",
+        "State why confirming context is the first evidence in any investigation."
+      ],
+      "redact": ["kubeconfig paths and usernames"]
+    }
+  ]
+}

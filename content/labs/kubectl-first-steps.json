@@ -1,0 +1,378 @@
+{
+  "schema_version": 1,
+  "kind": "lab",
+  "id": "lab-kubectl-first-steps",
+  "title": "Guided lab: meet kubectl on a disposable cluster",
+  "slug": "kubectl-first-steps",
+  "summary": "Confirm context, explore one namespace, read a Pod summary and a describe report, and practice the kubectl habits you will use in every later Phase 2 lab.",
+  "status": "implemented",
+  "source_ids": ["source-kubernetes-components", "source-kubernetes-objects", "source-kubernetes-debug-pods"],
+  "attribution_status": "reviewed-original",
+  "review": {
+    "last_technical_review": "2026-07-10",
+    "reviewer": "Clusterwise maintainers",
+    "tested_environments": ["Command and safety review; live cluster execution remains environment-dependent"],
+    "kubernetes_versions": ["Designed for v1.32–v1.36; kubectl client should be within one minor version of the cluster"]
+  },
+  "lab_type": "guided",
+  "objective": "Establish kubectl habits: context confirmation, summary reads, detailed reads, and predictable cleanup. Confirm what each command proves and what it does not prove.",
+  "environment": "A disposable Kubernetes cluster reachable from your workstation via kubectl. Do not use a shared or production cluster.",
+  "supported_architectures": ["amd64", "arm64"],
+  "supported_operating_systems": ["Any system that can run a kubectl client compatible with the disposable cluster"],
+  "kubernetes_version_assumptions": ["Kubernetes v1.32–v1.36", "kubectl client within supported version-skew"],
+  "required_tools": ["kubectl"],
+  "required_resources": ["Disposable cluster with at least one schedulable node", "Permission to create and delete namespaces clusterwise-kubectl and clusterwise-kubectl-empty"],
+  "prerequisites": ["Complete the kubectl-first-steps lesson.", "Verify the cluster context before any state change."],
+  "estimated_time": "30–45 minutes",
+  "difficulty": "beginner",
+  "scenario": "A teammate hands you a disposable cluster and asks you to confirm you can read what it actually contains before any later investigation begins.",
+  "initial_state": "The disposable cluster is reachable. Both lab namespaces are absent.",
+  "desired_end_state": "You have inspected the cluster at the context level, the namespace level, and the Pod level. The two lab namespaces are removed.",
+  "concepts_introduced": [],
+  "concepts_reinforced": ["concept-kubectl-context", "concept-observed-state", "concept-evidence-boundary"],
+  "vocabulary": ["term-context", "term-namespace", "term-evidence", "term-verification", "term-observed-state"],
+  "safety_warning": "Confirm the active context before creating or deleting anything. Cleanup deletes every resource in the named lab namespaces.",
+  "credential_risks": ["Do not capture kubeconfig content, tokens, certificates, or unrelated cluster inventory."],
+  "cost_risks": ["Use only a local disposable cluster. Cloud-backed clusters incur provider charges independently of this lab."],
+  "destructive_action_risks": ["Cleanup deletes every resource in clusterwise-kubectl and clusterwise-kubectl-empty. Inventory first."],
+  "checkpoints": [
+    "Current context is the intended disposable cluster.",
+    "kubectl version reports a client and a server.",
+    "kubectl get namespaces lists well-known names plus the two lab namespaces you create.",
+    "kubectl get pods -n clusterwise-kubectl returns the seeded Pod summary.",
+    "kubectl describe pod shows conditions and events.",
+    "Cleanup leaves both namespaces absent."
+  ],
+  "common_failure_signals": [
+    "kubectl not found means the client is not installed or not on PATH.",
+    "The connection refused error means the cluster is unreachable from this network.",
+    "Forbidden means your user lacks permission; do not retry with elevated credentials without authorization.",
+    "An empty list in a namespace can be correct; verify scope before assuming the cluster is empty."
+  ],
+  "investigation_guidance": [
+    "Always print the active context before creating or deleting objects.",
+    "Treat an empty list as a question, not an answer.",
+    "Use describe when get leaves a column empty or unexpected.",
+    "Stop and ask if the context does not match what you intended."
+  ],
+  "evidence_requirements": [
+    "Context name and kubectl client/server version.",
+    "Output of kubectl get namespaces before and after creation.",
+    "Output of kubectl get pods -n clusterwise-kubectl.",
+    "Output of kubectl describe pod for the seeded Pod.",
+    "Cleanup verification."
+  ],
+  "completion_criteria": [
+    "The active context is the intended disposable cluster.",
+    "The learner explains what each kubectl command proves and does not prove.",
+    "The two lab namespaces are absent after cleanup."
+  ],
+  "cleanup": [
+    "Delete namespace clusterwise-kubectl with kubectl delete namespace --wait=true.",
+    "Delete namespace clusterwise-kubectl-empty with the same command.",
+    "Verify both namespaces report NotFound."
+  ],
+  "reset_procedure": [
+    "Inventory the two namespaces; delete them if they exist.",
+    "Reapply the documented kubectl manifest for the seeded Pod only after confirming the namespaces are absent."
+  ],
+  "sensitive_information": ["kubeconfig content", "tokens", "private cluster endpoints", "cloud account identifiers", "internal node names"],
+  "production_connection": "kubectl habits are the same in production. Access scope, namespace policy, and evidence retention change with environment ownership.",
+  "interview_connection": "Confirming context and namespace before any kubectl command is a habit interviewers recognize as disciplined.",
+  "related_ids": ["lesson-kubectl-first-steps", "lab-observe-scheduling-handoff", "lab-apply-observe-pod-state", "lab-repair-selector-scope"],
+  "blocks": [
+    {
+      "type": "warning",
+      "severity": "danger",
+      "title": "Confirm the active context",
+      "text": "Every kubectl command runs against the cluster the active context names. Verify the context before creating or deleting anything in this lab."
+    },
+    {
+      "type": "brain_check",
+      "title": "Predict before you type",
+      "prompt": "Without running any kubectl command, what three pieces of information does the active context store?",
+      "answer": "The cluster to talk to, the user identity the cluster will authenticate, and the default namespace for commands that do not pass -n.",
+      "reasoning": [
+        "kubectl config current-context prints the active context name.",
+        "kubectl config get-contexts shows the cluster, user, and namespace for every context."
+      ]
+    },
+    {
+      "type": "command",
+      "title": "Print the active context and all configured contexts",
+      "context": {
+        "machine": "disposable cluster reachable from your workstation",
+        "user": "your normal unprivileged user",
+        "directory": "any directory",
+        "purpose": "Identify the cluster and default namespace kubectl will address",
+        "changes_state": false,
+        "safe_to_rerun": true
+      },
+      "command": "kubectl config current-context && kubectl config get-contexts",
+      "explanation": "current-context prints the active context name. get-contexts lists every context with cluster, user, and namespace. Stop if the active context is not the disposable cluster you intended.",
+      "expected_state": "Two outputs. The first is the active context name. The second is a table with the active context marked by an asterisk."
+    },
+    {
+      "type": "command",
+      "title": "Record kubectl client and server version",
+      "context": {
+        "machine": "disposable cluster reachable from your workstation",
+        "user": "your normal unprivileged user",
+        "directory": "any directory",
+        "purpose": "Capture client and server version for evidence",
+        "changes_state": false,
+        "safe_to_rerun": true
+      },
+      "command": "kubectl version --output=yaml",
+      "explanation": "version reports client and server version information in YAML. The server line appears only if the cluster is reachable. Redact any kubeconfig content from your journal.",
+      "expected_state": "A YAML document with client.version and server.version. Both lines should be present."
+    },
+    {
+      "type": "command",
+      "title": "Inventory namespaces before any state change",
+      "context": {
+        "machine": "disposable cluster reachable from your workstation",
+        "user": "your normal unprivileged user",
+        "directory": "any directory",
+        "purpose": "List existing namespaces before creating the lab namespaces",
+        "changes_state": false,
+        "safe_to_rerun": true
+      },
+      "command": "kubectl get namespaces",
+      "explanation": "Namespaces are a starting inventory, not a security boundary. The list helps you spot unexpected workloads and confirms the cluster is reachable.",
+      "expected_state": "A table with NAME, STATUS, AGE columns. Well-known system namespaces such as default, kube-system, and kube-public are typically present."
+    },
+    {
+      "type": "command",
+      "title": "Create the lab namespace",
+      "context": {
+        "machine": "disposable cluster reachable from your workstation",
+        "user": "your normal unprivileged user",
+        "directory": "any directory",
+        "purpose": "Create an isolated namespace for this lab",
+        "changes_state": true,
+        "safe_to_rerun": false,
+        "risk": "Creates a namespace in the active cluster. A name collision can fail or indicate unrelated existing work.",
+        "recovery": "Delete only clusterwise-kubectl after inventory.",
+        "verification": "kubectl get namespace clusterwise-kubectl reports Active."
+      },
+      "command": "kubectl create namespace clusterwise-kubectl",
+      "explanation": "The namespace is the cleanup boundary. It does not provide isolation by itself; it scopes names and operations.",
+      "expected_state": "kubectl reports namespace/clusterwise-kubectl created."
+    },
+    {
+      "type": "command",
+      "title": "Create a second namespace and leave it empty",
+      "context": {
+        "machine": "disposable cluster reachable from your workstation",
+        "user": "your normal unprivileged user",
+        "directory": "any directory",
+        "purpose": "Create a second disposable namespace to practice reading empty scope",
+        "changes_state": true,
+        "safe_to_rerun": false,
+        "risk": "Creates a namespace; cleanup will remove it.",
+        "recovery": "Delete only clusterwise-kubectl-empty after inventory.",
+        "verification": "kubectl get namespace clusterwise-kubectl-empty reports Active."
+      },
+      "command": "kubectl create namespace clusterwise-kubectl-empty",
+      "explanation": "The second namespace gives you a place to verify that 'no objects exist' is a valid answer to a query, not an error.",
+      "expected_state": "kubectl reports namespace/clusterwise-kubectl-empty created."
+    },
+    {
+      "type": "command",
+      "title": "Re-list namespaces to confirm both lab namespaces exist",
+      "context": {
+        "machine": "disposable cluster reachable from your workstation",
+        "user": "your normal unprivileged user",
+        "directory": "any directory",
+        "purpose": "Confirm creation by listing again",
+        "changes_state": false,
+        "safe_to_rerun": true
+      },
+      "command": "kubectl get namespaces",
+      "explanation": "A confirmation read uses the same command as the initial inventory. The two new namespaces should appear alongside the system namespaces.",
+      "expected_state": "The two lab namespaces appear with STATUS=Active and a small AGE."
+    },
+    {
+      "type": "command",
+      "title": "Create one Pod in the lab namespace",
+      "context": {
+        "machine": "disposable cluster reachable from your workstation",
+        "user": "your normal unprivileged user",
+        "directory": "any directory",
+        "purpose": "Create a small disposable Pod with a common, pullable image",
+        "changes_state": true,
+        "safe_to_rerun": false,
+        "risk": "Creates a Pod and may pull an image from registry.k8s.io. A same-named Pod causes the command to fail rather than overwrite.",
+        "recovery": "Delete namespace clusterwise-kubectl to remove all lab state.",
+        "verification": "kubectl get pod hello -n clusterwise-kubectl reports Running."
+      },
+      "command": "kubectl run hello --namespace clusterwise-kubectl --image=registry.k8s.io/pause:3.10 --restart=Never",
+      "explanation": "kubectl run creates a Pod from a one-line argument. The pause image performs no application work but keeps a simple container running for inspection. --restart=Never means Kubernetes will not replace this Pod with another.",
+      "expected_state": "kubectl reports pod/hello created. Within a minute or two, the Pod should report Running."
+    },
+    {
+      "type": "command",
+      "title": "Read the Pod summary in the lab namespace",
+      "context": {
+        "machine": "disposable cluster reachable from your workstation",
+        "user": "your normal unprivileged user",
+        "directory": "any directory",
+        "purpose": "Read the summary table for the lab Pod",
+        "changes_state": false,
+        "safe_to_rerun": true
+      },
+      "command": "kubectl get pod hello -n clusterwise-kubectl",
+      "explanation": "kubectl get returns a summary table. Without -o wide, the columns are NAME, READY, STATUS, RESTARTS, AGE.",
+      "expected_state": "A row with NAME=hello, READY=1/1, STATUS=Running, RESTARTS=0, AGE under one minute."
+    },
+    {
+      "type": "command",
+      "title": "Add IP, NODE, and NOMINATED NODE to the table",
+      "context": {
+        "machine": "disposable cluster reachable from your workstation",
+        "user": "your normal unprivileged user",
+        "directory": "any directory",
+        "purpose": "Read the wider summary that shows assignment",
+        "changes_state": false,
+        "safe_to_rerun": true
+      },
+      "command": "kubectl get pod hello -n clusterwise-kubectl -o wide",
+      "explanation": "-o wide adds IP, NODE, and NOMINATED NODE. NODE confirms the assigned node; NOMINATED NODE shows the scheduler's choice before it is bound.",
+      "expected_state": "Same row plus IP, NODE, and possibly NOMINATED NODE. NODE should match a schedulable node in your cluster."
+    },
+    {
+      "type": "command",
+      "title": "Read the detailed Pod report",
+      "context": {
+        "machine": "disposable cluster reachable from your workstation",
+        "user": "your normal unprivileged user",
+        "directory": "any directory",
+        "purpose": "Read conditions, container state, and events for the lab Pod",
+        "changes_state": false,
+        "safe_to_rerun": true
+      },
+      "command": "kubectl describe pod hello -n clusterwise-kubectl",
+      "explanation": "describe prints metadata, status with conditions, per-container state, and recent events. Events are recent signals with limited retention.",
+      "expected_state": "A multi-section report ending with Events. Expect to see at least a Scheduled event from the default-scheduler and a Started or Pulled event from the kubelet."
+    },
+    {
+      "type": "brain_check",
+      "title": "Distinguish get and describe",
+      "prompt": "The Pod summary shows STATUS=Pending and READY=0/1. What single command most directly tells you why the Pod is Pending?",
+      "answer": "kubectl describe pod <name> -n <namespace>. describe prints events and conditions that explain Pending, including scheduling failures and unschedulable reasons.",
+      "reasoning": [
+        "kubectl get prints the high-level state but not why.",
+        "describe prints events, conditions, and detailed state."
+      ]
+    },
+    {
+      "type": "command",
+      "title": "Compare namespace scope: populated vs empty",
+      "context": {
+        "machine": "disposable cluster reachable from your workstation",
+        "user": "your normal unprivileged user",
+        "directory": "any directory",
+        "purpose": "Confirm that an empty list is a valid answer to a namespaced query",
+        "changes_state": false,
+        "safe_to_rerun": true
+      },
+      "command": "kubectl get pods -n clusterwise-kubectl-empty",
+      "explanation": "An empty list means no Pods exist in this namespace that you can read. It is not an error.",
+      "expected_state": "No resources found in clusterwise-kubectl-empty namespace."
+    },
+    {
+      "type": "command",
+      "title": "List pods across namespaces you can see",
+      "context": {
+        "machine": "disposable cluster reachable from your workstation",
+        "user": "your normal unprivileged user",
+        "directory": "any directory",
+        "purpose": "Use --all-namespaces to see beyond the current default",
+        "changes_state": false,
+        "safe_to_rerun": true
+      },
+      "command": "kubectl get pods --all-namespaces",
+      "explanation": "--all-namespaces (or -A) lists every Pod in every namespace you can read. In production, you may not have permission to read all namespaces.",
+      "expected_state": "A table with NAMESPACE, NAME, READY, STATUS, RESTARTS, AGE columns. Your hello Pod appears in the clusterwise-kubectl namespace. System Pods appear in kube-system."
+    },
+    {
+      "type": "evidence_desk",
+      "title": "First investigation note",
+      "prompt": "Record the first investigation lines before cleanup.",
+      "items": [
+        "Context name and kubectl version",
+        "Two namespaces created and verified",
+        "Hello Pod summary and -o wide row",
+        "One event from describe",
+        "Empty namespace comparison",
+        "What each item proves and does not prove"
+      ],
+      "redact": ["kubeconfig paths", "tokens", "private endpoints", "internal node names"]
+    },
+    {
+      "type": "command",
+      "title": "Cleanup: delete the populated lab namespace",
+      "context": {
+        "machine": "disposable cluster reachable from your workstation",
+        "user": "your normal unprivileged user",
+        "directory": "any directory",
+        "purpose": "Remove the populated lab namespace and the Pod inside it",
+        "changes_state": true,
+        "safe_to_rerun": true,
+        "risk": "Deletes every resource in clusterwise-kubectl.",
+        "recovery": "Recreate only from documented commands.",
+        "verification": "kubectl get namespace clusterwise-kubectl reports NotFound."
+      },
+      "command": "kubectl delete namespace clusterwise-kubectl --wait=true",
+      "explanation": "Namespace deletion scopes cleanup. --wait=true makes the command return after deletion completes.",
+      "expected_state": "kubectl reports namespace clusterwise-kubectl deleted."
+    },
+    {
+      "type": "command",
+      "title": "Cleanup: delete the empty lab namespace",
+      "context": {
+        "machine": "disposable cluster reachable from your workstation",
+        "user": "your normal unprivileged user",
+        "directory": "any directory",
+        "purpose": "Remove the empty lab namespace",
+        "changes_state": true,
+        "safe_to_rerun": true,
+        "risk": "Deletes the empty namespace; confirm the name.",
+        "recovery": "Recreate only from documented commands.",
+        "verification": "kubectl get namespace clusterwise-kubectl-empty reports NotFound."
+      },
+      "command": "kubectl delete namespace clusterwise-kubectl-empty --wait=true",
+      "explanation": "Cleanup returns the cluster to the lab's initial state.",
+      "expected_state": "kubectl reports namespace clusterwise-kubectl-empty deleted."
+    },
+    {
+      "type": "command",
+      "title": "Verify both namespaces are absent",
+      "context": {
+        "machine": "disposable cluster reachable from your workstation",
+        "user": "your normal unprivileged user",
+        "directory": "any directory",
+        "purpose": "Confirm cleanup completed",
+        "changes_state": false,
+        "safe_to_rerun": true
+      },
+      "command": "kubectl get namespace clusterwise-kubectl clusterwise-kubectl-empty",
+      "explanation": "kubectl get on absent namespaces reports NotFound. Verify both names.",
+      "expected_state": "Both namespaces report NotFound."
+    },
+    {
+      "type": "completion_gate",
+      "title": "Lab gate",
+      "prompt": "Complete cleanup before marking this lab complete.",
+      "items": [
+        "Show context and kubectl version.",
+        "Explain one get output and one describe output.",
+        "Compare populated and empty namespace scope.",
+        "Show cleanup verification.",
+        "State one thing kubectl habits carry into every later lab."
+      ],
+      "redact": ["kubeconfig content", "tokens", "private endpoints", "internal node names"]
+    }
+  ]
+}

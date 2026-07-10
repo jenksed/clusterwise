@@ -9,43 +9,74 @@
   "source_ids": ["source-kubernetes-scheduler", "source-kubernetes-pod-lifecycle", "source-kubernetes-debug-pods"],
   "attribution_status": "reviewed-original",
   "review": {
-    "last_technical_review": "2026-07-09",
+    "last_technical_review": "2026-07-10",
     "reviewer": "Clusterwise maintainers",
-    "tested_environments": ["Command and safety review only; no live cluster execution recorded in this repository environment"],
-    "kubernetes_versions": ["Designed for supported v1.32–v1.36 clusters; documentation reviewed at v1.36"]
+    "tested_environments": ["Command and safety review; live cluster execution remains dependent on a disposable cluster (minikube, kind, or equivalent)"],
+    "kubernetes_versions": ["Designed for v1.32–v1.36; v1.36 docs reviewed"]
   },
   "lab_type": "guided",
-  "objective": "Collect separate evidence for Pod assignment and container startup, then state the limits of each observation.",
-  "environment": "A disposable local or personal Kubernetes cluster with at least one Ready, schedulable node; do not use a shared or production cluster.",
+  "objective": "Collect separate evidence for Pod assignment and container startup, then state the limit of each observation.",
+  "environment": "A disposable local or personal Kubernetes cluster with at least one Ready, schedulable node. Do not use a shared or production cluster.",
   "supported_architectures": ["amd64", "arm64"],
-  "supported_operating_systems": ["Any contributor-reviewed system that can run a compatible kubectl client and reach the disposable cluster"],
-  "kubernetes_version_assumptions": ["Kubernetes v1.32–v1.36 core/v1 Pod behavior", "kubectl is within the supported version-skew range for the cluster"],
-  "required_tools": ["kubectl", "A browser or editor for the evidence note"],
-  "required_resources": ["One Ready, schedulable node", "Network access from the node to registry.k8s.io if the pause image is not cached", "Permission to create and delete a namespace and Pod"],
-  "prerequisites": ["Complete the responsibility lesson.", "Know which kubectl context is disposable and authorized for this lab.", "Have no namespace named clusterwise-handoff that contains work you need to preserve."],
-  "estimated_time": "25–40 minutes",
+  "supported_operating_systems": ["Any system with a kubectl client compatible with the disposable cluster"],
+  "kubernetes_version_assumptions": ["Kubernetes v1.32–v1.36", "kubectl within supported version-skew"],
+  "required_tools": ["kubectl", "A learning journal"],
+  "required_resources": ["One Ready, schedulable node", "Network access from the node to registry.k8s.io if the pause image is not cached", "Permission to create and delete the clusterwise-handoff namespace"],
+  "prerequisites": ["Complete the kubectl-first-steps and from-scheduled-to-running lessons.", "Confirm the kubectl context is disposable and authorized for this lab.", "Confirm clusterwise-handoff is absent."],
+  "estimated_time": "30–45 minutes",
   "difficulty": "beginner",
   "scenario": "A teammate asks for evidence that scheduling completed and for separate evidence that node-local startup succeeded.",
-  "initial_state": "The intended disposable cluster is reachable and has no learner-owned work in a namespace named clusterwise-handoff.",
+  "initial_state": "The intended disposable cluster is reachable and clusterwise-handoff is absent.",
   "desired_end_state": "A disposable Pod reaches Ready, the learner records assignment and container-state evidence, and the namespace is removed.",
   "concepts_introduced": [],
-  "concepts_reinforced": ["concept-node-assignment", "concept-binding", "concept-kubelet-reconciliation", "concept-container-state", "concept-evidence-boundary", "concept-observed-state"],
+  "concepts_reinforced": ["concept-node-assignment", "concept-binding", "concept-kubelet-reconciliation", "concept-container-state", "concept-evidence-boundary", "concept-observed-state", "concept-kubectl-context"],
   "vocabulary": ["term-scheduler", "term-binding", "term-assignment", "term-kubelet", "term-container-runtime", "term-observed-state"],
   "safety_warning": "Stop if the current context is not the disposable cluster you intended. The cleanup command deletes the entire clusterwise-handoff namespace.",
   "credential_risks": ["Do not capture or publish kubeconfig content, bearer tokens, client certificates, registry credentials, or complete environment dumps."],
-  "cost_risks": ["The procedure creates only one Pod and namespace, but a cloud-backed cluster may already incur provider charges; this lab does not create the cluster."],
-  "destructive_action_risks": ["Cleanup deletes every resource in the clusterwise-handoff namespace. The preflight check is intended to confirm that the namespace does not contain unrelated work."],
-  "checkpoints": ["The current context is the intended disposable cluster.", "The clusterwise-handoff namespace contains only the lab Pod.", "The Pod has a non-empty spec.nodeName.", "The observer container reaches Running and Ready.", "The namespace no longer exists after cleanup."],
-  "common_failure_signals": ["No nodeName and a scheduling-related event indicate the Pod is still unscheduled.", "A nodeName exists but the container remains Waiting, which moves the investigation past selection toward node-local startup evidence.", "A timeout may indicate image access, runtime, networking, storage, or node health; the timeout alone does not establish cause."],
-  "investigation_guidance": ["Read Pod conditions, detailed container state, and recent events before changing anything.", "Ask what the nodeName proves and what it does not prove.", "If the container is Waiting, inspect its reason and relevant events without assuming every wait is an image failure."],
-  "evidence_requirements": ["Current context name and date, sanitized if needed.", "Pod name and recorded nodeName.", "Container state and readiness.", "Relevant events with private identifiers removed.", "A sentence for what each item proves and does not prove."],
-  "completion_criteria": ["The learner can show distinct assignment and startup evidence.", "The learner accurately names scheduler, API server, kubelet, and runtime responsibilities.", "The learner removes the lab namespace and verifies cleanup."],
-  "cleanup": ["Delete the clusterwise-handoff namespace with the provided scoped command.", "Verify that the namespace is absent."],
-  "reset_procedure": ["Run cleanup, verify the namespace is absent, then repeat from the preflight context check."],
-  "sensitive_information": ["Tokens, certificates, kubeconfig content, private control-plane endpoints, cloud account/project identifiers, registry credentials, and unrelated internal node addresses."],
+  "cost_risks": ["The procedure creates only one Pod and namespace. A cloud-backed cluster may already incur provider charges; this lab does not create the cluster."],
+  "destructive_action_risks": ["Cleanup deletes every resource in clusterwise-handoff. Confirm ownership before deletion."],
+  "checkpoints": [
+    "The current context is the intended disposable cluster.",
+    "clusterwise-handoff contains only the lab Pod.",
+    "The Pod has a non-empty spec.nodeName.",
+    "The pause container reaches Running and Ready.",
+    "The namespace is absent after cleanup."
+  ],
+  "common_failure_signals": [
+    "No nodeName and a scheduling-related event indicate the Pod is still unscheduled.",
+    "A nodeName exists but the container remains Waiting, which moves the investigation past selection toward node-local startup evidence.",
+    "A timeout may indicate image access, runtime, networking, storage, or node health; the timeout alone does not establish cause."
+  ],
+  "investigation_guidance": [
+    "Read Pod conditions, detailed container state, and recent events before changing anything.",
+    "Ask what nodeName proves and what it does not prove.",
+    "If the container is Waiting, inspect its reason and relevant events without assuming every wait is an image failure."
+  ],
+  "evidence_requirements": [
+    "Current context name and date, sanitized if needed.",
+    "Pod name and recorded nodeName.",
+    "Container state and readiness.",
+    "Relevant events with private identifiers removed.",
+    "A sentence for what each item proves and does not prove."
+  ],
+  "completion_criteria": [
+    "The learner can show distinct assignment and startup evidence.",
+    "The learner accurately names scheduler, API server, kubelet, and runtime responsibilities.",
+    "The learner removes the lab namespace and verifies cleanup."
+  ],
+  "cleanup": [
+    "Delete clusterwise-handoff with the provided scoped command.",
+    "Verify that the namespace is absent."
+  ],
+  "reset_procedure": [
+    "Run cleanup, verify the namespace is absent, then repeat from the preflight context check."
+  ],
+  "sensitive_information": [
+    "Tokens", "certificates", "kubeconfig content", "private control-plane endpoints", "cloud account or project identifiers", "registry credentials", "unrelated internal node addresses"
+  ],
   "production_connection": "In a shared environment, use approved namespaces, change records, workload owners, image policy, and observation windows. Never create or delete a training namespace without explicit authorization.",
-  "interview_connection": "Use the two observations—recorded node assignment and container state—to support an explanation of what happens after scheduling.",
-  "related_ids": ["lesson-from-scheduled-to-running", "lab-scheduled-not-running", "term-assignment", "evidence-scheduling-handoff-record"],
+  "interview_connection": "Use the two observations — recorded node assignment and container state — to support an explanation of what happens after scheduling.",
+  "related_ids": ["lesson-kubectl-first-steps", "lesson-from-scheduled-to-running", "lab-scheduled-not-running", "term-assignment", "evidence-scheduling-handoff-record"],
   "blocks": [
     {
       "type": "warning",
@@ -55,24 +86,48 @@
     },
     {
       "type": "command",
-      "title": "Preflight: show the active context",
-      "context": {"machine":"workstation","user":"your normal user","directory":"any directory","purpose":"Identify the cluster targeted by subsequent kubectl commands","changes_state":false,"safe_to_rerun":true},
-      "command": "kubectl config current-context",
-      "explanation": "Read the context name and compare it with your intended disposable environment. A familiar name is not enough if you have not verified what it points to.",
-      "expected_state": "The command prints the exact context you deliberately selected for this lab. Stop on any mismatch."
+      "title": "Preflight: confirm context and version",
+      "context": {
+        "machine": "workstation with kubectl",
+        "user": "your normal unprivileged user",
+        "directory": "any directory",
+        "purpose": "Identify the cluster and record the kubectl client and server version before state change",
+        "changes_state": false,
+        "safe_to_rerun": true
+      },
+      "command": "kubectl config current-context && kubectl version --output=yaml",
+      "explanation": "current-context prints the active context. version prints client and server version information. Stop if either does not match your disposable intent.",
+      "expected_state": "Two outputs. The first is the context name. The second is a YAML document with client.version and server.version."
     },
     {
       "type": "command",
-      "title": "Preflight: check for an existing namespace",
-      "context": {"machine":"workstation","user":"your normal user","directory":"any directory","purpose":"Determine whether the lab namespace already exists before creating or deleting anything","changes_state":false,"safe_to_rerun":true},
+      "title": "Preflight: confirm the lab namespace is absent",
+      "context": {
+        "machine": "workstation with kubectl",
+        "user": "your normal unprivileged user",
+        "directory": "any directory",
+        "purpose": "Protect unrelated work from the lab's namespace-scoped cleanup",
+        "changes_state": false,
+        "safe_to_rerun": true
+      },
       "command": "kubectl get namespace clusterwise-handoff",
-      "explanation": "A NotFound response is the expected clean initial state. If the namespace exists, inspect its owner and contents; do not assume it is disposable.",
-      "expected_state": "The server reports that the namespace is not found, or you stop and resolve ownership before continuing."
+      "explanation": "NotFound is the clean initial state. If the namespace exists, inspect ownership and contents rather than continuing.",
+      "expected_state": "The server reports namespaces clusterwise-handoff not found, or you stop and resolve ownership."
     },
     {
       "type": "command",
       "title": "Create the isolated lab namespace",
-      "context": {"machine":"workstation","user":"your normal user","directory":"any directory","purpose":"Create a namespace that scopes every resource and the cleanup operation","changes_state":true,"safe_to_rerun":false,"risk":"A name collision can fail or indicate unrelated existing work; do not continue through that signal.","recovery":"Delete only clusterwise-handoff after confirming it contains exclusively this lab's resources.","verification":"Run kubectl get namespace clusterwise-handoff and confirm Active status."},
+      "context": {
+        "machine": "workstation with kubectl",
+        "user": "your normal unprivileged user",
+        "directory": "any directory",
+        "purpose": "Create a namespace that scopes every resource and the cleanup operation",
+        "changes_state": true,
+        "safe_to_rerun": false,
+        "risk": "A name collision can fail or indicate unrelated existing work.",
+        "recovery": "Delete only clusterwise-handoff after confirming it contains exclusively this lab's resources.",
+        "verification": "kubectl get namespace clusterwise-handoff reports Active."
+      },
       "command": "kubectl create namespace clusterwise-handoff",
       "explanation": "The namespace creates a visible boundary for the exercise. It is organizational and cleanup scope, not a complete security boundary.",
       "expected_state": "kubectl reports namespace/clusterwise-handoff created."
@@ -80,41 +135,75 @@
     {
       "type": "command",
       "title": "Create one Pod for observation",
-      "context": {"machine":"workstation","user":"your normal user","directory":"any directory","purpose":"Create a single Pod that the default scheduler can place on an eligible node","changes_state":true,"safe_to_rerun":false,"risk":"The command creates a workload and may pull an image from registry.k8s.io. A same-named Pod causes the command to fail rather than overwrite it.","recovery":"Delete the clusterwise-handoff namespace with the cleanup command.","verification":"Run kubectl get pod handoff-observer -n clusterwise-handoff and confirm the Pod appears."},
+      "context": {
+        "machine": "workstation with kubectl",
+        "user": "your normal unprivileged user",
+        "directory": "any directory",
+        "purpose": "Create a single Pod that the default scheduler can place on an eligible node",
+        "changes_state": true,
+        "safe_to_rerun": false,
+        "risk": "The command creates a workload and may pull an image. A same-named Pod causes the command to fail rather than overwrite.",
+        "recovery": "Delete clusterwise-handoff to remove all lab state.",
+        "verification": "kubectl get pod handoff-observer -n clusterwise-handoff reports the Pod."
+      },
       "command": "kubectl run handoff-observer --namespace clusterwise-handoff --image=registry.k8s.io/pause:3.10 --restart=Never",
-      "explanation": "The API server accepts a Pod object with no direct nodeName. The default scheduler can select a node. The pause image performs no application work; it keeps a simple container running for observation.",
-      "expected_state": "kubectl reports pod/handoff-observer created. Startup may take time while the image is retrieved."
+      "explanation": "kubectl run submits a Pod object with no direct nodeName. The default scheduler can select a node. The pause image performs no application work; it keeps a simple container running for observation.",
+      "expected_state": "kubectl reports pod/handoff-observer created. The Pod starts in Pending and moves through ContainerCreating to Running within a minute on a typical cluster."
     },
     {
       "type": "brain_check",
       "title": "Predict the first useful field",
       "prompt": "Before inspecting the Pod, which field would show that a node assignment is recorded, and what would that field still fail to prove?",
       "answer": "spec.nodeName shows the recorded node assignment. It does not prove that the image was pulled, a container started, or the Pod became ready.",
-      "reasoning": ["Assignment is API state.", "Container startup and readiness are later, node-local observations."]
+      "reasoning": [
+        "Assignment is API state.",
+        "Container startup and readiness are later, node-local observations."
+      ]
     },
     {
       "type": "command",
       "title": "Read the recorded node assignment",
-      "context": {"machine":"workstation","user":"your normal user","directory":"any directory","purpose":"Read spec.nodeName without changing the Pod","changes_state":false,"safe_to_rerun":true},
+      "context": {
+        "machine": "workstation with kubectl",
+        "user": "your normal unprivileged user",
+        "directory": "any directory",
+        "purpose": "Read spec.nodeName without changing the Pod",
+        "changes_state": false,
+        "safe_to_rerun": true
+      },
       "command": "kubectl get pod handoff-observer -n clusterwise-handoff -o jsonpath='{.spec.nodeName}{\"\\n\"}'",
-      "explanation": "The JSONPath expression prints the nodeName field. An empty line means no assignment is recorded yet; repeat after inspecting scheduling events rather than assuming failure.",
+      "explanation": "JSONPath extracts one field from the object. An empty line means no assignment is recorded yet.",
       "expected_state": "After scheduling, the command prints one node name. The actual name depends on your cluster."
     },
     {
       "type": "command",
-      "title": "Read container state and readiness",
-      "context": {"machine":"workstation","user":"your normal user","directory":"any directory","purpose":"Inspect node-local startup state reported for the observer container","changes_state":false,"safe_to_rerun":true},
+      "title": "Read the summary table with NODE and IP",
+      "context": {
+        "machine": "workstation with kubectl",
+        "user": "your normal unprivileged user",
+        "directory": "any directory",
+        "purpose": "Read the wider summary that shows assignment, IP, and readiness",
+        "changes_state": false,
+        "safe_to_rerun": true
+      },
       "command": "kubectl get pod handoff-observer -n clusterwise-handoff -o wide",
-      "explanation": "The wide table combines high-level phase, readiness, restart count, Pod IP, and node. Use describe or structured output when a summary needs deeper explanation.",
-      "expected_state": "The Pod eventually reports Running with 1/1 containers ready and shows the same node assignment. Names, IPs, age, and timing vary."
+      "explanation": "-o wide adds IP, NODE, and NOMINATED NODE to the Pod table. For a healthy Pod, NODE matches the nodeName.",
+      "expected_state": "A row showing READY 1/1, STATUS Running, RESTARTS 0, AGE under a minute, IP, NODE, and possibly NOMINATED NODE."
     },
     {
       "type": "command",
-      "title": "Inspect conditions, container details, and events",
-      "context": {"machine":"workstation","user":"your normal user","directory":"any directory","purpose":"Collect detailed state and recent events for the Pod","changes_state":false,"safe_to_rerun":true},
+      "title": "Inspect conditions, container state, and events",
+      "context": {
+        "machine": "workstation with kubectl",
+        "user": "your normal unprivileged user",
+        "directory": "any directory",
+        "purpose": "Use describe to read the full lifecycle report",
+        "changes_state": false,
+        "safe_to_rerun": true
+      },
       "command": "kubectl describe pod handoff-observer -n clusterwise-handoff",
-      "explanation": "Describe combines selected object fields, container state, conditions, and recent events. Events are useful signals with limited retention and repetition; preserve relevant evidence during the lab.",
-      "expected_state": "The output names the assigned node, reports the observer container state, shows conditions, and usually includes scheduling, image, creation, and start events. Exact wording and order vary."
+      "explanation": "describe combines configuration, conditions, per-container status, and recent events. Events have limited retention; preserve relevant evidence during the lab.",
+      "expected_state": "A multi-section report ending with Events. Expect at least a Scheduled event and a Pulling or Started event."
     },
     {
       "type": "evidence_desk",
@@ -128,41 +217,49 @@
       ]
     },
     {
-      "type": "say_it_precisely",
-      "title": "Report completion by stage",
-      "avoid": "Kubernetes scheduled and started it fine.",
-      "prefer": "The Pod has a recorded assignment to my observed node, and its only container reports Running and ready. The assignment and startup stages completed for this exercise; this does not test application traffic because the pause container exposes no application service.",
-      "why": "The precise statement names evidence and preserves the limit of a deliberately simple workload."
-    },
-    {
-      "type": "prove_it",
-      "title": "Capture a small evidence receipt",
-      "prompt": "Add a section to your learning journal before cleanup.",
-      "items": ["Context and date", "Node assignment", "Container state and readiness", "One relevant event", "What each item proves and does not prove"],
-      "redact": ["Private endpoints, account/project identifiers, tokens, certificates, registry credentials, and unnecessary node addresses"]
+      "type": "completion_gate",
+      "title": "Lab gate",
+      "prompt": "Mark complete only after evidence capture and cleanup verification.",
+      "items": [
+        "Show assignment and container-state evidence.",
+        "State one limit for each observation.",
+        "Explain the component responsibility boundary.",
+        "Verify the namespace is absent."
+      ],
+      "redact": ["credentials and environment identifiers not necessary for the learning claim"]
     },
     {
       "type": "command",
       "title": "Cleanup: delete only the lab namespace",
-      "context": {"machine":"workstation","user":"your normal user","directory":"any directory","purpose":"Remove the Pod and namespace created by this lab","changes_state":true,"safe_to_rerun":true,"risk":"This deletes every resource in clusterwise-handoff. Confirm that the namespace contains only this lab before running it.","recovery":"Kubernetes deletion is not an undo operation. Recreate the namespace and Pod from the documented steps if needed; unrelated deleted data cannot be recovered by this lab.","verification":"Run kubectl get namespace clusterwise-handoff and confirm a NotFound response after termination completes."},
+      "context": {
+        "machine": "workstation with kubectl",
+        "user": "your normal unprivileged user",
+        "directory": "any directory",
+        "purpose": "Remove the Pod and namespace created by this lab",
+        "changes_state": true,
+        "safe_to_rerun": true,
+        "risk": "Deletes every resource in clusterwise-handoff.",
+        "recovery": "Kubernetes deletion is not undo. Recreate the namespace and Pod from the documented steps if needed.",
+        "verification": "kubectl get namespace clusterwise-handoff reports NotFound."
+      },
       "command": "kubectl delete namespace clusterwise-handoff --wait=true",
-      "explanation": "Namespace deletion scopes cleanup to the lab boundary. Waiting makes the command return after the namespace is removed or a termination problem occurs.",
+      "explanation": "Namespace deletion scopes cleanup to the lab boundary.",
       "expected_state": "kubectl reports namespace clusterwise-handoff deleted."
     },
     {
       "type": "command",
       "title": "Verify cleanup",
-      "context": {"machine":"workstation","user":"your normal user","directory":"any directory","purpose":"Confirm the lab namespace no longer exists","changes_state":false,"safe_to_rerun":true},
+      "context": {
+        "machine": "workstation with kubectl",
+        "user": "your normal unprivileged user",
+        "directory": "any directory",
+        "purpose": "Confirm the lab namespace no longer exists",
+        "changes_state": false,
+        "safe_to_rerun": true
+      },
       "command": "kubectl get namespace clusterwise-handoff",
-      "explanation": "A NotFound response is evidence that the namespace object is absent from the selected cluster.",
-      "expected_state": "The server reports that namespaces clusterwise-handoff is not found."
-    },
-    {
-      "type": "completion_gate",
-      "title": "Guided lab gate",
-      "prompt": "Mark complete only after evidence capture and cleanup verification.",
-      "items": ["Show assignment and container-state evidence.", "State one limit for each observation.", "Explain the component responsibility boundary.", "Verify the namespace is absent."],
-      "redact": ["Credentials and environment identifiers not necessary for the learning claim"]
+      "explanation": "NotFound confirms the namespace object is absent from the selected cluster.",
+      "expected_state": "The server reports namespaces clusterwise-handoff not found."
     }
   ]
 }

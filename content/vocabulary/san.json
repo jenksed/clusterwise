@@ -1,0 +1,56 @@
+{
+  "schema_version": 1,
+  "kind": "vocabulary",
+  "id": "term-san",
+  "title": "SAN (subject alternative name)",
+  "slug": "san",
+  "summary": "The certificate extension listing the names the certificate is valid for.",
+  "status": "implemented",
+  "source_ids": ["source-rfc-5280"],
+  "attribution_status": "reviewed-original",
+  "review": {
+    "last_technical_review": "2026-07-10",
+    "reviewer": "Clusterwise maintainers",
+    "tested_environments": ["Term usage reviewed"],
+    "kubernetes_versions": ["Foundational"]
+  },
+  "term": "SAN",
+  "plain_definition": "The certificate extension listing the identities the certificate is valid for.",
+  "technical_definition": "The Subject Alternative Name extension lists DNS names, IP addresses, URIs, or other identities the certificate is valid for. Modern TLS verifiers check the requested name against the SAN, not against the legacy CN field. A certificate for api.example with SAN DNS:api.example, DNS:www.example is valid for those two names only.",
+  "correct_usage": "The certificate SAN does not include the requested name; the verification fails on hostname mismatch.",
+  "common_misuse": "The certificate is valid for any name in its organization; the SAN is an explicit allow list of identities.",
+  "related_terms": ["term-identity", "term-trust", "term-certificate-authority"],
+  "contrast_terms": [],
+  "first_introduction": "lesson-identities-trust-chains",
+  "reinforcement_locations": ["lab-inspect-tls-identity"],
+  "troubleshooting_usage": "When a SAN mismatch appears, compare the requested name with the SAN list, not with the subject CN.",
+  "incident_usage": "Name the requested name and the SAN list in the update.",
+  "support_usage": "Ask for the SAN list and the requested name when a hostname mismatch occurs.",
+  "interview_usage": "Explain that modern TLS verification matches the SAN, that a missing entry is a hostname mismatch, and that the fix is at the issuance source.",
+  "production_relevance": "Kubernetes webhook, ingress, service mesh, and API server certificates all rely on SAN matching.",
+  "pronunciation": "SAN",
+  "acronym_expansion": "SAN = subject alternative name",
+  "scope_limitations": "SAN matching is one of several verification checks; signature, validity, chain, and trust anchor are independent.",
+  "progression": ["Introduced", "Recognized", "Recalled", "Contrasted", "Used in context", "Applied during investigation", "Used in written communication", "Used in spoken explanation", "Used in an unfamiliar scenario"],
+  "blocks": [
+    {
+      "type": "prose",
+      "title": "SAN is the modern identity check",
+      "paragraphs": [
+        "When a verifier receives a certificate, it reads the SAN extension to learn which names the certificate is valid for. The legacy CN field is no longer authoritative for hostname matching.",
+        "A certificate can have a SAN list of one name, or dozens. A name not in the SAN causes a hostname mismatch regardless of how trustworthy the issuer is."
+      ]
+    },
+    {
+      "type": "completion_gate",
+      "title": "Vocabulary gate",
+      "prompt": "Use the term in one new sentence.",
+      "items": [
+        "Explain what the SAN extension lists.",
+        "Distinguish SAN from the subject CN.",
+        "State the safe correction for a SAN mismatch."
+      ],
+      "redact": ["Internal certificate SANs"]
+    }
+  ]
+}

@@ -1,35 +1,312 @@
 {
-  "schema_version":1,"kind":"lesson","id":"lesson-address-route-port-path","title":"From address to listener: trace the request path","slug":"address-route-port-path","summary":"Build a practical model of IP addresses, CIDR, routes, gateways, NAT, TCP ports, sockets, listeners, refusal, timeout, and application evidence.","status":"implemented","source_ids":["source-rfc-1122","source-rfc-9293","source-rfc-6761","source-curriculum-overview"],"attribution_status":"reviewed-original",
-  "review":{"last_technical_review":"2026-07-10","reviewer":"Clusterwise maintainers","tested_environments":["Loopback route, listener, connection, HTTP response, refusal, and recovery observed on macOS 26.5.2 arm64"],"kubernetes_versions":["Version-independent; prerequisite for Kubernetes networking v1.32–v1.36"]},
-  "phase_id":"phase-1","module_id":"module-networking-foundations","lesson_type":"concept","difficulty":"foundation","estimated_effort":"75–95 minutes",
-  "prerequisite_lessons":["lesson-services-lifecycle-evidence"],"prerequisite_capabilities":["Separate process, service-manager, listener, and application behavior."],
-  "learning_outcomes":["Trace a request through destination address, route, transport connection, socket/listener, and application protocol.","Explain subnet and CIDR membership, default route, gateway, and NAT boundaries.","Distinguish port from socket and listener from healthy application.","Interpret refusal and timeout as different symptoms.","Use network terminology in a support update and interview explanation."],
-  "concepts_introduced":["concept-network-path"],"concepts_reinforced":["concept-process-execution","concept-service-lifecycle","concept-evidence-boundary"],
-  "vocabulary_introduced":["term-port","term-socket","term-listener","term-reachability","term-route","term-timeout","term-connection-refusal"],"vocabulary_reinforced":["term-process","term-service","term-symptom","term-evidence","term-verification"],
-  "contrast_pairs":["contrast-port-socket","contrast-timeout-refusal","contrast-service-application","contrast-symptom-root-cause"],"common_misconception":"A port is a program or physical opening, and a failed request means an undifferentiated network outage.",
-  "required_visual":"local-request-path.svg","required_patterns":["cluster_story","brain_check","wrong_turn","diagram","component_conversation","contrast_desk","evidence_desk","say_it_precisely","production_reality","interview_loop","completion_gate"],
-  "guided_activity":{"title":"Predict the next boundary","description":"Given staged evidence, identify which layer has completed and which evidence should come next.","outcome_ids":["outcome-network-trace"]},
-  "external_lab_ids":["lab-trace-local-network-request","lab-recover-missing-listener"],
-  "failure_exercise":{"title":"The server vanished","description":"Stop the loopback listener, observe refusal, prove the process/listener boundary, restore only it, and verify HTTP recovery.","outcome_ids":["outcome-network-recovery"]},
-  "communication_exercise":{"title":"Replace ‘the network is down’","description":"Write address, path, transport, listener, protocol, and remaining-unknown evidence in a first update.","outcome_ids":["outcome-network-update"]},
-  "interview_connection":"Walk through a TCP request to an IP and port, then compare connection refusal, timeout, and an application error.",
-  "production_translation":"Production paths add DNS, proxies, load balancers, firewalls, NAT, overlays, multiple routes, retries, and observability. Test from the affected source and preserve layer-specific evidence.",
-  "evidence_ids":["evidence-systems-foundations-casebook"],"completion_gate":"Draw the path, execute the loopback observation, recover a refusal, and explain the bounded meaning of each result.",
-  "cleanup_requirement":"Stop the disposable loopback HTTP server and remove its empty temporary directory as described by the labs.","safety_classification":"low-risk","kubernetes_version_relevance":"Networking concepts are stable foundations. Later Kubernetes modules map Pods, Services, EndpointSlices, and policy onto these boundaries.",
-  "related_ids":["lab-trace-local-network-request","lab-recover-missing-listener","lesson-resolution-before-reachability","troubleshooting-systems-first-response","interview-explain-systems-foundations","evidence-systems-foundations-casebook"],
-  "blocks":[
-    {"type":"cluster_story","title":"‘The network is down’","scenario":"A local support tool cannot connect to 127.0.0.1:18765. One engineer blames DNS, another blames the firewall, and a third restarts the laptop.","timeline":["11:00 — The client reports an immediate connection failure.","11:01 — localhost resolves to 127.0.0.1.","11:02 — No process-listener evidence has been collected."],"known_facts":["The destination is loopback.","The failure is immediate rather than a long wait.","Resolution and listener state are separate questions."],"learner_role":"Translate the symptom into the next safest discriminating observation."},
-    {"type":"brain_check","title":"Predict the evidence","prompt":"The name resolves to 127.0.0.1 and the route selects lo0. Does that prove an HTTP server will answer on TCP port 18765?","answer":"No. Name and route evidence establish earlier stages. A TCP listener must accept the connection, and an HTTP-capable process must return the expected application response.","reasoning":["Resolution supplies an address.","Route selection chooses a path/interface.","Transport endpoint and application behavior are later boundaries." ]},
-    {"type":"diagram","title":"A local request crosses several boundaries","src":"assets/svg/local-request-path.svg","alt":"A layered loopback request path from client and optional name resolution through route selection and TCP connection to a listening socket and HTTP application response.","long_description":["The client begins with localhost or 127.0.0.1 and destination TCP port 18765.","If a name is used, local resolution returns a loopback address; direct IP use skips that resolution question.","The operating system chooses the loopback route and keeps traffic on the local host.","TCP attempts to establish a connection from a client socket to a server socket listening on 127.0.0.1:18765.","After connection establishment, curl sends an HTTP request and the Python process returns an HTTP response. Each stage proves a different boundary." ]},
-    {"type":"prose","title":"Address and route before transport","paragraphs":["An IP address identifies an interface or host endpoint within a network context. A CIDR prefix describes a block of addresses and how many leading bits identify the network portion. Hosts compare destination prefixes against routes and choose the most specific applicable route, falling back to a default route when needed.","A gateway is a next-hop router for destinations not reached directly on the local link. NAT can translate addresses or ports at a boundary, which affects what different observers see. The loopback lab exercises neither a physical link nor a gateway/NAT; it intentionally isolates later transport and listener reasoning." ]},
-    {"type":"component_conversation","title":"A conceptual request handoff","conceptual_notice":"This dialogue compresses operating-system and protocol behavior; it is not a packet-level trace.","lines":[{"speaker":"Client","line":"I need HTTP from 127.0.0.1 on TCP destination port 18765."},{"speaker":"Routing table","line":"That destination uses the local loopback interface."},{"speaker":"TCP","line":"I will attempt a connection between client and server socket endpoints."},{"speaker":"Listening socket","line":"A process bound me to 127.0.0.1:18765 and is ready to accept."},{"speaker":"HTTP server","line":"After the connection exists, I interpret the request and return a protocol response."}],"precise_model":"Actual network stacks involve kernel data structures, queues, sequence numbers, and protocol state. The teaching boundary remains: destination/path, transport connection, listener, then application behavior."},
-    {"type":"contrast_desk","title":"Port and socket","left_label":"Port number","left_text":"A transport-protocol number used with addresses to identify endpoint intent. It is not a process and has no health by itself.","right_label":"Socket endpoint","right_text":"Operating-system state with protocol and local/remote address information. A listening socket can be associated with a process.","test":"What additional evidence links TCP port 18765 to the Python process?"},
-    {"type":"wrong_turn","title":"Ping proves the service","claim":"The host responds to ping, so the application port is open and healthy.","why_plausible":"A response shows some traffic reached and returned from the host.","accurate_part":"An ICMP echo response can be useful reachability evidence under the tested path and policy.","correction":"Test the actual transport destination and application behavior. ICMP policy, TCP policy, listener state, TLS, and application behavior can differ.","operational_consequence":"Closing an incident after a different protocol test leaves the user path unverified."},
-    {"type":"contrast_desk","title":"Refusal and timeout","left_label":"Connection refusal","left_text":"The attempt is rejected promptly—commonly because no accepting listener exists at the reached endpoint, though policy can actively reject too.","right_label":"Timeout","right_text":"The configured deadline expires before the expected progress. Loss, filtering, path failure, overload, or slow behavior are among multiple hypotheses.","test":"Which symptom suggests a response arrived quickly? Which gives less location information by itself?"},
-    {"type":"evidence_desk","title":"What each lab command proves","prompt":"Use one bounded sentence per observation.","items":["route output: the host's selected route for this destination at this time","lsof LISTEN row: a process has a matching local listening socket","nc success: a TCP connection could be established, not that HTTP is correct","curl HTTP status: the HTTP exchange returned a status, not that every application journey is healthy","curl refusal: this attempt was rejected; inspect listener/process/policy evidence before naming cause" ]},
-    {"type":"say_it_precisely","title":"Scope the layer","avoid":"The network is fixed after restarting the server.","prefer":"The loopback route remained present. The initial TCP attempt to 127.0.0.1:18765 was refused and no matching listener was observed. After restoring the intended Python listener, TCP connection and HTTP 200 verification succeeded. This does not test remote routing or firewall behavior.","why":"The statement identifies established stages, the smallest correction, verification, and the lab boundary."},
-    {"type":"production_reality","title":"More hops, same questions","paragraphs":["A production request may traverse local resolver policy, service discovery, proxies, cloud load balancers, NAT, firewalls, overlay networks, node routes, container namespaces, and application dependencies. Draw the path from the affected source rather than saying ‘the network.’", "High availability can make one endpoint healthy while another fails. Capture address, port, protocol, source location, timestamp, selected backend if known, and comparison evidence before changing shared infrastructure." ]},
-    {"type":"interview_loop","title":"Trace and troubleshoot aloud","prompt":"Explain the request in two minutes, then accept a failure signal.","items":["Start with name or destination address.","Describe route selection and gateway/NAT only when relevant.","Distinguish port, socket, listener, and application.","Compare refusal and timeout without declaring cause.","Name the next safe evidence and a production complication." ]},
-    {"type":"completion_gate","title":"Lesson gate","prompt":"Use the validated loopback labs.","items":["Draw the layered request path from memory.","Explain CIDR, route, gateway, and NAT boundaries.","Interpret listener, nc, and curl evidence.","Reproduce and recover refusal.","Write the precise update and one production limitation."],"redact":["Private addresses, internal endpoints, interface inventories, process arguments, and packet captures containing sensitive traffic"]}
+  "schema_version": 1,
+  "kind": "lesson",
+  "id": "lesson-address-route-port-path",
+  "title": "From address to listener: trace the request path",
+  "slug": "address-route-port-path",
+  "summary": "Build a practical model of IP addresses, routes, transport sockets, listeners, refusal, timeout, and HTTP evidence by running real commands on loopback.",
+  "status": "implemented",
+  "source_ids": ["source-rfc-1122", "source-rfc-9293", "source-rfc-6761", "source-curriculum-overview"],
+  "attribution_status": "reviewed-original",
+  "review": {
+    "last_technical_review": "2026-07-10",
+    "reviewer": "Clusterwise maintainers",
+    "tested_environments": ["Commands and outputs validated on macOS 26.5.2 arm64 with Python 3.14.6 and curl 8.7.1; Linux variations documented per step"],
+    "kubernetes_versions": ["Version-independent networking foundations; supports Kubernetes v1.32–v1.36"]
+  },
+  "phase_id": "phase-1",
+  "module_id": "module-networking-foundations",
+  "lesson_type": "concept",
+  "difficulty": "foundation",
+  "estimated_effort": "70–90 minutes",
+  "prerequisite_lessons": ["lesson-services-lifecycle-evidence"],
+  "prerequisite_capabilities": ["Distinguish process, service-manager, listener, and application behavior.", "Run a foreground process in one terminal and inspect it from another."],
+  "learning_outcomes": [
+    "Trace a request through destination address, route, transport connection, socket, listener, and application protocol.",
+    "Explain subnet and CIDR membership, default route, gateway, and NAT boundaries at a conceptual level.",
+    "Distinguish a port from a socket from a listener from a healthy application.",
+    "Interpret connection refusal and timeout as different symptoms.",
+    "Use network evidence to choose the next safe investigation step.",
+    "Explain the request path in support and interview language."
+  ],
+  "concepts_introduced": ["concept-network-path"],
+  "concepts_reinforced": ["concept-process-execution", "concept-service-lifecycle", "concept-evidence-boundary"],
+  "vocabulary_introduced": ["term-port", "term-socket", "term-listener", "term-reachability", "term-route", "term-timeout", "term-connection-refusal"],
+  "vocabulary_reinforced": ["term-process", "term-service", "term-symptom", "term-evidence", "term-verification"],
+  "contrast_pairs": ["contrast-port-socket", "contrast-timeout-refusal"],
+  "common_misconception": "A port is a program and any failed request is an undifferentiated network outage.",
+  "guided_activity": {
+    "title": "Predict the next boundary",
+    "description": "Given staged evidence, name which layer has completed and what the next observation should be.",
+    "outcome_ids": ["outcome-network-trace"]
+  },
+  "external_lab_ids": ["lab-trace-local-network-request", "lab-recover-missing-listener"],
+  "failure_exercise": {
+    "title": "Recover a missing listener",
+    "description": "Observe an immediate connection refusal, prove the process and listener are absent, restore only the missing listener, and verify HTTP recovery.",
+    "outcome_ids": ["outcome-network-recovery"]
+  },
+  "communication_exercise": {
+    "title": "Replace 'the network is down'",
+    "description": "Write a first update that names address, path, transport, listener, protocol, and remaining unknowns.",
+    "outcome_ids": ["outcome-network-update"]
+  },
+  "interview_connection": "Walk through what happens when a client connects to an IP and a port, then compare refusal, timeout, and an application error.",
+  "production_translation": "Production paths add DNS, proxies, load balancers, firewalls, NAT, overlays, multiple routes, retries, and observability. The same discipline — name, address, route, transport, listener, protocol, application — still narrows incidents.",
+  "evidence_ids": ["evidence-systems-foundations-casebook"],
+  "completion_gate": "Draw and run a loopback request path, recover a refusal, distinguish it from a timeout, and submit bounded evidence plus an incident-quality update.",
+  "required_patterns": ["brain_check", "command", "output", "wrong_turn", "retrieval_check", "production_reality", "completion_gate"],
+  "required_visual": "local-request-path.svg",
+  "cleanup_requirement": "Stop the disposable loopback HTTP server and remove its empty temporary directory.",
+  "safety_classification": "low-risk",
+  "kubernetes_version_relevance": "Networking concepts are stable foundations. Later Kubernetes modules map Pods, Services, EndpointSlices, and NetworkPolicy onto these boundaries.",
+  "related_ids": ["lesson-services-lifecycle-evidence", "lab-trace-local-network-request", "lab-recover-missing-listener", "lesson-resolution-before-reachability", "troubleshooting-systems-first-response", "interview-explain-systems-foundations", "evidence-systems-foundations-casebook"],
+  "blocks": [
+    {
+      "type": "prose",
+      "title": "A failed request is a path, not a verdict",
+      "paragraphs": [
+        "When a user says 'the app is down,' they have told you the result they see. They have not told you where the path broke. The path has stages: a destination address, a route the host uses to reach that address, a transport connection attempt, a listening socket on the other side, an application protocol exchange, and the application's interpretation of that exchange. A failure at any stage can produce the user-facing symptom 'cannot connect.'",
+        "The job of a support engineer is to turn that vague report into layer-specific evidence. The path itself is the same in every environment — what changes is how many stages there are between the client and the application. On loopback there are very few. On a production request there can be ten. The discipline of naming the stage is the same."
+      ]
+    },
+    {
+      "type": "diagram",
+      "title": "A loopback request crosses several boundaries",
+      "src": "assets/svg/local-request-path.svg",
+      "alt": "A layered loopback request path from client and optional name resolution through route selection and TCP connection to a listening socket and HTTP application response.",
+      "long_description": [
+        "The client begins with localhost or 127.0.0.1 and destination TCP port 18765.",
+        "If a name is used, local resolution returns a loopback address; direct IP use skips that resolution question.",
+        "The operating system chooses the loopback route and keeps traffic on the local host.",
+        "TCP attempts to establish a connection from a client socket to a server socket listening on 127.0.0.1:18765.",
+        "After connection establishment, the client sends an HTTP request and the server returns an HTTP response.",
+        "Each stage proves a different boundary; the success of one stage does not prove the next."
+      ]
+    },
+    {
+      "type": "brain_check",
+      "title": "How many stages can you name?",
+      "prompt": "A user says 'the app is down.' Without scrolling, list the stages a request goes through from typing a URL to the application running code.",
+      "answer": "Name resolution (if a name is used), route selection on the source host, transport connection to the destination address and port, the listening socket on the destination, the application protocol exchange, and the application handling the request.",
+      "reasoning": [
+        "Listing the stages before investigating forces you to separate evidence by layer.",
+        "A symptom collapses all stages; the investigation has to expand them.",
+        "Each stage has its own command and its own evidence shape."
+      ]
+    },
+    {
+      "type": "prose",
+      "title": "Addresses, CIDR, and routes",
+      "paragraphs": [
+        "An IP address is a number the kernel uses to identify a network endpoint. The version most commonly used today is IPv4, written as four numbers from 0 to 255 separated by dots, like 192.168.1.20. IPv6 is a longer version written as eight groups of hex digits separated by colons, like fe80::1.",
+        "A CIDR prefix tells you which part of the address identifies the network and which part identifies the host within that network. 192.168.1.0/24 means the first 24 bits identify the network, leaving the last 8 bits for individual hosts — 256 addresses, of which two are reserved. The /24 is the prefix length, not a magic number; it can be any value from 0 to 32 for IPv4.",
+        "A route is a rule the kernel uses to decide which interface to send a packet out of. The most specific route that matches the destination wins. If no specific route matches, the kernel uses the default route — usually a gateway that connects your network to the rest of the world. Loopback addresses like 127.0.0.1 have a route that keeps traffic on the local machine, which is why no physical network is involved."
+      ]
+    },
+    {
+      "type": "command",
+      "title": "See the route the kernel picks for 127.0.0.1",
+      "context": {
+        "machine": "Your own workstation",
+        "user": "Your normal unprivileged user",
+        "directory": "any directory",
+        "purpose": "Confirm the loopback route",
+        "changes_state": false,
+        "safe_to_rerun": true
+      },
+      "command": "route -n get 127.0.0.1",
+      "explanation": "On macOS and BSD this asks the kernel for the route it would use to reach 127.0.0.1. On Linux the equivalent is `ip route get 127.0.0.1`. The interface field is the important one.",
+      "expected_state": "A few lines ending with 'interface: lo0' on macOS or 'dev lo' on Linux. The destination address is 127.0.0.1."
+    },
+    {
+      "type": "prose",
+      "title": "Ports, sockets, and listeners — three different things",
+      "paragraphs": [
+        "A port is a 16-bit number that names a transport-protocol endpoint. TCP destination port 443 and UDP destination port 443 are unrelated. A port is not a program; it is an address component. Nothing on your host 'owns' port 443 just because the number is famous.",
+        "A socket is the operating-system state that combines a protocol, a local address, a local port, a remote address, and a remote port. A TCP socket exists from the moment the kernel finishes the three-way handshake until one side closes it. Sockets cost memory and file descriptors.",
+        "A listening socket is a socket waiting to accept incoming connections. Only one process at a time can listen on a given address-and-port combination. If you try to bind to a port that already has a listener, the kernel refuses. That refusal is what curl and your browser see as 'connection refused' when the application has stopped."
+      ]
+    },
+    {
+      "type": "command",
+      "title": "Prepare a disposable loopback HTTP server",
+      "context": {
+        "machine": "Your own workstation with Python 3",
+        "user": "Your normal unprivileged user",
+        "directory": "any directory",
+        "purpose": "Create an empty directory and start a loopback HTTP server bound to it",
+        "changes_state": true,
+        "safe_to_rerun": false,
+        "risk": "Creates an empty directory and starts a user-owned listener on loopback only.",
+        "recovery": "Press Control-C in terminal A and rmdir the empty directory.",
+        "verification": "lsof from terminal B will show a Python listener on 127.0.0.1:18765."
+      },
+      "command": "mkdir -p /tmp/clusterwise-network-lab",
+      "explanation": "An empty directory is what the HTTP server will serve. Keeping it empty prevents accidental exposure of unrelated files. Run this command, then start the server in the next step.",
+      "expected_state": "The directory exists and is empty."
+    },
+    {
+      "type": "command",
+      "title": "Start the HTTP server in terminal A",
+      "context": {
+        "machine": "Your own workstation, terminal A",
+        "user": "Your normal unprivileged user",
+        "directory": "any directory",
+        "purpose": "Start a foreground loopback HTTP server bound only to 127.0.0.1",
+        "changes_state": true,
+        "safe_to_rerun": false,
+        "risk": "A second copy will conflict. Do not change the bind address.",
+        "recovery": "Press Control-C in terminal A.",
+        "verification": "Use lsof from terminal B to confirm the listener."
+      },
+      "command": "python3 -m http.server 18765 --bind 127.0.0.1 --directory /tmp/clusterwise-network-lab",
+      "explanation": "Python's built-in HTTP server listens on the loopback address you give it and serves files from the directory you specify. Leave this running in the foreground of terminal A while you inspect it from terminal B.",
+      "expected_state": "A message that says it is serving HTTP on 127.0.0.1 port 18765. The command will keep running until you press Control-C."
+    },
+    {
+      "type": "command",
+      "title": "Find the listener and its owning process",
+      "context": {
+        "machine": "Your own workstation, terminal B",
+        "user": "Your normal unprivileged user",
+        "directory": "any directory",
+        "purpose": "Connect a TCP listener to a process",
+        "changes_state": false,
+        "safe_to_rerun": true
+      },
+      "command": "lsof -nP -iTCP:18765 -sTCP:LISTEN",
+      "explanation": "lsof lists open files. -iTCP:18765 limits to TCP traffic on port 18765. -sTCP:LISTEN limits to sockets in the listening state. -nP skips name and port translation so the output keeps numeric values.",
+      "expected_state": "One row showing the Python process, its PID, and the listening endpoint 127.0.0.1:18765 (LISTEN)."
+    },
+    {
+      "type": "output",
+      "title": "What one listening socket looks like",
+      "output": "COMMAND   PID  USER   FD   TYPE  DEVICE SIZE/OFF NODE NAME\npython3 88321 alice    4u  IPv4  0x...    0t0  TCP  127.0.0.1:18765 (LISTEN)",
+      "interpretation": "Python process with PID 88321 is holding file descriptor 4 as an IPv4 TCP socket listening on 127.0.0.1:18765. The size is 0 because there are no connections yet. The DEVICE and NODE values are kernel-internal identifiers you do not need to interpret.",
+      "variability_note": "PID and the FD number will differ. The process name may be 'python3' or 'Python' depending on your platform. On Linux lsof output looks slightly different."
+    },
+    {
+      "type": "prose",
+      "title": "Now make a request and watch the response",
+      "paragraphs": [
+        "You have evidence of a listener and the process that owns it. The next stage is to make a request and see the application respond. Use curl with -w to print the HTTP status and the remote endpoint that answered. This is the moment you close the loop: the listener accepted the connection, the application read the request, and the application returned an HTTP response."
+      ]
+    },
+    {
+      "type": "command",
+      "title": "Make the HTTP request from terminal B",
+      "context": {
+        "machine": "Your own workstation, terminal B",
+        "user": "Your normal unprivileged user",
+        "directory": "any directory",
+        "purpose": "Make a TCP connection and an HTTP request, then verify the response",
+        "changes_state": false,
+        "safe_to_rerun": true
+      },
+      "command": "curl -sS -o /dev/null -w 'HTTP %{http_code} from %{remote_ip}:%{remote_port}\\n' http://127.0.0.1:18765/",
+      "explanation": "curl connects to the destination, sends an HTTP GET, reads the response, throws away the body with -o /dev/null, and prints the status and remote endpoint. The %{remote_ip} and %{remote_port} fields confirm which endpoint actually answered.",
+      "expected_state": "A line like 'HTTP 200 from 127.0.0.1:18765'. This is the success state for this lesson."
+    },
+    {
+      "type": "wrong_turn",
+      "title": "Ping proves the service",
+      "claim": "The host responds to ping, so the application port is open and healthy.",
+      "why_plausible": "A response shows that some traffic reached and returned from the host.",
+      "accurate_part": "An ICMP echo response is useful reachability evidence under the tested path and policy.",
+      "correction": "Test the actual transport destination and application behavior. ICMP, TCP, and TLS can each be permitted or denied independently. The application can be unhealthy even when the host answers ping.",
+      "operational_consequence": "Closing an incident after a different protocol test leaves the user path unverified. The right evidence is the actual request the user made."
+    },
+    {
+      "type": "prose",
+      "title": "Refusal and timeout are different symptoms",
+      "paragraphs": [
+        "Connection refusal is immediate: the kernel answers the SYN with a RST because there is no listener on the destination port (or because policy actively rejected). The client learns within milliseconds that this is a 'no one is home' situation. Refusal carries information about the destination: something reachable answered that no one wants the connection.",
+        "Timeout is silent: the client sends a SYN and never hears back. The deadline passes and the client gives up. The cause could be a missing route, a packet filter dropping traffic, a downstream that is slow, a downstream that crashed without resetting, or anything in between. Timeout by itself gives you almost no information about which stage failed.",
+        "The practical rule: a refusal narrows your investigation to the destination host, because the destination responded. A timeout forces you to check the path first, because you do not even know the destination received the SYN."
+      ]
+    },
+    {
+      "type": "command",
+      "title": "Reproduce a refusal by stopping the listener",
+      "context": {
+        "machine": "Your own workstation",
+        "user": "Your normal unprivileged user",
+        "directory": "any directory",
+        "purpose": "Stop the loopback server and observe the refusal",
+        "changes_state": true,
+        "safe_to_rerun": true,
+        "risk": "Stops only the foreground Python server you started.",
+        "recovery": "Restart it with the same command in terminal A.",
+        "verification": "lsof should show no listener; curl should return error 7."
+      },
+      "command": "lsof -nP -iTCP:18765 -sTCP:LISTEN",
+      "explanation": "Before you stop the server, take a snapshot of the listener row in your journal. This is the baseline you will compare against.",
+      "expected_state": "One Python row, the same as before."
+    },
+    {
+      "type": "command",
+      "title": "Stop the server and observe the failure",
+      "context": {
+        "machine": "Your own workstation",
+        "user": "Your normal unprivileged user",
+        "directory": "any directory",
+        "purpose": "Make a request to a port with no listener",
+        "changes_state": false,
+        "safe_to_rerun": true
+      },
+      "command": "curl -sS --connect-timeout 2 -o /dev/null -w 'curl exit %{http_code}\\n' http://127.0.0.1:18765/ ; echo \"curl exit code $?\"",
+      "explanation": "Press Control-C in terminal A first to stop the server. Then make a request. curl exit code 7 means 'could not connect'; the http_code is 000 because no HTTP exchange happened.",
+      "expected_state": "curl prints 'curl exit 000' and then 'curl exit code 7'. The error is immediate, not a wait."
+    },
+    {
+      "type": "command",
+      "title": "Restore the listener and verify recovery",
+      "context": {
+        "machine": "Your own workstation",
+        "user": "Your normal unprivileged user",
+        "directory": "any directory",
+        "purpose": "Bring the server back and confirm the HTTP 200 returns",
+        "changes_state": true,
+        "safe_to_rerun": false,
+        "risk": "A second copy conflicts.",
+        "recovery": "Press Control-C in terminal A.",
+        "verification": "curl should print HTTP 200 again."
+      },
+      "command": "python3 -m http.server 18765 --bind 127.0.0.1 --directory /tmp/clusterwise-network-lab",
+      "explanation": "Restart the same server in terminal A, then run the curl command from terminal B again. This is the recovery verification step.",
+      "expected_state": "A new Python row in lsof and a 'HTTP 200 from 127.0.0.1:18765' from curl."
+    },
+    {
+      "type": "production_reality",
+      "title": "More hops, same questions",
+      "paragraphs": [
+        "A production request may traverse a stub resolver, a recursive resolver, a load balancer, a firewall, an overlay network, a node route, a CNI plugin, a kube-proxy rule, a network namespace, and the application process. Every one of these is a stage that can break.",
+        "The discipline is the same: name the stage, capture evidence specific to that stage, and decide whether the evidence points upstream or downstream. Resist the temptation to say 'the network' when the symptom reaches you. Name the layer. A 'firewall dropped the SYN' update is more useful than a 'network is down' update even when the user experience is identical."
+      ]
+    },
+    {
+      "type": "retrieval_check",
+      "title": "Without the page",
+      "paragraphs": [
+        "Draw the request path from client to listener and back, including the route selection and the HTTP exchange.",
+        "Predict what curl will print for an IP that has no listener, and what it will print for a server that never responds.",
+        "Explain why a refusal narrows the investigation to the destination while a timeout does not.",
+        "Name one production complication that is invisible on loopback."
+      ]
+    },
+    {
+      "type": "completion_gate",
+      "title": "Lesson gate",
+      "prompt": "Use the loopback evidence you collected.",
+      "items": [
+        "Show the route, the listener row, and the curl result.",
+        "Explain why the loopback route exists and what it would not exercise.",
+        "Distinguish refusal from timeout in your own words.",
+        "Reproduce a refusal and recover the listener.",
+        "Write a first update that names address, route, transport, listener, protocol, and one unknown."
+      ],
+      "redact": ["Private addresses", "internal endpoints", "unrelated process details", "interface inventories"]
+    }
   ]
 }

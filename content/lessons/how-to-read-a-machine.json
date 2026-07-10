@@ -1,0 +1,215 @@
+{
+  "schema_version": 1,
+  "kind": "lesson",
+  "id": "lesson-how-to-read-a-machine",
+  "title": "How to read a Linux machine",
+  "slug": "how-to-read-a-machine",
+  "summary": "Open a terminal, look inside your own computer, and learn what a kernel, a shell, a process, a file, and a user actually are before you study Kubernetes.",
+  "status": "implemented",
+  "source_ids": ["source-linux-man-pages", "source-curriculum-overview"],
+  "attribution_status": "reviewed-original",
+  "review": {
+    "last_technical_review": "2026-07-10",
+    "reviewer": "Clusterwise maintainers",
+    "tested_environments": ["macOS 26.5.2 arm64 with Apple bash 5.2.37 and BSD userland; Linux commands and outputs documented for a Debian 12 baseline"],
+    "kubernetes_versions": ["Foundational to Kubernetes v1.32–v1.36"]
+  },
+  "phase_id": "phase-1",
+  "module_id": "module-computer-systems",
+  "lesson_type": "concept",
+  "difficulty": "foundation",
+  "estimated_effort": "60–75 minutes",
+  "prerequisite_lessons": [],
+  "prerequisite_capabilities": ["Type a command at a shell prompt and read its output."],
+  "learning_outcomes": [
+    "Describe the kernel, the shell, the filesystem, and a user account in plain language.",
+    "Predict what a command is about to do before you press enter.",
+    "Read a command's output and identify the parts that matter.",
+    "Use a small set of inspection commands without confusion.",
+    "Explain why every later Kubernetes idea depends on these same concepts."
+  ],
+  "concepts_introduced": ["concept-machine-anatomy"],
+  "concepts_reinforced": ["concept-learning-evidence"],
+  "vocabulary_introduced": ["term-kernel", "term-shell", "term-filesystem", "term-user", "term-hostname"],
+  "vocabulary_reinforced": ["term-evidence", "term-verification"],
+  "contrast_pairs": ["contrast-shell-kernel"],
+  "common_misconception": "The terminal is the computer and the commands you type are the work itself.",
+  "guided_activity": {
+    "title": "Look inside your own machine",
+    "description": "Use uname, whoami, pwd, ls, and ps to name the kernel, your user, your directory, and the running processes on the host you are sitting in front of.",
+    "outcome_ids": ["outcome-machine-anatomy"]
+  },
+  "external_lab_ids": ["lab-meet-your-machine"],
+  "failure_exercise": {
+    "title": "A command that does not exist",
+    "description": "A command fails with 'command not found'. Identify which boundary broke: the path lookup, the executable permission, or the package being absent.",
+    "outcome_ids": ["outcome-command-not-found"]
+  },
+  "communication_exercise": {
+    "title": "Describe your host in three sentences",
+    "description": "Write the host identity, the user identity, and the directory you are in without exposing private values.",
+    "outcome_ids": ["outcome-host-summary"]
+  },
+  "interview_connection": "When you are told 'the server is acting up,' the first thing you say back is what kind of machine it is, who you are on it, and where you are standing in its filesystem.",
+  "production_translation": "Production hosts usually do not give you a desktop. You arrive at a shell prompt over SSH with a username and a hostname. The same five concepts describe them.",
+  "evidence_ids": ["evidence-systems-foundations-casebook"],
+  "completion_gate": "Identify the kernel, the shell, your user, your home directory, and the running processes on your own machine. Predict one output before running each command.",
+  "required_patterns": ["brain_check", "command", "output", "wrong_turn", "retrieval_check", "completion_gate"],
+  "required_visual": "machine-anatomy.svg",
+  "cleanup_requirement": "This lesson reads state and does not change it.",
+  "safety_classification": "read-only",
+  "kubernetes_version_relevance": "Kubernetes runs on Linux hosts. Every worker node is one of these machines. The kubelet, the container runtime, and the application processes are all entries in the same ps output.",
+  "related_ids": ["lab-meet-your-machine", "lesson-processes-execution-context", "evidence-systems-foundations-casebook"],
+  "blocks": [
+    {
+      "type": "prose",
+      "title": "You are sitting in front of a small city",
+      "paragraphs": [
+        "When you open a terminal and see a blinking cursor, you are not 'on the computer.' You are talking to a specific program on a specific operating system, and that program is asking another program to do work for you. The work eventually lands in a kernel, which is the only part of the system that actually controls the hardware.",
+        "Before you learn Kubernetes, you need to be able to look at one ordinary machine and name the parts. Kubernetes is a system that organizes thousands of these machines. If the parts of one machine feel abstract to you, the same parts scaled across a cluster will feel magical, and magic is the opposite of what you want in operations."
+      ]
+    },
+    {
+      "type": "brain_check",
+      "title": "Predict the first sentence",
+      "prompt": "You open a terminal on a fresh Linux laptop. You type uname -a and press enter. What kind of answer do you expect: a sentence, a list, or a table?",
+      "answer": "A list. uname prints one line of text that names the kernel, the hostname, the architecture, and the operating system, separated by spaces.",
+      "reasoning": [
+        "Most inspection commands print one line per record and rely on whitespace to separate fields.",
+        "Tools that print tables (column, ls -l) use multiple spaces to align, which is why formatting can break when filenames are very long."
+      ]
+    },
+    {
+      "type": "command",
+      "title": "Ask the kernel who it is",
+      "context": {
+        "machine": "Your own macOS, Linux, or other Unix-like workstation",
+        "user": "Your normal unprivileged user",
+        "directory": "any directory",
+        "purpose": "See what the kernel reports about itself",
+        "changes_state": false,
+        "safe_to_rerun": true
+      },
+      "command": "uname -a",
+      "explanation": "uname is short for 'unix name.' The -a flag asks for everything it knows. The string you get back is one line.",
+      "expected_state": "One line ending with the name of your operating system. On macOS you will see 'Darwin' as the kernel name. On Linux you will see 'Linux.'"
+    },
+    {
+      "type": "output",
+      "title": "A real uname line, annotated",
+      "output": "Linux workshop 6.1.0-18-amd64 #1 SMP PREEMPT_DYNAMIC Debian 6.1.76-1 (2024-02-15) x86_64 GNU/Linux",
+      "interpretation": "Reading left to right: the kernel name (Linux), the hostname (workshop), the kernel release (6.1.0-18-amd64), the kernel build identifier and date, the CPU architecture (x86_64), and the userland (GNU/Linux). Every word has a reason; none of it is decoration.",
+      "variability_note": "macOS reports 'Darwin' as the kernel name. The architecture may be arm64 instead of x86_64. The kernel release string changes constantly. The hostname is whatever the machine was named when it was set up."
+    },
+    {
+      "type": "prose",
+      "title": "Five concepts in plain language",
+      "paragraphs": [
+        "A kernel is the program that controls the CPU, memory, devices, and processes. It is the only software that runs with full hardware access. On Linux the kernel is named Linux. On macOS the kernel is named XNU and reports itself as Darwin. When you read uname and see 'Linux' or 'Darwin,' you are reading the kernel's self-identification.",
+        "A shell is the program that reads what you type and turns it into work. The most common shells are bash and zsh. The shell is not the kernel. The shell is a user-level program that runs with your permissions and asks the kernel to launch processes on your behalf.",
+        "A filesystem is how the kernel organizes bytes under names. Files live in directories. Directories live inside other directories. The top of the tree is the root, written /. Your home directory is somewhere under /home on Linux, /Users on macOS.",
+        "A user is an identity that owns files and runs processes. Your username is not your password. The username is a label the kernel uses when deciding whether to allow an action. The kernel also tracks numeric user IDs (UIDs); usernames are for humans.",
+        "A hostname is the name other machines use to refer to this one. It is set once and rarely changed. When you SSH into a server, the hostname is what your prompt usually reminds you of, because typing the wrong hostname can mean talking to the wrong machine."
+      ]
+    },
+    {
+      "type": "command",
+      "title": "Confirm your shell, your user, and where you are",
+      "context": {
+        "machine": "Your own workstation",
+        "user": "Your normal unprivileged user",
+        "directory": "any directory",
+        "purpose": "See the four identity fields every shell session carries",
+        "changes_state": false,
+        "safe_to_rerun": true
+      },
+      "command": "echo \"user=$(whoami) shell=$SHELL home=$HOME pwd=$(pwd)\"",
+      "explanation": "echo prints its arguments. The $VARIABLE syntax reads the value of a shell variable. whoami prints your username. pwd prints the current directory. Together they tell you who you are and where you are standing.",
+      "expected_state": "One line with your username, the path to your shell, your home directory, and your current directory. None of these should be empty."
+    },
+    {
+      "type": "prose",
+      "title": "A command is a small machine, not a sentence",
+      "paragraphs": [
+        "When you type a command and press enter, the shell does four things in order: it splits the line into words, it looks up the first word as a program name, it arranges the remaining words as arguments and options, and it asks the kernel to start a process running that program.",
+        "If the shell cannot find a program with that name, you get 'command not found.' That message is the shell reporting that the lookup step failed. The kernel was never asked. This is the first boundary you should learn to recognize: did the shell fail before launching anything, or did the program itself fail after launching?"
+      ]
+    },
+    {
+      "type": "wrong_turn",
+      "title": "The command 'did not work'",
+      "claim": "I typed the command and it said 'command not found.' The program must be broken.",
+      "why_plausible": "The user expected the command to succeed and the failure message is the only feedback they got.",
+      "accurate_part": "The failure message is real. Something did not happen.",
+      "correction": "'command not found' means the shell could not locate a program with that name. The kernel was never asked. Common causes are a missing package, a typo, or the program living in a directory that is not on PATH. The program is not necessarily broken; the lookup step failed.",
+      "operational_consequence": "Treating 'command not found' as a program bug leads to reinstalling things that are not installed, or to running with elevated privileges when the real fix is changing the lookup path."
+    },
+    {
+      "type": "diagram",
+      "title": "Five concepts on one machine",
+      "src": "assets/svg/machine-anatomy.svg",
+      "alt": "A central hardware bar with the kernel above it, the shell beside the kernel, the user identity spanning both, the filesystem as a tree from the root, and a process on top of the kernel.",
+      "long_description": [
+        "The hardware at the bottom is the only layer that physically exists: CPU, memory, disk, network interfaces.",
+        "Above the hardware, the kernel is the program that controls the hardware and schedules processes.",
+        "Beside the kernel, the shell is a user-level program that reads what you type and asks the kernel to launch processes.",
+        "The user identity spans both: every process runs under a UID, primary group, and supplementary groups.",
+        "The filesystem is the kernel's organization of bytes under names, arranged as a tree from the root directory downward.",
+        "Every process lives on top of the kernel, runs under a user identity, and operates inside the filesystem view."
+      ]
+    },
+    {
+      "type": "command",
+      "title": "Look at one process that is definitely running",
+      "context": {
+        "machine": "Your own workstation",
+        "user": "Your normal unprivileged user",
+        "directory": "any directory",
+        "purpose": "Use ps to see one of your own processes",
+        "changes_state": false,
+        "safe_to_rerun": true
+      },
+      "command": "ps -o pid,ppid,user,comm -p $$",
+      "explanation": "ps prints process state. -o controls which columns appear. $$ is the PID of your own shell — a small trick that lets you ask ps to show you a process you already know exists: the shell you are typing into.",
+      "expected_state": "A row with at least four columns: PID (a number), PPID (a number, usually your terminal or login manager), USER (your username), and COMM (the name of the shell program, like bash or zsh)."
+    },
+    {
+      "type": "output",
+      "title": "What your own shell looks like as a process",
+      "output": "  PID  PPID USER    COMM\n  7721  7719 alice   bash",
+      "interpretation": "PID 7721 is the shell process. PPID 7719 is its parent — usually the program that launched your terminal window. USER alice is the identity running the shell. COMM bash is the program name. None of these fields proves what the shell has done; they only describe the process that exists.",
+      "variability_note": "Your PID will be different. Your parent PID will be different. The COMM may be zsh on macOS by default. The username is yours."
+    },
+    {
+      "type": "prose",
+      "title": "Why this matters for everything after this",
+      "paragraphs": [
+        "Every Kubernetes node is a Linux machine. Every kubelet is a process. Every container is a process. Every API request is a process on a machine opening a socket to another process on another machine. The kubectl you run on your laptop is itself a process that talks to a process called kube-apiserver.",
+        "If you can name the kernel, the shell, your user, the directory, and at least one process on the machine in front of you, you have the foundation to inspect any machine that Kubernetes runs on. The next lesson uses these ideas to look at processes in detail. The lessons after that use them to look at services, listeners, names, and certificates."
+      ]
+    },
+    {
+      "type": "retrieval_check",
+      "title": "Close the lesson and try this without the page",
+      "paragraphs": [
+        "Open a fresh terminal. Without scrolling back to anything you just read, run uname -a and identify the kernel name, the hostname, and the architecture.",
+        "Then run whoami and pwd. State which one tells you who you are and which one tells you where you are standing in the filesystem.",
+        "Then run ps -o pid,ppid,user,comm -p $$ and explain what each column means in one sentence."
+      ]
+    },
+    {
+      "type": "completion_gate",
+      "title": "Lesson gate",
+      "prompt": "Use your own machine as evidence.",
+      "items": [
+        "Predict the uname line shape before you run it.",
+        "Identify kernel name, hostname, architecture, and userland.",
+        "Predict that ps with $$ shows your shell.",
+        "Explain each column of your own ps output.",
+        "State the boundary the shell checks before the kernel acts.",
+        "Record everything in your learning journal."
+      ],
+      "redact": ["Usernames, home directory paths, and any hostnames that identify you personally"]
+    }
+  ]
+}

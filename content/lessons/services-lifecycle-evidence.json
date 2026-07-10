@@ -1,33 +1,226 @@
 {
-  "schema_version":1,"kind":"lesson","id":"lesson-services-lifecycle-evidence","title":"Services: lifecycle, supervision, and evidence","slug":"services-lifecycle-evidence","summary":"Trace a systemd service from unit policy to process, logs, failure result, restart behavior, and verified application health.","status":"implemented","source_ids":["source-systemd-manual","source-linux-man-pages","source-curriculum-overview"],"attribution_status":"reviewed-original",
-  "review":{"last_technical_review":"2026-07-10","reviewer":"Clusterwise maintainers","tested_environments":["Primary systemd documentation review; commands not executed because the authoring host is macOS, not a supported systemd Linux VM"],"kubernetes_versions":["Foundational to kubelet/containerd service operation"]},
-  "phase_id":"phase-1","module_id":"module-linux-services","lesson_type":"concept","difficulty":"foundation","estimated_effort":"65–85 minutes",
-  "prerequisite_lessons":["lesson-processes-execution-context"],"prerequisite_capabilities":["Explain process identity, parentage, permissions, files, and lifecycle."],
-  "learning_outcomes":["Explain unit, service, daemon, and process relationships.","Read active/sub states, result, main PID, exit status, restart count, dependencies, and journal evidence.","Distinguish supervisor state from application health.","Investigate before restart and verify after recovery.","Connect systemd to Kubernetes node components."],
-  "concepts_introduced":["concept-service-lifecycle"],"concepts_reinforced":["concept-process-execution","concept-evidence-boundary"],
-  "vocabulary_introduced":["term-service","term-daemon"],"vocabulary_reinforced":["term-process","term-symptom","term-evidence","term-verification"],
-  "contrast_pairs":["contrast-process-service","contrast-service-application","contrast-symptom-root-cause"],"common_misconception":"A service is simply a process name, and active state proves the user-facing behavior is healthy.",
-  "required_visual":"service-lifecycle.svg","required_patterns":["brain_check","wrong_turn","diagram","contrast_desk","evidence_desk","break_room","say_it_precisely","production_reality","interview_loop","completion_gate"],
-  "guided_activity":{"title":"Trace unit to behavior","description":"Read unit policy, manager state, process identity, recent journal, listener, and an application-level check.","outcome_ids":["outcome-service-evidence"]},
-  "external_lab_ids":["lab-inspect-process-service-boundary"],
-  "failure_exercise":{"title":"A controlled failed unit","description":"Preserve status/journal evidence, identify the configuration fault, correct only it, restart, and verify behavior.","outcome_ids":["outcome-service-recovery"]},
-  "communication_exercise":{"title":"Service recovery update","description":"Write impact, scope, evidence, correction, verification, and remaining risk.","outcome_ids":["outcome-service-handoff"]},
-  "interview_connection":"Explain what systemd contributes to a Kubernetes node and how you investigate a failed kubelet without restarting first.",
-  "production_translation":"Managed nodes may restrict SSH or replace machines rather than repair them in place. Provider and automation ownership change the action path; service/process/log/dependency evidence remains useful for escalation.",
-  "evidence_ids":["evidence-systems-foundations-casebook"],"completion_gate":"Use a supported Linux environment to trace and recover a disposable service, or clearly label the lab unexecuted while completing the conceptual and evidence exercises.",
-  "cleanup_requirement":"Stop, disable if enabled, and remove only the disposable Clusterwise unit; reload the manager and verify the unit is absent according to the lab.","safety_classification":"state-changing","kubernetes_version_relevance":"systemd is common but not required by Kubernetes; KTH and many Linux nodes use it for kubelet/container runtime lifecycle.",
-  "related_ids":["lab-inspect-process-service-boundary","lesson-address-route-port-path","lesson-containers-are-isolated-processes","interview-explain-systems-foundations","evidence-systems-foundations-casebook"],
-  "blocks":[
-    {"type":"brain_check","title":"What survives process exit?","prompt":"A daemon process exits. What can a service manager contribute that the process itself cannot after exit?","answer":"The manager can retain unit policy and result evidence, record logs/status, enforce dependency/order rules, decide whether to restart, and create a new process instance under the configured identity and environment.","reasoning":["A service is a managed capability over time.","A restarted process gets a new PID.","Supervisor policy and recorded evidence outlive one process instance." ]},
-    {"type":"diagram","title":"Service lifecycle and evidence","src":"assets/svg/service-lifecycle.svg","alt":"A systemd unit definition flows through dependency checks and start into a supervised process, active state and journal evidence, then exit, failure or restart, stop and verification.","long_description":["A unit file and drop-ins define how systemd should manage a service, including identity, command, dependencies, environment, restart policy, and limits.","A start request is evaluated with dependency and ordering state before a process is launched.","The manager tracks main-process and unit state while the journal and application telemetry provide separate evidence.","Exit can produce success, failure, or restart behavior according to unit type and policy.","Recovery verification must include the intended application behavior, not only an active unit state." ]},
-    {"type":"prose","title":"Unit, service, daemon, process","paragraphs":["A systemd unit is a manager configuration object. A service unit manages one or more processes that implement a long-running capability or a bounded task. A daemon is a background process pattern; not every service is exactly one permanent daemon process.","Active, sub-state, result, main PID, exit code, restart counters, dependency state, and journal entries answer different questions. Treat them as an evidence set rather than one health field." ]},
-    {"type":"contrast_desk","title":"Supervisor and application","left_label":"Service-manager evidence","left_text":"Did the unit start under its configured rules? Which process/result/restart state does the manager report?","right_label":"Application evidence","right_text":"Is the expected listener, protocol, dependency, and user behavior working correctly?","test":"Can a service be active while it returns errors? Can an on-demand service be useful without a permanent process?"},
-    {"type":"wrong_turn","title":"Restart first, understand later","claim":"Restart the service before collecting logs; that is the fastest fix.","why_plausible":"Restarts often clear transient state and can restore impact quickly.","accurate_part":"A restart can be a valid mitigation or remediation under an approved runbook with known state and recovery risk.","correction":"Before restarting when impact permits, capture status, recent logs, restart history, dependencies, resource state, and the failing behavior. State whether restart is mitigation or established remediation.","operational_consequence":"Restarting destroys in-memory evidence, may worsen a dependency or corruption problem, and can create recurrence without cause understanding."},
-    {"type":"evidence_desk","title":"A useful first service snapshot","prompt":"Collect the smallest evidence set that lets another engineer continue.","items":["Unit active/sub/result and timestamp","Main PID, user, command, exit/restart history","Recent scoped journal entries around failure","Dependency or ordering failure evidence","Listener or API check for intended behavior","Resource, filesystem, credential, or network evidence relevant to the symptom" ]},
-    {"type":"break_room","title":"The unit cannot stay active","scenario":"A disposable service starts and immediately exits with a failure result. Do not reveal or change the seed until you have status and journal evidence.","safety":"Use only the Clusterwise unit in a disposable Linux VM. Never substitute kubelet, containerd, SSH, or networking services.","symptoms":["systemctl reports failed or activating/restarting.","The main process exits.","The expected local listener is absent."],"reset":"Restore the supplied disposable unit configuration, reload systemd, start it, verify the listener/response, then stop and remove the unit during cleanup."},
-    {"type":"say_it_precisely","title":"Report both boundaries","avoid":"systemd is broken.","prefer":"The Clusterwise unit entered failed state after its main process exited with the recorded result. The expected loopback listener is absent. I am reviewing the unit-specific journal and configured command before restarting; broader systemd health is not implicated by current evidence.","why":"The precise statement scopes the failure to the unit/process/behavior and avoids blaming the service manager without evidence."},
-    {"type":"production_reality","title":"Kubernetes nodes add ownership boundaries","paragraphs":["On self-managed nodes, operators may inspect kubelet or containerd units directly. In managed services, provider ownership, immutable-node replacement, or restricted access can move the same evidence into provider telemetry and escalation paths.","High availability may hide one failed node from users while the operational defect remains. Verify both service recovery and cluster behavior, and avoid repairing a managed node in ways the platform will overwrite." ]},
-    {"type":"interview_loop","title":"Explain systemd under a node","prompt":"Answer in 90 seconds, then troubleshoot aloud.","items":["Define process, daemon, service, and unit.","Explain lifecycle/restart policy and journal evidence.","Name what active does not prove.","Describe first evidence for a failed kubelet.","State when restart could be mitigation and what verifies recovery." ]},
-    {"type":"completion_gate","title":"Lesson gate","prompt":"Use the controlled unit only when a supported Linux environment exists.","items":["Trace unit policy to process identity.","Interpret manager state and journal evidence.","Preserve evidence before correction.","Verify listener/application behavior after recovery.","Write a bounded handoff and record execution status honestly."],"redact":["Hostnames, usernames, internal paths, credentials, unrelated journal lines, and private service arguments"]}
+  "schema_version": 1,
+  "kind": "lesson",
+  "id": "lesson-services-lifecycle-evidence",
+  "title": "A service is a promise the operating system keeps",
+  "slug": "services-lifecycle-evidence",
+  "summary": "See how systemd turns process execution into managed lifecycle, restart policy, dependencies, and journal evidence — and why active does not mean the application is serving users.",
+  "status": "implemented",
+  "source_ids": ["source-systemd-manual", "source-linux-man-pages", "source-curriculum-overview"],
+  "attribution_status": "reviewed-original",
+  "review": {
+    "last_technical_review": "2026-07-10",
+    "reviewer": "Clusterwise maintainers",
+    "tested_environments": ["Linux commands and outputs documented for a Debian 12 systemd baseline; not executed on the macOS authoring host"],
+    "kubernetes_versions": ["Foundational to kubelet and container runtime service operation"]
+  },
+  "phase_id": "phase-1",
+  "module_id": "module-linux-services",
+  "lesson_type": "concept",
+  "difficulty": "foundation",
+  "estimated_effort": "60–75 minutes",
+  "prerequisite_lessons": ["lesson-processes-execution-context"],
+  "prerequisite_capabilities": ["Inspect a process and explain its identity, parent, state, and resources.", "Stop a process and confirm it is gone."],
+  "learning_outcomes": [
+    "Distinguish a unit, a service, a daemon, and a process.",
+    "Read active, sub-state, result, main PID, restart count, dependencies, and journal evidence.",
+    "Explain signals, restart policy, and recovery behavior.",
+    "Distinguish supervisor state from application health.",
+    "Investigate a failed unit before restarting it.",
+    "Connect systemd to kubelet and container runtime service operation."
+  ],
+  "concepts_introduced": ["concept-service-lifecycle"],
+  "concepts_reinforced": ["concept-process-execution", "concept-evidence-boundary"],
+  "vocabulary_introduced": ["term-service", "term-daemon", "term-unit", "term-journal"],
+  "vocabulary_reinforced": ["term-process", "term-signal", "term-exit-status", "term-verification"],
+  "contrast_pairs": ["contrast-process-service", "contrast-service-application"],
+  "common_misconception": "If systemctl reports active, the application is healthy and serving its intended users.",
+  "guided_activity": {
+    "title": "Trace a systemd unit to its process and listener",
+    "description": "Read a unit file, identify the main process and its identity, scan the journal, and verify the application responds on its expected endpoint.",
+    "outcome_ids": ["outcome-service-evidence"]
+  },
+  "external_lab_ids": ["lab-inspect-process-service-boundary"],
+  "failure_exercise": {
+    "title": "A failed unit, evidence before restart",
+    "description": "A disposable unit fails to start. Capture status, main PID, recent logs, and exit result before choosing the smallest correction.",
+    "outcome_ids": ["outcome-service-recovery"]
+  },
+  "communication_exercise": {
+    "title": "Service incident handoff",
+    "description": "Write impact, scope, unit state, process evidence, corrective action, verification, and remaining risk.",
+    "outcome_ids": ["outcome-service-handoff"]
+  },
+  "interview_connection": "Explain what systemd contributes to a Kubernetes node and how you investigate a failed kubelet without restarting first.",
+  "production_translation": "Managed nodes may restrict SSH or replace machines rather than repair them in place. Service, process, log, dependency, and restart evidence remain useful for escalation.",
+  "evidence_ids": ["evidence-systems-foundations-casebook"],
+  "completion_gate": "Trace a systemd unit to its process and journal evidence, recover a controlled failure, and prove both supervisor state and intended application behavior.",
+  "required_patterns": ["brain_check", "command", "output", "wrong_turn", "retrieval_check", "production_reality", "completion_gate"],
+  "required_visual": "service-lifecycle.svg",
+  "cleanup_requirement": "Stop, disable if enabled, and remove only the disposable Clusterwise unit; reload systemd and verify the unit is gone.",
+  "safety_classification": "state-changing",
+  "kubernetes_version_relevance": "systemd is common but not required by Kubernetes. Kubernetes the Hard Way and many Linux distributions use it for kubelet and container runtime lifecycle.",
+  "related_ids": ["lesson-processes-execution-context", "lab-inspect-process-service-boundary", "lesson-containers-are-isolated-processes", "troubleshooting-systems-first-response", "interview-explain-systems-foundations", "evidence-systems-foundations-casebook"],
+  "blocks": [
+    {
+      "type": "prose",
+      "title": "A process is a moment. A service is a promise.",
+      "paragraphs": [
+        "A process exists for as long as the kernel schedules it. The moment it exits, it is gone. The PID it had can be reused. The files it had open are closed. If you relied on that process, you now have nothing.",
+        "A service is the agreement that some capability will keep being available. The agreement has rules: how to start the work, under which identity, after which other capabilities, with what limits, how to recover if the work fails, and how to record what happened. systemd is one way to store and enforce those rules. It is not the only way — Kubernetes encodes its own version of the same idea — but it is the way most Linux servers do it today."
+      ]
+    },
+    {
+      "type": "brain_check",
+      "title": "What survives process exit",
+      "prompt": "A daemon process exits. Which of these can the service manager keep alive after the process is gone?",
+      "answer": "The unit policy (how to restart, what identity to use, what dependencies exist), the recorded exit status, the journal entries the daemon wrote before exiting, and the configuration files the manager reads. The process itself is gone; its PID is gone; its in-memory state is gone.",
+      "reasoning": [
+        "Service managers store policy and evidence; they do not store the process.",
+        "A restart creates a new process with a new PID under the same policy.",
+        "If the journal is configured to persist, you can read what the previous process said before it died."
+      ]
+    },
+    {
+      "type": "prose",
+      "title": "The four words you will hear most",
+      "paragraphs": [
+        "A unit is the configuration object the manager knows about. A service unit is a unit that manages one or more processes to deliver a long-running capability. A daemon is the pattern of running in the background, often under a service. A process is the actual executing instance. The same daemon pattern can exist without a service manager (think of a long-running command you started yourself), but a service unit implies the manager's discipline around it.",
+        "On a typical Linux server, the things you care about most — kubelet, containerd, ssh, your network manager, your time sync — are service units. When you ask the server 'is X running,' the right question is usually 'what does the unit say,' not 'is there a process with that name.'"
+      ]
+    },
+    {
+      "type": "command",
+      "title": "See what the manager knows about one unit",
+      "context": {
+        "machine": "Linux workstation or VM with systemd",
+        "user": "Your normal unprivileged user (sudo will be used selectively)",
+        "directory": "any directory",
+        "purpose": "Read the manager's view of one service unit",
+        "changes_state": false,
+        "safe_to_rerun": true
+      },
+      "command": "systemctl show cron.service -p ActiveState -p SubState -p Result -p MainPID -p ExecMainStatus -p NRestarts -p FragmentPath",
+      "explanation": "systemctl show prints many fields. -p selects the ones you want. The output is one property per line. ActiveState is what the manager currently thinks; MainPID is the running process if any; NRestarts is the count since the unit was last loaded.",
+      "expected_state": "ActiveState=active, SubState=running, Result=success, MainPID=<some number>, NRestarts=0, FragmentPath=/lib/systemd/system/cron.service. Exact paths and values vary."
+    },
+    {
+      "type": "output",
+      "title": "What one healthy unit looks like",
+      "output": "ActiveState=active\nSubState=running\nResult=success\nMainPID=712\nExecMainStatus=0\nNRestarts=0\nFragmentPath=/lib/systemd/system/cron.service",
+      "interpretation": "ActiveState=active is the manager's overall opinion. SubState=running means the main process is currently scheduled. Result=success is the result of the last transition. MainPID=712 is the process systemd considers the unit's main one. NRestarts=0 means no restart has happened. FragmentPath points to the unit file the manager loaded.",
+      "variability_note": "MainPID will change every time the unit is restarted. FragmentPath depends on the distribution: Debian and Ubuntu ship units in /lib/systemd/system; some distributions use /etc/systemd/system or /usr/lib/systemd/system. The NRestarts counter resets when the unit is reloaded."
+    },
+    {
+      "type": "prose",
+      "title": "Each field answers a different question",
+      "paragraphs": [
+        "ActiveState is the manager's headline opinion: loaded (the manager knows about it), active (it should be doing its job), or failed (it should be doing its job and is not). SubState narrows what 'doing its job' means right now: running, waiting, dead, or one of the more specific codes. Result is the verdict on the most recent transition: success, exit-code, signal, timeout, or a longer description.",
+        "MainPID is the manager's belief about which process is the unit. It can be zero even when ActiveState says active — that happens with Type=oneshot services that have already finished their work. ExecMainStatus is the exit status of the main process. NRestarts is the count of restarts since the unit was last loaded. None of these, individually or together, prove that the application is responding to users.",
+        "The reason this matters: a service can be ActiveState=active, SubState=running, MainPID set, ExecMainStatus zero, NRestarts zero, and still be useless to its users, because the application inside may be returning errors, refusing connections, or pointing at the wrong backend."
+      ]
+    },
+    {
+      "type": "command",
+      "title": "Read recent journal entries for one unit",
+      "context": {
+        "machine": "Linux workstation or VM with systemd and journald",
+        "user": "Your normal unprivileged user via sudo or in the adm/systemd-journal group",
+        "directory": "any directory",
+        "purpose": "Read the unit's recent journal messages",
+        "changes_state": false,
+        "safe_to_rerun": true
+      },
+      "command": "sudo journalctl -u cron.service --since '-10 minutes' --no-pager",
+      "explanation": "journalctl -u filters by unit. --since '-10 minutes' limits the window. --no-pager stops less from paging through the output. The journal is the manager's recorded memory of what the daemon said.",
+      "expected_state": "A list of entries with timestamps, the unit name, and the message text. On a healthy cron service you might see nothing in the last ten minutes; on a recently-started service you would see the start messages."
+    },
+    {
+      "type": "prose",
+      "title": "Why restart is not always the right move",
+      "paragraphs": [
+        "Restarting a service destroys the in-memory evidence of why it failed. The journal keeps the messages, but the stack trace that was visible only in the process is gone. If the failure is caused by something the next start will also encounter — a misconfigured file, a missing dependency, a downstream that is not reachable — restart makes the incident repeat without progress.",
+        "The disciplined move is: capture status and journal evidence, identify the smallest correction that addresses the cause, then restart only when restart is part of the correction. On a real incident you would also want to know what the user is experiencing, what the dependency graph looks like, and whether the change is reversible. Treat restart as a change that needs a reason."
+      ]
+    },
+    {
+      "type": "wrong_turn",
+      "title": "Active means healthy",
+      "claim": "The unit is active, so the incident is not on this host.",
+      "why_plausible": "Active is the most visible state and usually accompanies working behavior.",
+      "accurate_part": "Active is real evidence that the manager considers the unit active under its unit-type rules.",
+      "correction": "Combine unit state with main-process state, recent logs, listener or API behavior, dependency status, resource conditions, and an end-to-end check from the affected user. Active is one observation, not a verdict on application health.",
+      "operational_consequence": "Treating one supervisor field as application health can prematurely close the host layer and misroute the incident. The user keeps seeing failures while the support engineer closes the ticket."
+    },
+    {
+      "type": "command",
+      "title": "Look at a unit's recent restart history",
+      "context": {
+        "machine": "Linux workstation or VM with systemd",
+        "user": "Your normal unprivileged user",
+        "directory": "any directory",
+        "purpose": "Read NRestarts and the time of the last transition",
+        "changes_state": false,
+        "safe_to_rerun": true
+      },
+      "command": "systemctl show cron.service -p NRestarts -p ActiveEnterTimestamp -p StateChangeTimestamp",
+      "explanation": "ActiveEnterTimestamp is when the unit entered its current state. StateChangeTimestamp is the most recent state transition. A high NRestarts with a recent StateChangeTimestamp is a signal that something is going wrong.",
+      "expected_state": "Three lines of timestamps and a small integer for NRestarts. A unit that has been running for weeks should have NRestarts=0."
+    },
+    {
+      "type": "prose",
+      "title": "The dependency graph matters",
+      "paragraphs": [
+        "systemd orders service starts with directives like Requires=, Wants=, After=, and Before=. A service that Requires=network-online.service will not start until that dependency is satisfied. A service that is Wanted by multi-user.target starts when the system reaches the multi-user runlevel. Reading a unit file is how you see these rules; you cannot infer them from a running process.",
+        "On a Kubernetes node, the dependencies are encoded differently. kubelet and the container runtime are managed by the unit system on most Linux distributions, but the workload services (the things kubelet starts for you) are managed by Kubernetes controllers. The mental model still applies: there is a unit of work, a policy that decides when and how it runs, and an evidence trail you can read when it fails."
+      ]
+    },
+    {
+      "type": "command",
+      "title": "See a unit's dependencies and ordering",
+      "context": {
+        "machine": "Linux workstation or VM with systemd",
+        "user": "Your normal unprivileged user",
+        "directory": "any directory",
+        "purpose": "List what the unit depends on and what depends on it",
+        "changes_state": false,
+        "safe_to_rerun": true
+      },
+      "command": "systemctl list-dependencies cron.service",
+      "explanation": "list-dependencies prints the dependency tree the manager will use to decide when to start and stop this unit. The output is indented to show the layers.",
+      "expected_state": "An indented list with the unit itself at the top, followed by the units it depends on. cron typically depends on sysinit.target and time-sync.target and is wanted by timers.target."
+    },
+    {
+      "type": "production_reality",
+      "title": "What changes on a managed Kubernetes node",
+      "paragraphs": [
+        "On a self-managed node, you SSH in, read the kubelet unit, look at its journal, and follow the same procedure you would follow for cron. On a managed Kubernetes service, the node may not let you SSH, may not let you change units, and may replace the entire node if it goes bad. The provider owns the unit; you own the workload requests.",
+        "Even on a managed node, the same evidence categories apply: supervisor state, process state, journal, dependencies, and application behavior. You will read them through kubectl describe, kubectl logs, and provider dashboards rather than systemctl. The mental model transfers because the responsibilities have not changed — they have been moved behind an API."
+      ]
+    },
+    {
+      "type": "retrieval_check",
+      "title": "Without scrolling back",
+      "paragraphs": [
+        "Name five systemctl show fields and what each answers.",
+        "Explain why a unit can be active while the application is unhealthy.",
+        "Predict what NRestarts will be for a unit that started cleanly an hour ago.",
+        "State the smallest evidence set you would capture before restarting a failing unit."
+      ]
+    },
+    {
+      "type": "completion_gate",
+      "title": "Lesson gate",
+      "prompt": "Use one unit from your own machine if systemd is available; otherwise work through the documented fields and a representative journal excerpt.",
+      "items": [
+        "Show a systemctl show excerpt and identify each field.",
+        "Read the unit file and explain one dependency.",
+        "Show the journal output and identify the start messages.",
+        "Explain why active does not prove application health.",
+        "State the evidence you would capture before restarting a failing unit.",
+        "Connect systemd to kubelet and container runtime responsibility."
+      ],
+      "redact": ["Hostnames", "usernames", "internal paths", "credentials", "unrelated journal entries"]
+    }
   ]
 }

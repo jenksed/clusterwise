@@ -1,24 +1,91 @@
 {
-  "schema_version":1,"kind":"module","id":"module-dns-service-discovery","title":"DNS and service discovery","slug":"dns-service-discovery","summary":"Follow a name through resolver policy, records, caching, and search behavior without confusing successful resolution with a reachable service.","status":"implemented","source_ids":["source-curriculum-overview","source-rfc-1034","source-rfc-6761"],"attribution_status":"reviewed-original",
-  "review":{"last_technical_review":"2026-07-10","reviewer":"Clusterwise maintainers","tested_environments":["Primary RFC review; localhost resolution observed on macOS 26.5.2; external DNS variations not used as required lab evidence"],"kubernetes_versions":["Foundational to Kubernetes DNS v1.32–v1.36"]},
-  "phase_id":"phase-1","order":3,"estimated_effort":"3–4 hours",
-  "prerequisite_lessons":["lesson-address-route-port-path"],"prerequisite_capabilities":["Trace address, route, transport, listener, and application evidence."],
-  "outcomes":["Explain stub resolver, recursive resolver, authoritative server, records, TTL, and cache roles.","Distinguish resolution from reachability.","Interpret positive, negative, and search-domain results.","Write a DNS-first-response note that does not overclaim root cause."],
-  "concepts_introduced":["concept-name-resolution"],"concepts_reinforced":["concept-network-path","concept-evidence-boundary"],
-  "vocabulary_introduced":["term-resolution"],"vocabulary_reinforced":["term-reachability","term-timeout","term-evidence","term-scope"],
-  "contrast_pairs":["contrast-reachability-resolution","contrast-timeout-refusal"],"common_misconception":"DNS is one remote server, and obtaining an address proves the destination service is reachable.",
-  "visual_requirement":"A DNS lookup path from application and local resolver through cache/recursive resolver to authoritative data, with a separate connection step.",
-  "guided_exercise":{"title":"Separate name and connection evidence","description":"Compare localhost name resolution, direct-address connection, and listener evidence using the networking lab.","outcome_ids":["outcome-dns-boundary"]},
-  "failure_exercise":{"title":"Name works; service does not","description":"Diagnose a name that resolves to loopback while no listener accepts the target port.","outcome_ids":["outcome-dns-not-reachability"]},
-  "communication_exercise":{"title":"DNS troubleshooting note","description":"Record query name, result, resolver context, TTL/cache caveat, connection evidence, and remaining unknowns.","outcome_ids":["outcome-dns-note"]},
-  "interview_connection":"Explain DNS resolution and how you distinguish NXDOMAIN, timeout, wrong answer, and a resolved-but-unreachable service.",
-  "production_translation":"Enterprise and Kubernetes environments add split-horizon views, search paths, caching layers, service discovery controllers, stub domains, and policy. Query source and resolver context become essential evidence.",
-  "evidence_ids":["evidence-systems-foundations-casebook"],"completion_gate":"Draw the lookup path, explain records/caching/search, and use separate evidence to prove resolution and application reachability.",
-  "safety_notes":["Do not publish internal DNS names or resolver addresses.","Do not flush shared caches or change resolver configuration for this module."],
-  "lesson_ids":["lesson-resolution-before-reachability"],"lab_ids":["lab-trace-local-network-request","lab-recover-missing-listener"],
-  "blocks":[
-    {"type":"prose","title":"Names are inputs to a separate system","paragraphs":["Applications often begin with a name, but packets need addresses. A local resolution library applies host configuration and special-use rules, may consult a stub resolver, and can receive cached or authoritative data through other resolvers.","After an address is available, routing, transport, listener, protocol, and application behavior remain. That boundary explains why ‘DNS works’ and ‘the service works’ are different claims."]},
-    {"type":"contrast_desk","title":"Resolution and reachability","left_label":"Resolution","left_text":"What result did the resolver return for this name, record type, source context, and time?","right_label":"Reachability","right_text":"Can traffic traverse the necessary path to the resulting address and endpoint under current policy?","test":"If localhost resolves to 127.0.0.1 but port 18765 refuses a connection, which stage succeeded?"},
-    {"type":"completion_gate","title":"Module gate","prompt":"Use the same endpoint with a name and direct address.","items":["Name the resolver and server roles.","Explain record type, TTL, cache, and search-domain effects.","Prove resolution separately from connection behavior.","Write a bounded support note."],"redact":["Internal domains, search paths, resolver addresses, and customer hostnames"]}
+  "schema_version": 1,
+  "kind": "module",
+  "id": "module-dns-service-discovery",
+  "title": "DNS and service discovery",
+  "slug": "dns-service-discovery",
+  "summary": "Follow a name through resolver policy, records, caching, and search behavior without confusing successful resolution with a reachable service.",
+  "status": "implemented",
+  "source_ids": ["source-curriculum-overview", "source-rfc-1034", "source-rfc-6761"],
+  "attribution_status": "reviewed-original",
+  "review": {
+    "last_technical_review": "2026-07-10",
+    "reviewer": "Clusterwise maintainers",
+    "tested_environments": ["RFC review; localhost resolution observed on macOS 26.5.2"],
+    "kubernetes_versions": ["Foundational to Kubernetes DNS v1.32–v1.36"]
+  },
+  "phase_id": "phase-1",
+  "order": 3,
+  "estimated_effort": "1.5–2.5 hours",
+  "prerequisite_lessons": ["lesson-address-route-port-path"],
+  "prerequisite_capabilities": ["Trace address, route, transport, listener, and application evidence."],
+  "outcomes": [
+    "Explain stub resolver, recursive resolver, authoritative server, records, TTL, and cache roles.",
+    "Distinguish resolution from reachability.",
+    "Interpret positive, negative, and search-domain results.",
+    "Write a DNS-first-response note that does not overclaim root cause."
+  ],
+  "concepts_introduced": ["concept-name-resolution"],
+  "concepts_reinforced": ["concept-network-path", "concept-evidence-boundary"],
+  "vocabulary_introduced": ["term-resolution", "term-ttl", "term-search-domain"],
+  "vocabulary_reinforced": ["term-reachability", "term-route", "term-timeout", "term-scope", "term-evidence"],
+  "contrast_pairs": ["contrast-reachability-resolution", "contrast-timeout-refusal"],
+  "common_misconception": "DNS is one remote server, and obtaining an address proves the destination service is reachable.",
+  "visual_requirement": "A DNS lookup path from application and local resolver through cache and recursive resolver to authoritative data, with a separate connection step.",
+  "guided_exercise": {
+    "title": "Separate name and connection evidence",
+    "description": "Compare localhost name resolution, direct-address connection, and name-based requests to the same listener.",
+    "outcome_ids": ["outcome-dns-boundary"]
+  },
+  "failure_exercise": {
+    "title": "Name works; service does not",
+    "description": "Diagnose a name that resolves to loopback while no listener accepts the target port.",
+    "outcome_ids": ["outcome-dns-not-reachability"]
+  },
+  "communication_exercise": {
+    "title": "DNS troubleshooting note",
+    "description": "Record query name, result, resolver context, TTL and cache caveat, connection evidence, and remaining unknowns.",
+    "outcome_ids": ["outcome-dns-note"]
+  },
+  "interview_connection": "Explain DNS resolution and how you distinguish NXDOMAIN, timeout, wrong answer, and a resolved-but-unreachable service.",
+  "production_translation": "Enterprise and Kubernetes environments add split-horizon views, search paths, caching layers, service discovery controllers, stub domains, and policy. Query source and resolver context become essential evidence.",
+  "evidence_ids": ["evidence-systems-foundations-casebook"],
+  "completion_gate": "Draw the lookup path, explain records and caching and search, and use separate evidence to prove resolution and application reachability.",
+  "safety_notes": [
+    "Do not publish internal DNS names or resolver addresses.",
+    "Do not flush shared caches or change resolver configuration for this module."
+  ],
+  "lesson_ids": ["lesson-resolution-before-reachability"],
+  "lab_ids": ["lab-trace-local-network-request", "lab-recover-missing-listener"],
+  "blocks": [
+    {
+      "type": "prose",
+      "title": "Why DNS belongs after networking",
+      "paragraphs": [
+        "DNS is one stage of the request path, not a parallel topic. Once you can trace address, route, transport, listener, and application behavior, you have the right place to add name resolution as a separate stage.",
+        "Resolution and reachability are independent claims. A name can resolve perfectly and the destination can still be unreachable. A destination can be perfectly reachable and the name can still fail to resolve. Treating them as the same is the most common DNS debugging mistake."
+      ]
+    },
+    {
+      "type": "contrast_desk",
+      "title": "Resolution and reachability",
+      "left_label": "Resolution",
+      "left_text": "What result did the resolver return for this name, record type, source context, and time?",
+      "right_label": "Reachability",
+      "right_text": "Can traffic traverse the necessary path to the resulting address and endpoint under current policy?",
+      "test": "If localhost resolves to 127.0.0.1 but port 18765 refuses a connection, which stage succeeded?"
+    },
+    {
+      "type": "completion_gate",
+      "title": "Module gate",
+      "prompt": "Use the same endpoint with a name and direct address.",
+      "items": [
+        "Name the resolver and server roles.",
+        "Explain record type, TTL, cache, and search-domain effects.",
+        "Prove resolution separately from connection behavior.",
+        "Write a bounded support note."
+      ],
+      "redact": ["Internal domains", "search paths", "resolver addresses", "customer hostnames"]
+    }
   ]
 }

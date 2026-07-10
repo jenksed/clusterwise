@@ -56,9 +56,9 @@ class OutputTests(unittest.TestCase):
     def test_lesson_contains_accessible_answer_and_diagram_description(self):
         text = (self.site / "lessons/from-scheduled-to-running/index.html").read_text(encoding="utf-8")
         self.assertIn("<details><summary>Compare your prediction</summary>", text)
-        self.assertIn("The kubelet running on worker-1", text)
+        self.assertIn("The API server, scheduler, and controller manager run in the control plane", text)
         self.assertIn("Read the diagram description", text)
-        self.assertIn("The assignment becomes API state", text)
+        self.assertIn("The scheduler observes unscheduled Pods and chooses a feasible node", text)
 
     def test_lab_command_context_and_safety_are_visible(self):
         text = (self.site / "labs/scheduled-not-running/index.html").read_text(encoding="utf-8")
@@ -71,7 +71,7 @@ class OutputTests(unittest.TestCase):
         self.assertIn('class="no-js"', text)
         self.assertIn('id="primary-navigation"', text)
         self.assertIn("Compare your prediction", text)
-        self.assertIn("Precise model", text)
+        self.assertIn("operate the API server, scheduler, and controller manager", text)
 
     def test_reduced_motion_and_print_rules_exist(self):
         base = (self.site / "assets/css/base.css").read_text(encoding="utf-8")

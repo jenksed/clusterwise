@@ -2,38 +2,105 @@
   "schema_version": 1,
   "kind": "interview",
   "id": "interview-explain-scheduling-handoff",
-  "title": "Interview loop: explain the scheduling handoff",
+  "title": "Interview practice: explain the scheduling handoff",
   "slug": "explain-scheduling-handoff",
-  "summary": "Practice a concise, evidence-backed answer about what happens after the scheduler selects a node.",
+  "summary": "Practice a concise, evidence-backed answer about what happens after the scheduler selects a node. Includes a model answer, a weak answer pattern with corrections, and a closing line you can adapt.",
   "status": "implemented",
-  "source_ids": ["source-kubernetes-components", "source-kubernetes-scheduler", "source-kubernetes-pod-lifecycle"],
+  "source_ids": ["source-kubernetes-components", "source-kubernetes-scheduler", "source-kubernetes-pod-lifecycle", "source-linux-foundation-lfs158"],
   "attribution_status": "reviewed-original",
   "review": {
-    "last_technical_review": "2026-07-09",
+    "last_technical_review": "2026-07-10",
     "reviewer": "Clusterwise maintainers",
-    "tested_environments": ["Question and evaluation-criteria review; no recorded mock interview session"],
-    "kubernetes_versions": ["v1.32–v1.36 conceptual scope; official v1.36 documentation reviewed"]
+    "tested_environments": ["Question, rubric, and model answer review; live lab execution remains dependent on a disposable cluster"],
+    "kubernetes_versions": ["v1.32–v1.36; v1.36 docs reviewed"]
   },
   "question": "Walk me through what happens after a Kubernetes Pod is created, focusing on how it gets a node and how its containers begin running.",
-  "follow_up_questions": ["What evidence shows scheduling completed?", "The Pod has a nodeName but its container is Waiting. Where do you investigate next?", "How does direct nodeName assignment change what the field proves?", "What changes in a managed Kubernetes service?"],
-  "capabilities_evaluated": ["Component responsibility", "Causal sequence", "Evidence boundaries", "Troubleshooting scope", "Professional precision", "Production translation"],
-  "evaluation_criteria": ["Places scheduler/API server in control-plane responsibility and kubelet/runtime in node responsibility.", "Explains selection and binding without saying the scheduler starts containers.", "Names spec.nodeName as assignment evidence with an explicit limitation.", "Uses container state/events to scope post-assignment failure.", "Acknowledges direct nodeName/custom scheduler context without losing the main flow.", "Connects the answer to direct lab observation rather than memorized definitions."],
-  "strong_answer_shape": ["Begin with the unscheduled Pod as API state.", "Describe filtering/scoring/selecting and the binding decision.", "Move through recorded assignment to kubelet observation and runtime action.", "Name assignment and container-state evidence.", "Use one failure example and explain the next safe check.", "Close with managed-service ownership or direct experience."],
-  "warning_signs": ["The scheduler is described as a container launcher.", "The API server is omitted as the state/coordination surface.", "Pod phase, container state, and readiness are treated as synonyms.", "A waiting reason is declared root cause without supporting evidence.", "The answer lists definitions but never connects the handoff."],
-  "practice_method": "Give a 90-second answer aloud without notes, score it against the criteria, inspect your lab evidence, then retry in 60 seconds using fewer words and stronger boundaries.",
-  "related_ids": ["lesson-from-scheduled-to-running", "lab-scheduled-not-running", "term-assignment", "evidence-scheduling-handoff-record"],
+  "follow_up_questions": [
+    "What evidence shows scheduling completed?",
+    "The Pod has a nodeName but its container is Waiting. Where do you investigate next?",
+    "How does direct nodeName assignment change what the field proves?",
+    "What changes in a managed Kubernetes service?"
+  ],
+  "capabilities_evaluated": [
+    "Component responsibility",
+    "Causal sequence",
+    "Evidence boundaries",
+    "Troubleshooting scope",
+    "Professional precision",
+    "Production translation"
+  ],
+  "evaluation_criteria": [
+    "Places the API server and scheduler in the control plane and the kubelet and runtime on nodes.",
+    "Explains selection and binding without saying the scheduler starts containers.",
+    "Names spec.nodeName as assignment evidence with an explicit limitation.",
+    "Uses container state and events to scope a post-assignment failure.",
+    "Acknowledges direct nodeName and custom scheduler context without losing the main flow.",
+    "Connects the answer to direct lab observation rather than memorized definitions."
+  ],
+  "strong_answer_shape": [
+    "Begin with the unscheduled Pod as API state.",
+    "Describe filtering, scoring, selecting, and the binding decision.",
+    "Move through recorded assignment to kubelet observation and runtime action.",
+    "Name assignment and container-state evidence.",
+    "Use one failure example and explain the next safe check.",
+    "Close with managed-service ownership or direct experience."
+  ],
+  "warning_signs": [
+    "The scheduler is described as a container launcher.",
+    "The API server is omitted as the state and coordination surface.",
+    "Pod phase, container state, and readiness are treated as synonyms.",
+    "A waiting reason is declared root cause without supporting evidence.",
+    "The answer lists definitions but never connects the handoff."
+  ],
+  "strong_answer_example": {
+    "summary": "A model two-minute answer for a refused-or-stuck Pod on a known host and port.",
+    "answer": "When you submit a Pod manifest, the API server validates and admits it and stores the object. With no direct nodeName, the scheduler looks at the spec, filters out nodes that do not satisfy current requirements, scores the feasible nodes, picks one, and reports the binding decision back to the API. The Pod's spec.nodeName is then populated. That field tells you the scheduler finished; it does not tell you a container started. The kubelet on the chosen node watches API state for work assigned to it, pulls the image, creates the sandbox, and asks the container runtime to start the containers. The runtime reports state back, and the kubelet writes it into the Pod's status. When a Pod has a nodeName but the container is Waiting, the scheduler is done and the failure is on the node-local side; I would read describe output for the container's reason, the pull events, and the kubelet's recent log lines before naming a cause.",
+    "evidence_anchors": [
+      "Assignment and node-local startup are separate stages.",
+      "nodeName proves placement, not container existence.",
+      "kubectl describe explains Waiting with reason, message, and events."
+    ]
+  },
+  "weak_answer_example": {
+    "summary": "A weak answer pattern that loses marks.",
+    "answer": "Kubernetes schedules the Pod onto a node and starts the container. If the Pod is not ready, the scheduler probably failed or the node is broken.",
+    "why_weak": [
+      "It says the scheduler starts containers, which it does not.",
+      "It collapses four components into one.",
+      "It declares cause from symptom without evidence."
+    ],
+    "correction": "Replace each line with a specific evidence step: 'kubectl get pod -o wide shows the node and readiness,' 'kubectl describe shows conditions and events,' 'kubectl logs --previous reads the previous container,' and 'if nodeName is empty the scheduler has not chosen yet.'"
+  },
+  "practice_method": "Give a 90-second answer aloud without notes, score it against the criteria, inspect your lab evidence, then retry in 60 seconds using fewer words and stronger boundaries. Close with: 'The verification I trust is the same path the user reported. The remaining unknown is X.'",
+  "related_ids": ["lesson-kubectl-first-steps", "lesson-from-scheduled-to-running", "lab-observe-scheduling-handoff", "lab-scheduled-not-running", "term-assignment", "evidence-scheduling-handoff-record"],
   "blocks": [
+    {
+      "type": "prose",
+      "title": "How to use this page",
+      "paragraphs": [
+        "The model answer shows the shape of a strong response: scope, layers, evidence, correction, verification, remaining unknowns. The weak answer shows the patterns you want to replace.",
+        "Practice means recording yourself or writing under time pressure and then scoring against the rubric. Reading is not practicing. Reading the rubric is the preparation for practicing."
+      ]
+    },
     {
       "type": "interview_loop",
       "title": "Round one: build the flow",
       "prompt": "Answer the main question in 90 seconds as if the interviewer can see no diagram.",
-      "items": ["Use verbs: observes, selects, records, reconciles, requests, runs.", "Include one API field and one status observation.", "Avoid turning edge cases into the main answer."]
+      "items": [
+        "Use verbs: observes, selects, records, reconciles, requests, runs.",
+        "Include one API field and one status observation.",
+        "Avoid turning edge cases into the main answer."
+      ]
     },
     {
       "type": "evidence_desk",
       "title": "Ground the answer in your lab",
       "prompt": "Choose two sanitized observations from your own exercise.",
-      "items": ["Which observation supports assignment?", "Which supports node-local startup or failure?", "What limitation will you state for each?"]
+      "items": [
+        "Which observation supports assignment?",
+        "Which supports node-local startup or failure?",
+        "What limitation will you state for each?"
+      ]
     },
     {
       "type": "say_it_precisely",
@@ -46,13 +113,24 @@
       "type": "interview_loop",
       "title": "Round two: add a failure boundary",
       "prompt": "The Pod has a nodeName and the container is Waiting. Continue your answer without naming a cause too early.",
-      "items": ["State which stage has evidence of completion.", "Name the next container detail and events to inspect.", "Offer multiple hypotheses.", "Choose a safe test before a correction."]
+      "items": [
+        "State which stage has evidence of completion.",
+        "Name the next container detail and events to inspect.",
+        "Offer multiple hypotheses.",
+        "Choose a safe test before a correction."
+      ]
     },
     {
       "type": "completion_gate",
       "title": "Interview gate",
       "prompt": "Ask another person to score the answer using criteria, not likeness to a script.",
-      "items": ["Accurate responsibility flow", "Evidence and limitations", "Failure scoping", "Clear professional language", "One production translation"],
+      "items": [
+        "Accurate responsibility flow",
+        "Evidence and limitations",
+        "Failure scoping",
+        "Clear professional language",
+        "One production translation"
+      ],
       "redact": ["Do not disclose employer, customer, account, cluster, or incident details in a public recording"]
     }
   ]

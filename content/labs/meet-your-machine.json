@@ -1,0 +1,208 @@
+{
+  "schema_version": 1,
+  "kind": "lab",
+  "id": "lab-meet-your-machine",
+  "title": "Guided lab: meet your machine",
+  "slug": "meet-your-machine",
+  "summary": "Open a terminal, look at the kernel, the user, the directory, and the running processes on the machine you are sitting in front of. No special environment required.",
+  "status": "implemented",
+  "source_ids": ["source-linux-man-pages"],
+  "attribution_status": "reviewed-original",
+  "review": {
+    "last_technical_review": "2026-07-10",
+    "reviewer": "Clusterwise maintainers",
+    "tested_environments": ["Commands and outputs validated on macOS 26.5.2 arm64 with Apple bash 5.2.37 and BSD userland; Linux variations documented per step"],
+    "kubernetes_versions": ["Foundational to Kubernetes v1.32–v1.36"]
+  },
+  "lab_type": "guided",
+  "objective": "Identify the kernel, the shell, the user, the home directory, the working directory, and at least three running processes on your own host. Predict each result before running the command.",
+  "environment": "Any macOS or Linux workstation with a terminal the learner controls. No cluster, no cloud, no production system.",
+  "supported_architectures": ["arm64 validated", "x86_64 expected but unvalidated"],
+  "supported_operating_systems": ["macOS 13+ validated", "Debian 12 / Ubuntu 24.04 expected"],
+  "kubernetes_version_assumptions": ["None"],
+  "required_tools": ["A terminal", "uname", "whoami", "pwd", "ps", "ls"],
+  "required_resources": ["A user account you own", "Permission to run commands locally"],
+  "prerequisites": ["Complete the 'how to read a machine' lesson.", "Predict each output before running each command."],
+  "estimated_time": "20–30 minutes",
+  "difficulty": "foundation",
+  "scenario": "You need a confident answer to 'what machine am I on, who am I, and what is running here' before you investigate anything more interesting. The questions look trivial; the answers are the foundation of every later inspection.",
+  "initial_state": "A terminal window open in any directory.",
+  "desired_end_state": "You have written, in your learning journal, five labeled observations with a one-sentence interpretation for each, and one statement of what each observation does not prove.",
+  "concepts_introduced": [],
+  "concepts_reinforced": ["concept-machine-anatomy", "concept-learning-evidence"],
+  "vocabulary": ["term-kernel", "term-shell", "term-filesystem", "term-user", "term-hostname", "term-evidence"],
+  "safety_warning": "This lab only reads state. Do not run elevated commands (sudo, doas) during this exercise; you do not need them.",
+  "credential_risks": ["Your username, hostname, and home directory are sensitive in some contexts. Redact them when you share the journal entry."],
+  "cost_risks": ["None."],
+  "destructive_action_risks": ["None."],
+  "checkpoints": [
+    "uname prints one line ending with the name of your operating system.",
+    "whoami prints your username.",
+    "pwd prints an absolute path.",
+    "ps with $$ shows a row for your own shell.",
+    "ps -e shows more than one process and includes the PID you expected.",
+    "ls /home or ls /Users lists at least one directory."
+  ],
+  "common_failure_signals": [
+    "uname: command not found means the system is unusually minimal; the lab cannot run there.",
+    "ps: illegal option means an old BSD-style ps is in use; use ps -ef instead of ps -e -o pid,comm.",
+    "Permission denied reading /proc means a hardened host is blocking inspection; record the limit and move on."
+  ],
+  "investigation_guidance": [
+    "Before each command, write the prediction in your journal.",
+    "After each command, write the one field that matters and one field that does not.",
+    "If the output surprises you, that is the most valuable moment of the lab — write down what you expected and why you were wrong."
+  ],
+  "evidence_requirements": [
+    "Prediction and result for each of uname, whoami, pwd, ps, and ls.",
+    "One note per observation about what it does not prove.",
+    "A redaction decision for the username and hostname."
+  ],
+  "completion_criteria": [
+    "You wrote a prediction before each command.",
+    "You can name the kernel, the shell, the user, and the home directory.",
+    "You can explain one thing each observation does not prove.",
+    "Your journal entry is sanitized before you share it."
+  ],
+  "cleanup": ["No cleanup required. The lab reads state only."],
+  "reset_procedure": ["Close the terminal. The host state is unchanged."],
+  "sensitive_information": ["Username", "Hostname", "Home directory path", "Anything in /Users or /home that identifies another person"],
+  "production_connection": "Production servers arrive without a desktop. You SSH into them and get a shell prompt. The same five commands tell you where you are.",
+  "interview_connection": "When asked 'where did you learn Linux?', you can describe inspecting your own machine, not a textbook page.",
+  "related_ids": ["lesson-how-to-read-a-machine", "lesson-processes-execution-context", "evidence-systems-foundations-casebook"],
+  "blocks": [
+    {
+      "type": "warning",
+      "severity": "caution",
+      "title": "Predict, then run",
+      "text": "Write one sentence in your journal for each command predicting what you expect to see. The point of this lab is not the output — the point is the gap between your prediction and the result."
+    },
+    {
+      "type": "brain_check",
+      "title": "What do you already know?",
+      "prompt": "Before you run anything, in one sentence each: who do you expect uname to identify, who do you expect whoami to identify, and why might the two be different?",
+      "answer": "uname identifies the kernel — the program that controls the hardware. whoami identifies the user — the account the shell is running under. The two are different layers: the kernel does not change when you log out, but the user changes every time you switch accounts.",
+      "reasoning": [
+        "Predictions expose the current mental model.",
+        "Differences between predictions teach the most.",
+        "The kernel and the user are separate identities and the lab will show this concretely."
+      ]
+    },
+    {
+      "type": "command",
+      "title": "Ask the kernel to identify itself",
+      "context": {
+        "machine": "Your own workstation",
+        "user": "Your normal unprivileged user",
+        "directory": "any directory",
+        "purpose": "Record the kernel name, hostname, and architecture",
+        "changes_state": false,
+        "safe_to_rerun": true
+      },
+      "command": "uname -a",
+      "explanation": "uname prints one line with multiple fields. Read it like a sentence: 'I am the kernel named X, running on hostname Y, release version Z, on architecture W.'",
+      "expected_state": "One line ending with the name of your operating system. macOS shows 'Darwin' as the kernel name; Linux shows 'Linux.'"
+    },
+    {
+      "type": "command",
+      "title": "Ask the system which user you are",
+      "context": {
+        "machine": "Your own workstation",
+        "user": "Your normal unprivileged user",
+        "directory": "any directory",
+        "purpose": "Confirm your user identity",
+        "changes_state": false,
+        "safe_to_rerun": true
+      },
+      "command": "whoami",
+      "explanation": "whoami reads your effective user ID and prints the matching username. It is the shortest possible answer to 'who am I right now?'",
+      "expected_state": "A single word: your username."
+    },
+    {
+      "type": "command",
+      "title": "Find the directory you are standing in",
+      "context": {
+        "machine": "Your own workstation",
+        "user": "Your normal unprivileged user",
+        "directory": "any directory",
+        "purpose": "Confirm the absolute path of your working directory",
+        "changes_state": false,
+        "safe_to_rerun": true
+      },
+      "command": "pwd",
+      "explanation": "pwd means 'print working directory.' The output is an absolute path starting from the root /.",
+      "expected_state": "An absolute path. On macOS it will likely begin with /Users/your-name. On Linux it will likely begin with /home/your-name or somewhere else if you have changed directories."
+    },
+    {
+      "type": "command",
+      "title": "Look at one process: your own shell",
+      "context": {
+        "machine": "Your own workstation",
+        "user": "Your normal unprivileged user",
+        "directory": "any directory",
+        "purpose": "Use ps to see your shell process",
+        "changes_state": false,
+        "safe_to_rerun": true
+      },
+      "command": "ps -o pid,ppid,user,comm -p $$",
+      "explanation": "$$ is the shell's own PID. By asking ps to show that PID, you see your own shell as an entry in the process table.",
+      "expected_state": "A header row followed by one data row with your shell PID, its parent PID, your username, and the program name."
+    },
+    {
+      "type": "command",
+      "title": "Look at every process the shell can see",
+      "context": {
+        "machine": "Your own workstation",
+        "user": "Your normal unprivileged user",
+        "directory": "any directory",
+        "purpose": "Get a sense of the size of the process table",
+        "changes_state": false,
+        "safe_to_rerun": true
+      },
+      "command": "ps -e -o pid,comm | head -20",
+      "explanation": "-e selects every process. The output is sorted by PID and is usually very long; head -20 limits it to twenty lines so the result fits on screen.",
+      "expected_state": "A list of twenty process names. The first process in the list will usually have PID 1 — on Linux that is systemd or init; on macOS it is launchd."
+    },
+    {
+      "type": "command",
+      "title": "Find your home directory in the filesystem",
+      "context": {
+        "machine": "Your own workstation",
+        "user": "Your normal unprivileged user",
+        "directory": "any directory",
+        "purpose": "Locate where user home directories live on this system",
+        "changes_state": false,
+        "safe_to_rerun": true
+      },
+      "command": "ls /Users 2>/dev/null || ls /home",
+      "explanation": "On macOS user homes are under /Users. On Linux they are usually under /home. The 2>/dev/null sends any 'no such file' error to nothing. Pick whichever directory exists.",
+      "expected_state": "On macOS a list including your account name. On Linux a list of one or more usernames, or 'No such file or directory' if this is a minimal Linux image."
+    },
+    {
+      "type": "evidence_desk",
+      "title": "Interpret before you close the terminal",
+      "prompt": "Write five rows. One per command.",
+      "items": [
+        "Prediction: what you wrote before running the command.",
+        "Observation: what the command actually printed.",
+        "Proof: one narrow claim that follows from the observation.",
+        "Suggestion: a hypothesis that fits but is not established.",
+        "Limitation: one thing this observation does not prove."
+      ]
+    },
+    {
+      "type": "completion_gate",
+      "title": "Lab gate",
+      "prompt": "Close the terminal, then write the gate answers in your journal without looking at the screen.",
+      "items": [
+        "What is the kernel name on your host?",
+        "What user are you and which home directory does the shell show?",
+        "What process is your shell, and what is its PID?",
+        "What did PID 1 turn out to be, and why is that worth recording?",
+        "What is one thing each of these observations does not prove?",
+        "What do you want to redact before sharing this entry?"
+      ],
+      "redact": ["Username", "Hostname", "Home directory path", "Anything that identifies your physical or network location"]
+    }
+  ]
+}

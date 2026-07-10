@@ -4,39 +4,59 @@
   "id": "phase-2",
   "title": "Kubernetes foundations",
   "slug": "kubernetes-foundations",
-  "summary": "Meet a cluster as a set of API objects and cooperating components, then learn to trace declared intent into observable state.",
+  "summary": "Meet a cluster as a set of API objects and cooperating components, learn kubectl on a small disposable cluster, and learn to trace declared intent into observable state.",
   "status": "implemented",
-  "source_ids": ["source-curriculum-overview", "source-kubernetes-components"],
+  "source_ids": ["source-curriculum-overview", "source-kubernetes-components", "source-kubernetes-objects", "source-kubernetes-pods", "source-kubernetes-pod-lifecycle", "source-kubernetes-labels", "source-kubernetes-namespaces", "source-linux-foundation-lfs158"],
   "attribution_status": "reviewed-original",
   "review": {
     "last_technical_review": "2026-07-10",
     "reviewer": "Clusterwise maintainers",
-    "tested_environments": ["Official v1.36 documentation and static content review; live cluster lab validation remains open because Docker/kind was unavailable"],
+    "tested_environments": ["Official v1.36 documentation review; live cluster lab validation requires a disposable cluster (minikube, kind, or equivalent)"],
     "kubernetes_versions": ["v1.32–v1.36 conceptual scope; documentation reviewed at v1.36"]
   },
   "order": 2,
   "outcomes": [
+    "Run kubectl with confidence against a disposable cluster, including context, namespace, get, describe, and -o wide output.",
     "Identify the control plane, worker nodes, API objects, and major component responsibilities.",
     "Explain desired state, observed state, and reconciliation in plain and professional language.",
     "Inspect a Pod's lifecycle and distinguish assignment from node-local startup.",
     "Use labels, selectors, annotations, and namespaces without treating namespaces as complete security boundaries."
   ],
   "module_ids": ["module-first-cluster", "module-declarative-kubernetes", "module-pods", "module-labels-selectors", "module-namespaces-boundaries"],
-  "completion_gate": "Trace a workload from API request through placement and node-local execution, then identify which state and scope each foundational resource represents.",
+  "completion_gate": "Run kubectl on a disposable cluster to trace a workload from API request through placement and node-local execution, then identify which state and scope each foundational resource represents.",
   "blocks": [
     {
       "type": "prose",
-      "title": "The cluster becomes inspectable",
+      "title": "Why Kubernetes exists before how it works",
       "paragraphs": [
-        "A first cluster can feel like one large machine that accepts commands and makes containers appear. This phase replaces that impression with a useful map: API objects record intent, control-plane components make decisions, and node components perform local work.",
-        "The path begins with the scheduler-to-runtime boundary, then adds declarative reconciliation, Pod lifecycle, dynamic label selection, and namespace scope. Together they turn kubectl output into a responsibility and evidence map rather than a list of fields."
+        "Before you learn kubectl commands, it helps to know why the platform exists. Monolithic applications coupled deployment, scaling, and failure recovery to a single artifact. Microservices made change cheaper but moved the same problems into the platform: many small services, many configurations, many hosts. Container orchestration is the answer Kubernetes is one implementation of.",
+        "Kubernetes does not invent any single component; it standardizes how the components coordinate. An API server records intent. Controllers reconcile intent with reality. A scheduler picks nodes. Node agents turn API state into running processes. Once you see those four responsibilities, kubectl output stops looking like a wall of fields and starts looking like evidence about which responsibility is currently doing what."
+      ]
+    },
+    {
+      "type": "prose",
+      "title": "The building blocks you will learn in order",
+      "paragraphs": [
+        "Phase 2 introduces the first five Kubernetes building blocks in a deliberate order: kubectl as the inspection surface, Pods as the unit of scheduling, declarative objects and reconciliation as the operational model, labels and selectors as the association mechanism, and namespaces as the naming scope.",
+        "The order matters. kubectl without Pod understanding reads like a strange shell. Pods without labels read like standalone processes. Labels without namespaces read like a flat world. Each block rests on the one before it.",
+        "Phase 3 and Phase 4 layer the next blocks on top: Deployments and controllers, Services and DNS, ingress and policy. They will reuse the kubectl habits you build here."
+      ]
+    },
+    {
+      "type": "prose",
+      "title": "How to use Phase 2",
+      "paragraphs": [
+        "The new prerequisite lesson `kubectl-first-steps` introduces kubectl on a disposable cluster. If you have never run kubectl before, start there. If you have, skim it and run its lab to confirm your habits are current.",
+        "Run every lab on a disposable cluster. minikube and kind are both fine for this purpose. Do not use a shared, corporate, or production cluster. The labs create and delete namespaces; nothing they do should reach a workload you care about.",
+        "When kubectl output surprises you, predict what the next command will show before running it. The habit of predicting before running is the difference between investigation and guessing."
       ]
     },
     {
       "type": "production_reality",
       "title": "A managed control plane still has responsibilities",
       "paragraphs": [
-        "A managed Kubernetes provider may hide scheduler processes and API server hosts, but the conceptual responsibilities remain. Provider ownership changes what you can inspect directly; it does not turn scheduling, assignment, kubelet reconciliation, and container startup into one undifferentiated action."
+        "A managed Kubernetes provider may hide scheduler processes and API server hosts, but the conceptual responsibilities remain. Provider ownership changes what you can inspect directly; it does not turn scheduling, assignment, kubelet reconciliation, and container startup into one undifferentiated action.",
+        "The kubectl output is the same against a managed cluster. What changes is your access path, your escalation route, and the evidence available without provider assistance."
       ]
     },
     {
@@ -44,13 +64,15 @@
       "title": "Phase evidence",
       "prompt": "Progress only when your explanation is grounded in observed state rather than component-name memorization.",
       "items": [
+        "Confirm context and namespace before any kubectl command and explain why.",
         "Locate major cluster components and state where they run.",
         "Show a Pod's recorded node assignment and separate phase, conditions, readiness, and container state.",
+        "Apply a reviewed manifest, then separate apply success from controller convergence.",
         "Predict and verify a label selector's set in an explicit namespace.",
         "Explain why namespace scope requires additional controls for isolation.",
         "Explain one failure using symptom, evidence, hypothesis, correction, and verification."
       ],
-      "redact": ["Kubeconfig data, tokens, private endpoints, account names, and unnecessary internal addresses"]
+      "redact": ["Kubeconfig data", "tokens", "private endpoints", "account names", "unnecessary internal addresses"]
     }
   ]
 }

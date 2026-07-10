@@ -1,24 +1,201 @@
 {
-  "schema_version":1,"kind":"lesson","id":"lesson-namespaces-scope-not-security","title":"Namespaces: scope is not a security wall","slug":"namespaces-scope-not-security","summary":"Use explicit API scope safely, understand same-name resources and cluster-scoped objects, and design isolation through a control set rather than namespace confidence.","status":"implemented","source_ids":["source-kubernetes-namespaces","source-kubernetes-objects"],"attribution_status":"reviewed-original",
-  "review":{"last_technical_review":"2026-07-10","reviewer":"Clusterwise maintainers","tested_environments":["Official v1.36 documentation review; live scope lab not executed"],"kubernetes_versions":["v1.32–v1.36; v1.36 docs reviewed"]},
-  "phase_id":"phase-2","module_id":"module-namespaces-boundaries","lesson_type":"contrast","difficulty":"beginner","estimated_effort":"60–80 minutes","prerequisite_lessons":["lesson-labels-selectors-association"],"prerequisite_capabilities":["Use labels/selectors and read object metadata/spec/status."],
-  "learning_outcomes":["Identify namespaced and cluster-scoped resources.","Explain how namespace qualifies names and command context.","Diagnose wrong-scope not-found/empty results.","Explain why namespaces do not automatically isolate network, nodes, API access, or privileged workloads.","Design a namespace control set for a support scenario."],
-  "concepts_introduced":["concept-namespace-scope"],"concepts_reinforced":["concept-label-selection","concept-evidence-boundary"],"vocabulary_introduced":["term-namespace"],"vocabulary_reinforced":["term-scope","term-selector","term-isolation","term-authentication","term-verification"],"contrast_pairs":["contrast-namespace-isolation","contrast-authentication-authorization"],"common_misconception":"A namespace is an isolated mini-cluster, so objects cannot communicate with or affect resources outside it.",
-  "required_visual":"namespace-scope.svg","required_patterns":["brain_check","wrong_turn","diagram","contrast_desk","evidence_desk","say_it_precisely","production_reality","interview_loop","completion_gate"],
-  "guided_activity":{"title":"Qualify the object","description":"Given same-name objects and cluster-scoped resources, identify complete references and command scope.","outcome_ids":["outcome-namespace-scope"]},"external_lab_ids":["lab-repair-selector-scope"],
-  "failure_exercise":{"title":"Not found in default","description":"Investigate object-not-found caused by namespace context before recreating anything.","outcome_ids":["outcome-scope-recovery"]},"communication_exercise":{"title":"Scope-first support note","description":"Record kube context, namespace, kind/name, selector, authorization, impact, and next check.","outcome_ids":["outcome-namespace-update"]},
-  "interview_connection":"Explain namespace scope and the RBAC, quota, NetworkPolicy, admission, runtime, and cluster controls needed for tenancy.","production_translation":"Namespace design integrates ownership/lifecycle, RBAC, quotas, policy, admission, secrets, DNS names, observability, cost, and cluster-scoped dependencies.","evidence_ids":["evidence-kubernetes-foundations-record"],"completion_gate":"Diagnose wrong scope and design a multi-control namespace boundary without claiming virtual-cluster isolation.",
-  "cleanup_requirement":"Inventory and delete only the two disposable lab namespaces; verify their absence.","safety_classification":"low-risk","kubernetes_version_relevance":"Namespace scope is stable across v1.32–v1.36; resource scope and policy APIs remain kind/version specific.","related_ids":["lab-repair-selector-scope","module-rbac","module-network-policy","module-multi-tenancy","interview-explain-declarative-pods-scope","evidence-kubernetes-foundations-record"],
-  "blocks":[
-    {"type":"brain_check","title":"Same name, different object","prompt":"Can two Pods named api exist in the same cluster?","answer":"Yes, if they are in different namespaces. Within one namespace, names for the same resource kind must be unique at a time. The objects have distinct UIDs.","reasoning":["Namespace qualifies names for namespaced resources.","UID identifies object identity across recreation.","Cluster-scoped resources do not gain namespace qualification." ]},
-    {"type":"diagram","title":"Namespace scope plus separate controls","src":"assets/svg/namespace-scope.svg","alt":"Two namespaces each contain a Pod named api, while cluster-scoped nodes sit outside both; RBAC, quotas, admission and NetworkPolicy appear as separate control layers rather than automatic namespace walls.","long_description":["Namespace team-a contains Pod api and namespace team-b contains a different Pod api, each with a distinct UID.","A query without explicit namespace uses configured/default context and can miss the intended object.","Nodes and selected other resources are cluster-scoped and appear outside namespace boxes.","RBAC controls API authorization; quotas/limits govern resource use; admission/security context constrain workloads; NetworkPolicy can constrain selected traffic.","Namespace organization helps apply these controls but does not supply them all automatically." ]},
-    {"type":"prose","title":"Scope controls which object you mean","paragraphs":["For namespaced resources, a useful reference includes cluster/context, namespace, kind, and name; UID identifies the specific object instance. kubectl context can carry a default namespace, but explicit scope in state-changing commands makes reviews safer.","Cluster-scoped resources such as Nodes are not contained in a namespace. Custom resources declare their scope. Use API discovery/documentation rather than guessing from how an object feels." ]},
-    {"type":"contrast_desk","title":"Namespace and isolation","left_label":"What namespace gives","left_text":"Name qualification, query scope, organization, and a boundary to which other controls can be attached.","right_label":"What isolation needs","right_text":"Authorization, quotas, network policy, admission, security context, runtime/node separation, secret management, and sometimes separate clusters.","test":"Which control prevents a permitted Pod from sending traffic to another namespace under default-open networking?"},
-    {"type":"wrong_turn","title":"Recreate the missing object","claim":"kubectl says Pod api is not found, so apply it again.","why_plausible":"NotFound often means the resource is absent and apply can create it.","accurate_part":"The named object may truly not exist in the queried scope.","correction":"Confirm current context, explicit namespace, kind, selectors, and all-namespace inventory before creation. An object may exist in another namespace or under another owner.","operational_consequence":"Recreating in the wrong namespace duplicates workloads, bypasses intended controls, and complicates cleanup."},
-    {"type":"evidence_desk","title":"Scope receipt","prompt":"Put scope on every support observation.","items":["kubectl context/cluster identity","Namespace or cluster-scoped declaration","Resource kind/name/UID","Selector and selected set","Requester identity/authorization result where relevant","Policies/quotas/admission controls actually present" ]},
-    {"type":"say_it_precisely","title":"Name scope and control","avoid":"The teams are isolated because they use separate namespaces.","prefer":"The workloads are organized in separate namespaces and RBAC limits each support group to its namespaced resources. NetworkPolicy and quotas are also enforced; node/runtime sharing remains, so this is not a virtual-cluster boundary.","why":"The precise statement names actual controls and residual shared infrastructure."},
-    {"type":"production_reality","title":"Use separate clusters when the boundary requires it","paragraphs":["Namespaces can be appropriate for teams and environments with compatible trust and lifecycle. Hard multi-tenancy, regulatory boundaries, blast-radius reduction, incompatible cluster lifecycle, or privileged workloads may justify separate clusters or stronger sandboxing.","Namespace deletion is broad and asynchronous: it removes namespaced resources and can be blocked by finalizers. Treat it as a high-impact lifecycle operation, not routine cleanup outside disposable labs." ]},
-    {"type":"interview_loop","title":"Design a namespace boundary","prompt":"A company wants three teams in one cluster. Explain the control set and residual risks.","items":["Names and API scope","RBAC","Quotas/limits","NetworkPolicy","Admission/security context","Secrets/identity","Observability/cost","Cluster-scoped and node/runtime risks","Separate-cluster triggers" ]},
-    {"type":"completion_gate","title":"Lesson gate","prompt":"Use a wrong-namespace scenario and a tenancy design.","items":["Identify complete object scope.","Diagnose not-found safely.","Name cluster-scoped dependencies.","Design controls beyond namespace.","State residual risks and separate-cluster trigger."],"redact":["Tenant names, RBAC subjects, cluster identifiers, internal namespaces, and Secret data"]}
+  "schema_version": 1,
+  "kind": "lesson",
+  "id": "lesson-namespaces-scope-not-security",
+  "title": "Namespaces: scope is not a security wall",
+  "slug": "namespaces-scope-not-security",
+  "summary": "Use explicit API scope safely, distinguish namespaced from cluster-scoped resources, and design the controls a namespace does and does not provide.",
+  "status": "implemented",
+  "source_ids": ["source-kubernetes-namespaces", "source-kubernetes-objects", "source-linux-foundation-lfs158"],
+  "attribution_status": "reviewed-original",
+  "review": {
+    "last_technical_review": "2026-07-10",
+    "reviewer": "Clusterwise maintainers",
+    "tested_environments": ["v1.36 documentation review; namespace and selector lab requires a disposable cluster"],
+    "kubernetes_versions": ["v1.32–v1.36; v1.36 docs reviewed"]
+  },
+  "phase_id": "phase-2",
+  "module_id": "module-namespaces-boundaries",
+  "lesson_type": "contrast",
+  "difficulty": "beginner",
+  "estimated_effort": "55–75 minutes",
+  "prerequisite_lessons": ["lesson-labels-selectors-association"],
+  "prerequisite_capabilities": [
+    "Use kubectl get with namespace flags and labels.",
+    "Read Pod identity, lifecycle, and owner references."
+  ],
+  "learning_outcomes": [
+    "Identify namespaced and cluster-scoped resources.",
+    "Explain how namespace qualifies names and kubectl command context.",
+    "Diagnose wrong-scope not-found or empty results.",
+    "Explain why namespaces do not automatically isolate network, nodes, API access, or privileged workloads.",
+    "Design a namespace control set for a real support scenario."
+  ],
+  "concepts_introduced": ["concept-namespace-scope"],
+  "concepts_reinforced": ["concept-label-selection", "concept-evidence-boundary"],
+  "vocabulary_introduced": ["term-namespace"],
+  "vocabulary_reinforced": ["term-scope", "term-selector", "term-isolation", "term-authentication", "term-verification"],
+  "contrast_pairs": ["contrast-namespace-isolation", "contrast-authentication-authorization"],
+  "common_misconception": "A namespace is an isolated mini-cluster, so objects cannot communicate with or affect resources outside it.",
+  "guided_activity": {
+    "title": "Qualify the object",
+    "description": "Given same-name objects and cluster-scoped resources, identify complete references and command scope.",
+    "outcome_ids": ["outcome-namespace-scope"]
+  },
+  "external_lab_ids": ["lab-repair-selector-scope"],
+  "failure_exercise": {
+    "title": "Not found in default",
+    "description": "Investigate object-not-found caused by namespace context before recreating anything.",
+    "outcome_ids": ["outcome-scope-recovery"]
+  },
+  "communication_exercise": {
+    "title": "Scope-first support note",
+    "description": "Record context, namespace, kind and name, selector, authorization, impact, and next check.",
+    "outcome_ids": ["outcome-namespace-update"]
+  },
+  "interview_connection": "Explain namespace scope and the RBAC, quota, NetworkPolicy, admission, runtime, and cluster controls needed for tenancy.",
+  "production_translation": "Namespace design integrates ownership and lifecycle, RBAC, quotas, policy, admission, secrets, DNS names, observability, cost, and cluster-scoped dependencies.",
+  "evidence_ids": ["evidence-kubernetes-foundations-record"],
+  "completion_gate": "Diagnose wrong scope and design a multi-control namespace boundary without claiming virtual-cluster isolation.",
+  "required_patterns": ["brain_check", "command", "output", "wrong_turn", "retrieval_check", "production_reality", "completion_gate"],
+  "required_visual": "namespace-scope.svg",
+  "cleanup_requirement": "Inventory and delete only the two disposable lab namespaces; verify their absence.",
+  "safety_classification": "low-risk",
+  "kubernetes_version_relevance": "Namespace scope is stable across v1.32–v1.36; resource scope and policy APIs remain kind and version specific.",
+  "related_ids": ["lesson-kubectl-first-steps", "lesson-labels-selectors-association", "lab-repair-selector-scope", "interview-explain-declarative-pods-scope", "evidence-kubernetes-foundations-record"],
+  "blocks": [
+    {
+      "type": "brain_check",
+      "title": "Same name, different object",
+      "prompt": "Can two Pods named api exist in the same cluster?",
+      "answer": "Yes, if they are in different namespaces. Within one namespace, names for the same resource kind must be unique at a time. The objects have distinct UIDs.",
+      "reasoning": [
+        "Namespace qualifies names for namespaced resources.",
+        "UID identifies object identity across recreation.",
+        "Cluster-scoped resources do not gain namespace qualification."
+      ]
+    },
+    {
+      "type": "diagram",
+      "title": "Namespace scope plus separate controls",
+      "src": "assets/svg/namespace-scope.svg",
+      "alt": "Two namespaces each contain a Pod named api, while cluster-scoped nodes sit outside both; RBAC, quotas, admission and NetworkPolicy appear as separate control layers rather than automatic namespace walls.",
+      "long_description": [
+        "Namespace team-a contains Pod api and namespace team-b contains a different Pod api, each with a distinct UID.",
+        "A query without explicit namespace uses configured or default context and can miss the intended object.",
+        "Nodes and selected other resources are cluster-scoped and appear outside namespace boxes.",
+        "RBAC controls API authorization; quotas and limits govern resource use; admission and security context constrain workloads; NetworkPolicy can constrain selected traffic.",
+        "Namespace organization helps apply these controls but does not supply them all automatically."
+      ]
+    },
+    {
+      "type": "prose",
+      "title": "Scope controls which object you mean",
+      "paragraphs": [
+        "For namespaced resources, a useful reference includes cluster and context, namespace, kind, and name. UID identifies the specific object instance. kubectl context can carry a default namespace, but explicit scope in state-changing commands makes reviews safer.",
+        "Cluster-scoped resources such as Nodes are not contained in a namespace. Custom resources declare their scope. Use API discovery and documentation rather than guessing from how an object feels."
+      ]
+    },
+    {
+      "type": "output",
+      "title": "What a namespace listing looks like",
+      "output": "NAME                STATUS   AGE\ndefault             Active   14d\nkube-public         Active   14d\nkube-system         Active   14d\nclusterwise-foundations Active  8m",
+      "interpretation": "default, kube-public, and kube-system are reserved. clusterwise-foundations is the lab namespace you created. The same query without -A prints only the active context's default namespace by default.",
+      "variability_note": "Your exact list will differ. The reserved namespaces and the typical Active status are stable across v1.32–v1.36."
+    },
+    {
+      "type": "command",
+      "title": "List namespaces and discover their purpose",
+      "context": {
+        "machine": "disposable cluster",
+        "user": "your normal unprivileged user",
+        "directory": "any directory",
+        "purpose": "List namespaces and see their labels and status",
+        "changes_state": false,
+        "safe_to_rerun": true
+      },
+      "command": "kubectl get namespaces --show-labels",
+      "explanation": "Namespaces have metadata and labels. Some namespaces carry kubernetes.io/metadata.name=system labels that mark them as reserved system namespaces.",
+      "expected_state": "A table with NAME, STATUS, AGE, LABELS columns. default, kube-system, and kube-public are typically present."
+    },
+    {
+      "type": "command",
+      "title": "Read the API discovery for scope",
+      "context": {
+        "machine": "disposable cluster",
+        "user": "your normal unprivileged user",
+        "directory": "any directory",
+        "purpose": "List the API resources and their scope",
+        "changes_state": false,
+        "safe_to_rerun": true
+      },
+      "command": "kubectl api-resources --namespaced=true | head -20 && echo '---' && kubectl api-resources --namespaced=false | head -20",
+      "explanation": "api-resources prints every API kind the cluster knows about. The --namespaced flag separates namespaced from cluster-scoped. Use this when you are not sure whether a kind is namespaced.",
+      "expected_state": "Two lists. The first contains kinds like Pod, Service, and ConfigMap. The second contains kinds like Node, Namespace, and PersistentVolume."
+    },
+    {
+      "type": "wrong_turn",
+      "title": "Recreate the missing object",
+      "claim": "kubectl says Pod api is not found, so apply it again.",
+      "why_plausible": "NotFound often means the resource is absent and apply can create it.",
+      "accurate_part": "The named object may truly not exist in the queried scope.",
+      "correction": "Confirm current context, explicit namespace, kind, selectors, and all-namespace inventory before creation. An object may exist in another namespace or under another owner.",
+      "operational_consequence": "Recreating in the wrong namespace duplicates workloads, bypasses intended controls, and complicates cleanup."
+    },
+    {
+      "type": "evidence_desk",
+      "title": "Scope receipt",
+      "prompt": "Put scope on every support observation.",
+      "items": [
+        "kubectl context and cluster identity",
+        "Namespace or cluster-scoped declaration",
+        "Resource kind, name, and UID",
+        "Selector and selected set",
+        "Requester identity and authorization result where relevant",
+        "Policies, quotas, and admission controls actually present"
+      ]
+    },
+    {
+      "type": "production_reality",
+      "title": "Use separate clusters when the boundary requires it",
+      "paragraphs": [
+        "Namespaces can be appropriate for teams and environments with compatible trust and lifecycle. Hard multi-tenancy, regulatory boundaries, blast-radius reduction, incompatible cluster lifecycle, or privileged workloads may justify separate clusters or stronger sandboxing.",
+        "Namespace deletion is broad and asynchronous: it removes namespaced resources and can be blocked by finalizers. Treat it as a high-impact lifecycle operation, not routine cleanup outside disposable labs."
+      ]
+    },
+    {
+      "type": "brain_check",
+      "title": "Which control prevents cross-namespace traffic?",
+      "prompt": "Two namespaces share a node. Without additional controls, can a Pod in namespace-a send traffic to a Pod in namespace-b?",
+      "answer": "By default, yes. NetworkPolicy is the most common control that restricts Pod-to-Pod traffic by selector. Namespace alone does not stop the traffic.",
+      "reasoning": [
+        "Default networking in Kubernetes allows Pod-to-Pod communication cluster-wide.",
+        "NetworkPolicy is additive and applies to selected Pods.",
+        "Namespace scope does not by itself create a network boundary."
+      ]
+    },
+    {
+      "type": "retrieval_check",
+      "title": "Without the page",
+      "paragraphs": [
+        "Predict what kubectl get pods returns without -n if your context defaults to namespace team-a and the Pod lives in default.",
+        "Distinguish namespaced from cluster-scoped resources using kubectl api-resources.",
+        "Explain why namespace deletion is high-impact.",
+        "Name four controls that are not provided by namespace alone."
+      ]
+    },
+    {
+      "type": "completion_gate",
+      "title": "Lesson gate",
+      "prompt": "Use a fresh disposable cluster.",
+      "items": [
+        "Identify namespaced and cluster-scoped resources.",
+        "Diagnose a wrong-namespace NotFound.",
+        "Explain same-name behavior and UID.",
+        "Name controls required for isolation.",
+        "State residual risks and the separate-cluster trigger."
+      ],
+      "redact": ["tenant names", "RBAC subjects", "internal namespaces", "cluster identifiers", "Secret data"]
+    }
   ]
 }

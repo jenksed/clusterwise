@@ -1,24 +1,92 @@
 {
-  "schema_version":1,"kind":"module","id":"module-tls-pki","title":"TLS and PKI","slug":"tls-pki","summary":"Reason about keys, certificates, names, issuers, trust anchors, verification, and mutual identity before Kubernetes uses them everywhere.","status":"implemented","source_ids":["source-curriculum-overview","source-openssl-docs"],"attribution_status":"reviewed-original",
-  "review":{"last_technical_review":"2026-07-10","reviewer":"Clusterwise maintainers","tested_environments":["Primary documentation and command-safety review; complete certificate lab not executed because local OpenSSL/LibreSSL behavior and network access vary"],"kubernetes_versions":["PKI foundations supporting Kubernetes v1.32–v1.36"]},
-  "phase_id":"phase-1","order":4,"estimated_effort":"4–5 hours",
-  "prerequisite_lessons":["lesson-resolution-before-reachability"],"prerequisite_capabilities":["Separate name resolution, reachability, transport, listener, and application behavior."],
-  "outcomes":["Distinguish private keys, public keys, certificates, identities, issuers, and trust anchors.","Explain hostname/SAN, validity, chain, and purpose checks.","Separate authentication from authorization.","Investigate an identity mismatch without disabling verification as a fix."],
-  "concepts_introduced":["concept-trust-chain"],"concepts_reinforced":["concept-evidence-boundary","concept-name-resolution"],
-  "vocabulary_introduced":["term-certificate-authority","term-identity","term-authentication","term-trust"],"vocabulary_reinforced":["term-verification","term-evidence","term-scope"],
-  "contrast_pairs":["contrast-authentication-authorization","contrast-symptom-root-cause"],"common_misconception":"Encryption alone proves that the peer is the intended identity, or trusting any certificate removes the problem safely.",
-  "visual_requirement":"A trust-chain and hostname-verification diagram distinguishing subject identity, SANs, issuer chain, trust anchor, private key, and verifier policy.",
-  "guided_exercise":{"title":"Inspect a certificate as evidence","description":"Parse a certificate and map subject, SAN, issuer, validity, key use, and fingerprint to bounded claims.","outcome_ids":["outcome-cert-inspection"]},
-  "failure_exercise":{"title":"Identity does not match the requested name","description":"Reason through a SAN mismatch and choose correction over disabling verification.","outcome_ids":["outcome-tls-recovery"]},
-  "communication_exercise":{"title":"Trust failure escalation","description":"Write requested identity, presented identity, chain result, time context, impact, safe next action, and redaction boundary.","outcome_ids":["outcome-tls-update"]},
-  "interview_connection":"Explain what a certificate proves, how a client validates it, and why TLS authentication is different from authorization.",
-  "production_translation":"Production PKI adds automated issuance, rotation, hardware or cloud key custody, revocation strategy, short-lived credentials, audit, and mTLS identity at scale. The verification questions remain the same.",
-  "evidence_ids":["evidence-systems-foundations-casebook"],"completion_gate":"Draw a trust map, inspect certificate fields, explain a mismatch, preserve no private key material, and propose a safe correction and verification.",
-  "safety_notes":["Never publish or paste private keys, bearer tokens, kubeconfigs, or internal certificate inventories.","Do not disable certificate verification as remediation."],
-  "lesson_ids":["lesson-identities-trust-chains"],"lab_ids":["lab-inspect-tls-identity"],
-  "blocks":[
-    {"type":"prose","title":"Trust is a configured decision","paragraphs":["TLS can protect data in transit and authenticate peers, but only when the verifier checks the requested identity, certificate validity and purpose, issuer chain, trusted anchor, and proof tied to the private key. A certificate file by itself is not trust.","Kubernetes uses certificates for API server identity, client authentication, component-to-component trust, and bootstrap paths. Learning the checks now prevents later certificate failures from becoming opaque rituals."]},
-    {"type":"wrong_turn","title":"Make the warning disappear","claim":"Use the insecure flag so the client can connect; that fixes the certificate problem.","why_plausible":"The connection succeeds and restores visible progress.","accurate_part":"Disabling verification can distinguish some trust or identity checks from basic transport reachability in a controlled diagnostic context.","correction":"Treat insecure mode, if policy permits at all, as bounded diagnosis—not remediation. Correct the requested name, SANs, chain, trust store, time, or issuance source and verify normally.","operational_consequence":"Normalizing disabled verification makes interception and unintended-peer connections harder to detect."},
-    {"type":"completion_gate","title":"Module gate","prompt":"Use a public or lab certificate only.","items":["Identify requested and presented identity.","Trace issuers to a trust anchor.","Check validity and intended use.","Separate authentication from authorization.","Explain a mismatch and safe correction."],"redact":["Private keys, internal names, serial-number inventories, account identifiers, and credential-bearing configuration"]}
+  "schema_version": 1,
+  "kind": "module",
+  "id": "module-tls-pki",
+  "title": "TLS and PKI",
+  "slug": "tls-pki",
+  "summary": "Reason about keys, certificates, names, issuers, trust anchors, validity, and verification before Kubernetes uses them everywhere.",
+  "status": "implemented",
+  "source_ids": ["source-curriculum-overview", "source-openssl-docs"],
+  "attribution_status": "reviewed-original",
+  "review": {
+    "last_technical_review": "2026-07-10",
+    "reviewer": "Clusterwise maintainers",
+    "tested_environments": ["OpenSSL 3.x commands documented; remote certificate fetch not executed during authoring"],
+    "kubernetes_versions": ["PKI foundations supporting Kubernetes v1.32–v1.36"]
+  },
+  "phase_id": "phase-1",
+  "order": 4,
+  "estimated_effort": "2–3 hours",
+  "prerequisite_lessons": ["lesson-resolution-before-reachability"],
+  "prerequisite_capabilities": ["Separate name resolution, reachability, transport, listener, and application behavior."],
+  "outcomes": [
+    "Distinguish private keys, public keys, certificates, identities, issuers, and trust anchors.",
+    "Explain hostname, SAN, validity, chain, and purpose checks.",
+    "Separate authentication from authorization.",
+    "Investigate an identity mismatch without disabling verification as a fix."
+  ],
+  "concepts_introduced": ["concept-trust-chain"],
+  "concepts_reinforced": ["concept-evidence-boundary", "concept-name-resolution"],
+  "vocabulary_introduced": ["term-certificate-authority", "term-identity", "term-authentication", "term-trust", "term-san"],
+  "vocabulary_reinforced": ["term-verification", "term-evidence", "term-scope"],
+  "contrast_pairs": ["contrast-authentication-authorization", "contrast-symptom-root-cause"],
+  "common_misconception": "Encryption alone proves that the peer is the intended identity, or trusting any certificate removes the problem safely.",
+  "visual_requirement": "A trust-chain and hostname-verification diagram distinguishing subject identity, SANs, issuer chain, trust anchor, private key, and verifier policy.",
+  "guided_exercise": {
+    "title": "Inspect a certificate as evidence",
+    "description": "Parse a certificate and map subject, SAN, issuer, validity, key use, and fingerprint to bounded claims.",
+    "outcome_ids": ["outcome-cert-inspection"]
+  },
+  "failure_exercise": {
+    "title": "Identity does not match the requested name",
+    "description": "Reason through a SAN mismatch and choose correction over disabling verification.",
+    "outcome_ids": ["outcome-tls-recovery"]
+  },
+  "communication_exercise": {
+    "title": "Trust failure escalation",
+    "description": "Write requested identity, presented identity, chain result, time context, impact, safe next action, and redaction boundary.",
+    "outcome_ids": ["outcome-tls-update"]
+  },
+  "interview_connection": "Explain what a certificate proves, how a client validates it, and why TLS authentication is different from authorization.",
+  "production_translation": "Production PKI adds automated issuance, rotation, hardware or cloud key custody, revocation strategy, short-lived credentials, audit, and mTLS identity at scale. The verification questions remain the same.",
+  "evidence_ids": ["evidence-systems-foundations-casebook"],
+  "completion_gate": "Draw a trust map, inspect certificate fields, explain a mismatch, preserve no private key material, and propose a safe correction and verification.",
+  "safety_notes": [
+    "Never publish or paste private keys, bearer tokens, kubeconfigs, or internal certificate inventories.",
+    "Do not disable certificate verification as remediation."
+  ],
+  "lesson_ids": ["lesson-identities-trust-chains"],
+  "lab_ids": ["lab-inspect-tls-identity"],
+  "blocks": [
+    {
+      "type": "prose",
+      "title": "Why TLS belongs after DNS",
+      "paragraphs": [
+        "TLS verification happens during the request path, after the destination address is known. Once you understand name resolution, transport, and listeners, certificate verification is the next check the request path applies.",
+        "Authentication and authorization are different decisions. Establishing who the peer is does not decide what that peer may do. The same distinction will appear later in Kubernetes RBAC."
+      ]
+    },
+    {
+      "type": "wrong_turn",
+      "title": "Make the warning disappear",
+      "claim": "Use the insecure flag so the client can connect; that fixes the certificate problem.",
+      "why_plausible": "The connection succeeds and restores visible progress.",
+      "accurate_part": "Disabling verification can distinguish some trust or identity checks from basic transport reachability in a controlled diagnostic context.",
+      "correction": "Treat insecure mode as bounded diagnosis, not remediation. Correct the requested name, SANs, chain, trust store, time, or issuance source and verify normally.",
+      "operational_consequence": "Normalizing disabled verification makes interception and unintended-peer connections harder to detect."
+    },
+    {
+      "type": "completion_gate",
+      "title": "Module gate",
+      "prompt": "Use a public or lab certificate only.",
+      "items": [
+        "Identify requested and presented identity.",
+        "Trace issuers to a trust anchor.",
+        "Check validity and intended use.",
+        "Separate authentication from authorization.",
+        "Explain a mismatch and safe correction."
+      ],
+      "redact": ["Private keys", "internal names", "serial-number inventories", "account identifiers", "credential-bearing configuration"]
+    }
   ]
 }

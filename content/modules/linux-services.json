@@ -1,24 +1,92 @@
 {
-  "schema_version":1,"kind":"module","id":"module-linux-services","title":"Linux services","slug":"linux-services","summary":"Understand how systemd turns process execution into managed service lifecycle, evidence, restart behavior, and recovery.","status":"implemented","source_ids":["source-curriculum-overview","source-systemd-manual","source-linux-man-pages"],"attribution_status":"reviewed-original",
-  "review":{"last_technical_review":"2026-07-10","reviewer":"Clusterwise maintainers","tested_environments":["Primary-source review; Linux systemd procedure not executed on macOS authoring host"],"kubernetes_versions":["Foundational to kubelet and containerd service operation"]},
-  "phase_id":"phase-1","order":1,"estimated_effort":"3–4 hours",
-  "prerequisite_lessons":["lesson-processes-execution-context"],"prerequisite_capabilities":["Inspect a process and reason about user, permissions, files, and lifecycle."],
-  "outcomes":["Distinguish a process, daemon, service, and unit.","Inspect active state, result, main PID, dependencies, and recent journal evidence.","Explain signals, restart policy, and failure recovery.","Write a service incident update without equating active with healthy application behavior."],
-  "concepts_introduced":["concept-service-lifecycle"],"concepts_reinforced":["concept-process-execution","concept-evidence-boundary"],
-  "vocabulary_introduced":["term-service","term-daemon"],"vocabulary_reinforced":["term-process","term-verification","term-symptom"],
-  "contrast_pairs":["contrast-process-service","contrast-service-application","contrast-symptom-root-cause"],"common_misconception":"If systemctl reports active, the application is healthy and serving its intended users.",
-  "visual_requirement":"A service lifecycle diagram from unit definition through start, process supervision, journal evidence, failure, restart, and stop.",
-  "guided_exercise":{"title":"Inspect service and process evidence","description":"Trace one service unit to its main process, configuration, journal, and dependency evidence.","outcome_ids":["outcome-service-evidence"]},
-  "failure_exercise":{"title":"Failed start, evidence before restart","description":"Use status and journal evidence to identify a controlled unit failure before applying the smallest correction.","outcome_ids":["outcome-service-recovery"]},
-  "communication_exercise":{"title":"Service incident handoff","description":"Write scope, impact, unit state, process evidence, corrective action, verification, and remaining risk.","outcome_ids":["outcome-service-handoff"]},
-  "interview_connection":"Explain what systemd contributes to Kubernetes node operation and why restarting a service before collecting evidence can be harmful.",
-  "production_translation":"Production nodes may be immutable, provider-managed, or use orchestration around systemd. Ownership and access change; unit state, process state, logs, dependencies, and restart history remain relevant evidence.",
-  "evidence_ids":["evidence-systems-foundations-casebook"],"completion_gate":"Trace a systemd service to process and journal evidence, recover a controlled failure, and prove both service state and intended behavior.",
-  "safety_notes":["Use only the disposable Clusterwise unit in the lab.","Do not restart kubelet, containerd, SSH, networking, or other production services without an approved change and recovery plan."],
-  "lesson_ids":["lesson-services-lifecycle-evidence"],"lab_ids":["lab-inspect-process-service-boundary"],
-  "blocks":[
-    {"type":"prose","title":"A service is an operating promise","paragraphs":["A process is executing work now. A service is a capability expected over time. systemd stores policy around that promise: how to start it, under which identity, after which dependencies, how to interpret exit, and whether to restart.","That distinction matters on Kubernetes nodes. kubelet and containerd can be installed correctly yet stopped, repeatedly failing, misconfigured, or active while a downstream behavior remains broken."]},
-    {"type":"wrong_turn","title":"Active means healthy","claim":"The service is active, so the incident is not on this host.","why_plausible":"Active state is visible and often accompanies working behavior.","accurate_part":"Active state is evidence that systemd considers the unit active under its unit-type rules.","correction":"Combine unit state with main-process state, recent logs, listener or API behavior, dependencies, resource conditions, and an end-to-end check.","operational_consequence":"Treating one supervisor field as application health can prematurely close the host layer and misroute the incident."},
-    {"type":"completion_gate","title":"Module gate","prompt":"Use a disposable unit or reviewed equivalent.","items":["Explain unit, service, daemon, and process.","Show lifecycle and journal evidence.","Diagnose before restart.","Verify both supervisor state and intended behavior.","Write a handoff with remaining unknowns."],"redact":["Internal hostnames, usernames, service arguments, credentials, and unrelated journal entries"]}
+  "schema_version": 1,
+  "kind": "module",
+  "id": "module-linux-services",
+  "title": "Linux services",
+  "slug": "linux-services",
+  "summary": "Understand how systemd turns process execution into managed service lifecycle, restart behavior, journal evidence, and recovery.",
+  "status": "implemented",
+  "source_ids": ["source-curriculum-overview", "source-systemd-manual", "source-linux-man-pages"],
+  "attribution_status": "reviewed-original",
+  "review": {
+    "last_technical_review": "2026-07-10",
+    "reviewer": "Clusterwise maintainers",
+    "tested_environments": ["Linux commands documented for a Debian 12 systemd baseline; not executed on the macOS authoring host"],
+    "kubernetes_versions": ["Foundational to kubelet and containerd service operation"]
+  },
+  "phase_id": "phase-1",
+  "order": 1,
+  "estimated_effort": "2–3 hours",
+  "prerequisite_lessons": ["lesson-processes-execution-context"],
+  "prerequisite_capabilities": ["Inspect a process and reason about user, permissions, files, and lifecycle."],
+  "outcomes": [
+    "Distinguish a process, a daemon, a service, and a unit.",
+    "Read active state, sub-state, result, MainPID, restart count, dependencies, and recent journal evidence.",
+    "Explain signals, restart policy, and recovery behavior.",
+    "Write a service incident update without equating active with healthy application behavior."
+  ],
+  "concepts_introduced": ["concept-service-lifecycle"],
+  "concepts_reinforced": ["concept-process-execution", "concept-evidence-boundary"],
+  "vocabulary_introduced": ["term-service", "term-daemon", "term-unit", "term-journal"],
+  "vocabulary_reinforced": ["term-process", "term-signal", "term-exit-status", "term-verification", "term-symptom"],
+  "contrast_pairs": ["contrast-process-service", "contrast-service-application", "contrast-symptom-root-cause"],
+  "common_misconception": "If systemctl reports active, the application is healthy and serving its intended users.",
+  "visual_requirement": "A service lifecycle diagram from unit definition through start, process supervision, journal evidence, failure, restart, stop, and verification.",
+  "guided_exercise": {
+    "title": "Trace a unit to its process and listener",
+    "description": "Read a unit file, identify the main process and its identity, scan the journal, and verify the application responds on its expected endpoint.",
+    "outcome_ids": ["outcome-service-evidence"]
+  },
+  "failure_exercise": {
+    "title": "Failed start, evidence before restart",
+    "description": "Use status and journal evidence to identify a controlled unit failure before applying the smallest correction.",
+    "outcome_ids": ["outcome-service-recovery"]
+  },
+  "communication_exercise": {
+    "title": "Service incident handoff",
+    "description": "Write scope, impact, unit state, process evidence, corrective action, verification, and remaining risk.",
+    "outcome_ids": ["outcome-service-handoff"]
+  },
+  "interview_connection": "Explain what systemd contributes to Kubernetes node operation and why restarting a service before collecting evidence can be harmful.",
+  "production_translation": "Production nodes may be immutable, provider-managed, or use orchestration around systemd. Ownership and access change. Unit state, process state, logs, dependencies, and restart history remain relevant evidence.",
+  "evidence_ids": ["evidence-systems-foundations-casebook"],
+  "completion_gate": "Trace a systemd service to process and journal evidence, recover a controlled failure, and prove both service state and intended behavior.",
+  "safety_notes": [
+    "Use only the disposable Clusterwise unit in the lab.",
+    "Do not restart kubelet, containerd, SSH, networking, or other production services without an approved change and recovery plan."
+  ],
+  "lesson_ids": ["lesson-services-lifecycle-evidence"],
+  "lab_ids": ["lab-inspect-process-service-boundary"],
+  "blocks": [
+    {
+      "type": "prose",
+      "title": "Why services belong after processes",
+      "paragraphs": [
+        "A process exists for as long as the kernel schedules it. A service is the agreement that some capability will keep being available. systemd is one way to store and enforce that agreement on Linux. Kubernetes encodes its own version of the same idea; understanding one helps you read the other.",
+        "On a typical Linux server, kubelet, containerd, ssh, your network manager, and your time sync are all service units. The right question is usually 'what does the unit say,' not 'is there a process with that name.'"
+      ]
+    },
+    {
+      "type": "wrong_turn",
+      "title": "Active means healthy",
+      "claim": "The service is active, so the incident is not on this host.",
+      "why_plausible": "Active state is visible and often accompanies working behavior.",
+      "accurate_part": "Active state is evidence that the manager considers the unit active under its unit-type rules.",
+      "correction": "Combine unit state with main-process state, recent logs, listener or API behavior, dependencies, resource conditions, and an end-to-end check from the affected user.",
+      "operational_consequence": "Treating one supervisor field as application health can prematurely close the host layer and misroute the incident."
+    },
+    {
+      "type": "completion_gate",
+      "title": "Module gate",
+      "prompt": "Use a disposable unit or a documented unexecuted plan.",
+      "items": [
+        "Explain unit, service, daemon, and process.",
+        "Show lifecycle and journal evidence.",
+        "Diagnose before restart.",
+        "Verify both supervisor state and intended application behavior.",
+        "Write a handoff with remaining unknowns."
+      ],
+      "redact": ["Internal hostnames", "usernames", "service arguments", "credentials", "unrelated journal entries"]
+    }
   ]
 }

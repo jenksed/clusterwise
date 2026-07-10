@@ -1,0 +1,56 @@
+{
+  "schema_version": 1,
+  "kind": "vocabulary",
+  "id": "term-environment",
+  "title": "Environment",
+  "slug": "environment",
+  "summary": "The set of key/value strings a process inherits from its parent.",
+  "status": "implemented",
+  "source_ids": ["source-linux-man-pages"],
+  "attribution_status": "reviewed-original",
+  "review": {
+    "last_technical_review": "2026-07-10",
+    "reviewer": "Clusterwise maintainers",
+    "tested_environments": ["Term usage reviewed"],
+    "kubernetes_versions": ["Foundational"]
+  },
+  "term": "environment",
+  "plain_definition": "The set of key/value strings the parent process hands to a child at launch.",
+  "technical_definition": "On Unix-like systems the environment is a list of NUL-terminated strings like KEY=value. PATH, HOME, USER, and LANG are common. On Linux, anyone who can read /proc/PID/environ can see the entire environment of a process they own; it is not a secret-keeping facility.",
+  "correct_usage": "PATH tells the shell where to look for executables; the process inherited it from its parent shell.",
+  "common_misuse": "The environment is secret; environment variables are visible to any process that can read the right proc entry.",
+  "related_terms": ["term-process", "term-shell", "term-identity"],
+  "contrast_terms": [],
+  "first_introduction": "lesson-processes-execution-context",
+  "reinforcement_locations": ["lab-inspect-process-service-boundary"],
+  "troubleshooting_usage": "When a tool finds a different library or config than expected, compare the environments of the failing and a working process.",
+  "incident_usage": "Redact environment variables that contain secrets before sharing output.",
+  "support_usage": "Ask for the environment values relevant to the failure, not the entire environment dump.",
+  "interview_usage": "Explain that environment is inherited at process creation and is not secure storage.",
+  "production_relevance": "Kubernetes passes environment variables to containers from Pod spec, ConfigMap, Secret, and downward API. Misunderstanding inheritance causes subtle configuration bugs.",
+  "pronunciation": "en-VIE-ern-ment",
+  "acronym_expansion": "",
+  "scope_limitations": "The environment does not change at runtime unless the process explicitly calls setenv or unsetenv.",
+  "progression": ["Introduced", "Recognized", "Recalled", "Contrasted", "Used in context", "Applied during investigation", "Used in written communication", "Used in spoken explanation", "Used in an unfamiliar scenario"],
+  "blocks": [
+    {
+      "type": "prose",
+      "title": "Environment is inheritance",
+      "paragraphs": [
+        "When a process launches another process, it can pass a set of key/value strings called the environment. The child process can read them and decide what to do with them.",
+        "The most important variable is PATH, which tells the shell which directories to search when you type a command name. Other common values include HOME, USER, LANG, and anything the application needs at runtime."
+      ]
+    },
+    {
+      "type": "completion_gate",
+      "title": "Vocabulary gate",
+      "prompt": "Use the term in one new sentence.",
+      "items": [
+        "Name three environment variables you saw on your machine.",
+        "Explain how the environment is set.",
+        "State one security property of the environment."
+      ],
+      "redact": ["Environment values that contain secrets"]
+    }
+  ]
+}

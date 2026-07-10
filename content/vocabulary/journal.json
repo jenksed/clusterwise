@@ -1,0 +1,56 @@
+{
+  "schema_version": 1,
+  "kind": "vocabulary",
+  "id": "term-journal",
+  "title": "Journal",
+  "slug": "journal",
+  "summary": "systemd's structured log of messages from units, services, and the kernel.",
+  "status": "implemented",
+  "source_ids": ["source-systemd-manual"],
+  "attribution_status": "reviewed-original",
+  "review": {
+    "last_technical_review": "2026-07-10",
+    "reviewer": "Clusterwise maintainers",
+    "tested_environments": ["Term usage reviewed"],
+    "kubernetes_versions": ["Foundational"]
+  },
+  "term": "journal",
+  "plain_definition": "systemd's indexed log of messages from units, services, and the kernel.",
+  "technical_definition": "journald collects log messages from the system and indexes them by unit, time, priority, and other fields. The journalctl command queries the journal. With persistent storage enabled, journal entries survive reboots.",
+  "correct_usage": "The journal shows the unit entered failed state at 09:14:03.",
+  "common_misuse": "The journal is syslog; the journal is a separate log system, although journald can forward to syslog.",
+  "related_terms": ["term-unit", "term-service"],
+  "contrast_terms": [],
+  "first_introduction": "lesson-services-lifecycle-evidence",
+  "reinforcement_locations": ["lab-inspect-process-service-boundary"],
+  "troubleshooting_usage": "Filter by unit and time window to find the relevant entries quickly.",
+  "incident_usage": "Quote journal lines in the update with timestamps; unfiltered dumps hide the signal.",
+  "support_usage": "Ask for journal output filtered to a unit and time range.",
+  "interview_usage": "Explain that the journal is the manager's recorded memory of what the daemon said.",
+  "production_relevance": "Kubernetes surfaces much of this through kubectl logs and events, but the mental model is the same: structured, time-stamped, scoped records of what each component said.",
+  "pronunciation": "JER-nuhl",
+  "acronym_expansion": "",
+  "scope_limitations": "The journal records what the daemon chose to log; it does not capture in-memory state or signals that were not surfaced.",
+  "progression": ["Introduced", "Recognized", "Recalled", "Contrasted", "Used in context", "Applied during investigation", "Used in written communication", "Used in spoken explanation", "Used in an unfamiliar scenario"],
+  "blocks": [
+    {
+      "type": "prose",
+      "title": "The journal is indexed history",
+      "paragraphs": [
+        "The journal is the manager's memory. When a unit starts, when it fails, and what the application wrote before exiting: all of it lives in the journal, indexed so you can ask 'what happened to X between time A and B.'",
+        "Filtering the journal by unit and time window is the single best habit for live investigation. A five-line excerpt is more useful than a thousand-line dump."
+      ]
+    },
+    {
+      "type": "completion_gate",
+      "title": "Vocabulary gate",
+      "prompt": "Use the term in one new sentence.",
+      "items": [
+        "Name the command that reads the journal.",
+        "Explain what the journal indexes.",
+        "State one thing the journal does not capture."
+      ],
+      "redact": ["Internal unit names and journal excerpts from production"]
+    }
+  ]
+}

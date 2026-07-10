@@ -1,13 +1,65 @@
 {
-  "schema_version":1,"kind":"phase","id":"phase-0","title":"Learning and career orientation","slug":"learning-career-orientation","summary":"Learn the evidence-led Clusterwise rhythm, choose a realistic role direction, and build a learning record that proves progress.","status":"implemented","source_ids":["source-engineering-contract","source-curriculum-overview"],"attribution_status":"original",
-  "review":{"last_technical_review":"2026-07-10","reviewer":"Clusterwise maintainers","tested_environments":["Instructional and static-content review"],"kubernetes_versions":["Version-independent"]},
-  "order":0,
-  "outcomes":["Use prediction, observation, retrieval, and evidence capture instead of passive page completion.","Map role responsibilities to capabilities and honest proof.","Maintain a sanitized learning journal and next-step plan."],
-  "module_ids":["module-learning-clusterwise","module-career-orientation"],
-  "completion_gate":"Demonstrate the learning cycle on one technical observation, identify a target responsibility set, and show a redacted evidence plan with concrete next actions.",
-  "blocks":[
-    {"type":"prose","title":"Your first deliverable is a way of learning","paragraphs":["Kubernetes is too connected to learn as a pile of commands. Clusterwise asks you to predict, observe, interpret, recover, explain, and preserve evidence so each new object attaches to a working systems model.","Career orientation belongs here because a role title is a weak target. Responsibilities—triage, automation, platform operation, customer explanation, incident response—tell you which capabilities and evidence matter."]},
-    {"type":"contrast_desk","title":"Progress and activity","left_label":"Activity","left_text":"Pages viewed, commands copied, videos finished, or boxes checked.","right_label":"Progress","right_text":"A capability you can retrieve, apply in a new situation, explain precisely, and support with sanitized evidence.","test":"If you completed a lab but cannot explain what the observations proved, which side describes the result?"},
-    {"type":"completion_gate","title":"Phase gate","prompt":"Use your own journal and role map.","items":["Show one prediction-observation-correction loop.","Name two role responsibilities and the evidence that would support them.","Explain your redaction rules.","Identify the systems-foundation module you will begin next."],"redact":["Employer, customer, account, credential, and private infrastructure details"]}
+  "schema_version": 1,
+  "kind": "phase",
+  "id": "phase-0",
+  "title": "Phase 0 — Learning practice",
+  "slug": "learning-career-orientation",
+  "summary": "Set up the way you will study any technical system, and the way you will describe what you learned honestly.",
+  "status": "implemented",
+  "source_ids": ["source-engineering-contract", "source-curriculum-overview"],
+  "attribution_status": "original",
+  "review": {
+    "last_technical_review": "2026-07-10",
+    "reviewer": "Clusterwise maintainers",
+    "tested_environments": ["Instructional and static-content review"],
+    "kubernetes_versions": ["Version-independent"]
+  },
+  "order": 0,
+  "outcomes": [
+    "Use prediction, observation, interpretation, retrieval, and evidence capture instead of passive page completion.",
+    "Map role responsibilities to capabilities and honest proof.",
+    "Maintain a sanitized learning journal and next-step plan."
+  ],
+  "module_ids": ["module-learning-clusterwise", "module-career-orientation"],
+  "completion_gate": "Demonstrate the learning cycle on one technical observation, identify a target responsibility set, and show a redacted evidence plan with concrete next actions.",
+  "blocks": [
+    {
+      "type": "prose",
+      "title": "What Phase 0 is for",
+      "paragraphs": [
+        "Phase 0 is short on purpose. Its job is to give you a working way to study any technical system, and a working way to describe what you learned. The technical content begins in Phase 1.",
+        "Two short lessons and one design exercise. Plan to spend roughly an hour, more if you want a thorough journal."
+      ]
+    },
+    {
+      "type": "list",
+      "style": "ordered",
+      "items": [
+        "Read lesson-learning-from-evidence. Practice the cycle on a small, harmless observation from your own machine.",
+        "Read lesson-map-career-capabilities. Read job responsibilities as capability signals, not as title requirements.",
+        "Run lab-build-learning-evidence-plan. Set up the private journal, retrieval prompts, and redaction rules you will use through the course.",
+        "Practice the 60-second professional introduction. Save it; you will revisit it after Phase 1 with new evidence."
+      ]
+    },
+    {
+      "type": "prose",
+      "title": "What changes after Phase 0",
+      "paragraphs": [
+        "Phase 1 begins with how a Linux machine is actually organized. That lesson assumes you can already inspect a host from a shell and distinguish what you observed from what you assumed. If that does not feel true after Phase 0, return to lab-meet-your-machine at the start of Phase 1 and do it before reading anything else.",
+        "The career orientation lesson is intentionally light. The real role and capability mapping happens at the end of Phase 1, when you have a casebook chapter and can point to real evidence."
+      ]
+    },
+    {
+      "type": "completion_gate",
+      "title": "Phase gate",
+      "prompt": "Use your own journal and role map.",
+      "items": [
+        "Show one prediction-observation-correction loop.",
+        "Name two role responsibilities and the evidence that would support them.",
+        "Explain your redaction rules.",
+        "Identify the systems-foundation module you will begin next."
+      ],
+      "redact": ["Employer", "customer", "account", "credential", "private infrastructure details"]
+    }
   ]
 }

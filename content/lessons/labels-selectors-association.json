@@ -1,24 +1,216 @@
 {
-  "schema_version":1,"kind":"lesson","id":"lesson-labels-selectors-association","title":"Labels and selectors: dynamic association","slug":"labels-selectors-association","summary":"Design stable labels, predict selector membership, distinguish annotations and names, and investigate empty or overbroad sets before changing live objects.","status":"implemented","source_ids":["source-kubernetes-labels","source-kubernetes-objects"],"attribution_status":"reviewed-original",
-  "review":{"last_technical_review":"2026-07-10","reviewer":"Clusterwise maintainers","tested_environments":["Official v1.36 documentation review; live selector lab not executed"],"kubernetes_versions":["v1.32–v1.36; v1.36 docs reviewed"]},
-  "phase_id":"phase-2","module_id":"module-labels-selectors","lesson_type":"concept","difficulty":"beginner","estimated_effort":"60–80 minutes","prerequisite_lessons":["lesson-pods-lifecycle-boundaries"],"prerequisite_capabilities":["Inspect Pod metadata and lifecycle without treating names as durable workload identity."],
-  "learning_outcomes":["Explain label, selector, annotation, and object name roles.","Predict equality and set-based selector membership.","Explain dynamic relationships across replaceable Pods.","Diagnose empty/overbroad selection across label and namespace context.","Design a stable label contract and identify consumers."],
-  "concepts_introduced":["concept-label-selection"],"concepts_reinforced":["concept-declarative-reconciliation","concept-evidence-boundary"],"vocabulary_introduced":["term-label","term-selector"],"vocabulary_reinforced":["term-scope","term-evidence","term-verification"],"contrast_pairs":["contrast-label-annotation","contrast-fact-inference"],"common_misconception":"Selectors store a fixed list of object names and labels can be changed freely without affecting behavior.",
-  "required_visual":"labels-selectors.svg","required_patterns":["brain_check","wrong_turn","diagram","contrast_desk","evidence_desk","say_it_precisely","production_reality","interview_loop","completion_gate"],
-  "guided_activity":{"title":"Predict membership","description":"Given four Pods and three selectors, write the selected set before revealing the answer.","outcome_ids":["outcome-selector-membership"]},"external_lab_ids":["lab-repair-selector-scope"],
-  "failure_exercise":{"title":"No objects selected","description":"Distinguish wrong namespace, key/value mismatch, expression mismatch, and absent objects.","outcome_ids":["outcome-selector-recovery"]},"communication_exercise":{"title":"Selector incident update","description":"Report intended contract, actual labels, selected set, downstream consumer, correction source, and verification.","outcome_ids":["outcome-selector-update"]},
-  "interview_connection":"Explain how selectors find replaceable Pods and why a label change can affect controllers, Services, policy, cost, and observability.","production_translation":"Production label governance needs documented keys/values, ownership, compatibility, policy, cardinality awareness, and consumer inventory.","evidence_ids":["evidence-kubernetes-foundations-record"],"completion_gate":"Predict sets, diagnose a mismatch, and document a label contract with consumers and a safe change path.",
-  "cleanup_requirement":"Delete only the disposable namespaces created by the shared lab.","safety_classification":"low-risk","kubernetes_version_relevance":"Label/selector foundations are stable across v1.32–v1.36; individual APIs constrain selector semantics differently.","related_ids":["lab-repair-selector-scope","lesson-namespaces-scope-not-security","module-services","module-network-policy","interview-explain-declarative-pods-scope","evidence-kubernetes-foundations-record"],
-  "blocks":[
-    {"type":"brain_check","title":"Selection is a live query","prompt":"Three Pods match app=web. One replacement Pod appears with app=web and one old Pod is deleted. Does the selector need editing?","answer":"No. The selector expresses a requirement; the current matching set changes as object labels change.","reasoning":["Selectors are set-membership queries.","Controllers replace Pod identities.","Stable labels connect the consumer to the current set." ]},
-    {"type":"diagram","title":"Selectors build sets from labels","src":"assets/svg/labels-selectors.svg","alt":"Four Pods carry app, tier, and track labels; selectors produce different overlapping sets, while a typo selector produces an empty set and annotations remain outside selection.","long_description":["Each Pod has a unique object name and a set of labels such as app=shop, tier=api, and track=stable.","The selector app=shop matches all shop Pods regardless of individual names.","The combined selector app=shop,tier=api narrows the set to API Pods.","A selector with track=stabel matches no Pods because values are exact.","Annotations can hold build or support metadata but do not participate in label selector membership." ]},
-    {"type":"prose","title":"Identity dimensions, not a junk drawer","paragraphs":["Labels are key/value metadata intended for identification and selection. Useful dimensions include application, component, instance, environment, version/track, and ownership—but only when their semantics are stable and documented.","Names identify individual objects within scope. Annotations store non-identifying metadata such as checksums, tool state, links, or descriptive values. Putting mutable or high-cardinality data into labels can harm consumers and governance." ]},
-    {"type":"contrast_desk","title":"Label and annotation","left_label":"Label","left_text":"Compact identity metadata suitable for selectors and grouping.","right_label":"Annotation","right_text":"Non-identifying metadata for tools or humans; not selectable through label selectors.","test":"Should a full change ticket URL be a selector dimension? Should app and component identity be only an annotation?"},
-    {"type":"wrong_turn","title":"Patch the Pods until traffic returns","claim":"The Service has no backends; add its label to all Pods.","why_plausible":"Matching labels can immediately populate the selected set.","accurate_part":"Selector-label mismatch is a common cause of missing relationships.","correction":"Identify the intended label contract, workload template, Service selector, namespace, and other consumers. Correct the owning source and ensure only intended Pods match.","operational_consequence":"Overbroad labels can route traffic to incompatible Pods or bring them under policy/controller selection."},
-    {"type":"evidence_desk","title":"Selector evidence","prompt":"Record both expression and set.","items":["Source namespace and resource kind","Exact selector syntax","Object labels from the owning template and live Pods","Selected names/UIDs and count","Expected versus actual membership","Every downstream consumer affected by a label change" ]},
-    {"type":"say_it_precisely","title":"State mismatch, not disappearance","avoid":"Kubernetes lost the Pods.","prefer":"In namespace storefront, selector app=shop,track=stable currently matches zero Pods. Two healthy Pods exist with app=shop,track=stabel. The mismatch is established; I am confirming the intended label contract and source template before correction.","why":"The precise statement distinguishes object existence from association and prevents an unreviewed live patch."},
-    {"type":"production_reality","title":"A label can have many invisible consumers","paragraphs":["Services, Deployments, policies, autoscalers, topology rules, monitoring, cost allocation, backups, and custom automation may consume labels. Inventory those relationships before schema changes.","Roll label-contract changes compatibly: add new labels, update consumers, verify selected sets, then remove old keys when safe. Avoid instantaneous rename assumptions." ]},
-    {"type":"interview_loop","title":"Explain association without names","prompt":"Use a Deployment and Service example.","items":["Replaceable Pod identities","Stable labels","Selector requirements and dynamic set","Namespace context","Mismatch troubleshooting","Production consumer inventory" ]},
-    {"type":"completion_gate","title":"Lesson gate","prompt":"Use a fresh object/selector table.","items":["Predict three selected sets.","Explain equality/set-based intent.","Distinguish label, annotation, and name.","Diagnose an empty set.","Propose a safe label-contract change."],"redact":["Internal ownership, tenant, customer, environment, and topology label values"]}
+  "schema_version": 1,
+  "kind": "lesson",
+  "id": "lesson-labels-selectors-association",
+  "title": "Labels and selectors: dynamic association",
+  "slug": "labels-selectors-association",
+  "summary": "Design stable labels, predict selector membership, distinguish annotations and names, and diagnose empty or overbroad selection before changing live objects.",
+  "status": "implemented",
+  "source_ids": ["source-kubernetes-labels", "source-kubernetes-objects", "source-linux-foundation-lfs158"],
+  "attribution_status": "reviewed-original",
+  "review": {
+    "last_technical_review": "2026-07-10",
+    "reviewer": "Clusterwise maintainers",
+    "tested_environments": ["v1.36 documentation review; selector and scope lab requires a disposable cluster"],
+    "kubernetes_versions": ["v1.32–v1.36; v1.36 docs reviewed"]
+  },
+  "phase_id": "phase-2",
+  "module_id": "module-labels-selectors",
+  "lesson_type": "concept",
+  "difficulty": "beginner",
+  "estimated_effort": "55–75 minutes",
+  "prerequisite_lessons": ["lesson-pods-lifecycle-boundaries"],
+  "prerequisite_capabilities": [
+    "Use kubectl get with labels and -A flags.",
+    "Read Pod identity, phase, conditions, and owner references."
+  ],
+  "learning_outcomes": [
+    "Explain label, selector, annotation, and object name roles.",
+    "Predict equality and set-based selector membership.",
+    "Explain dynamic associations across replaceable Pods.",
+    "Diagnose empty or overbroad selection across label and namespace context.",
+    "Design a stable label contract and identify downstream consumers."
+  ],
+  "concepts_introduced": ["concept-label-selection"],
+  "concepts_reinforced": ["concept-declarative-reconciliation", "concept-evidence-boundary"],
+  "vocabulary_introduced": ["term-label", "term-selector"],
+  "vocabulary_reinforced": ["term-scope", "term-evidence", "term-verification"],
+  "contrast_pairs": ["contrast-label-annotation"],
+  "common_misconception": "Selectors store a fixed list of object names, and labels can be changed freely without affecting behavior.",
+  "guided_activity": {
+    "title": "Predict selector membership",
+    "description": "Given four Pods and three selectors, write the selected set before running the kubectl query.",
+    "outcome_ids": ["outcome-selector-membership"]
+  },
+  "external_lab_ids": ["lab-repair-selector-scope"],
+  "failure_exercise": {
+    "title": "No objects selected",
+    "description": "Distinguish wrong namespace, key/value mismatch, expression mismatch, and absent objects before changing state.",
+    "outcome_ids": ["outcome-selector-recovery"]
+  },
+  "communication_exercise": {
+    "title": "Selector incident update",
+    "description": "Record intended contract, actual labels, selected set, downstream consumer, correction source, and verification.",
+    "outcome_ids": ["outcome-selector-update"]
+  },
+  "interview_connection": "Explain how selectors find replaceable Pods and why a label change can affect controllers, Services, policy, cost, and observability.",
+  "production_translation": "Production label governance needs documented keys and values, ownership, compatibility, policy, cardinality awareness, and consumer inventory.",
+  "evidence_ids": ["evidence-kubernetes-foundations-record"],
+  "completion_gate": "Predict sets, diagnose a mismatch, and document a label contract with consumers and a safe change path.",
+  "required_patterns": ["brain_check", "command", "output", "wrong_turn", "retrieval_check", "production_reality", "completion_gate"],
+  "required_visual": "labels-selectors.svg",
+  "cleanup_requirement": "Delete only the disposable namespaces created by the shared lab.",
+  "safety_classification": "low-risk",
+  "kubernetes_version_relevance": "Label and selector foundations are stable across v1.32–v1.36; individual APIs constrain selector semantics differently.",
+  "related_ids": ["lesson-kubectl-first-steps", "lesson-pods-lifecycle-boundaries", "lab-repair-selector-scope", "lesson-namespaces-scope-not-security", "interview-explain-declarative-pods-scope", "evidence-kubernetes-foundations-record"],
+  "blocks": [
+    {
+      "type": "brain_check",
+      "title": "Selection is a live query",
+      "prompt": "Three Pods match app=web. One replacement Pod appears with app=web and one old Pod is deleted. Does the selector need editing?",
+      "answer": "No. The selector expresses a requirement. The current matching set changes as object labels change.",
+      "reasoning": [
+        "Selectors are set-membership queries.",
+        "Controllers replace Pod identities.",
+        "Stable labels connect the consumer to the current set."
+      ]
+    },
+    {
+      "type": "prose",
+      "title": "Identity dimensions, not a junk drawer",
+      "paragraphs": [
+        "Labels are key/value metadata intended for identification and selection. Useful dimensions include application, component, instance, environment, version or track, and ownership — but only when their semantics are stable and documented.",
+        "Names identify individual objects within scope. Annotations store non-identifying metadata such as checksums, tool state, links, or descriptive values. Putting mutable or high-cardinality data into labels can harm consumers and governance."
+      ]
+    },
+    {
+      "type": "command",
+      "title": "Show labels on running Pods",
+      "context": {
+        "machine": "disposable cluster",
+        "user": "your normal unprivileged user",
+        "directory": "any directory",
+        "purpose": "Inspect live labels on Pods",
+        "changes_state": false,
+        "safe_to_rerun": true
+      },
+      "command": "kubectl get pods -A --show-labels",
+      "explanation": "--show-labels adds a LABELS column with key=value pairs. -A lists across namespaces. Choose a narrow scope for production where broad output may be restricted.",
+      "expected_state": "A table with NAME, READY, STATUS, RESTARTS, AGE, NAMESPACE, LABELS columns. Your hello Pod from earlier lessons appears if you still have it."
+    },
+    {
+      "type": "command",
+      "title": "Filter by an equality selector",
+      "context": {
+        "machine": "disposable cluster",
+        "user": "your normal unprivileged user",
+        "directory": "any directory",
+        "purpose": "Use -l to test an equality selector",
+        "changes_state": false,
+        "safe_to_rerun": true
+      },
+      "command": "kubectl get pods -A -l 'app=hello' --show-labels",
+      "explanation": "-l with a key=value expression is the simplest selector. The query evaluates membership at the moment it runs.",
+      "expected_state": "Only Pods whose labels include app=hello. Empty list if no Pod matches."
+    },
+    {
+      "type": "output",
+      "title": "What -l with a set-based selector looks like",
+      "output": "NAME                READY   STATUS    RESTARTS   AGE     LABELS\napi-7f9c8b6d4-team-a  1/1     Running   0          3m12s   app=shop,tier=frontend,track=stable\napi-2c5d8b-team-a    1/1     Running   0          2m48s   app=shop,tier=backend,track=stable",
+      "interpretation": "The set-based selector 'tier in (frontend, backend)' returned both Pods that have a tier label of one of the listed values. Pods with tier=api or no tier label are not in the result.",
+      "variability_note": "Your exact Pod names, ages, and label values will differ. The shape — one row per matching Pod with all labels shown — is stable."
+    },
+    {
+      "type": "command",
+      "title": "Filter by a set-based selector",
+      "context": {
+        "machine": "disposable cluster",
+        "user": "your normal unprivileged user",
+        "directory": "any directory",
+        "purpose": "Use in, notin, and exists set operators",
+        "changes_state": false,
+        "safe_to_rerun": true
+      },
+      "command": "kubectl get pods -A -l 'tier in (frontend, backend)' --show-labels",
+      "explanation": "Set-based selectors are useful when you want any of several values. exists and notexists test for the presence of a key regardless of value.",
+      "expected_state": "Pods whose labels include tier=frontend or tier=backend. Empty list if no Pod matches."
+    },
+    {
+      "type": "diagram",
+      "title": "Selectors build sets from labels",
+      "src": "assets/svg/labels-selectors.svg",
+      "alt": "Four Pods carry app, tier, and track labels; selectors produce different overlapping sets, while a typo selector produces an empty set and annotations remain outside selection.",
+      "long_description": [
+        "Each Pod has a unique object name and a set of labels such as app=shop, tier=api, and track=stable.",
+        "The selector app=shop matches all shop Pods regardless of individual names.",
+        "The combined selector app=shop,tier=api narrows the set to API Pods.",
+        "A selector with track=stabel matches no Pods because values are exact.",
+        "Annotations can hold build or support metadata but do not participate in label selector membership."
+      ]
+    },
+    {
+      "type": "wrong_turn",
+      "title": "Patch every Pod until traffic returns",
+      "claim": "The Service has no backends; add its label to all Pods.",
+      "why_plausible": "Matching labels can immediately populate the selected set.",
+      "accurate_part": "Selector-label mismatch is a common cause of missing relationships.",
+      "correction": "Identify the intended label contract, the workload template, the Service selector, the namespace, and every other consumer. Correct the owning source. Do not patch arbitrary live objects.",
+      "operational_consequence": "Overbroad labels can route traffic, apply policy, or attach controllers to unintended workloads."
+    },
+    {
+      "type": "evidence_desk",
+      "title": "Selector evidence",
+      "prompt": "Record both the expression and the resulting set.",
+      "items": [
+        "Source namespace and resource kind",
+        "Exact selector syntax",
+        "Object labels from the owning template and live Pods",
+        "Selected names, UIDs, and count",
+        "Expected versus actual membership",
+        "Every downstream consumer affected by a label change"
+      ]
+    },
+    {
+      "type": "production_reality",
+      "title": "A label can have many invisible consumers",
+      "paragraphs": [
+        "Services, Deployments, policies, autoscalers, topology rules, monitoring, cost allocation, backups, and custom automation may consume labels. Inventory those relationships before schema changes.",
+        "Roll label-contract changes compatibly: add new labels, update consumers, verify selected sets, then remove old keys when safe. Avoid instantaneous rename assumptions."
+      ]
+    },
+    {
+      "type": "brain_check",
+      "title": "Diagnose the empty selector",
+      "prompt": "kubectl get pods -A -l 'app=shop,track=stable' returns nothing. You know two Pods exist with app=shop. What is your first non-mutating investigation step?",
+      "answer": "List the matching Pods with --show-labels to see exact labels. The mismatch is probably track=stabel on one Pod and track=stable on the other, or the value is spelled differently.",
+      "reasoning": [
+        "An empty set means the selector evaluated to zero matches.",
+        "Looking at the actual labels on the Pods is the fastest way to confirm the mismatch.",
+        "No state change is required to diagnose this."
+      ]
+    },
+    {
+      "type": "retrieval_check",
+      "title": "Without the page",
+      "paragraphs": [
+        "Explain why a selector is a live query, not a fixed list.",
+        "Predict the result of -l 'tier in (frontend, backend)' against a Pod with tier=api.",
+        "Distinguish label from annotation and from name.",
+        "Explain why a label change can affect consumers the operator did not think about."
+      ]
+    },
+    {
+      "type": "completion_gate",
+      "title": "Lesson gate",
+      "prompt": "Use a fresh disposable cluster and namespace.",
+      "items": [
+        "Predict three selected sets from a label table before running -l.",
+        "Explain equality and set-based intent.",
+        "Distinguish label, annotation, and name.",
+        "Diagnose an empty result without relabeling.",
+        "Propose a safe label-contract change."
+      ],
+      "redact": ["internal ownership", "tenant", "customer", "environment", "topology label values"]
+    }
   ]
 }

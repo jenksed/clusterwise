@@ -1,0 +1,56 @@
+{
+  "schema_version": 1,
+  "kind": "vocabulary",
+  "id": "term-unit",
+  "title": "Unit",
+  "slug": "unit",
+  "summary": "A systemd configuration object that defines how to manage one or more processes.",
+  "status": "implemented",
+  "source_ids": ["source-systemd-manual"],
+  "attribution_status": "reviewed-original",
+  "review": {
+    "last_technical_review": "2026-07-10",
+    "reviewer": "Clusterwise maintainers",
+    "tested_environments": ["Term usage reviewed"],
+    "kubernetes_versions": ["Foundational"]
+  },
+  "term": "unit",
+  "plain_definition": "A systemd configuration object that describes how to manage a piece of work.",
+  "technical_definition": "Units include service units, socket units, mount units, and others. A service unit defines how to start, supervise, restart, and record evidence for one or more processes. The manager loads the unit from a unit file, applies its policy, and tracks its state.",
+  "correct_usage": "The kubelet unit failed; the journal shows the cause.",
+  "common_misuse": "The unit is the process; a unit is configuration. The process is what the unit manages.",
+  "related_terms": ["term-service", "term-daemon", "term-process", "term-journal"],
+  "contrast_terms": [],
+  "first_introduction": "lesson-services-lifecycle-evidence",
+  "reinforcement_locations": ["lab-inspect-process-service-boundary"],
+  "troubleshooting_usage": "Read the unit file when you need to know the dependencies, restart policy, and identity.",
+  "incident_usage": "Name the unit in the update; 'the service' is not specific enough.",
+  "support_usage": "Ask for the unit name when investigating a Linux service.",
+  "interview_usage": "Explain that a unit is the policy the manager enforces; the process is the work the unit describes.",
+  "production_relevance": "Kubernetes does not use systemd units, but the idea of a declared policy the platform enforces is the same; controllers in Kubernetes play a similar role to units.",
+  "pronunciation": "YOO-nit",
+  "acronym_expansion": "",
+  "scope_limitations": "A unit does not run by itself; the manager runs it. A unit may be loaded but not active.",
+  "progression": ["Introduced", "Recognized", "Recalled", "Contrasted", "Used in context", "Applied during investigation", "Used in written communication", "Used in spoken explanation", "Used in an unfamiliar scenario"],
+  "blocks": [
+    {
+      "type": "prose",
+      "title": "Unit is the policy",
+      "paragraphs": [
+        "A systemd unit is configuration. It tells the manager what to start, under which identity, with which dependencies, with what limits, and how to react to failure. The manager reads the unit and enforces the policy.",
+        "On a Kubernetes node, the kubelet and container runtime are managed as units. Reading the unit file is the fastest way to understand the manager's policy for those components."
+      ]
+    },
+    {
+      "type": "completion_gate",
+      "title": "Vocabulary gate",
+      "prompt": "Use the term in one new sentence.",
+      "items": [
+        "Name one unit on a Linux system you have access to.",
+        "Distinguish unit from process.",
+        "State what the unit file contains that the manager uses."
+      ],
+      "redact": ["Unit names from production systems"]
+    }
+  ]
+}

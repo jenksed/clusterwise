@@ -1,25 +1,94 @@
 {
-  "schema_version":1,"kind":"module","id":"module-learning-clusterwise","title":"Learning Clusterwise","slug":"learning-clusterwise","summary":"Turn prediction, observation, retrieval, and evidence capture into a repeatable technical learning practice.","status":"implemented","source_ids":["source-engineering-contract","source-curriculum-overview"],"attribution_status":"original",
-  "review":{"last_technical_review":"2026-07-10","reviewer":"Clusterwise maintainers","tested_environments":["Instructional review and generated-site inspection"],"kubernetes_versions":["Version-independent"]},
-  "phase_id":"phase-0","order":0,"estimated_effort":"75–100 minutes",
-  "prerequisite_lessons":[],"prerequisite_capabilities":["Write short notes and distinguish what you observed from what you were told."],
-  "outcomes":["Use the Clusterwise learning cycle deliberately.","Write bounded claims from evidence.","Retrieve a model before rereading.","Create a safe journal and evidence workflow."],
-  "concepts_introduced":["concept-learning-evidence"],"concepts_reinforced":["concept-evidence-boundary"],
-  "vocabulary_introduced":["term-symptom","term-evidence","term-verification"],"vocabulary_reinforced":["term-hypothesis"],
-  "contrast_pairs":["contrast-symptom-root-cause","contrast-fact-inference","contrast-observation-hypothesis"],
-  "common_misconception":"Finishing instructions proves that the underlying capability was learned.",
-  "visual_requirement":"A readable learning-cycle diagram connecting prediction, action, evidence, explanation, and later retrieval.",
-  "guided_exercise":{"title":"Build an evidence-led study loop","description":"Apply prediction, observation, interpretation, retrieval, and proof to a small technical claim.","outcome_ids":["outcome-learning-loop"]},
-  "failure_exercise":{"title":"The confident but unsupported conclusion","description":"Repair a journal entry that labels a symptom as root cause and omits verification.","outcome_ids":["outcome-bounded-claim"]},
-  "communication_exercise":{"title":"Write a useful learning handoff","description":"Summarize what is known, uncertain, and next so a future version of you can resume.","outcome_ids":["outcome-learning-handoff"]},
-  "interview_connection":"Explain how you learn an unfamiliar operational system and how you know whether you can apply the knowledge.",
-  "production_translation":"Production teams use the same loop through runbooks, change reviews, incident notes, postmortems, and evidence-backed handoffs; the stakes and review controls are higher.",
-  "evidence_ids":["evidence-learning-career-plan"],"completion_gate":"Demonstrate one complete learning loop and produce a journal entry with observation, interpretation, limitation, retrieval prompt, and next action.",
-  "safety_notes":["Keep credentials and private infrastructure out of learning journals.","Use disposable environments for state-changing practice."],
-  "lesson_ids":["lesson-learning-from-evidence"],"lab_ids":["lab-build-learning-evidence-plan"],
-  "blocks":[
-    {"type":"prose","title":"The page is not the unit of progress","paragraphs":["The useful unit is a capability: something you can recognize, explain, perform, investigate, and prove. Reading supplies models; practice supplies observations; retrieval shows whether the model is available when the page is gone.","A checkbox can help you resume. It cannot know whether your claim is correct. Completion gates therefore ask for evidence and explanation rather than page views."]},
-    {"type":"brain_check","title":"What survives tomorrow?","prompt":"You can repeat a definition immediately after reading it. What additional act best tests whether the model is becoming usable?","answer":"Close the source, retrieve the model later, apply it to a changed example, and explain which evidence would confirm or challenge it.","reasoning":["Immediate repetition can rely on short-term familiarity.","Changed examples test transfer.","Evidence and limitations prevent confidence from outrunning observation."]},
-    {"type":"completion_gate","title":"Module gate","prompt":"Use a real entry from this module.","items":["Show the initial prediction.","Separate observation from inference.","State what the evidence does not prove.","Retrieve the model after a delay.","Name the next practice step."],"redact":["All private environment details not needed for the learning claim"]}
+  "schema_version": 1,
+  "kind": "module",
+  "id": "module-learning-clusterwise",
+  "title": "Learning practice",
+  "slug": "learning-clusterwise",
+  "summary": "Turn prediction, observation, interpretation, retrieval, and evidence capture into a repeatable technical learning practice.",
+  "status": "implemented",
+  "source_ids": ["source-engineering-contract", "source-curriculum-overview"],
+  "attribution_status": "original",
+  "review": {
+    "last_technical_review": "2026-07-10",
+    "reviewer": "Clusterwise maintainers",
+    "tested_environments": ["Instructional review and generated-site inspection"],
+    "kubernetes_versions": ["Version-independent"]
+  },
+  "phase_id": "phase-0",
+  "order": 0,
+  "estimated_effort": "45–60 minutes",
+  "prerequisite_lessons": [],
+  "prerequisite_capabilities": ["Write short notes and distinguish what you observed from what you were told."],
+  "outcomes": [
+    "Use the clusterwise learning cycle deliberately.",
+    "Write bounded claims from evidence.",
+    "Retrieve a model before rereading.",
+    "Create a safe journal and evidence workflow."
+  ],
+  "concepts_introduced": ["concept-learning-evidence"],
+  "concepts_reinforced": ["concept-evidence-boundary"],
+  "vocabulary_introduced": ["term-symptom", "term-evidence", "term-verification"],
+  "vocabulary_reinforced": ["term-hypothesis"],
+  "contrast_pairs": ["contrast-symptom-root-cause", "contrast-fact-inference"],
+  "common_misconception": "Finishing the page proves that the underlying capability was learned.",
+  "visual_requirement": "A readable learning-cycle diagram connecting prediction, observation, interpretation, retrieval, application, and proof.",
+  "guided_exercise": {
+    "title": "Repair a technical claim",
+    "description": "Rewrite a confident-sounding conclusion so observation, inference, limitation, and verification are explicit.",
+    "outcome_ids": ["outcome-bounded-claim"]
+  },
+  "failure_exercise": {
+    "title": "The confident but unsupported conclusion",
+    "description": "Repair a journal entry that labels a symptom as root cause and omits verification.",
+    "outcome_ids": ["outcome-bounded-claim"]
+  },
+  "communication_exercise": {
+    "title": "Future-you handoff",
+    "description": "Summarize what is known, uncertain, and next so a future version of you can resume.",
+    "outcome_ids": ["outcome-learning-handoff"]
+  },
+  "interview_connection": "Explain how you learn an unfamiliar operational system and how you know whether you can apply the knowledge.",
+  "production_translation": "Production teams use the same loop through runbooks, change reviews, incident notes, postmortems, and evidence-backed handoffs. The stakes and review controls are higher.",
+  "evidence_ids": ["evidence-learning-career-plan"],
+  "completion_gate": "Demonstrate one complete learning loop and produce a journal entry with observation, interpretation, limitation, retrieval prompt, and next action.",
+  "safety_notes": [
+    "Keep credentials and private infrastructure out of learning journals.",
+    "Use disposable environments for state-changing practice."
+  ],
+  "lesson_ids": ["lesson-learning-from-evidence"],
+  "lab_ids": ["lab-build-learning-evidence-plan"],
+  "blocks": [
+    {
+      "type": "prose",
+      "title": "Why this is short",
+      "paragraphs": [
+        "The point of Phase 0 is to give you a working way to study any technical system, and a working way to describe what you have learned. Technical content begins in Phase 1.",
+        "Plan to spend roughly an hour on this module, more if you want a thorough journal. The deliverable is a private journal and a retrieval prompt you actually use."
+      ]
+    },
+    {
+      "type": "brain_check",
+      "title": "What survives tomorrow?",
+      "prompt": "You can repeat a definition immediately after reading it. What additional act best tests whether the model is becoming usable?",
+      "answer": "Close the source, retrieve the model later, apply it to a changed example, and explain which evidence would confirm or challenge it.",
+      "reasoning": [
+        "Immediate repetition can rely on short-term familiarity.",
+        "Changed examples test transfer.",
+        "Evidence and limitations prevent confidence from outrunning observation."
+      ]
+    },
+    {
+      "type": "completion_gate",
+      "title": "Module gate",
+      "prompt": "Use a real entry from this module.",
+      "items": [
+        "Show the initial prediction.",
+        "Separate observation from inference.",
+        "State what the evidence does not prove.",
+        "Retrieve the model after a delay.",
+        "Name the next practice step."
+      ],
+      "redact": ["All private environment details not needed for the learning claim"]
+    }
   ]
 }

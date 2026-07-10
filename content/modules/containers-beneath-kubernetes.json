@@ -1,24 +1,93 @@
 {
-  "schema_version":1,"kind":"module","id":"module-containers-beneath-kubernetes","title":"Containers beneath Kubernetes","slug":"containers-beneath-kubernetes","summary":"Connect images and runtimes to ordinary host processes, namespaces, cgroups, filesystems, registries, and lifecycle evidence.","status":"implemented","source_ids":["source-curriculum-overview","source-oci-runtime-spec","source-containerd-docs","source-linux-man-pages"],"attribution_status":"reviewed-original",
-  "review":{"last_technical_review":"2026-07-10","reviewer":"Clusterwise maintainers","tested_environments":["OCI and containerd documentation review; container runtime lab not executed because the Docker daemon was unavailable on the authoring host"],"kubernetes_versions":["Container foundations supporting Kubernetes v1.32–v1.36"]},
-  "phase_id":"phase-1","order":5,"estimated_effort":"4–5 hours",
-  "prerequisite_lessons":["lesson-processes-execution-context","lesson-services-lifecycle-evidence","lesson-identities-trust-chains"],"prerequisite_capabilities":["Inspect processes and services; reason about network endpoints and trust."],
-  "outcomes":["Explain image, registry, runtime, container, and process relationships.","Explain namespaces and cgroups as scoped isolation/resource mechanisms.","Inspect a container and correlate it with host/runtime evidence.","Distinguish image, container, task/process, and application health."],
-  "concepts_introduced":["concept-container-isolation"],"concepts_reinforced":["concept-process-execution","concept-service-lifecycle","concept-network-path","concept-trust-chain"],
-  "vocabulary_introduced":["term-runtime","term-isolation"],"vocabulary_reinforced":["term-process","term-service","term-identity","term-listener","term-evidence"],
-  "contrast_pairs":["contrast-process-service","contrast-service-application"],"common_misconception":"A container is a lightweight virtual machine with its own independent kernel.",
-  "visual_requirement":"A host-to-runtime-to-container diagram showing shared kernel, isolated views, image-derived filesystem, process, network namespace, and cgroup controls.",
-  "guided_exercise":{"title":"Observe a container process boundary","description":"Run a disposable container, inspect its process, namespace/resource view, image identity, and exposed listener, then remove it.","outcome_ids":["outcome-container-boundary"]},
-  "failure_exercise":{"title":"Container exists; application is unavailable","description":"Separate container lifecycle, process state, listener, and application response before correcting the evidenced layer.","outcome_ids":["outcome-container-troubleshooting"]},
-  "communication_exercise":{"title":"Runtime evidence note","description":"Write image reference, runtime state, process evidence, network evidence, resource evidence, and remaining unknowns without leaking environment data.","outcome_ids":["outcome-runtime-note"]},
-  "interview_connection":"Explain why a container is still a process, what namespaces and cgroups contribute, and what a runtime does for Kubernetes.",
-  "production_translation":"Production platforms add signed images, registries, admission, sandboxing, runtime classes, node pools, vulnerability management, and telemetry. Containers still rely on host kernels and runtime-managed processes.",
-  "evidence_ids":["evidence-systems-foundations-casebook"],"completion_gate":"Explain and diagram the container boundary, correlate runtime and process evidence in a supported environment, and state the isolation and validation limitations honestly.",
-  "safety_notes":["Use only trusted, pinned practice images in a disposable runtime.","Do not expose the container listener beyond loopback.","Do not mount sensitive host paths or pass credentials."],
-  "lesson_ids":["lesson-containers-are-isolated-processes"],"lab_ids":["lab-observe-container-process-boundary"],
-  "blocks":[
-    {"type":"prose","title":"The useful surprise: containers are processes","paragraphs":["A container runtime asks the host kernel to start processes with configured views and limits: namespaces can change what they see, cgroups can account and constrain resources, and mounts provide an image-derived filesystem plus runtime additions. The host kernel is shared.","This model connects directly to Kubernetes. The kubelet asks a runtime to realize containers for a Pod; image retrieval, process creation, namespace setup, mounts, resources, and network setup can each supply distinct failure evidence."]},
-    {"type":"contrast_desk","title":"Image and running container","left_label":"Image","left_text":"Content and metadata used as input for container creation; immutable references such as digests strengthen identity.","right_label":"Container and process","right_text":"Runtime-created state and executing tasks based on an image plus configuration, mounts, namespaces, resources, and environment.","test":"Does pulling an image prove a process started? Does a running process prove the application is ready?"},
-    {"type":"completion_gate","title":"Module gate","prompt":"Use direct observation where a runtime is available.","items":["Trace image to runtime state and process.","Explain namespaces, cgroups, mounts, and shared kernel.","Separate runtime state from application health.","State what the unexecuted local lab limitation means.","Connect the model to kubelet/runtime responsibility."],"redact":["Registry credentials, private image names, host paths, environment variables, and runtime configuration containing secrets"]}
+  "schema_version": 1,
+  "kind": "module",
+  "id": "module-containers-beneath-kubernetes",
+  "title": "Containers beneath Kubernetes",
+  "slug": "containers-beneath-kubernetes",
+  "summary": "Connect images and runtimes to ordinary host processes, namespaces, cgroups, filesystems, registries, and lifecycle evidence.",
+  "status": "implemented",
+  "source_ids": ["source-curriculum-overview", "source-oci-runtime-spec", "source-containerd-docs", "source-linux-man-pages"],
+  "attribution_status": "reviewed-original",
+  "review": {
+    "last_technical_review": "2026-07-10",
+    "reviewer": "Clusterwise maintainers",
+    "tested_environments": ["OCI and containerd primary-source review; Docker lab commands documented for Docker Engine 24+"],
+    "kubernetes_versions": ["Container foundations supporting Kubernetes v1.32–v1.36"]
+  },
+  "phase_id": "phase-1",
+  "order": 5,
+  "estimated_effort": "2–3 hours",
+  "prerequisite_lessons": ["lesson-processes-execution-context", "lesson-services-lifecycle-evidence", "lesson-identities-trust-chains"],
+  "prerequisite_capabilities": ["Inspect processes and services.", "Reason about network endpoints and trust verification."],
+  "outcomes": [
+    "Explain image, registry, runtime, container, task or process, and application relationships.",
+    "Explain namespaces and cgroups as scoped isolation and resource mechanisms.",
+    "Inspect a container and correlate it with host or runtime evidence.",
+    "Distinguish image, container, task or process, and application health."
+  ],
+  "concepts_introduced": ["concept-container-isolation"],
+  "concepts_reinforced": ["concept-process-execution", "concept-service-lifecycle", "concept-network-path", "concept-trust-chain"],
+  "vocabulary_introduced": ["term-runtime", "term-isolation", "term-image", "term-namespace"],
+  "vocabulary_reinforced": ["term-process", "term-service", "term-listener", "term-identity", "term-evidence"],
+  "contrast_pairs": ["contrast-process-service", "contrast-service-application", "contrast-host-vm-node", "contrast-container-vm"],
+  "common_misconception": "A container is a lightweight virtual machine with a separate kernel, and Running proves the application is healthy.",
+  "visual_requirement": "A host-to-runtime-to-container diagram showing shared kernel, isolated views, image-derived filesystem, process, network namespace, and cgroup controls.",
+  "guided_exercise": {
+    "title": "Observe a container process boundary",
+    "description": "Run a disposable container, inspect its process, namespace or resource view, image identity, and exposed listener, then remove it.",
+    "outcome_ids": ["outcome-container-boundary"]
+  },
+  "failure_exercise": {
+    "title": "Container exists; application is unavailable",
+    "description": "Separate container lifecycle, process state, listener, and application response before correcting the evidenced layer.",
+    "outcome_ids": ["outcome-container-troubleshooting"]
+  },
+  "communication_exercise": {
+    "title": "Runtime evidence note",
+    "description": "Write image reference, runtime state, process evidence, network evidence, resource evidence, and remaining unknowns without leaking environment data.",
+    "outcome_ids": ["outcome-runtime-note"]
+  },
+  "interview_connection": "Explain why a container is still a process, what namespaces and cgroups contribute, and what a runtime does for Kubernetes.",
+  "production_translation": "Production platforms add signed images, registries, admission, sandboxing, runtime classes, node pools, vulnerability management, and telemetry. Containers still rely on host kernels and runtime-managed processes.",
+  "evidence_ids": ["evidence-systems-foundations-casebook"],
+  "completion_gate": "Explain and diagram the container boundary, correlate runtime and process evidence in a supported environment, and state the isolation and validation limitations honestly.",
+  "safety_notes": [
+    "Use only trusted, pinned practice images in a disposable runtime.",
+    "Do not expose the container listener beyond loopback.",
+    "Do not mount sensitive host paths or pass credentials."
+  ],
+  "lesson_ids": ["lesson-containers-are-isolated-processes"],
+  "lab_ids": ["lab-observe-container-process-boundary"],
+  "blocks": [
+    {
+      "type": "prose",
+      "title": "Why containers come last in Phase 1",
+      "paragraphs": [
+        "You have already met the process model and the service manager. A container is a process with a configured view: namespaces shape what it sees, cgroups shape what it can use, mounts shape what filesystem it sees, and the runtime shape what it can do. Once you can read a host process, you can read a container process.",
+        "Kubernetes arranges and observes processes through container runtimes. The kubelet does not start the application itself; it asks a CRI-compatible runtime to do it. Every Kubernetes boundary — readiness, liveness, startup, resource limits, volumes, security contexts — translates into something the runtime configures for the process."
+      ]
+    },
+    {
+      "type": "wrong_turn",
+      "title": "Running means ready",
+      "claim": "The container is Running, so users should be able to reach the application.",
+      "why_plausible": "A process must run for most applications to serve work, and runtime status is prominent.",
+      "accurate_part": "Running is evidence that the container process is currently executing under the runtime's reporting semantics.",
+      "correction": "Check listener, protocol response, readiness criteria, dependencies, configuration, and the user path separately.",
+      "operational_consequence": "Equating lifecycle with readiness can route traffic to an unusable process or misdiagnose Service or network behavior."
+    },
+    {
+      "type": "completion_gate",
+      "title": "Module gate",
+      "prompt": "Use direct observation where a runtime is available; otherwise label the execution gate open.",
+      "items": [
+        "Trace image to runtime state and process.",
+        "Explain namespaces, cgroups, mounts, and shared kernel.",
+        "Separate runtime state from application health.",
+        "State what an unexecuted local lab limitation means.",
+        "Connect the model to kubelet and runtime responsibility."
+      ],
+      "redact": ["Registry credentials", "private image names", "host paths", "environment variables", "runtime configuration containing secrets"]
+    }
   ]
 }

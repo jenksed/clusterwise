@@ -4,26 +4,72 @@
   "id": "evidence-scheduling-handoff-record",
   "title": "Portfolio evidence: scheduling handoff investigation record",
   "slug": "scheduling-handoff-investigation-record",
-  "summary": "Create a sanitized case record showing how you traced, investigated, corrected, verified, and communicated a Pod startup boundary.",
+  "summary": "Create a sanitized case record showing how you traced, investigated, corrected, verified, and communicated a Pod startup boundary. Includes a worked chapter and a final validation matrix.",
   "status": "implemented",
   "source_ids": ["source-engineering-contract", "source-curriculum-overview"],
   "attribution_status": "original",
   "review": {
-    "last_technical_review": "2026-07-09",
+    "last_technical_review": "2026-07-10",
     "reviewer": "Clusterwise maintainers",
-    "tested_environments": ["Evidence template and redaction review; no learner artifact reviewed"],
+    "tested_environments": ["Evidence template, worked chapter, and redaction review"],
     "kubernetes_versions": ["Artifact structure is version-independent; linked lab scope is v1.32–v1.36"]
   },
-  "capabilities_proven": ["Trace component responsibilities.", "Collect assignment and container-state evidence.", "Bound claims and test hypotheses.", "Apply and verify a minimal correction.", "Write an incident-quality update.", "Redact operational material for public use."],
-  "artifact_format": "A Markdown case record with one original responsibility diagram, an evidence table, a short incident update, and a verification receipt.",
-  "capture_steps": ["Record the disposable environment type, date, and declared version scope.", "Add the four-stage responsibility diagram in your own words.", "Insert only sanitized command/output excerpts needed for the claim.", "For each excerpt, write what it proves, suggests, and does not prove.", "Describe the hypothesis, discriminating evidence, correction, and verification.", "Add the incident update and a final redaction pass."],
-  "required_elements": ["Context and scope", "Architecture/responsibility map", "Symptoms and impact", "Evidence table", "Hypotheses and safe test", "Correction and production caveat", "Recovery verification", "Incident update", "Lessons and next revisit"],
-  "redaction_requirements": ["Remove kubeconfigs, tokens, certificates, private keys, Secret values, registry credentials, and environment dumps.", "Replace private endpoints, cloud account/project identifiers, internal domains, and unnecessary node addresses.", "Remove employer, customer, personal, and proprietary incident details.", "Check screenshots for browser tabs, shell prompts, usernames, paths, and notifications.", "Do not fabricate names or results; label generic substitutions and representative diagrams."],
-  "credibility_checks": ["Observed output is distinguishable from explanation and representative examples.", "Every conclusion points to evidence and includes a limitation.", "The correction matches the established seed cause and avoids unrelated changes.", "Recovery includes both container readiness and cleanup verification.", "The version/test statement is honest about what was and was not executed.", "Another engineer can follow the reasoning without access to private infrastructure."],
-  "portfolio_use": "Publish the case as evidence of troubleshooting method and component understanding, not as proof of production ownership or broad cluster administration. Keep the repository source and review date visible.",
+  "capabilities_proven": [
+    "Trace component responsibilities.",
+    "Collect assignment and container-state evidence.",
+    "Bound claims and test hypotheses.",
+    "Apply and verify a minimal correction.",
+    "Write an incident-quality update.",
+    "Redact operational material for public use."
+  ],
+  "artifact_format": "A Markdown case record with one original responsibility diagram, an evidence table, a short incident update, a worked chapter based on the missing-listener recovery or the scheduled-not-running lab, and a verification receipt.",
+  "capture_steps": [
+    "Record the disposable environment type, date, and declared version scope.",
+    "Add the four-stage responsibility diagram in your own words.",
+    "Insert only sanitized command and output excerpts needed for the claim.",
+    "For each excerpt, write what it proves, suggests, and does not prove.",
+    "Describe the hypothesis, discriminating evidence, correction, and verification.",
+    "Add the incident update and a final redaction pass.",
+    "Complete the validation matrix per chapter."
+  ],
+  "required_elements": [
+    "Context and scope",
+    "Architecture or responsibility map",
+    "Symptoms and impact",
+    "Evidence table",
+    "Hypotheses and safe test",
+    "Correction and production caveat",
+    "Recovery verification",
+    "Incident update",
+    "Lessons and next revisit",
+    "Validation matrix"
+  ],
+  "redaction_requirements": [
+    "Remove kubeconfigs, tokens, certificates, private keys, Secret values, registry credentials, and environment dumps.",
+    "Replace private endpoints, cloud account and project identifiers, internal domains, and unnecessary node addresses.",
+    "Remove employer, customer, personal, and proprietary incident details.",
+    "Check screenshots for browser tabs, shell prompts, usernames, paths, and notifications.",
+    "Do not fabricate names or results; label generic substitutions and representative diagrams."
+  ],
+  "credibility_checks": [
+    "Observed output is distinguishable from explanation and representative examples.",
+    "Every conclusion points to evidence and includes a limitation.",
+    "The correction matches the established cause and avoids unrelated changes.",
+    "Recovery includes both container readiness and cleanup verification.",
+    "The version and test statement is honest about what was and was not executed.",
+    "Another engineer can follow the reasoning without access to private infrastructure."
+  ],
+  "portfolio_use": "Publish the case as evidence of troubleshooting method and component understanding, not as proof of production ownership or broad cluster administration.",
   "interview_use": "Use the record as a direct-experience story: situation, responsibility boundary, evidence, hypothesis, minimal correction, verification, communication, and what you would change in production.",
-  "completion_criteria": ["All required sections exist and contain learner-generated reasoning.", "Evidence is sanitized and claims remain within it.", "A peer can identify scheduler, API server, kubelet, and runtime responsibilities from the artifact.", "The artifact states the live-lab and version limitations honestly.", "No sensitive or fabricated material remains."],
-  "related_ids": ["lesson-from-scheduled-to-running", "lab-observe-scheduling-handoff", "lab-scheduled-not-running", "interview-explain-scheduling-handoff"],
+  "completion_criteria": [
+    "All required sections exist and contain learner-generated reasoning.",
+    "Evidence is sanitized and claims remain within it.",
+    "A peer can identify scheduler, API server, kubelet, and runtime responsibilities from the artifact.",
+    "The artifact states the live-lab and version limitations honestly.",
+    "No sensitive or fabricated material remains.",
+    "The validation matrix is complete."
+  ],
+  "related_ids": ["lesson-kubectl-first-steps", "lesson-from-scheduled-to-running", "lab-observe-scheduling-handoff", "lab-scheduled-not-running", "interview-explain-scheduling-handoff"],
   "blocks": [
     {
       "type": "warning",
@@ -40,31 +86,76 @@
       ]
     },
     {
+      "type": "list",
+      "style": "ordered",
+      "items": [
+        "Chapter heading: 'Scheduled, not running: the missing-listener walk-through.'",
+        "Environment: 'Disposable cluster, kind/minikube, version, date.'",
+        "Evidence table: five rows — nodeName from JSONPath, summary from get -o wide, container state and Waiting reason, conditions from describe, recent events for Failed or Back-off.",
+        "Refused run: same evidence table with the listener row absent and curl exit code 7. (Replace with the equivalent in your cluster.)",
+        "Correction: kubectl set image or kubectl edit at the source of truth.",
+        "Verification: rollout status succeeded; Service endpoints include ready Pods.",
+        "Production translation: in production the source of truth is the rollout source; direct edits are valid mitigation but the system may revert."
+      ]
+    },
+    {
       "type": "prove_it",
       "title": "Recommended evidence table",
       "prompt": "For each selected observation, write all four columns before drafting the narrative.",
-      "items": ["Observation or sanitized excerpt", "What it proves", "What it suggests", "What it does not prove / next check"],
+      "items": [
+        "Observation or sanitized excerpt",
+        "What it proves",
+        "What it suggests",
+        "What it does not prove or next check"
+      ],
       "redact": ["All credential material", "Private infrastructure and account identifiers", "Unrelated command output"]
     },
     {
       "type": "incident_desk",
       "title": "Add the professional handoff",
       "prompt": "Include a timestamped update that would let another engineer continue.",
-      "items": ["Impact and scope", "Confirmed assignment and failed stage", "Evidence and hypothesis confidence", "Correction and verification", "Remaining risk, cleanup, and next action"]
+      "items": [
+        "Impact and scope",
+        "Confirmed assignment and failed stage",
+        "Evidence and hypothesis confidence",
+        "Correction and verification",
+        "Remaining risk, cleanup, and next action"
+      ]
     },
     {
       "type": "production_reality",
       "title": "State the lab-to-production difference",
       "paragraphs": [
-        "The disposable lab mutates a standalone Pod image to isolate one concept. A production workload is normally owned by a controller and delivery source, with review, rollout, rollback, monitoring, and stakeholder responsibilities.",
+        "The disposable lab mutates a Pod directly to isolate one concept. A production workload is normally owned by a controller and delivery source, with review, rollout, rollback, monitoring, and stakeholder responsibilities.",
         "Say that directly in the artifact. Recognizing the difference strengthens the evidence; it does not weaken the learning."
+      ]
+    },
+    {
+      "type": "list",
+      "style": "unordered",
+      "items": [
+        "Chapter: name",
+        "Executed or unexecuted: status",
+        "Environment and tool versions: list",
+        "Evidence row count: number",
+        "Limitations documented: yes/no",
+        "Production translation: one sentence",
+        "Redaction review passed: yes/no",
+        "Technical review passed: yes/no"
       ]
     },
     {
       "type": "completion_gate",
       "title": "Publication gate",
       "prompt": "Ask a reviewer to verify credibility and redaction before making the artifact public.",
-      "items": ["Technically bounded claims", "Clear observed-versus-representative labels", "Complete redaction", "Honest test/version scope", "Reproducible reasoning", "No fabricated production claim"],
+      "items": [
+        "Technically bounded claims",
+        "Clear observed-versus-representative labels",
+        "Complete redaction",
+        "Honest test and version scope",
+        "Reproducible reasoning",
+        "No fabricated production claim"
+      ],
       "redact": ["If any required redaction cannot be confirmed, keep the artifact private"]
     }
   ]

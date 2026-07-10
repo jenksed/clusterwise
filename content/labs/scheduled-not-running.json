@@ -2,50 +2,76 @@
   "schema_version": 1,
   "kind": "lab",
   "id": "lab-scheduled-not-running",
-  "title": "Failure lab: scheduled, not running",
+  "title": "Failure lab: where did the Pod stop?",
   "slug": "scheduled-not-running",
-  "summary": "Investigate a seeded Pod that has a node assignment but cannot complete node-local container startup.",
+  "summary": "Investigate a Pod whose containers cannot start, prove which stage has evidence and which stage is failing, and apply the smallest correction the evidence supports.",
   "status": "implemented",
   "source_ids": ["source-kubernetes-assign-node", "source-kubernetes-pod-lifecycle", "source-kubernetes-debug-pods"],
   "attribution_status": "reviewed-original",
   "review": {
-    "last_technical_review": "2026-07-09",
+    "last_technical_review": "2026-07-10",
     "reviewer": "Clusterwise maintainers",
-    "tested_environments": ["Manifest, command, and safety review only; no live cluster execution recorded in this repository environment"],
-    "kubernetes_versions": ["Designed for supported v1.32–v1.36 clusters; documentation reviewed at v1.36"]
+    "tested_environments": ["Manifest, command, and safety review; live cluster execution remains dependent on a disposable cluster"],
+    "kubernetes_versions": ["Designed for v1.32–v1.36; v1.36 docs reviewed"]
   },
   "lab_type": "assisted-investigation",
-  "objective": "Prove that assignment completed, investigate the later startup failure, apply the smallest correction, and communicate the result precisely.",
-  "environment": "A disposable local or personal Kubernetes cluster with one Ready, schedulable node and permission to create/delete the clusterwise-failure namespace.",
+  "objective": "Prove that assignment completed, investigate the later startup failure, apply the smallest correction at its source, and communicate the result precisely.",
+  "environment": "A disposable Kubernetes cluster with one Ready, schedulable node and permission to create and delete the clusterwise-failure namespace.",
   "supported_architectures": ["amd64", "arm64"],
-  "supported_operating_systems": ["Any contributor-reviewed system that can run a compatible kubectl client and reach the disposable cluster"],
-  "kubernetes_version_assumptions": ["Kubernetes v1.32–v1.36 core/v1 Pod behavior", "kubectl is within the supported version-skew range for the cluster"],
-  "required_tools": ["kubectl", "The locally bundled scheduled-not-running.yaml lab seed", "A learning journal"],
-  "required_resources": ["One Ready, schedulable node", "Node access to registry.k8s.io", "Permission to create and delete a namespace and Pod"],
-  "prerequisites": ["Complete the responsibility lesson and guided handoff lab.", "Select an authorized disposable context.", "Confirm clusterwise-failure does not contain work to preserve."],
-  "estimated_time": "35–55 minutes",
+  "supported_operating_systems": ["Any system with a kubectl client compatible with the disposable cluster"],
+  "kubernetes_version_assumptions": ["Kubernetes v1.32–v1.36", "kubectl within supported version-skew"],
+  "required_tools": ["kubectl", "A learning journal"],
+  "required_resources": ["One Ready, schedulable node", "Node access to registry.k8s.io", "Permission to create and delete the clusterwise-failure namespace"],
+  "prerequisites": ["Complete the kubectl-first-steps and from-scheduled-to-running lessons.", "Select an authorized disposable context.", "Confirm clusterwise-failure is absent."],
+  "estimated_time": "40–60 minutes",
   "difficulty": "beginner",
-  "scenario": "A release Pod has not become available. A teammate says the scheduler failed. Your task is to establish the completed stage, collect evidence for the failing stage, correct only the seeded defect, verify recovery, and write a handoff-quality update.",
-  "initial_state": "The disposable cluster is reachable and has no learner-owned work in clusterwise-failure.",
+  "scenario": "A release Pod has not become available. A teammate says the scheduler failed. You must establish which stage completed, collect evidence for the failing stage, correct only the evidenced defect, verify recovery, and write a handoff-quality update.",
+  "initial_state": "The disposable cluster is reachable and clusterwise-failure is absent.",
   "desired_end_state": "The learner identifies the seeded post-assignment failure, the container reaches Running and ready after correction, evidence is recorded, and the namespace is removed.",
   "concepts_introduced": [],
-  "concepts_reinforced": ["concept-node-assignment", "concept-kubelet-reconciliation", "concept-container-runtime", "concept-container-state", "concept-evidence-boundary", "concept-observed-state"],
+  "concepts_reinforced": ["concept-node-assignment", "concept-kubelet-reconciliation", "concept-container-runtime", "concept-container-state", "concept-evidence-boundary", "concept-observed-state", "concept-kubectl-context"],
   "vocabulary": ["term-assignment", "term-kubelet", "term-container-runtime", "term-waiting", "term-observed-state", "term-hypothesis", "term-mitigation", "term-remediation"],
   "safety_warning": "The seed and cleanup change cluster state. Use only the named disposable namespace and stop if your context or namespace ownership is uncertain.",
   "credential_risks": ["Do not publish kubeconfig data, pull secrets, registry credentials, tokens, private endpoints, or a full describe dump without review."],
   "cost_risks": ["The lab creates one small Pod and no cloud infrastructure. Existing cloud cluster charges may continue independently."],
   "destructive_action_risks": ["Cleanup deletes every resource in clusterwise-failure. Confirm scope immediately before deletion."],
-  "checkpoints": ["The seeded Pod receives a non-empty nodeName.", "The container remains Waiting before correction.", "Evidence identifies the requested image and repeated pull failure.", "After correction the container reaches Running and ready.", "Cleanup removes clusterwise-failure."],
-  "common_failure_signals": ["If nodeName is empty, the intended post-assignment scenario is not established; inspect scheduling events and node eligibility before continuing.", "A Waiting container and repeated image-pull events establish a startup problem but may still have several causes.", "If the corrected image cannot be pulled, registry reachability or policy may be an additional environment failure outside the seed."],
-  "investigation_guidance": ["Start with object state and events, then form a hypothesis.", "Do not inspect the seed file until your collected evidence points toward workload configuration.", "Use the image reference, waiting reason, and pull event together before correcting anything."],
-  "evidence_requirements": ["Recorded nodeName and container waiting state.", "Relevant event showing the failed operation and exact image reference, sanitized as needed.", "A hypothesis written before the seed file is inspected.", "Correction, recovered state, and cleanup verification.", "An incident update that separates mitigation, remediation, and remaining risk."],
-  "completion_criteria": ["The learner proves assignment completed before investigating startup.", "The learner identifies and corrects the seeded image reference rather than changing scheduler or node configuration.", "The learner verifies Running and ready state after correction.", "The learner produces a bounded incident update and removes the namespace."],
+  "checkpoints": [
+    "The seeded Pod receives a non-empty nodeName.",
+    "The container remains Waiting before correction.",
+    "Evidence identifies the requested image and repeated pull failure.",
+    "After correction the container reaches Running and ready.",
+    "Cleanup removes clusterwise-failure."
+  ],
+  "common_failure_signals": [
+    "If nodeName is empty, the intended post-assignment scenario is not established; inspect scheduling events and node eligibility before continuing.",
+    "A Waiting container and repeated image-pull events establish a startup problem but may still have several causes.",
+    "If the corrected image cannot be pulled, registry reachability or policy may be an additional environment failure outside the seed."
+  ],
+  "investigation_guidance": [
+    "Start with object state and events, then form a hypothesis.",
+    "Read events and describe before opening the seed file.",
+    "Use the image reference, waiting reason, and pull event together before correcting anything."
+  ],
+  "evidence_requirements": [
+    "Recorded nodeName and container waiting state.",
+    "Relevant event showing the failed operation and exact image reference, sanitized as needed.",
+    "A hypothesis written before the correction.",
+    "Correction, recovered state, and cleanup verification.",
+    "An incident update that separates mitigation, remediation, and remaining risk."
+  ],
+  "completion_criteria": [
+    "The learner proves assignment completed before investigating startup.",
+    "The learner identifies the seeded defect from container detail and events.",
+    "The learner applies the smallest correction at its source.",
+    "The learner verifies Running and ready state after correction.",
+    "The learner produces a bounded incident update and removes the namespace."
+  ],
   "cleanup": ["Delete clusterwise-failure only after evidence capture.", "Verify the namespace is absent."],
-  "reset_procedure": ["Delete clusterwise-failure, verify absence, then reapply the bundled seed manifest from the repository root."],
-  "sensitive_information": ["Kubeconfig content, tokens, certificates, registry credentials, private endpoints, cloud identifiers, internal image names unrelated to the lab, and proprietary incident details."],
-  "production_connection": "In production, changing an image is a release action with source-of-truth, review, rollback, and owner considerations. A direct Pod mutation is acceptable only as a disposable teaching correction, not as a production delivery strategy.",
+  "reset_procedure": ["Delete clusterwise-failure, verify absence, then recreate the seed with kubectl run using a known-bad image reference inside the same namespace."],
+  "sensitive_information": ["Kubeconfig content", "tokens", "certificates", "registry credentials", "private endpoints", "cloud identifiers", "internal image names unrelated to the lab", "proprietary incident details"],
+  "production_connection": "In production, changing an image is a release action with source of truth, review, rollback, and owner considerations. A direct Pod mutation is acceptable only as a disposable teaching correction.",
   "interview_connection": "Describe how nodeName, container Waiting state, and events move the investigation from scheduler selection to image configuration and node-local pull behavior.",
-  "related_ids": ["lesson-from-scheduled-to-running", "lab-observe-scheduling-handoff", "troubleshooting-scheduled-not-running", "evidence-scheduling-handoff-record"],
+  "related_ids": ["lesson-kubectl-first-steps", "lesson-from-scheduled-to-running", "lab-observe-scheduling-handoff", "troubleshooting-scheduled-not-running", "evidence-scheduling-handoff-record"],
   "blocks": [
     {
       "type": "warning",
@@ -54,147 +80,209 @@
       "text": "This lab creates and deletes clusterwise-failure. Confirm the active context and namespace ownership; stop if either is uncertain."
     },
     {
-      "type": "break_room",
-      "title": "Seed a bounded startup failure",
-      "scenario": "Apply a locally bundled manifest that creates one namespace and one Pod. The defect is intentional. Investigate from symptoms before opening the manifest.",
-      "safety": "Use only a disposable cluster. The reset and cleanup delete the entire clusterwise-failure namespace.",
-      "symptoms": ["The Pod is not ready within the expected observation window.", "Your first job is to determine whether assignment happened."],
-      "reset": "Delete clusterwise-failure, verify it is absent, and reapply the same local seed manifest."
+      "type": "command",
+      "title": "Preflight: confirm context and namespace",
+      "context": {
+        "machine": "workstation with kubectl",
+        "user": "your normal unprivileged user",
+        "directory": "any directory",
+        "purpose": "Identify the cluster and confirm the lab namespace is absent",
+        "changes_state": false,
+        "safe_to_rerun": true
+      },
+      "command": "kubectl config current-context && kubectl get namespace clusterwise-failure",
+      "explanation": "Compare the printed context with the disposable environment you intended. NotFound is the clean initial state.",
+      "expected_state": "Two outputs. The first is the intended disposable context. The second reports namespaces clusterwise-failure not found."
     },
     {
       "type": "command",
-      "title": "Preflight: confirm the active context",
-      "context": {"machine":"workstation","user":"your normal user","directory":"repository root","purpose":"Identify the cluster that will receive the seeded incident","changes_state":false,"safe_to_rerun":true},
-      "command": "kubectl config current-context",
-      "explanation": "Compare the printed context with the disposable environment you intended. Stop on uncertainty.",
-      "expected_state": "The intended disposable context is printed."
-    },
-    {
-      "type": "command",
-      "title": "Preflight: confirm the failure namespace is absent",
-      "context": {"machine":"workstation","user":"your normal user","directory":"repository root","purpose":"Protect unrelated work from the lab's namespace-scoped cleanup","changes_state":false,"safe_to_rerun":true},
-      "command": "kubectl get namespace clusterwise-failure",
-      "explanation": "NotFound is the clean initial state. If the namespace exists, inspect ownership and contents rather than continuing automatically.",
-      "expected_state": "The server reports that clusterwise-failure is not found, or you stop to resolve ownership."
-    },
-    {
-      "type": "command",
-      "title": "Apply the local incident seed",
-      "context": {"machine":"workstation","user":"your normal user","directory":"repository root","purpose":"Create the isolated namespace and one intentionally failing Pod","changes_state":true,"safe_to_rerun":true,"risk":"The manifest creates or updates resources named in clusterwise-failure and causes a node to attempt an image pull.","recovery":"Delete the clusterwise-failure namespace with the cleanup command.","verification":"Run kubectl get pod scheduled-not-running -n clusterwise-failure and confirm the Pod object exists."},
-      "command": "kubectl apply -f site/assets/downloads/scheduled-not-running.yaml",
-      "explanation": "The manifest is local to the cloned site. Do not inspect it yet; the exercise starts from system evidence, as a real incident would.",
-      "expected_state": "kubectl reports the namespace and Pod created or configured."
+      "title": "Create the disposable namespace and a known-bad Pod",
+      "context": {
+        "machine": "workstation with kubectl",
+        "user": "your normal unprivileged user",
+        "directory": "any directory",
+        "purpose": "Create the lab namespace and a Pod with a deliberately invalid image reference",
+        "changes_state": true,
+        "safe_to_rerun": true,
+        "risk": "Creates objects in the selected cluster.",
+        "recovery": "kubectl delete namespace clusterwise-failure --wait=true.",
+        "verification": "kubectl get pod scheduled-not-running -n clusterwise-failure reports the Pod object exists."
+      },
+      "command": "kubectl create namespace clusterwise-failure && kubectl run scheduled-not-running --namespace clusterwise-failure --image=registry.k8s.io/pause:3.99-does-not-exist --restart=Never",
+      "explanation": "The pause tag is deliberately wrong so the kubelet reports a pull failure after assignment. Real incidents often look like this: the scheduler places the Pod, the kubelet tries to pull, and the pull fails.",
+      "expected_state": "kubectl reports the namespace and Pod created. Within a minute, the container should report ErrImagePull or ImagePullBackOff."
     },
     {
       "type": "brain_check",
       "title": "Scope before cause",
       "prompt": "Which observation would let you say the scheduler's placement responsibility has completed, even though the workload is still unavailable?",
       "answer": "A non-empty spec.nodeName records assignment. Pair it with events for context, and do not confuse it with successful container startup.",
-      "reasoning": ["Availability is later than assignment.", "A recorded assignment narrows the failing stage without naming its cause."]
+      "reasoning": [
+        "Availability is later than assignment.",
+        "A recorded assignment narrows the failing stage without naming its cause."
+      ]
     },
     {
       "type": "command",
-      "title": "Inspect assignment and the high-level state",
-      "context": {"machine":"workstation","user":"your normal user","directory":"repository root","purpose":"Read node assignment, Pod phase, and container waiting reason without changing state","changes_state":false,"safe_to_rerun":true},
+      "title": "Read assignment, phase, and container waiting reason",
+      "context": {
+        "machine": "workstation with kubectl",
+        "user": "your normal unprivileged user",
+        "directory": "any directory",
+        "purpose": "Cross spec and status boundaries in one query",
+        "changes_state": false,
+        "safe_to_rerun": true
+      },
       "command": "kubectl get pod scheduled-not-running -n clusterwise-failure -o custom-columns='NAME:.metadata.name,NODE:.spec.nodeName,PHASE:.status.phase,WAITING:.status.containerStatuses[0].state.waiting.reason'",
-      "explanation": "The columns deliberately cross two boundaries: assignment in the specification and container state in status. A blank field means the relevant state is not currently reported, not that the command failed.",
-      "expected_state": "The Pod has a node name and a Waiting reason after the node attempts startup. Exact node name and timing vary."
-    },
-    {
-      "type": "output",
-      "title": "Representative shape — compare, do not copy",
-      "output": "NAME                    NODE       PHASE     WAITING\nscheduled-not-running   worker-1   Pending   ImagePullBackOff",
-      "interpretation": "The shape shows recorded assignment and a waiting container. The reason summarizes a repeated image-pull problem; it does not yet say whether the reference is wrong, the registry is unreachable, credentials are missing, policy blocked the pull, or a node issue exists.",
-      "variability_note": "Your first read may show ContainerCreating or ErrImagePull before backoff. Node names, reason timing, and formatting vary."
+      "explanation": "The columns cross spec and status. Blank fields mean the relevant state is not currently reported.",
+      "expected_state": "The Pod has a node name and a Waiting reason. Common reasons in this seed are ErrImagePull and ImagePullBackOff."
     },
     {
       "type": "evidence_desk",
       "title": "Write a hypothesis before another command",
       "prompt": "Record what is proven, what is suggested, and what remains unknown.",
-      "items": ["Does nodeName support a scheduler failure claim?", "What operation is the kubelet/runtime path reporting trouble with?", "What are at least three plausible causes of an image-pull reason?", "Which next evidence would distinguish them?"]
-    },
-    {
-      "type": "command",
-      "title": "Inspect detailed state and recent events",
-      "context": {"machine":"workstation","user":"your normal user","directory":"repository root","purpose":"Collect the configured image, detailed container state, conditions, and recent events","changes_state":false,"safe_to_rerun":true},
-      "command": "kubectl describe pod scheduled-not-running -n clusterwise-failure",
-      "explanation": "Look for the requested image, Waiting reason/message, and repeated pull events. Treat event text as a current signal, not an eternal audit log.",
-      "expected_state": "The output reports the requested image and failed pull attempts. Exact event wording, counts, timestamps, and backoff progression vary."
-    },
-    {
-      "type": "under_the_hood",
-      "title": "Why backoff appears after the first failure",
-      "paragraphs": [
-        "A failed image pull does not necessarily produce the final repeated reason immediately. Initial state can move through waiting reasons as the node attempts and then delays repeated work. Backoff protects the registry and node from a tight retry loop.",
-        "The reason is a summary of current waiting state. Events and the configured image provide the context needed to form and test the next hypothesis."
+      "items": [
+        "Does nodeName support a scheduler failure claim?",
+        "What operation is the kubelet or runtime reporting trouble with?",
+        "What are at least three plausible causes of an image-pull reason?",
+        "Which next evidence would distinguish them?"
       ]
     },
     {
-      "type": "brain_check",
-      "title": "Inspect the source of truth now",
-      "prompt": "Your evidence points to the image reference. Open the local seed manifest. Does the requested tag represent a real release you intended to deploy?",
-      "answer": "The seed requests a deliberately nonexistent pause-image tag. That configuration defect explains the observed pull failure in this controlled scenario.",
-      "reasoning": ["The hypothesis is now supported by both observed pull evidence and the configured invalid reference.", "A production correction would normally change the delivery source and reconcile it, not mutate a standalone Pod by hand."]
+      "type": "command",
+      "title": "Inspect the requested image, container state, and recent events",
+      "context": {
+        "machine": "workstation with kubectl",
+        "user": "your normal unprivileged user",
+        "directory": "any directory",
+        "purpose": "Read the configured image, detailed container state, conditions, and recent events",
+        "changes_state": false,
+        "safe_to_rerun": true
+      },
+      "command": "kubectl describe pod scheduled-not-running -n clusterwise-failure",
+      "explanation": "Look for the requested image, Waiting reason and message, and repeated pull events. Treat event text as a current signal, not an eternal audit log.",
+      "expected_state": "The output reports the requested pause:3.99-does-not-exist image and repeated failed pull attempts."
     },
     {
       "type": "command",
-      "title": "Apply the smallest disposable-lab correction",
-      "context": {"machine":"workstation","user":"your normal user","directory":"repository root","purpose":"Replace only the observer container's invalid image reference in the disposable Pod","changes_state":true,"safe_to_rerun":true,"risk":"This mutates the Pod image directly and triggers a new pull/start attempt. Direct Pod mutation is not the recommended production delivery path.","recovery":"Delete clusterwise-failure to remove all seeded state, then reapply the original seed if the investigation must be repeated.","verification":"Wait for the Pod Ready condition, then inspect container state and events."},
-      "command": "kubectl set image pod/scheduled-not-running observer=registry.k8s.io/pause:3.10 -n clusterwise-failure",
-      "explanation": "The teaching correction changes one evidenced field. In production, update the owning manifest, controller, or GitOps source and use the approved rollout/rollback process.",
+      "title": "Confirm the image reference with a direct lookup",
+      "context": {
+        "machine": "workstation with kubectl",
+        "user": "your normal unprivileged user",
+        "directory": "any directory",
+        "purpose": "Verify the exact image reference the kubelet tried to pull",
+        "changes_state": false,
+        "safe_to_rerun": true
+      },
+      "command": "kubectl get pod scheduled-not-running -n clusterwise-failure -o jsonpath='{.spec.containers[0].image}{\"\\n\"}'",
+      "explanation": "The exact requested image is in spec.containers. Compare it against the pause tags the registry actually serves.",
+      "expected_state": "registry.k8s.io/pause:3.99-does-not-exist. That tag is not served by the registry, which is the source of the failure."
+    },
+    {
+      "type": "command",
+      "title": "Apply the smallest correction the evidence supports",
+      "context": {
+        "machine": "workstation with kubectl",
+        "user": "your normal unprivileged user",
+        "directory": "any directory",
+        "purpose": "Replace the invalid image reference with a real one in the disposable Pod",
+        "changes_state": true,
+        "safe_to_rerun": true,
+        "risk": "Directly mutates the Pod and triggers a new pull and start attempt. In production, update the owning source instead.",
+        "recovery": "kubectl delete namespace clusterwise-failure --wait=true to remove all lab state.",
+        "verification": "Wait for the Pod Ready condition and re-inspect container state and events."
+      },
+      "command": "kubectl set image pod/scheduled-not-running scheduled-not-running=registry.k8s.io/pause:3.10 -n clusterwise-failure",
+      "explanation": "The correction changes one evidenced field on the disposable Pod. The real production correction is a controller template change through review and rollout.",
       "expected_state": "kubectl reports pod/scheduled-not-running image updated."
     },
     {
       "type": "command",
       "title": "Wait for recovered readiness",
-      "context": {"machine":"workstation","user":"your normal user","directory":"repository root","purpose":"Verify that the corrected Pod reaches the Ready condition within a bounded window","changes_state":false,"safe_to_rerun":true},
+      "context": {
+        "machine": "workstation with kubectl",
+        "user": "your normal unprivileged user",
+        "directory": "any directory",
+        "purpose": "Verify that the corrected Pod reaches the Ready condition within a bounded window",
+        "changes_state": false,
+        "safe_to_rerun": true
+      },
       "command": "kubectl wait --for=condition=Ready pod/scheduled-not-running -n clusterwise-failure --timeout=120s",
-      "explanation": "A successful wait verifies the reported Ready condition. A timeout is new evidence, not permission to declare the correction ineffective without further inspection.",
+      "explanation": "A successful wait verifies the reported Ready condition. A timeout is new evidence, not permission to declare the correction ineffective.",
       "expected_state": "kubectl reports condition met. If it times out, inspect current image, container state, events, registry reachability, and node health."
     },
     {
       "type": "command",
       "title": "Capture recovered state",
-      "context": {"machine":"workstation","user":"your normal user","directory":"repository root","purpose":"Collect final assignment, Running state, readiness, and recent event evidence","changes_state":false,"safe_to_rerun":true},
+      "context": {
+        "machine": "workstation with kubectl",
+        "user": "your normal unprivileged user",
+        "directory": "any directory",
+        "purpose": "Collect final assignment, Running state, readiness, and recent event evidence",
+        "changes_state": false,
+        "safe_to_rerun": true
+      },
       "command": "kubectl get pod scheduled-not-running -n clusterwise-failure -o wide",
-      "explanation": "Verify that the Pod remains on the assigned node and the observer container reports ready. Preserve relevant evidence before cleanup.",
-      "expected_state": "The Pod reports Running with 1/1 ready. Exact IP, node name, and age vary."
+      "explanation": "Verify that the Pod remains on the assigned node and the container reports ready. Preserve relevant evidence before cleanup.",
+      "expected_state": "The Pod reports Running with 1/1 ready."
     },
     {
       "type": "incident_desk",
       "title": "Write the handoff before cleanup",
       "prompt": "Write a five-sentence update another engineer could continue from.",
-      "items": ["Impact and scope", "Confirmed assignment state", "Observed failed operation and supporting evidence", "Remediation and recovery verification", "Remaining risk, cleanup state, and next owner/action"]
-    },
-    {
-      "type": "say_it_precisely",
-      "title": "Mitigation is not remediation",
-      "avoid": "We fixed the scheduler by restarting the Pod.",
-      "prefer": "The Pod had already been assigned. Its observer container could not pull the configured image because the seed used a nonexistent tag. We remediated the disposable Pod's image reference, verified Running and ready state, and made no scheduler change.",
-      "why": "The statement separates completed placement, established cause in this controlled incident, the correction, and verification. It avoids attributing recovery to an unrelated component."
+      "items": [
+        "Impact and scope",
+        "Confirmed assignment state",
+        "Observed failed operation and supporting evidence",
+        "Remediation and recovery verification",
+        "Remaining risk, cleanup state, and next owner or action"
+      ]
     },
     {
       "type": "command",
       "title": "Cleanup: delete the incident namespace",
-      "context": {"machine":"workstation","user":"your normal user","directory":"repository root","purpose":"Remove all resources created by the seeded incident","changes_state":true,"safe_to_rerun":true,"risk":"This deletes every resource in clusterwise-failure. Confirm the namespace contains only this lab immediately before running it.","recovery":"Deletion is not undo. Reapply the local seed to recreate the teaching scenario; unrelated deleted data cannot be recovered by this lab.","verification":"Run kubectl get namespace clusterwise-failure and confirm a NotFound response after deletion completes."},
+      "context": {
+        "machine": "workstation with kubectl",
+        "user": "your normal unprivileged user",
+        "directory": "any directory",
+        "purpose": "Remove all resources created by the seeded incident",
+        "changes_state": true,
+        "safe_to_rerun": true,
+        "risk": "Deletes every resource in clusterwise-failure.",
+        "recovery": "Deletion is not undo. Reapply the lab steps to recreate the teaching scenario.",
+        "verification": "kubectl get namespace clusterwise-failure reports NotFound."
+      },
       "command": "kubectl delete namespace clusterwise-failure --wait=true",
-      "explanation": "Cleanup removes both the corrected Pod and the namespace boundary. It also returns the environment to the reset procedure's initial state.",
+      "explanation": "Cleanup removes both the corrected Pod and the namespace boundary.",
       "expected_state": "kubectl reports namespace clusterwise-failure deleted."
     },
     {
       "type": "command",
       "title": "Verify cleanup",
-      "context": {"machine":"workstation","user":"your normal user","directory":"repository root","purpose":"Confirm the incident namespace is absent","changes_state":false,"safe_to_rerun":true},
+      "context": {
+        "machine": "workstation with kubectl",
+        "user": "your normal unprivileged user",
+        "directory": "any directory",
+        "purpose": "Confirm the incident namespace is absent",
+        "changes_state": false,
+        "safe_to_rerun": true
+      },
       "command": "kubectl get namespace clusterwise-failure",
-      "explanation": "NotFound confirms the namespace object is absent from the currently selected cluster.",
-      "expected_state": "The server reports that namespaces clusterwise-failure is not found."
+      "explanation": "NotFound confirms the namespace object is absent.",
+      "expected_state": "The server reports namespaces clusterwise-failure not found."
     },
     {
       "type": "completion_gate",
       "title": "Failure lab gate",
-      "prompt": "Completion requires investigation, recovery, communication, and cleanup—not merely reaching Running.",
-      "items": ["Show assignment existed before correction.", "Explain how waiting reason, events, and configuration established the seeded cause.", "State why changing the scheduler would have been unsupported.", "Show recovered Running/ready state.", "Provide the incident update and cleanup verification."],
-      "redact": ["Credentials, private endpoints, account identifiers, registry credentials, and unrelated infrastructure details"]
+      "prompt": "Completion requires investigation, recovery, communication, and cleanup — not merely reaching Running.",
+      "items": [
+        "Show assignment existed before correction.",
+        "Explain how waiting reason, events, and the configured image established the seeded defect.",
+        "State why changing the scheduler would have been unsupported.",
+        "Show recovered Running and ready state.",
+        "Provide the incident update and cleanup verification."
+      ],
+      "redact": ["credentials", "private endpoints", "account identifiers", "registry credentials", "unrelated infrastructure details"]
     }
   ]
 }

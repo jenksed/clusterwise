@@ -1,13 +1,87 @@
 {
-  "schema_version":1,"kind":"phase","id":"phase-1","title":"Systems foundations","slug":"systems-foundations","summary":"Build the process, service, network, DNS, trust, and container models that make later Kubernetes behavior explainable.","status":"implemented","source_ids":["source-curriculum-overview","source-linux-man-pages","source-systemd-manual","source-rfc-1122","source-rfc-9293","source-rfc-1034","source-openssl-docs","source-oci-runtime-spec"],"attribution_status":"reviewed-original",
-  "review":{"last_technical_review":"2026-07-10","reviewer":"Clusterwise maintainers","tested_environments":["Primary-source review; networking loopback lab executed on macOS 26.5.2 arm64; Linux systemd and container-runtime labs remain unexecuted"],"kubernetes_versions":["Foundations supporting Kubernetes v1.32–v1.36"]},
-  "order":1,
-  "outcomes":["Inspect a process and explain its execution context.","Separate a managed service from its current process and collect lifecycle evidence.","Trace resolution, routing, transport, listener, and application boundaries.","Explain certificate identity and trust-chain verification.","Explain a container as isolated host processes operated through a runtime."],
-  "module_ids":["module-computer-systems","module-linux-services","module-networking-foundations","module-dns-service-discovery","module-tls-pki","module-containers-beneath-kubernetes"],
-  "completion_gate":"Complete the systems casebook: process/service evidence, a network-path recovery, a trust map, and a container-boundary explanation with limitations and production translation.",
-  "blocks":[
-    {"type":"prose","title":"Kubernetes does not replace the machine","paragraphs":["A kubelet is a service, containers are processes, API connections use addresses and certificates, and cluster networking depends on routes, listeners, and name resolution. When those foundations are vague, every Kubernetes failure looks like Kubernetes magic.","This phase teaches the layers in an operational order: execution, supervision, communication, naming, trust, then container isolation. Each module hands vocabulary and evidence to the next."]},
-    {"type":"component_conversation","title":"The dependency stack speaks","conceptual_notice":"This dialogue is a learning aid, not a literal startup sequence.","lines":[{"speaker":"Process","line":"I am the executing work, with identity, permissions, files, memory, and state."},{"speaker":"Service manager","line":"I describe how long-running work starts, stops, restarts, and reports evidence."},{"speaker":"Network stack","line":"I select paths and transport traffic toward an address and listening endpoint."},{"speaker":"Resolver and PKI","line":"We help establish the destination name and whether the presented identity is trusted."},{"speaker":"Container runtime","line":"I arrange isolated process execution using images and operating-system controls."}],"precise_model":"These responsibilities overlap through operating-system interfaces, but each supplies different evidence. Later Kubernetes components depend on all of them."},
-    {"type":"completion_gate","title":"Systems phase gate","prompt":"Explain the same request from process to trusted endpoint and back.","items":["Identify the process and supervising service boundary.","Trace name, address, route, port, socket, and application evidence.","Explain identity and trust-chain checks.","Describe what container isolation changes and what it does not.","Present one recovered failure with verification."],"redact":["Usernames, private addresses, internal DNS names, certificates from private systems, credentials, and proprietary configuration"]}
+  "schema_version": 1,
+  "kind": "phase",
+  "id": "phase-1",
+  "title": "Phase 1 — Systems foundations",
+  "slug": "systems-foundations",
+  "summary": "Build the operating-system mental model that every later Kubernetes behavior depends on. The path goes from machine anatomy through processes, services, networking, DNS, TLS, and containers, ending with a worked incident and a casebook chapter.",
+  "status": "implemented",
+  "source_ids": ["source-curriculum-overview", "source-linux-man-pages", "source-systemd-manual", "source-rfc-1122", "source-rfc-9293", "source-rfc-1034", "source-openssl-docs", "source-oci-runtime-spec"],
+  "attribution_status": "reviewed-original",
+  "review": {
+    "last_technical_review": "2026-07-10",
+    "reviewer": "Clusterwise maintainers",
+    "tested_environments": ["Primary-source review; loopback labs executed on macOS 26.5.2 arm64; systemd, TLS, and container labs require learner execution"],
+    "kubernetes_versions": ["Foundations supporting Kubernetes v1.32–v1.36"]
+  },
+  "order": 1,
+  "outcomes": [
+    "Inspect a Linux machine and name its kernel, shell, user, and running processes.",
+    "Explain a process as a running program instance with identity, parents, environment, files, resources, and exit.",
+    "Separate a managed service from its current process and collect lifecycle evidence.",
+    "Trace resolution, routing, transport, listener, and application boundaries for a request.",
+    "Explain certificate identity and trust-chain verification.",
+    "Explain a container as isolated host processes operated through a runtime.",
+    "Walk through a believable systems incident with hypothesis, evidence, correction, and verification."
+  ],
+  "module_ids": ["module-computer-systems", "module-linux-services", "module-networking-foundations", "module-dns-service-discovery", "module-tls-pki", "module-containers-beneath-kubernetes"],
+  "completion_gate": "Complete the systems casebook: a process or service evidence chapter, a network and DNS path with refusal recovery, a trust map, a container boundary explanation, and an incident update from the walked troubleshooting guide.",
+  "blocks": [
+    {
+      "type": "prose",
+      "title": "What Phase 1 is for",
+      "paragraphs": [
+        "Kubernetes does not replace the machine. A kubelet is a service, containers are processes, API connections use addresses and certificates, and cluster networking depends on routes, listeners, and name resolution. When those foundations are vague, every Kubernetes failure looks like Kubernetes magic.",
+        "Phase 1 teaches the layers in operational order: machine anatomy, then execution, then supervision, then communication, then naming, then trust, then container isolation. Each module hands vocabulary and evidence to the next."
+      ]
+    },
+    {
+      "type": "list",
+      "style": "ordered",
+      "items": [
+        "Read lesson-how-to-read-a-machine and run lab-meet-your-machine. Look at your own host.",
+        "Read lesson-processes-execution-context. Inspect a process and explain its context.",
+        "Read lesson-services-lifecycle-evidence and run lab-inspect-process-service-boundary on a disposable Linux VM.",
+        "Read lesson-address-route-port-path and run lab-trace-local-network-request, then lab-recover-missing-listener.",
+        "Read lesson-resolution-before-reachability.",
+        "Read lesson-identities-trust-chains and run lab-inspect-tls-identity against a public certificate.",
+        "Read lesson-containers-are-isolated-processes and run lab-observe-container-process-boundary.",
+        "Read troubleshooting-systems-first-response. Practice the walked incident.",
+        "Run interview-explain-systems-foundations and assemble the systems-foundations-casebook."
+      ]
+    },
+    {
+      "type": "prose",
+      "title": "How the modules connect",
+      "paragraphs": [
+        "lesson-how-to-read-a-machine establishes the vocabulary for everything else: kernel, shell, user, filesystem, process. lesson-processes-execution-context builds on that to explain what a process actually is. lesson-services-lifecycle-evidence adds the service manager as the policy that keeps a long-running process alive.",
+        "lesson-address-route-port-path introduces the network request path. lesson-resolution-before-reachability separates name lookup from connectivity. lesson-identities-trust-chains adds certificate verification as a separate check inside the same path. lesson-containers-are-isolated-processes closes the loop by connecting containers back to processes and to the host kernel.",
+        "troubleshooting-systems-first-response walks through one incident end to end. evidence-systems-foundations-casebook turns the lessons into a portfolio artifact."
+      ]
+    },
+    {
+      "type": "production_reality",
+      "title": "What changes on a real cluster node",
+      "paragraphs": [
+        "On a self-managed node, the same commands you ran in Phase 1 labs are available through SSH. On a managed Kubernetes service, the node may not let you SSH, may not let you change services, and may replace the entire node if it goes bad. The provider owns the unit. You own the workload requests.",
+        "Even on a managed node, the same evidence categories apply: supervisor state, process state, journal, dependencies, and application behavior. You will read them through kubectl describe, kubectl logs, and provider dashboards rather than systemctl. The mental model transfers because the responsibilities have not changed — they have been moved behind an API."
+      ]
+    },
+    {
+      "type": "completion_gate",
+      "title": "Phase gate",
+      "prompt": "Use your own journal and casebook.",
+      "items": [
+        "Identify the kernel, shell, user, and at least one process on your own machine.",
+        "Trace a process through identity, parent, environment, file descriptors, and exit.",
+        "Distinguish unit, service, daemon, and process in your own words.",
+        "Trace a request from address to listener and back, separating resolution from reachability.",
+        "Explain a certificate identity check and separate authentication from authorization.",
+        "Explain a container as a host-kernel process with a configured view.",
+        "Walk through one incident with symptom, scope, evidence, hypothesis, correction, and verification.",
+        "Write the 60-second professional introduction with new evidence."
+      ],
+      "redact": ["Usernames", "private addresses", "internal DNS names", "certificates from private systems", "credentials", "proprietary configuration"]
+    }
   ]
 }

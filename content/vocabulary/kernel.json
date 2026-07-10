@@ -1,0 +1,63 @@
+{
+  "schema_version": 1,
+  "kind": "vocabulary",
+  "id": "term-kernel",
+  "title": "Kernel",
+  "slug": "kernel",
+  "summary": "The operating-system program that controls hardware and schedules processes.",
+  "status": "implemented",
+  "source_ids": ["source-linux-man-pages"],
+  "attribution_status": "reviewed-original",
+  "review": {
+    "last_technical_review": "2026-07-10",
+    "reviewer": "Clusterwise maintainers",
+    "tested_environments": ["Term usage reviewed across Phase 1 lessons and labs"],
+    "kubernetes_versions": ["Foundational to Kubernetes v1.32–v1.36"]
+  },
+  "term": "kernel",
+  "plain_definition": "The operating-system program that controls the CPU, memory, devices, and processes.",
+  "technical_definition": "On Linux, the kernel is the program named 'Linux' reported by uname; on macOS the kernel is XNU reporting as 'Darwin.' The kernel is the only software running with full hardware access and enforces process, memory, and device isolation.",
+  "correct_usage": "The Linux kernel scheduled the process even though the application was unhealthy.",
+  "common_misuse": "The terminal is the kernel.",
+  "related_terms": ["term-shell", "term-process", "term-filesystem"],
+  "contrast_terms": ["term-shell"],
+  "first_introduction": "lesson-how-to-read-a-machine",
+  "reinforcement_locations": ["lesson-processes-execution-context", "lab-meet-your-machine"],
+  "troubleshooting_usage": "Confirm kernel version and architecture before assuming a behavior is portable across hosts.",
+  "incident_usage": "Kernel bugs are rare but cluster-wide; isolate by host and kernel version when triaging.",
+  "support_usage": "Ask for the kernel release and architecture early in any cross-host investigation.",
+  "interview_usage": "Explain that the kernel is the only program with full hardware access and that user-level processes ask it for everything they do.",
+  "production_relevance": "Kubernetes nodes run on a host kernel; shared-kernel container isolation depends on kernel features (namespaces, cgroups, capabilities).",
+  "pronunciation": "KER-nuhl",
+  "acronym_expansion": "",
+  "scope_limitations": "The kernel does not name files for users, does not start services by itself, and does not interpret application configuration.",
+  "progression": ["Introduced", "Recognized", "Recalled", "Contrasted", "Used in context", "Applied during investigation", "Used in written communication", "Used in spoken explanation", "Used in an unfamiliar scenario"],
+  "blocks": [
+    {
+      "type": "prose",
+      "title": "What the kernel is",
+      "paragraphs": [
+        "The kernel is the only program on a Unix-like system that runs with full hardware access. It schedules processes on the CPU, manages memory, and arbitrates access to devices and filesystems.",
+        "When uname reports 'Linux' or 'Darwin,' it is reporting the kernel's self-identification. Every command you run eventually asks the kernel to do something on your behalf."
+      ]
+    },
+    {
+      "type": "say_it_precisely",
+      "title": "Name the kernel separately from the host",
+      "avoid": "The server is Linux.",
+      "prefer": "The host runs the Linux kernel version 6.1.0 on x86_64, reported by uname.",
+      "why": "The kernel, the distribution, and the userland are different layers; precision matters when comparing hosts."
+    },
+    {
+      "type": "completion_gate",
+      "title": "Vocabulary gate",
+      "prompt": "Use the term in one new sentence.",
+      "items": [
+        "Name the kernel you observed.",
+        "Distinguish the kernel from the shell.",
+        "Identify one thing the kernel does and one thing it does not."
+      ],
+      "redact": ["Hostnames and usernames if real"]
+    }
+  ]
+}

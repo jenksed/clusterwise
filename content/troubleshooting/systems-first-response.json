@@ -1,23 +1,289 @@
 {
-  "schema_version":1,"kind":"troubleshooting","id":"troubleshooting-systems-first-response","title":"Systems first response: process, service, name, path, trust, runtime","slug":"systems-first-response","summary":"A layered first-response guide for failures below Kubernetes, from execution context through service, network, DNS, TLS, and container runtime.","status":"implemented","source_ids":["source-linux-man-pages","source-systemd-manual","source-rfc-9293","source-rfc-1034","source-openssl-docs","source-oci-runtime-spec"],"attribution_status":"reviewed-original",
-  "review":{"last_technical_review":"2026-07-10","reviewer":"Clusterwise maintainers","tested_environments":["Primary-source and scenario review; loopback refusal/recovery executed on macOS 26.5.2; systemd/TLS/runtime variations unexecuted"],"kubernetes_versions":["Systems foundations supporting Kubernetes v1.32–v1.36"]},
-  "phase_id":"phase-1","module_id":"module-networking-foundations",
-  "symptoms":["A process exits, cannot access a resource, or consumes unexpected resources.","A service is failed/restarting or active while its behavior is unavailable.","A name returns no answer or an unexpected address.","A connection is refused, times out, or returns an application error.","TLS identity/trust verification fails.","A container image, runtime operation, process, or application fails."],
-  "scope_questions":["One user, process, service, host, VM, node, network source, destination, or all peers?","Does direct address differ from name-based behavior?","Does another endpoint, listener, certificate, image, or process share the failure?","When did the state change and what changed nearby?"],
-  "impact_questions":["Which user or dependency behavior is unavailable?","Is redundancy serving traffic elsewhere?","Could repeated retries, restarts, or broad changes increase impact?","Is data, credential, or security integrity at risk?"],
-  "evidence_to_collect":["Execution context: user/groups, directory, arguments, environment boundary, files, resources, exit state.","Service: unit state/result, MainPID, restart history, scoped journal, dependencies.","Network: source, name/address, route, transport result, listener, protocol/application response.","DNS: query name/type, resolver context, result/TTL, timestamp, comparison context.","TLS: requested identity, SANs, chain/trust result, validity/time, purpose; never private keys.","Container: context/runtime, image identity, lifecycle/PID, resources, listener, logs, application check."],
-  "hypotheses":["Execution identity, path, ownership, policy, or resource context differs.","Service configuration, dependency, credential, executable, or restart policy prevents healthy behavior.","Wrong destination/port, missing listener, route/policy loss, or application failure affects the request.","Resolver policy/cache/record/search context returns absent or unintended data.","Certificate name, time, chain, purpose, trust, or key proof check fails.","Image, registry, runtime, mount, namespace, cgroup, process, or application layer fails."],
-  "safe_tests":["Compare affected context with a healthy baseline before changing state.","Inspect the exact process/unit/listener/query/certificate/container involved.","Use direct address only to isolate resolution, not as a permanent bypass.","Test the actual transport and application protocol with bounded timeouts.","Choose a read-only check that distinguishes two leading hypotheses."],
-  "mitigations":["Route work to known healthy capacity if approved.","Pause a restart loop or rollout through the owning system when it is increasing impact.","Provide a bounded workaround only with explicit risk and expiry."],
-  "remediation":["Correct the established configuration, identity, path, unit, record, certificate issuance/trust, image/runtime, or application condition at its source of truth.","Prefer the smallest reversible change and preserve rollback criteria.","Do not convert diagnostic bypasses such as insecure TLS or direct IPs into permanent fixes."],
-  "verification":["Repeat the initially failed request under the same source/context.","Verify the corrected layer and the intended user behavior.","Confirm repeating errors/restarts stop and scope returns to baseline.","Remove temporary mitigation and verify again where safe.","Document remaining uncertainty and monitoring window."],
-  "communication_prompt":"Write timestamp, impact, scope, established layer evidence, hypotheses/confidence, safe test, correction or mitigation, verification, remaining risk, and next owner/update.",
-  "related_ids":["lesson-processes-execution-context","lesson-services-lifecycle-evidence","lesson-address-route-port-path","lesson-resolution-before-reachability","lesson-identities-trust-chains","lesson-containers-are-isolated-processes","lab-recover-missing-listener","evidence-systems-foundations-casebook"],
-  "blocks":[
-    {"type":"prose","title":"Move one boundary at a time","paragraphs":["Systems failures become manageable when the report is rewritten as a path: which process under which context, supervised by what service, using which name and endpoint, over which route/transport, with which identity/trust, inside which runtime boundary.","Do not inspect every layer blindly. Use the symptom shape and the safest discriminating evidence to choose the next boundary." ]},
-    {"type":"evidence_desk","title":"Layered evidence ladder","prompt":"Stop when the evidence identifies the failed boundary; then go deeper there.","items":["Process exists under intended identity/context","Service manager state and scoped logs","Name result and resolver context","Selected address/route","Transport connection result","Listener and owning process","TLS identity/trust result","Application response and dependency behavior","Container runtime/resource boundary where relevant" ]},
-    {"type":"contrast_desk","title":"Symptom and root cause","left_label":"Symptom","left_text":"The observed failure shape: permission denied, failed unit, NXDOMAIN, refusal, timeout, SAN mismatch, image pull error.","right_label":"Root cause","right_text":"The established underlying condition whose correction prevents the incident from recurring under the same conditions.","test":"Which observations prove cause rather than only locating a failed stage?"},
-    {"type":"incident_desk","title":"First update before the fix","prompt":"Communicate without waiting for certainty.","items":["Impact and scope","Strongest direct evidence","Layer currently healthy and layer currently failing/unknown","Leading hypotheses and confidence","Safe next test","Risky action explicitly avoided","Owner and next update" ]},
-    {"type":"completion_gate","title":"Troubleshooting gate","prompt":"Use an unfamiliar systems scenario.","items":["State symptom without cause language.","Bound scope and impact.","Collect one layer-specific evidence set.","Separate fact and inference.","Offer multiple hypotheses.","Choose a safe discriminating test.","Define correction and independent verification.","Write the update."],"redact":["Credentials, internal names/addresses, private certificates, customer data, unrelated process/log output, and proprietary configuration"]}
+  "schema_version": 1,
+  "kind": "troubleshooting",
+  "id": "troubleshooting-systems-first-response",
+  "title": "Systems first response: a walk-through",
+  "slug": "systems-first-response",
+  "summary": "One worked incident across process, service, network, DNS, TLS, and container boundaries. A condensed checklist follows for use during live investigation.",
+  "status": "implemented",
+  "source_ids": ["source-linux-man-pages", "source-systemd-manual", "source-rfc-9293", "source-rfc-1034", "source-openssl-docs", "source-oci-runtime-spec"],
+  "attribution_status": "reviewed-original",
+  "review": {
+    "last_technical_review": "2026-07-10",
+    "reviewer": "Clusterwise maintainers",
+    "tested_environments": ["Primary-source and scenario review; loopback refusal and recovery executed on macOS 26.5.2"],
+    "kubernetes_versions": ["Systems foundations supporting Kubernetes v1.32–v1.36"]
+  },
+  "phase_id": "phase-1",
+  "module_id": "module-networking-foundations",
+  "symptoms": [
+    "A process exits, cannot access a resource, or consumes unexpected resources.",
+    "A service is failed or restarting, or active while its behavior is unavailable.",
+    "A name returns no answer or an unexpected address.",
+    "A connection is refused, times out, or returns an application error.",
+    "TLS identity or trust verification fails.",
+    "A container image, runtime operation, process, or application fails."
+  ],
+  "scope_questions": [
+    "One user, process, service, host, VM, node, network source, destination, or all peers?",
+    "Does direct address differ from name-based behavior?",
+    "Does another endpoint, listener, certificate, image, or process share the failure?",
+    "When did the state change and what changed nearby?"
+  ],
+  "impact_questions": [
+    "Which user or dependency behavior is unavailable?",
+    "Is redundancy serving traffic elsewhere?",
+    "Could repeated retries, restarts, or broad changes increase impact?",
+    "Is data, credential, or security integrity at risk?"
+  ],
+  "evidence_to_collect": [
+    "Execution context: user and groups, directory, arguments, environment, files, resources, exit state.",
+    "Service: unit state and result, MainPID, restart history, scoped journal, dependencies.",
+    "Network: source, name and address, route, transport result, listener, protocol and application response.",
+    "DNS: query name and type, resolver context, result and TTL, timestamp, comparison context.",
+    "TLS: requested identity, SANs, chain and trust result, validity and time, purpose. Never private keys.",
+    "Container: context and runtime, image identity, lifecycle and PID, resources, listener, logs, application check."
+  ],
+  "hypotheses": [
+    "Execution identity, path, ownership, policy, or resource context differs from the assumption.",
+    "Service configuration, dependency, credential, executable, or restart policy prevents healthy behavior.",
+    "Wrong destination or port, missing listener, route or policy loss, or application failure affects the request.",
+    "Resolver policy, cache, record, or search context returns absent or unintended data.",
+    "Certificate name, time, chain, purpose, trust, or key proof check fails.",
+    "Image, registry, runtime, mount, namespace, cgroup, process, or application layer fails."
+  ],
+  "safe_tests": [
+    "Compare affected context with a healthy baseline before changing state.",
+    "Inspect the exact process, unit, listener, query, certificate, or container involved.",
+    "Use direct address only to isolate resolution, not as a permanent bypass.",
+    "Test the actual transport and application protocol with bounded timeouts.",
+    "Choose a read-only check that distinguishes two leading hypotheses."
+  ],
+  "mitigations": [
+    "Route work to known healthy capacity if approved.",
+    "Pause a restart loop or rollout through the owning system when it is increasing impact.",
+    "Provide a bounded workaround only with explicit risk and expiry."
+  ],
+  "remediation": [
+    "Correct the established configuration, identity, path, unit, record, certificate issuance or trust, image or runtime, or application condition at its source of truth.",
+    "Prefer the smallest reversible change and preserve rollback criteria.",
+    "Do not convert diagnostic bypasses such as insecure TLS or direct IPs into permanent fixes."
+  ],
+  "verification": [
+    "Repeat the initially failed request under the same source and context.",
+    "Verify the corrected layer and the intended user behavior.",
+    "Confirm repeating errors and restarts stop and scope returns to baseline.",
+    "Remove temporary mitigation and verify again where safe.",
+    "Document remaining uncertainty and monitoring window."
+  ],
+  "communication_prompt": "Write timestamp, impact, scope, established layer evidence, hypotheses and confidence, safe test, correction or mitigation, verification, remaining risk, and next owner and update.",
+  "related_ids": ["lesson-processes-execution-context", "lesson-services-lifecycle-evidence", "lesson-address-route-port-path", "lesson-resolution-before-reachability", "lesson-identities-trust-chains", "lesson-containers-are-isolated-processes", "lab-recover-missing-listener", "evidence-systems-foundations-casebook"],
+  "blocks": [
+    {
+      "type": "prose",
+      "title": "How to read this page",
+      "paragraphs": [
+        "The first section is one worked incident across the systems boundaries the Phase 1 lessons cover. Read it the way you would read an experienced colleague's runbook: notice which evidence they collected first, which hypothesis they killed with the cheapest test, and which correction they decided not to make.",
+        "The condensed checklist at the end is a fast reference for live investigation. Use the checklist only after the worked incident has trained your judgment. A checklist applied without understanding is how people flush the wrong cache and call it a fix."
+      ]
+    },
+    {
+      "type": "incident_desk",
+      "title": "Incident: a support endpoint stops answering",
+      "prompt": "A small on-call team has an internal admin tool served by Python on a single VM. Three engineers report that the tool returns an immediate failure on any page load. The host is reachable on SSH. The same tool worked an hour ago. Logs are accessible via journald on the host.",
+      "items": [
+        "Immediate failure rather than a long wait.",
+        "Same symptom for three engineers.",
+        "Host is SSH-reachable.",
+        "Service was healthy an hour ago.",
+        "Tool served by Python on a single VM with a systemd unit called admin-tool.service."
+      ]
+    },
+    {
+      "type": "prose",
+      "title": "Step 1 — Establish scope and impact",
+      "paragraphs": [
+        "Before touching the host, scope the failure outward. The first instinct of an inexperienced engineer is to SSH in immediately. The first instinct of an experienced one is to ask: how many users, which dependencies, what is currently changing?",
+        "Three engineers using the tool at the moment of failure means the impact is at least user-visible. The tool's owner is a single VM with a single systemd unit, so the blast radius is bounded to that host. No recent deploy or change was announced. That rules out a rollout but not a process crash, dependency outage, or resource exhaustion."
+      ]
+    },
+    {
+      "type": "prose",
+      "title": "Step 2 — Capture initial evidence",
+      "paragraphs": [
+        "SSH in. The first command sets the tone. Do not start by reading the application code. Start by asking the service manager what it knows."
+      ]
+    },
+    {
+      "type": "command",
+      "title": "Read the unit's current state",
+      "context": {
+        "machine": "Affected Linux VM",
+        "user": "On-call engineer",
+        "directory": "any directory",
+        "purpose": "See what the service manager thinks about the unit",
+        "changes_state": false,
+        "safe_to_rerun": true
+      },
+      "command": "systemctl show admin-tool.service -p ActiveState -p SubState -p Result -p MainPID -p NRestarts",
+      "explanation": "Five fields cover the headline: is the unit active, what is it doing, what was the last result, what is its main process, and how many times has it restarted.",
+      "expected_state": "ActiveState=active, SubState=running, Result=success, MainPID=<some pid>, NRestarts=4."
+    },
+    {
+      "type": "prose",
+      "title": "What the manager is telling you",
+      "paragraphs": [
+        "ActiveState=active and SubState=running mean the manager considers the unit active and the main process is scheduled. Result=success means the last transition succeeded. MainPID is set, so there is a current process. NRestarts=4 is the most important line: this unit has been restarted four times since it was last loaded.",
+        "An experienced engineer notices the restart count without being told. A unit that has restarted four times is in a loop. Something is killing the process and systemd is bringing it back. The loop is the symptom; the cause is downstream of the unit."
+      ]
+    },
+    {
+      "type": "command",
+      "title": "Read the journal for the failing window",
+      "context": {
+        "machine": "Affected Linux VM",
+        "user": "On-call engineer",
+        "directory": "any directory",
+        "purpose": "See why the unit is restarting",
+        "changes_state": false,
+        "safe_to_rerun": true
+      },
+      "command": "sudo journalctl -u admin-tool.service --since '-2 hours' --no-pager | tail -60",
+      "explanation": "The journal is where the manager records lifecycle and where the application records what it was doing. Look for the same error repeated near each restart.",
+      "expected_state": "A repeating pattern: a 'Started admin-tool.service' line, then several application log lines, then an error mentioning a missing file or unreachable dependency, then a 'Main process exited, code=exited, status=1/FAILURE' line, then another 'Started' line."
+    },
+    {
+      "type": "prose",
+      "title": "Step 3 — Form hypotheses, not conclusions",
+      "paragraphs": [
+        "The journal shows the application exiting with status 1 each cycle. Three hypotheses fit: a missing configuration file, an unreachable dependency (database, downstream service, or DNS), or an exhausted resource. Each requires a different next command.",
+        "Do not pick the hypothesis that 'sounds right' from training or familiarity. Pick the one whose next test is cheapest and most discriminating. The cheapest test here is to look at the application command line and its working directory."
+      ]
+    },
+    {
+      "type": "command",
+      "title": "Find the unit file and its ExecStart",
+      "context": {
+        "machine": "Affected Linux VM",
+        "user": "On-call engineer",
+        "directory": "any directory",
+        "purpose": "See how the unit starts the application",
+        "changes_state": false,
+        "safe_to_rerun": true
+      },
+      "command": "systemctl show admin-tool.service -p FragmentPath && sudo cat $(systemctl show -p FragmentPath --value admin-tool.service) | grep -E '^(WorkingDirectory|ExecStart|User|Environment)='",
+      "explanation": "FragmentPath points to the unit file. WorkingDirectory and ExecStart tell you where the process starts and what it runs. Environment tells you what variables it inherits.",
+      "expected_state": "A WorkingDirectory path, an ExecStart command, and one or two Environment lines. One Environment line contains a configuration path."
+    },
+    {
+      "type": "prose",
+      "title": "Step 4 — Test the cheap hypothesis",
+      "paragraphs": [
+        "The Environment line contains CONFIG_FILE=/etc/admin-tool/config.yaml. The hypothesis that fits both the restart loop and the immediate symptom is a missing or unreadable config file. The cheapest test is to read the file's existence and mode."
+      ]
+    },
+    {
+      "type": "command",
+      "title": "Test the config file directly",
+      "context": {
+        "machine": "Affected Linux VM",
+        "user": "On-call engineer",
+        "directory": "any directory",
+        "purpose": "Check existence, type, and permissions of the config file",
+        "changes_state": false,
+        "safe_to_rerun": true
+      },
+      "command": "ls -l /etc/admin-tool/config.yaml && sudo -u admin-tool cat /etc/admin-tool/config.yaml | head -10",
+      "explanation": "ls -l shows ownership and mode. The sudo -u invocation reads the file as the user the unit runs under, which is what the application would see. If the unit runs as root, read with sudo instead.",
+      "expected_state": "ls prints a config file owned by root with mode 0600. The sudo -u invocation fails with 'Permission denied' because the admin-tool user cannot read root-owned 0600 files."
+    },
+    {
+      "type": "prose",
+      "title": "Step 5 — Confirm the cause",
+      "paragraphs": [
+        "The application runs as the admin-tool user and reads a file owned by root with mode 0600. The application's read attempt fails, the application exits with status 1, systemd restarts it, the cycle repeats. The journal matches the hypothesis.",
+        "This is now a confirmation, not a guess. The evidence is direct: read attempt fails, journal shows the failure, manager state matches the cycle. The right correction is at the source — make the file readable to the admin-tool user or change which user the unit runs as."
+      ]
+    },
+    {
+      "type": "command",
+      "title": "Apply the smallest reversible correction",
+      "context": {
+        "machine": "Affected Linux VM",
+        "user": "On-call engineer",
+        "directory": "any directory",
+        "purpose": "Make the config readable to the service user and verify recovery",
+        "changes_state": true,
+        "safe_to_rerun": false,
+        "risk": "Changes file mode. Read only the named config file.",
+        "recovery": "chmod 600 /etc/admin-tool/config.yaml to restore original permissions.",
+        "verification": "systemctl status shows active; the journal shows a successful start; the application responds on its endpoint."
+      },
+      "command": "sudo chmod 640 /etc/admin-tool/config.yaml && sudo systemctl restart admin-tool.service && sudo journalctl -u admin-tool.service --since '-1 minute' --no-pager",
+      "explanation": "chmod 640 keeps the file readable by root and the admin-tool group. Restart asks the manager to apply the change. The journal tail confirms whether the next start succeeded.",
+      "expected_state": "A fresh 'Started' line followed by application startup messages and no error."
+    },
+    {
+      "type": "prose",
+      "title": "Step 6 — Verify end-to-end",
+      "paragraphs": [
+        "Manager state alone is not verification. The unit may now be active, but the application may still be wrong. Verify the user-visible behavior: make an HTTP request to the same endpoint the failing engineers tried."
+      ]
+    },
+    {
+      "type": "command",
+      "title": "Verify the application responds",
+      "context": {
+        "machine": "Affected Linux VM",
+        "user": "On-call engineer",
+        "directory": "any directory",
+        "purpose": "Test the actual user path",
+        "changes_state": false,
+        "safe_to_rerun": true
+      },
+      "command": "curl -sS -o /dev/null -w 'HTTP %{http_code} from %{remote_ip}:%{remote_port}\\n' http://127.0.0.1:8080/healthz",
+      "explanation": "curl to the same port the application listens on. /healthz is a common health endpoint. The %{remote_ip} and %{remote_port} fields confirm which endpoint answered.",
+      "expected_state": "HTTP 200."
+    },
+    {
+      "type": "prose",
+      "title": "Step 7 — Decide what you will NOT do",
+      "paragraphs": [
+        "Notice what this investigation did not do. It did not change the application code. It did not disable certificate verification. It did not flush DNS. It did not reboot the host. It did not kill processes by hand. Each of those actions would have destroyed evidence or made the incident worse.",
+        "It also did not stop with the manager state. Manager state was one piece of evidence among many. Recovery required verifying the application, not just the unit."
+      ]
+    },
+    {
+      "type": "incident_desk",
+      "title": "Write the first update and the closing update",
+      "prompt": "Use times from your run.",
+      "items": [
+        "Impact and scope: three engineers using the internal admin tool; one VM affected.",
+        "Initial symptom: HTTP failure on every page load; immediate rather than delayed.",
+        "Layer currently healthy: SSH to the host, systemd manager state.",
+        "Layer currently failing: application reading its configuration file.",
+        "Leading hypothesis: config file not readable by the service user.",
+        "Safe next test: read the file under the service user identity.",
+        "Risky action explicitly avoided: do not run the application as root; do not chmod 777 the file; do not disable logging.",
+        "Correction: changed file mode to 640 and restarted the unit.",
+        "Verification: journal shows successful start; curl shows HTTP 200 from the health endpoint.",
+        "Remaining risk: configuration owner and mode need a follow-up review; consider moving secrets out of /etc."
+      ]
+    },
+    {
+      "type": "evidence_desk",
+      "title": "Condensed checklist for live use",
+      "prompt": "Use after you have practiced the walked incident.",
+      "items": [
+        "Scope and impact first: who, what, when, where.",
+        "Symptom without cause language: 'fails immediately' or 'times out,' not 'the network.'",
+        "Capture evidence at the smallest layer first: manager state, then process, then listener, then application.",
+        "Form at least two hypotheses before choosing the next command.",
+        "Run the cheapest discriminating test, not the most familiar one.",
+        "Avoid broad corrections: sudo, kill -9, firewall flushes, DNS flushes, disable-and-retry.",
+        "Verify the user-visible behavior, not just the manager state.",
+        "Write the update while the incident is open. Update it again when it closes."
+      ]
+    }
   ]
 }

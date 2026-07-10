@@ -1,0 +1,245 @@
+{
+  "schema_version": 1,
+  "kind": "lesson",
+  "id": "lesson-kubectl-first-steps",
+  "title": "kubectl first steps: context, get, describe",
+  "slug": "kubectl-first-steps",
+  "summary": "Before any cluster investigation, learn what kubectl context is, what namespace means on the command line, how to read `kubectl get` output, and how `kubectl describe` adds conditions and events.",
+  "status": "implemented",
+  "source_ids": ["source-kubernetes-components", "source-kubernetes-objects", "source-kubernetes-debug-pods"],
+  "attribution_status": "reviewed-original",
+  "review": {
+    "last_technical_review": "2026-07-10",
+    "reviewer": "Clusterwise maintainers",
+    "tested_environments": ["kubectl v1.30+ command and output review; lab execution remains dependent on a disposable cluster"],
+    "kubernetes_versions": ["v1.32–v1.36"]
+  },
+  "phase_id": "phase-2",
+  "module_id": "module-first-cluster",
+  "lesson_type": "concept",
+  "difficulty": "beginner",
+  "estimated_effort": "50–70 minutes",
+  "prerequisite_lessons": ["lesson-how-to-read-a-machine", "lesson-processes-execution-context"],
+  "prerequisite_capabilities": [
+    "Open a terminal, identify the kernel and user, and run a command with output.",
+    "Recognize a process, a service, a listener, and a TLS identity check."
+  ],
+  "learning_outcomes": [
+    "Explain what a kubectl context is and why it matters before any kubectl command.",
+    "Distinguish the default namespace, an explicit -n flag, and --all-namespaces.",
+    "Read kubectl get output: NAME, READY, STATUS, RESTARTS, AGE, and the -o wide additions.",
+    "Use kubectl describe to read conditions, events, and detailed container state.",
+    "Predict which kubectl command answers a specific question before running it."
+  ],
+  "concepts_introduced": ["concept-kubectl-context"],
+  "concepts_reinforced": ["concept-observed-state", "concept-evidence-boundary"],
+  "vocabulary_introduced": ["term-context", "term-namespace"],
+  "vocabulary_reinforced": ["term-evidence", "term-verification", "term-observed-state"],
+  "contrast_pairs": ["contrast-default-namespace-explicit-namespace"],
+  "common_misconception": "kubectl is a shell into the cluster, so running a kubectl command acts on whatever cluster you happen to be thinking about.",
+  "guided_activity": {
+    "title": "Read kubectl output as evidence, not magic",
+    "description": "Inspect a node and a Pod on the disposable cluster and explain what each column and each describe section proves.",
+    "outcome_ids": ["outcome-kubectl-output-reading"]
+  },
+  "external_lab_ids": ["lab-kubectl-first-steps"],
+  "failure_exercise": {
+    "title": "Pods exist but my kubectl says 'not found'",
+    "description": "Diagnose wrong context or wrong namespace before recreating anything.",
+    "outcome_ids": ["outcome-scope-recovery"]
+  },
+  "communication_exercise": {
+    "title": "Write the kubectl context receipt",
+    "description": "Record cluster, context, namespace, kubectl version, and one bounded observation as the first line of any investigation note.",
+    "outcome_ids": ["outcome-context-receipt"]
+  },
+  "interview_connection": "Every Kubernetes investigation begins with confirming cluster, context, and namespace. Saying so up front is how an experienced engineer signals discipline.",
+  "production_translation": "kubectl is the same client against managed Kubernetes providers. The output fields look identical; the access path and the set of objects you can read change with RBAC.",
+  "evidence_ids": ["evidence-scheduling-handoff-record"],
+  "completion_gate": "Predict the kubectl command that answers a question before running it, and read the resulting columns and describe sections as bounded evidence.",
+  "required_patterns": ["brain_check", "command", "output", "wrong_turn", "retrieval_check", "production_reality", "completion_gate"],
+  "required_visual": "kubectl-context-and-namespace.svg",
+  "cleanup_requirement": "The lesson reads state only. Follow the lab's namespace-scoped cleanup before leaving the lab environment.",
+  "safety_classification": "read-only",
+  "kubernetes_version_relevance": "kubectl client/server version skew is documented; stay within one minor version for predictable output formatting.",
+  "related_ids": ["lesson-from-scheduled-to-running", "lesson-desired-state-reconciliation", "lesson-pods-lifecycle-boundaries", "lab-observe-scheduling-handoff", "lab-apply-observe-pod-state", "lab-repair-selector-scope"],
+  "blocks": [
+    {
+      "type": "prose",
+      "title": "kubectl is a typed request, not a shell into the cluster",
+      "paragraphs": [
+        "kubectl is a command-line client that formats requests to the Kubernetes API and prints the response. It is not a session inside the cluster. Every command is a request to the API server, evaluated under the rules of the cluster and context you have selected.",
+        "This matters because the same text typed at the wrong moment addresses the wrong cluster, the wrong namespace, or the wrong user. Confirming context, cluster, and namespace is not pedantry. It is the first evidence you collect in any investigation."
+      ]
+    },
+    {
+      "type": "brain_check",
+      "title": "What is a kubectl context?",
+      "prompt": "You type kubectl get pods without flags. Which fields supply the cluster, the user identity, and the namespace?",
+      "answer": "The current kubectl context supplies the cluster, the user, and the default namespace. The -n or --namespace flag overrides the namespace portion. Without an explicit -n, kubectl uses whatever the current context names as default.",
+      "reasoning": [
+        "A context bundles cluster, user, and namespace.",
+        "kubectl config current-context prints the active context name.",
+        "The -n flag overrides only the namespace portion, not the cluster or user."
+      ]
+    },
+    {
+      "type": "command",
+      "title": "Identify the active context and its components",
+      "context": {
+        "machine": "disposable Kubernetes cluster reachable from your workstation",
+        "user": "your normal unprivileged user",
+        "directory": "any directory",
+        "purpose": "Show the cluster, user, and default namespace of the active kubectl context",
+        "changes_state": false,
+        "safe_to_rerun": true
+      },
+      "command": "kubectl config current-context && kubectl config get-contexts",
+      "explanation": "current-context prints the name of the active context. get-contexts lists every context in your kubeconfig with its cluster, user, and namespace. Compare the printed context name with the one you intended.",
+      "expected_state": "One line naming the active context, followed by a table of all configured contexts. Stop if the active context is not the disposable cluster you intended."
+    },
+    {
+      "type": "output",
+      "title": "What a context listing looks like",
+      "output": "CURRENT   NAME           CLUSTER       AUTHINFO        NAMESPACE\n*         clusterwise-1  clusterwise-1  clusterwise-1  default",
+      "interpretation": "The asterisk marks the active context. The cluster column is what kubectl will talk to. The AUTHINFO column is the user identity the cluster will authenticate. NAMESPACE is the default namespace for commands that do not pass -n.",
+      "variability_note": "Your contexts will look different. The structure is the same: a named bundle of cluster, user, and namespace."
+    },
+    {
+      "type": "prose",
+      "title": "Namespaces are not security walls",
+      "paragraphs": [
+        "A namespace qualifies names for many Kubernetes resources. The api Pod in team-a and the api Pod in team-b are different objects with different UIDs. They can share a node, share network unless NetworkPolicy forbids it, and share RBAC unless the cluster is configured otherwise.",
+        "The kubectl default namespace is whatever the active context names. kubectl get pods with no -n flag lists Pods in that default namespace. The same command with -n team-a lists Pods in team-a. The same command with --all-namespaces lists Pods everywhere you can see."
+      ]
+    },
+    {
+      "type": "command",
+      "title": "Inventory Pods in the default namespace",
+      "context": {
+        "machine": "disposable cluster reachable from your workstation",
+        "user": "your normal unprivileged user",
+        "directory": "any directory",
+        "purpose": "List Pods in the default namespace using kubectl get",
+        "changes_state": false,
+        "safe_to_rerun": true
+      },
+      "command": "kubectl get pods",
+      "explanation": "kubectl get queries the API for the requested resource and prints a summary table. Without -n, the namespace comes from the current context. The columns vary by resource kind.",
+      "expected_state": "A table with header NAME, READY, STATUS, RESTARTS, AGE. An empty list is a valid answer; it means no Pods are visible to you in that namespace."
+    },
+    {
+      "type": "output",
+      "title": "What a Pod summary row looks like",
+      "output": "NAME             READY   STATUS    RESTARTS   AGE\napi-7f9c8b6d4   1/1     Running   0          4m12s\nworker-2c5d8    0/1     Pending   0          6s",
+      "interpretation": "The api Pod is running, 1 of 1 containers ready, no restarts, 4 minutes old. The worker Pod reports Pending with 0 of 1 containers ready, just created. Pending means Kubernetes accepted the Pod but has not yet assigned a node.",
+      "variability_note": "Names, durations, and the exact set of columns depend on your cluster version and the resources you query. The structure — NAME, READY, STATUS, RESTARTS, AGE — is stable."
+    },
+    {
+      "type": "prose",
+      "title": "What each column means, and what it does not mean",
+      "paragraphs": [
+        "NAME is the object's name within its namespace. The same name can exist in a different namespace and refer to a completely different object. UID is the unique identifier inside the object; NAME is not.",
+        "READY 1/1 means one container is ready out of one expected. A Pod with two containers reporting 1/2 is not ready. The status column is the high-level Pod phase: Pending, Running, Succeeded, Failed, or Unknown. RESTARTS counts how many times a container has been restarted by the kubelet, not by the application.",
+        "AGE is how long since the Pod object was created. AGE is not workload age; controllers often replace Pods while the workload continues."
+      ]
+    },
+    {
+      "type": "command",
+      "title": "Add IP, node, and nominated node to the table",
+      "context": {
+        "machine": "disposable cluster reachable from your workstation",
+        "user": "your normal unprivileged user",
+        "directory": "any directory",
+        "purpose": "Use -o wide to add assignment-related columns",
+        "changes_state": false,
+        "safe_to_rerun": true
+      },
+      "command": "kubectl get pods -o wide",
+      "explanation": "-o wide adds columns that depend on the resource kind. For Pods, it adds IP, NODE, and NOMINATED NODE. These three columns are where assignment evidence lives.",
+      "expected_state": "The same Pods with IP, NODE, and NOMINATED NODE columns. Pending Pods show blank NODE and possibly a NOMINATED NODE if a scheduler has run."
+    },
+    {
+      "type": "command",
+      "title": "Read the details kubectl get does not show",
+      "context": {
+        "machine": "disposable cluster reachable from your workstation",
+        "user": "your normal unprivileged user",
+        "directory": "any directory",
+        "purpose": "Use kubectl describe to read conditions, events, and detailed container state",
+        "changes_state": false,
+        "safe_to_rerun": true
+      },
+      "command": "kubectl describe pod api-7f9c8b6d4",
+      "explanation": "describe combines selected object fields, container state with reason and message, conditions, and the most recent events. Events are recent signals with limited retention; treat them as a current hint, not a permanent audit log.",
+      "expected_state": "A multi-section report ending with Events. The exact sections depend on the object kind. For Pods, expect Metadata, Status with conditions, Containers with state, and Events."
+    },
+    {
+      "type": "output",
+      "title": "What a Pod describe report looks like",
+      "output": "Name:               api-7f9c8b6d4\nNamespace:          default\nPriority:           0\nNode:               worker-1/10.0.0.5\nStart Time:         Wed, 10 Jul 2026 09:14:03 -0700\nLabels:             app=api\n                    tier=backend\nStatus:             Running\nIP:                 10.244.1.7\nContainers:\n  api:\n    Container ID:   containerd://...\n    Image:          registry.example/internal/api:1.4.2\n    State:          Running\n      Started:      Wed, 10 Jul 2026 09:14:11 -0700\n    Ready:          True\n    Restart Count:  0\nConditions:\n  Type              Status\n  Initialized       True\n  Ready             True\n  ContainersReady   True\n  PodScheduled      True\nEvents:\n  Type    Reason     Age   From               Message\n  ----    ------     ----  ----               -------\n  Normal  Scheduled  4m   default-scheduler  Successfully assigned default/api-7f9c8b6d4 to worker-1",
+      "interpretation": "The Pod is on worker-1, IP 10.244.1.7, with one running container that is ready. The Conditions block reports Initialized, Ready, ContainersReady, and PodScheduled all True. The Events block ends with the Scheduling decision. Notice that describe shows the image and assignment but does not prove application health.",
+      "variability_note": "Your output will show a different Pod name, node, IP, image, and labels. The structure — Metadata, Status with Conditions, Containers with State, Events — is stable."
+    },
+    {
+      "type": "wrong_turn",
+      "title": "kubectl get is enough for any question",
+      "claim": "If kubectl get does not show the problem, the problem is not there.",
+      "why_plausible": "kubectl get returns a clean summary table that often shows everything a quick check needs.",
+      "accurate_part": "kubectl get is fast and shows summary state, but summary state hides reasons, messages, conditions, events, and detailed container state.",
+      "correction": "Treat kubectl get as the first read and kubectl describe as the second read. Use kubectl describe whenever a column is empty, red, or unexpected. Use kubectl logs for application-level evidence.",
+      "operational_consequence": "Stopping at the summary table leaves out the very evidence that distinguishes a startup race from a runtime failure."
+    },
+    {
+      "type": "prose",
+      "title": "Predict the command before you run it",
+      "paragraphs": [
+        "A useful habit before any kubectl command is to say out loud which boundary it inspects. `kubectl get` answers 'what objects exist in this scope?' `kubectl describe` answers 'what does this object look like in detail?' `kubectl logs` answers 'what did the application say?' `kubectl top` answers 'what resources is the workload using right now?'",
+        "Choosing the wrong command wastes time. If you want container reasons, describe is faster than a long grep through logs. If you want to know whether a Pod exists, get is faster than describe."
+      ]
+    },
+    {
+      "type": "brain_check",
+      "title": "Pick the right kubectl command",
+      "prompt": "You see a Pod named `api-7f9c8b6d4` reporting STATUS=CrashLoopBackOff. Which kubectl command most directly tells you why the container is crashing?",
+      "answer": "`kubectl logs api-7f9c8b6d4 --previous` reads the previous container's logs. `kubectl describe pod api-7f9c8b6d4` shows the container's last termination reason and message. Both are more useful than `kubectl get pod` for this question.",
+      "reasoning": [
+        "CrashLoopBackOff is application-level evidence; logs and detailed state explain it.",
+        "The --previous flag reads the logs from the previous container instance, which usually contains the crash.",
+        "`kubectl get` will print CrashLoopBackOff but not why."
+      ]
+    },
+    {
+      "type": "retrieval_check",
+      "title": "Without the page",
+      "paragraphs": [
+        "Name three pieces of information a kubectl context stores and one command that prints them.",
+        "Predict the columns `kubectl get pods -o wide` adds beyond the default Pod table.",
+        "Explain when you would choose `kubectl describe` over `kubectl get`.",
+        "Predict the difference between `kubectl get pods` and `kubectl get pods -A`.",
+        "Explain why confirming the active context is the first evidence in any investigation."
+      ]
+    },
+    {
+      "type": "production_reality",
+      "title": "kubectl is the same client against every cluster",
+      "paragraphs": [
+        "The kubectl binary talks to whatever cluster the active context names. A self-managed cluster and a managed cluster both respond to the same verbs. The fields look identical.",
+        "What changes is access: managed clusters often restrict the resources and namespaces you can read, change how authentication works, and surface some evidence through provider dashboards. The kubectl habits you build here transfer to every Kubernetes environment you will work in."
+      ]
+    },
+    {
+      "type": "completion_gate",
+      "title": "Lesson gate",
+      "prompt": "Use your own disposable cluster.",
+      "items": [
+        "Print the active context and explain what each column means.",
+        "Run kubectl get pods and explain what each column does and does not prove.",
+        "Run kubectl get pods -o wide and explain the additional columns.",
+        "Run kubectl describe on one Pod and explain one condition and one event.",
+        "Predict the right kubectl command before running it for a Pod that is CrashLoopBackOff."
+      ],
+      "redact": ["kubeconfig paths", "internal endpoints", "usernames", "tokens", "private image names"]
+    }
+  ]
+}

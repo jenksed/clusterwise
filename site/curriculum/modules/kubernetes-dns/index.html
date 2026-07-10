@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en" class="no-js">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Understand how CoreDNS forms Service and Pod records, how resolv.conf search paths and ndots shape short-name lookups, and how to investigate resolution failures without blaming the network.">
+  <meta name="generator" content="Clusterwise standard-library static generator">
+  <meta name="clusterwise-route" content="curriculum/modules/kubernetes-dns/index.html">
+  <title>DNS in Kubernetes · Clusterwise</title>
+  <meta property="og:title" content="DNS in Kubernetes · Clusterwise">
+  <meta property="og:description" content="Understand how CoreDNS forms Service and Pod records, how resolv.conf search paths and ndots shape short-name lookups, and how to investigate resolution failures without blaming the network.">
+  <meta property="og:type" content="article">
+  <meta property="og:image" content="../../../assets/brand/social-card-1200x630.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="../../../assets/brand/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="icon" href="../../../assets/brand/favicon-64.png" sizes="64x64" type="image/png">
+  <link rel="apple-touch-icon" href="../../../assets/brand/app-icon-512.png">
+  <link rel="stylesheet" href="../../../assets/css/fonts.css">
+  <link rel="stylesheet" href="../../../assets/css/tokens.css">
+  <link rel="stylesheet" href="../../../assets/css/base.css">
+  <link rel="stylesheet" href="../../../assets/css/layout.css">
+  <link rel="stylesheet" href="../../../assets/css/typography.css">
+  <link rel="stylesheet" href="../../../assets/css/patterns.css">
+  <link rel="stylesheet" href="../../../assets/css/code.css">
+  <link rel="stylesheet" href="../../../assets/css/navigation.css">
+  <link rel="stylesheet" href="../../../assets/css/diagrams.css">
+  <link rel="stylesheet" href="../../../assets/css/utilities.css">
+  <link rel="stylesheet" href="../../../assets/css/print.css" media="print">
+  <script defer src="../../../assets/js/navigation.js"></script>
+  <script defer src="../../../assets/js/copy.js"></script>
+  <script defer src="../../../assets/js/progress.js"></script>
+  
+</head>
+<body class="page-module">
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+  <header class="site-header">
+    <div class="site-header__inner">
+      <a class="brand" href="../../../index.html" aria-label="Clusterwise home">
+        <img class="brand__mark" src="../../../assets/brand/otto-icon.svg" alt="" width="46" height="40">
+        <span><strong>clusterwise</strong><small>Kubernetes, understood.</small></span>
+      </a>
+      <button class="nav-toggle js-only" type="button" aria-expanded="false" aria-controls="primary-navigation">Menu</button>
+      <nav id="primary-navigation" class="primary-nav" aria-label="Primary navigation">
+        <ul class="primary-nav__list"><li><a href="../../../start-here/index.html">Start here</a></li><li><a href="../../index.html" aria-current="page">Curriculum</a></li><li><a href="../../../lessons/index.html">Lessons</a></li><li><a href="../../../labs/index.html">Labs</a></li><li><a href="../../../vocabulary/index.html">Vocabulary</a></li><li><a href="../../../troubleshooting/index.html">Troubleshooting</a></li><li><a href="../../../hard-way/index.html">Hard Way</a></li><li><a href="../../../interviews/index.html">Interviews</a></li><li><a href="../../../portfolio/index.html">Portfolio</a></li><li><a href="../../../search/index.html">Search</a></li></ul>
+      </nav>
+    </div>
+  </header>
+  <nav class="breadcrumbs" aria-label="Breadcrumb"><ol><li><a href="../../../index.html">Home</a></li><li><a href="../../index.html">Curriculum</a></li><li><a href="../../phases/kubernetes-networking/index.html">Kubernetes networking</a></li><li aria-current="page">DNS in Kubernetes</li></ol></nav>
+  <main id="main-content" tabindex="-1">
+    <div class="page-shell"><aside class="page-rail"><p class="rail-label">Module</p><p>implemented</p></aside><article class="lesson-content"><header class="page-intro"><p class="eyebrow">Module</p><h1>DNS in Kubernetes</h1><p class="lede">Understand how CoreDNS forms Service and Pod records, how resolv.conf search paths and ndots shape short-name lookups, and how to investigate resolution failures without blaming the network.</p><dl class="meta-list"><div><dt>Type</dt><dd>Module</dd></div><div><dt>Status</dt><dd>implemented</dd></div><div><dt>Estimated effort</dt><dd>4–5 hours</dd></div><div><dt>Technical review</dt><dd>2026-07-10</dd></div><div><dt>Kubernetes scope</dt><dd>v1.32–v1.36</dd></div></dl></header><section id="names-are-computed-not-injected" class="content-section"><h2>Names are computed, not injected</h2><p>Every Service gets a predictable record: service.namespace.svc.cluster-domain resolving to its ClusterIP, or to the Pod addresses directly for headless Services. Pods resolve through the cluster DNS server (the kube-dns Service in front of CoreDNS), whose address is written into each Pod&#x27;s resolv.conf.</p><p>Short names work because of the search list: my-svc from namespace team-a is tried as my-svc.team-a.svc.cluster.local first. That convenience is namespace-relative — the same short name addresses different Services from different namespaces, which is a feature until the day it is an incident.</p></section><section id="cannot-resolve-and-cannot-reach" class="pattern pattern--contrast_desk"><p class="pattern__label">Contrast Desk</p><h2>Cannot resolve and cannot reach</h2><div class="contrast-grid"><article><h3>Resolution failure</h3><p>The name does not produce an address: NXDOMAIN, wrong namespace expansion, or DNS server unreachable.</p></article><article><h3>Reachability failure</h3><p>The address exists but connecting fails: no ready endpoints, policy, or network path.</p></article></div><p class="pattern__prompt"><strong>Test the distinction:</strong> Which failure does nslookup alone prove, and which single follow-up test separates them?</p></section><section id="module-gate" class="pattern pattern--completion_gate"><p class="pattern__label">Completion Gate</p><h2>Module gate</h2><p class="pattern__prompt">Use one client Pod and two namespaces.</p><ul><li>Write the full record form from memory.</li><li>Read a resolv.conf and narrate the search expansion.</li><li>Explain one cross-namespace short-name failure.</li><li>Show a headless lookup and what changed.</li><li>Separate resolution from reachability with two commands.</li></ul><h3>Redact or protect</h3><ul><li>Internal domain names, resolver addresses, and namespace inventories</li></ul><div class="progress-control"><label><input type="checkbox" data-progress-id="module-kubernetes-dns:completion"> Mark locally after you can prove this gate</label><p class="progress-note">Stored only in this browser when local storage is available. This check does not grade or verify your work.</p></div></section><section class="related"><h2>Related learning</h2><ul><li><a href="../../../portfolio/kubernetes-networking-record/index.html">Portfolio evidence: networking trace record</a></li></ul></section><section id="sources" class="source-notes"><h2>Sources and review boundary</h2><p>Sources support technical traceability. Clusterwise explanations and examples are original unless stated otherwise.</p><ul><li><a href="https://kubernetes.io/docs/concepts/services-networking/dns-pod-service/">DNS for Services and Pods</a><span>v1.36 documentation served 2026-07-10 · reviewed 2026-07-10</span></li><li><a href="https://www.rfc-editor.org/rfc/rfc1034.html">RFC 1034: Domain Names — Concepts and Facilities</a><span>RFC 1034 · reviewed 2026-07-10</span></li></ul></section></article><aside class="toc-rail"><nav class="page-toc" aria-label="On this page"><h2>On this page</h2><ol><li><a href="#names-are-computed-not-injected">Names are computed, not injected</a></li><li><a href="#cannot-resolve-and-cannot-reach">Cannot resolve and cannot reach</a></li><li><a href="#module-gate">Module gate</a></li><li><a href="#sources">Sources</a></li></ol></nav></aside></div>
+  </main>
+  <footer class="site-footer">
+    <div class="site-footer__inner">
+      <p><strong>Clusterwise</strong> is an original, offline-capable Kubernetes apprenticeship.</p>
+      <p>Foundation release 0.1.0 · No analytics · Progress stays in your browser.</p>
+      <nav aria-label="Project links">
+        <a href="../../../curriculum/index.html">Curriculum</a>
+        <a href="../../../portfolio/index.html">Evidence</a>
+        <a href="../../../search/index.html">Search</a>
+      </nav>
+    </div>
+  </footer>
+  <div id="global-status" class="visually-hidden" aria-live="polite"></div>
+</body>
+</html>

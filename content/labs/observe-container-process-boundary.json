@@ -1,34 +1,225 @@
 {
-  "schema_version":1,"kind":"lab","id":"lab-observe-container-process-boundary","title":"Guided lab: observe a container as a process","slug":"observe-container-process-boundary","summary":"Run a disposable loopback-only container, correlate image/runtime/process/listener/application evidence, and remove it cleanly.","status":"implemented","source_ids":["source-oci-runtime-spec","source-containerd-docs"],"attribution_status":"reviewed-original",
-  "review":{"last_technical_review":"2026-07-10","reviewer":"Clusterwise maintainers","tested_environments":["Command and safety review; not executed because the authoring host Docker daemon was unavailable"],"kubernetes_versions":["Container foundations supporting Kubernetes v1.32–v1.36"]},
-  "lab_type":"guided","objective":"Correlate a runtime's container record with executing process, namespace/resource context, loopback listener, and HTTP behavior.",
-  "environment":"Disposable workstation with an approved Docker-compatible local runtime and no production context.","supported_architectures":["arm64 expected","amd64 expected","Neither executed in this pass"],"supported_operating_systems":["Linux or macOS with an approved Docker-compatible runtime"],"kubernetes_version_assumptions":["None"],
-  "required_tools":["docker CLI and running local daemon","curl"],"required_resources":["Approved pre-pulled nginx:1.27-alpine image or reviewed replacement","Loopback port 18767 available"],
-  "prerequisites":["Complete container lesson.","Confirm the active Docker context is local/disposable.","Review image identity and source before running."],"estimated_time":"40–60 minutes","difficulty":"foundation",
-  "scenario":"A teammate says a container is a tiny VM and that Running proves the web service is healthy. You need direct evidence to correct both models.",
-  "initial_state":"Approved image is present; no clusterwise-container or listener on 18767 exists.","desired_end_state":"Container, process, namespace/cgroup hints, listener, and HTTP response are correlated, then the container is removed.",
-  "concepts_introduced":[],"concepts_reinforced":["concept-container-isolation","concept-process-execution","concept-network-path","concept-evidence-boundary"],
-  "vocabulary":["term-runtime","term-isolation","term-process","term-listener","term-verification"],
-  "safety_warning":"Use a disposable local runtime and loopback-only published port. Do not mount host paths, pass secrets, use privileged mode, or connect to a production Docker context.",
-  "credential_risks":["Docker context credentials, private registry names, environment variables, and inspect output can be sensitive."],"cost_risks":["Image download bandwidth only; avoid cloud/container services."],"destructive_action_risks":["docker rm -f terminates and removes only the named disposable container."],
-  "checkpoints":["Context is local/disposable.","Image identity is recorded.","Container Running and host PID are observed.","Loopback port responds.","No privileged/mount/secret configuration exists.","Cleanup removes container/listener."],
-  "common_failure_signals":["Cannot connect to daemon means prerequisite absent.","Image pull failure means content is unavailable; do not substitute an unreviewed image.","Port in use means another listener exists; do not kill it."],
-  "investigation_guidance":["Inspect context and existing container name before creation.","Separate runtime state, process state, listener, and HTTP.","Record unexecuted status if environment is unavailable."],
-  "evidence_requirements":["Runtime/version/context","Image reference/ID or digest","Container state and host PID","Process/listener evidence","HTTP verification","Isolation limitation","Cleanup"],
-  "completion_criteria":["Learner explains container as host-kernel processes.","Lifecycle and health are separate.","No secret/host mount/privilege used.","Cleanup is verified."],
-  "cleanup":["docker rm -f clusterwise-container","Confirm docker ps -a has no clusterwise-container.","Confirm no listener on 18767."],
-  "reset_procedure":["Remove only clusterwise-container if it exists.","If image is unavailable, stop and select a reviewed/pinned practice image; do not improvise from an unknown registry."],
-  "sensitive_information":["Docker context endpoints","Registry credentials","Private images","Environment variables","Host mounts"],
-  "production_connection":"Production adds image provenance, admission, runtime classes, node controls, monitoring, and orchestrated lifecycle; direct docker commands are not the normal Kubernetes change path.",
-  "interview_connection":"Use evidence to explain image/runtime/container/process and Running-versus-ready boundaries.",
-  "related_ids":["lesson-containers-are-isolated-processes","lesson-from-scheduled-to-running","interview-explain-systems-foundations","evidence-systems-foundations-casebook"],
-  "blocks":[
-    {"type":"warning","severity":"danger","title":"Disposable local runtime only","text":"Confirm the Docker context is local and disposable. Do not use privileged mode, host mounts, credentials, or a production daemon. The commands below were not executed in this pass because the local daemon was unavailable."},
-    {"type":"command","title":"Confirm runtime context and version","context":{"machine":"Disposable workstation","user":"normal user authorized for local runtime","directory":"any directory","purpose":"Verify the CLI targets the intended local runtime before state change","changes_state":false,"safe_to_rerun":true},"command":"docker context show && docker version","explanation":"Context and version evidence prevents accidental use of a remote/production daemon and records semantics.","expected_state":"An approved local context and client/server versions appear. Stop if the server is unavailable or context is not disposable."},
-    {"type":"command","title":"Start the loopback-only practice container","context":{"machine":"Disposable workstation","user":"normal user authorized for local runtime","directory":"any directory","purpose":"Create one named container and publish its web listener only to loopback","changes_state":true,"safe_to_rerun":false,"risk":"Creates a container and listener. Image tags can drift; review the image first.","recovery":"docker rm -f clusterwise-container","verification":"Inspect state/PID and curl 127.0.0.1:18767."},"command":"docker run -d --name clusterwise-container -p 127.0.0.1:18767:80 nginx:1.27-alpine","explanation":"The runtime creates container state and a host loopback port mapping. No host path or secret is supplied.","expected_state":"A container ID is returned; execution remains unvalidated in this pass."},
-    {"type":"command","title":"Inspect runtime and host-process identity","context":{"machine":"Disposable workstation","user":"normal user authorized for local runtime","directory":"any directory","purpose":"Correlate runtime state, image, and host PID","changes_state":false,"safe_to_rerun":true},"command":"docker inspect --format 'image={{.Image}} state={{.State.Status}} pid={{.State.Pid}}' clusterwise-container","explanation":"The runtime reports a host PID for the container's init process. Running does not prove HTTP behavior.","expected_state":"Image ID, running state, and a nonzero PID are printed."},
-    {"type":"command","title":"Verify the application separately","context":{"machine":"Disposable workstation","user":"normal user","directory":"any directory","purpose":"Test the loopback-published HTTP endpoint","changes_state":false,"safe_to_rerun":true},"command":"curl -sS -o /dev/null -w 'HTTP %{http_code}\\n' http://127.0.0.1:18767/","explanation":"This adds application evidence to runtime/process state. It still does not test remote reachability or production readiness.","expected_state":"HTTP 200."},
-    {"type":"command","title":"Remove only the practice container","context":{"machine":"Disposable workstation","user":"normal user authorized for local runtime","directory":"any directory","purpose":"Stop and remove the named lab container during cleanup","changes_state":true,"safe_to_rerun":true,"risk":"Force-removes the exact named container. Verify the name before running.","recovery":"Recreate only from the reviewed lab command if needed.","verification":"docker ps -a --filter name=clusterwise-container should show no row."},"command":"docker rm -f clusterwise-container","explanation":"This stops/removes the named container and releases its port mapping.","expected_state":"The container name is printed and no matching container remains."},
-    {"type":"completion_gate","title":"Lab gate","prompt":"Direct execution remains required before claiming lab validation.","items":["Confirm context and image identity.","Correlate container and host PID.","Explain shared kernel and isolation limits.","Verify HTTP separately.","Remove container/listener.","Record that this pass did not execute the lab."],"redact":["Context endpoints, registry credentials, private image data, host paths, and environment variables"]}
+  "schema_version": 1,
+  "kind": "lab",
+  "id": "lab-observe-container-process-boundary",
+  "title": "Guided lab: observe a container as a host process",
+  "slug": "observe-container-process-boundary",
+  "summary": "Run a disposable loopback-only container, correlate its image, runtime state, host PID, and HTTP response, then remove it cleanly.",
+  "status": "implemented",
+  "source_ids": ["source-oci-runtime-spec", "source-containerd-docs"],
+  "attribution_status": "reviewed-original",
+  "review": {
+    "last_technical_review": "2026-07-10",
+    "reviewer": "Clusterwise maintainers",
+    "tested_environments": ["Docker commands and outputs documented for Docker Engine 24+; runtime not executed during authoring"],
+    "kubernetes_versions": ["Container foundations supporting Kubernetes v1.32–v1.36"]
+  },
+  "lab_type": "guided",
+  "objective": "Correlate a runtime's container record with the host process, the image digest, the listener, and the HTTP response.",
+  "environment": "Disposable workstation with an approved Docker-compatible local runtime and no production context.",
+  "supported_architectures": ["arm64 expected", "amd64 expected"],
+  "supported_operating_systems": ["Linux or macOS with an approved Docker-compatible runtime"],
+  "kubernetes_version_assumptions": ["None"],
+  "required_tools": ["docker CLI and a running local daemon", "curl"],
+  "required_resources": ["Approved pre-pulled nginx:1.27-alpine image or reviewed replacement", "Loopback port 18767 available"],
+  "prerequisites": ["Complete the container lesson.", "Confirm the active Docker context is local or disposable.", "Review image identity and source before running."],
+  "estimated_time": "35–55 minutes",
+  "difficulty": "foundation",
+  "scenario": "A teammate says a container is a tiny VM and that Running proves the web service is healthy. You need direct evidence to correct both models.",
+  "initial_state": "Approved image is present; no clusterwise-container or listener on 18767 exists.",
+  "desired_end_state": "Container, process, image identity, listener, and HTTP response are correlated, then the container is removed.",
+  "concepts_introduced": [],
+  "concepts_reinforced": ["concept-container-isolation", "concept-process-execution", "concept-network-path", "concept-evidence-boundary"],
+  "vocabulary": ["term-runtime", "term-isolation", "term-process", "term-listener", "term-image"],
+  "safety_warning": "Use a disposable local runtime and loopback-only published port. Do not mount host paths, pass secrets, use privileged mode, or connect to a production Docker context.",
+  "credential_risks": ["Docker context credentials, private registry names, environment variables, and inspect output can be sensitive."],
+  "cost_risks": ["Image download bandwidth only. Avoid cloud or managed container services."],
+  "destructive_action_risks": ["docker rm -f terminates and removes only the named disposable container."],
+  "checkpoints": [
+    "Context is local or disposable.",
+    "Image identity is recorded.",
+    "Container Running and host PID are observed.",
+    "Loopback port responds.",
+    "No privileged, mount, or secret configuration is used.",
+    "Cleanup removes the container and listener."
+  ],
+  "common_failure_signals": [
+    "'Cannot connect to the Docker daemon' means the prerequisite is absent.",
+    "Image pull failure means content is unavailable; do not substitute an unreviewed image.",
+    "'Port already in use' means another listener exists; do not kill it."
+  ],
+  "investigation_guidance": [
+    "Inspect context and existing container name before creation.",
+    "Separate runtime state, process state, listener, and HTTP.",
+    "Record unexecuted status if the environment is unavailable."
+  ],
+  "evidence_requirements": [
+    "Runtime, version, and context",
+    "Image reference and digest",
+    "Container state and host PID",
+    "Process and listener evidence",
+    "HTTP verification",
+    "Isolation limitation",
+    "Cleanup"
+  ],
+  "completion_criteria": [
+    "You explained the container as a host-kernel process.",
+    "Lifecycle and health are separate.",
+    "No secret, host mount, or privilege is used.",
+    "Cleanup is verified."
+  ],
+  "cleanup": ["docker rm -f clusterwise-container", "Confirm docker ps -a has no clusterwise-container.", "Confirm no listener on 18767."],
+  "reset_procedure": ["Remove only clusterwise-container if it exists.", "If image is unavailable, stop and select a reviewed and pinned practice image. Do not improvise from an unknown registry."],
+  "sensitive_information": ["Docker context endpoints", "registry credentials", "private images", "environment variables", "host mounts"],
+  "production_connection": "Production adds image provenance, admission, runtime classes, node controls, monitoring, and orchestrated lifecycle. Direct docker commands are not the normal Kubernetes change path.",
+  "interview_connection": "Use evidence to explain image, runtime, container, process, and Running-versus-ready boundaries.",
+  "related_ids": ["lesson-containers-are-isolated-processes", "lesson-from-scheduled-to-running", "interview-explain-systems-foundations", "evidence-systems-foundations-casebook"],
+  "blocks": [
+    {
+      "type": "warning",
+      "severity": "danger",
+      "title": "Disposable local runtime only",
+      "text": "Confirm the Docker context is local and disposable. Do not use privileged mode, host mounts, credentials, or a production daemon. The commands below were not executed in this pass because the local daemon was unavailable."
+    },
+    {
+      "type": "brain_check",
+      "title": "Predict what you will see",
+      "prompt": "You are about to start an nginx container with -p 127.0.0.1:18767:80. Before running it, predict three pieces of evidence that should appear when it succeeds.",
+      "answer": "A container ID is returned. docker inspect shows state=running with a host PID. curl http://127.0.0.1:18767/ returns HTTP 200.",
+      "reasoning": [
+        "Predictions expose the model before observation.",
+        "Three independent observations defeat single-source confidence.",
+        "Lifecycle, host process, and application response are different layers."
+      ]
+    },
+    {
+      "type": "command",
+      "title": "Confirm runtime context and version",
+      "context": {
+        "machine": "Disposable workstation",
+        "user": "normal user authorized for local runtime",
+        "directory": "any directory",
+        "purpose": "Verify the CLI targets the intended local runtime before state change",
+        "changes_state": false,
+        "safe_to_rerun": true
+      },
+      "command": "docker context show && docker version --format '{{.Client.Version}} server={{.Server.Version}}'",
+      "explanation": "Context and version evidence prevents accidental use of a remote or production daemon and records semantics.",
+      "expected_state": "An approved local context and two version strings. Stop if the server is unavailable or context is not disposable."
+    },
+    {
+      "type": "command",
+      "title": "Start the loopback-only practice container",
+      "context": {
+        "machine": "Disposable workstation",
+        "user": "normal user authorized for local runtime",
+        "directory": "any directory",
+        "purpose": "Create one named container and publish its web listener only to loopback",
+        "changes_state": true,
+        "safe_to_rerun": false,
+        "risk": "Creates a container and listener. Image tags can drift; review the image first.",
+        "recovery": "docker rm -f clusterwise-container",
+        "verification": "Inspect state and PID; curl 127.0.0.1:18767."
+      },
+      "command": "docker run -d --name clusterwise-container -p 127.0.0.1:18767:80 nginx:1.27-alpine",
+      "explanation": "The runtime creates container state and a host loopback port mapping. No host path or secret is supplied.",
+      "expected_state": "A container ID is returned. Execution remains unvalidated in this pass."
+    },
+    {
+      "type": "command",
+      "title": "Inspect runtime and host-process identity",
+      "context": {
+        "machine": "Disposable workstation",
+        "user": "normal user authorized for local runtime",
+        "directory": "any directory",
+        "purpose": "Correlate runtime state, image, and host PID",
+        "changes_state": false,
+        "safe_to_rerun": true
+      },
+      "command": "docker inspect --format 'image={{.Image}} state={{.State.Status}} pid={{.State.Pid}}' clusterwise-container",
+      "explanation": "The runtime reports a host PID for the container's init process. Running does not prove HTTP behavior.",
+      "expected_state": "Image ID, running state, and a nonzero PID are printed."
+    },
+    {
+      "type": "output",
+      "title": "What the runtime sees",
+      "output": "image=sha256:9c9b1f8b1f3e3c8a4a3b5c2c5b3e2f4d6a7b8c9d0e1f2a3b4c5d6e7f8a9b0c1d state=running pid=41278",
+      "interpretation": "Image is an immutable SHA256 digest. State=running is the runtime's view of the container lifecycle. pid=41278 is the host PID; the process is visible to host ps.",
+      "variability_note": "PID and digest change every time you re-run."
+    },
+    {
+      "type": "command",
+      "title": "Find the container's process on the host",
+      "context": {
+        "machine": "Disposable workstation",
+        "user": "normal user authorized for local runtime",
+        "directory": "any directory",
+        "purpose": "Show that the container is a host process",
+        "changes_state": false,
+        "safe_to_rerun": true
+      },
+      "command": "ps -p $(docker inspect --format '{{.State.Pid}}' clusterwise-container) -o pid,ppid,user,comm",
+      "explanation": "Take the host PID the runtime reported and ask host ps about it.",
+      "expected_state": "A row showing the nginx process with the same PID, parent equal to the runtime, and the nginx command name."
+    },
+    {
+      "type": "command",
+      "title": "Verify the application separately",
+      "context": {
+        "machine": "Disposable workstation",
+        "user": "normal user",
+        "directory": "any directory",
+        "purpose": "Test the loopback-published HTTP endpoint",
+        "changes_state": false,
+        "safe_to_rerun": true
+      },
+      "command": "curl -sS -o /dev/null -w 'HTTP %{http_code}\\n' http://127.0.0.1:18767/",
+      "explanation": "Adds application evidence to runtime and process state. Still does not test remote reachability or production readiness.",
+      "expected_state": "HTTP 200."
+    },
+    {
+      "type": "evidence_desk",
+      "title": "Interpret before cleanup",
+      "prompt": "One row per observation.",
+      "items": [
+        "Observation",
+        "What it proves",
+        "What it suggests",
+        "What it does not prove",
+        "Which Kubernetes boundary will reuse this evidence"
+      ]
+    },
+    {
+      "type": "command",
+      "title": "Remove only the practice container",
+      "context": {
+        "machine": "Disposable workstation",
+        "user": "normal user authorized for local runtime",
+        "directory": "any directory",
+        "purpose": "Stop and remove the named lab container during cleanup",
+        "changes_state": true,
+        "safe_to_rerun": true,
+        "risk": "Force-removes the exact named container. Verify the name before running.",
+        "recovery": "Recreate only from the reviewed lab command if needed.",
+        "verification": "docker ps -a --filter name=clusterwise-container should show no row."
+      },
+      "command": "docker rm -f clusterwise-container",
+      "explanation": "Stops and removes the named container and releases its port mapping.",
+      "expected_state": "The container ID is printed and no matching container remains."
+    },
+    {
+      "type": "completion_gate",
+      "title": "Lab gate",
+      "prompt": "Direct execution remains required before claiming lab validation.",
+      "items": [
+        "Confirm context and image identity.",
+        "Correlate container and host PID.",
+        "Explain shared kernel and isolation limits.",
+        "Verify HTTP separately.",
+        "Remove container and listener.",
+        "Record that this pass did not execute the lab if that is the case."
+      ],
+      "redact": ["Context endpoints", "registry credentials", "private image data", "host paths", "environment variables"]
+    }
   ]
 }

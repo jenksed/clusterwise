@@ -1,23 +1,96 @@
 {
-  "schema_version":1,"kind":"module","id":"module-namespaces-boundaries","title":"Namespaces and boundaries","slug":"namespaces-boundaries","summary":"Use namespaces for API naming and organizational scope while recognizing the RBAC, quota, policy, and runtime controls required for real isolation.","status":"implemented","source_ids":["source-kubernetes-namespaces","source-kubernetes-objects"],"attribution_status":"reviewed-original",
-  "review":{"last_technical_review":"2026-07-10","reviewer":"Clusterwise maintainers","tested_environments":["Official v1.36 documentation review; namespace/selector lab not executed against a live cluster"],"kubernetes_versions":["v1.32–v1.36; v1.36 docs reviewed"]},
-  "phase_id":"phase-2","order":4,"estimated_effort":"3–4 hours","prerequisite_lessons":["lesson-labels-selectors-association"],"prerequisite_capabilities":["Use labels/selectors and distinguish object metadata/spec/status."],
-  "outcomes":["Distinguish namespaced and cluster-scoped resources.","Use explicit namespace context safely.","Explain same-name objects in different namespaces.","Explain why namespaces are not complete security or network isolation.","Design namespace use with RBAC, quota, policy, and ownership."],
-  "concepts_introduced":["concept-namespace-scope"],"concepts_reinforced":["concept-label-selection","concept-evidence-boundary"],
-  "vocabulary_introduced":["term-namespace"],"vocabulary_reinforced":["term-scope","term-selector","term-isolation","term-verification"],
-  "contrast_pairs":["contrast-namespace-isolation","contrast-authentication-authorization"],"common_misconception":"A namespace is a virtual cluster or security wall that isolates network, nodes, and all resource access automatically.",
-  "visual_requirement":"A scope diagram showing same names in two namespaces, cluster-scoped nodes, and separate RBAC/quota/network-policy controls.",
-  "guided_exercise":{"title":"Observe names and scope","description":"Create two disposable namespaces and identify same-name objects and explicit query context.","outcome_ids":["outcome-namespace-scope"]},
-  "failure_exercise":{"title":"Object not found in the wrong scope","description":"Diagnose an empty/not-found query caused by namespace context before recreating anything.","outcome_ids":["outcome-scope-recovery"]},
-  "communication_exercise":{"title":"Scope-first support note","description":"Record cluster context, namespace, resource kind/name, selector, authorization boundary, and impact.","outcome_ids":["outcome-namespace-update"]},
-  "interview_connection":"Explain what namespaces scope and which controls are needed for multi-tenant isolation.",
-  "production_translation":"Production namespace design integrates RBAC, quotas/limits, network policies, admission, secrets, observability, cost ownership, naming, lifecycle, and cluster-wide resources.",
-  "evidence_ids":["evidence-kubernetes-foundations-record"],"completion_gate":"Diagnose a namespace-context failure, distinguish scope from isolation, and propose an explicit namespace control set.",
-  "safety_notes":["Always include --namespace or inspect current context for state-changing work.","Delete only the named disposable namespaces after inventory."],
-  "lesson_ids":["lesson-namespaces-scope-not-security"],"lab_ids":["lab-repair-selector-scope"],
-  "blocks":[
-    {"type":"prose","title":"Namespace qualifies a name; controls build isolation","paragraphs":["Many Kubernetes resources are namespaced, so api Pod in team-a and api Pod in team-b are distinct objects. Nodes and several other resources are cluster-scoped. Namespace context changes which object a command addresses.","A namespace alone does not prevent cross-namespace network traffic, node sharing, privileged workloads, or authorized API access. Security and tenancy combine RBAC, quotas, policy, admission, runtime/node boundaries, and operational ownership." ]},
-    {"type":"contrast_desk","title":"Scope and isolation","left_label":"Namespace scope","left_text":"Names, queries, ownership organization, and many API operations are qualified by namespace.","right_label":"Isolation controls","right_text":"RBAC, quotas, network policy, admission, security context, nodes/runtime, secrets, and cluster architecture constrain access and impact.","test":"Can two namespaces share a node? Can a privileged authorized user read both? Can traffic cross without NetworkPolicy?"},
-    {"type":"completion_gate","title":"Module gate","prompt":"Use the scope/selector lab and a design scenario.","items":["Identify namespaced and cluster-scoped resources.","Diagnose wrong namespace before recreation.","Explain same-name behavior.","Name controls required for isolation.","Write a scope-first support note."],"redact":["Tenant names, RBAC subjects, internal namespaces, cluster identifiers, and Secret data"]}
+  "schema_version": 1,
+  "kind": "module",
+  "id": "module-namespaces-boundaries",
+  "title": "Namespaces and boundaries",
+  "slug": "namespaces-boundaries",
+  "summary": "Use namespaces for API naming and organizational scope while recognizing the RBAC, quota, policy, and runtime controls required for real isolation.",
+  "status": "implemented",
+  "source_ids": ["source-kubernetes-namespaces", "source-kubernetes-objects", "source-linux-foundation-lfs158"],
+  "attribution_status": "reviewed-original",
+  "review": {
+    "last_technical_review": "2026-07-10",
+    "reviewer": "Clusterwise maintainers",
+    "tested_environments": ["v1.36 documentation review; namespace and selector lab requires a disposable cluster"],
+    "kubernetes_versions": ["v1.32–v1.36; v1.36 docs reviewed"]
+  },
+  "phase_id": "phase-2",
+  "order": 4,
+  "estimated_effort": "2.5–3.5 hours",
+  "prerequisite_lessons": ["lesson-labels-selectors-association"],
+  "prerequisite_capabilities": [
+    "Use kubectl get with namespace flags and labels.",
+    "Read Pod identity, lifecycle, and owner references."
+  ],
+  "outcomes": [
+    "Distinguish namespaced and cluster-scoped resources.",
+    "Use explicit namespace context safely.",
+    "Explain same-name objects in different namespaces.",
+    "Explain why namespaces are not complete security or network isolation.",
+    "Design namespace use with RBAC, quota, policy, and ownership."
+  ],
+  "concepts_introduced": ["concept-namespace-scope"],
+  "concepts_reinforced": ["concept-label-selection", "concept-evidence-boundary"],
+  "vocabulary_introduced": ["term-namespace"],
+  "vocabulary_reinforced": ["term-scope", "term-selector", "term-isolation", "term-verification"],
+  "contrast_pairs": ["contrast-namespace-isolation", "contrast-authentication-authorization"],
+  "common_misconception": "A namespace is a virtual cluster or security wall that isolates network, nodes, and all resource access automatically.",
+  "visual_requirement": "A scope diagram showing same names in two namespaces, cluster-scoped nodes, and separate RBAC, quota, network-policy controls.",
+  "guided_exercise": {
+    "title": "Observe names and scope",
+    "description": "Create two disposable namespaces and identify same-name objects and explicit query context.",
+    "outcome_ids": ["outcome-namespace-scope"]
+  },
+  "failure_exercise": {
+    "title": "Object not found in the wrong scope",
+    "description": "Diagnose an empty or not-found query caused by namespace context before recreating anything.",
+    "outcome_ids": ["outcome-scope-recovery"]
+  },
+  "communication_exercise": {
+    "title": "Scope-first support note",
+    "description": "Record cluster context, namespace, resource kind and name, selector, authorization boundary, and impact.",
+    "outcome_ids": ["outcome-namespace-update"]
+  },
+  "interview_connection": "Explain what namespaces scope and which controls are needed for multi-tenant isolation.",
+  "production_translation": "Production namespace design integrates RBAC, quotas and limits, network policies, admission, secrets, observability, cost ownership, naming, lifecycle, and cluster-wide resources.",
+  "evidence_ids": ["evidence-kubernetes-foundations-record"],
+  "completion_gate": "Diagnose a namespace-context failure, distinguish scope from isolation, and propose an explicit namespace control set.",
+  "safety_notes": [
+    "Always include --namespace or inspect current context for state-changing work.",
+    "Delete only the named disposable namespaces after inventory."
+  ],
+  "lesson_ids": ["lesson-namespaces-scope-not-security"],
+  "lab_ids": ["lab-repair-selector-scope"],
+  "blocks": [
+    {
+      "type": "prose",
+      "title": "Namespace qualifies a name; controls build isolation",
+      "paragraphs": [
+        "Many Kubernetes resources are namespaced, so api Pod in team-a and api Pod in team-b are distinct objects. Nodes and several other resources are cluster-scoped. Namespace context changes which object a command addresses.",
+        "A namespace alone does not prevent cross-namespace network traffic, node sharing, privileged workloads, or authorized API access. Security and tenancy combine RBAC, quotas, policy, admission, runtime and node boundaries, and operational ownership."
+      ]
+    },
+    {
+      "type": "contrast_desk",
+      "title": "Scope and isolation",
+      "left_label": "Namespace scope",
+      "left_text": "Names, queries, ownership organization, and many API operations are qualified by namespace.",
+      "right_label": "Isolation controls",
+      "right_text": "RBAC, quotas, network policy, admission, security context, nodes and runtime, secrets, and cluster architecture constrain access and impact.",
+      "test": "Can two namespaces share a node? Can a privileged authorized user read both? Can traffic cross without NetworkPolicy?"
+    },
+    {
+      "type": "completion_gate",
+      "title": "Module gate",
+      "prompt": "Use the scope and selector lab and a design scenario.",
+      "items": [
+        "Identify namespaced and cluster-scoped resources using kubectl api-resources.",
+        "Diagnose wrong namespace before recreation.",
+        "Explain same-name behavior.",
+        "Name controls required for isolation.",
+        "Write a scope-first support note."
+      ],
+      "redact": ["tenant names", "RBAC subjects", "internal namespaces", "cluster identifiers", "Secret data"]
+    }
   ]
 }

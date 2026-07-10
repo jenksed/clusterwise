@@ -1,23 +1,96 @@
 {
-  "schema_version":1,"kind":"module","id":"module-declarative-kubernetes","title":"Declarative Kubernetes","slug":"declarative-kubernetes","summary":"Treat manifests as reviewed intent, API objects as persisted state, and reconciliation as ongoing work rather than a one-time command.","status":"implemented","source_ids":["source-kubernetes-objects","source-kubernetes-declarative-config","source-kubernetes-components"],"attribution_status":"reviewed-original",
-  "review":{"last_technical_review":"2026-07-10","reviewer":"Clusterwise maintainers","tested_environments":["Official v1.36 documentation and manifest safety review; live kubectl apply lab not executed because Docker/kind cluster was unavailable"],"kubernetes_versions":["v1.32–v1.36 conceptual scope; v1.36 docs reviewed"]},
-  "phase_id":"phase-2","order":1,"estimated_effort":"3–4 hours","prerequisite_lessons":["lesson-from-scheduled-to-running"],"prerequisite_capabilities":["Recognize API server, scheduler, kubelet, runtime, Pod, node, and bounded observed-state evidence."],
-  "outcomes":["Explain metadata, spec, status, desired state, observed state, and reconciliation.","Read and validate a manifest before apply.","Observe generation/resource version and controller progress without editing status.","Explain ownership, drift, and source-of-truth boundaries."],
-  "concepts_introduced":["concept-declarative-reconciliation"],"concepts_reinforced":["concept-observed-state","concept-evidence-boundary"],
-  "vocabulary_introduced":["term-desired-state","term-reconciliation","term-controller"],"vocabulary_reinforced":["term-observed-state","term-verification","term-evidence"],
-  "contrast_pairs":["contrast-desired-observed","contrast-observation-hypothesis"],"common_misconception":"kubectl apply directly makes containers run and a manifest file is automatically the current cluster truth.",
-  "visual_requirement":"An accessible reconciliation loop showing manifest/client, API object spec, controller observation/action, status, and repeating comparison.",
-  "guided_exercise":{"title":"Apply and observe intent","description":"Validate and apply a namespace-scoped manifest, then inspect spec/status and compare source with live state.","outcome_ids":["outcome-reconciliation"]},
-  "failure_exercise":{"title":"Live drift and the wrong edit","description":"Distinguish source, API object, controller-owned status, and an unmanaged direct change before correction.","outcome_ids":["outcome-drift"]},
-  "communication_exercise":{"title":"Declarative change note","description":"Write intended state, source revision, observed progress, divergence, rollback, and verification.","outcome_ids":["outcome-declarative-update"]},
-  "interview_connection":"Explain desired versus observed state, reconciliation, and what kubectl apply contributes without saying it deploys containers directly.",
-  "production_translation":"Production uses Git review, admission, policy, multiple field managers, delivery controllers, drift detection, rollout/rollback, and audit. API state and controller evidence remain central.",
-  "evidence_ids":["evidence-kubernetes-foundations-record"],"completion_gate":"Explain the reconciliation loop, apply reviewed namespace-scoped intent in a disposable cluster, inspect spec/status boundaries, and record drift/verification evidence.",
-  "safety_notes":["Confirm context and namespace before apply.","Use only supplied manifests and namespace cleanup.","Do not edit status fields or production objects."],
-  "lesson_ids":["lesson-desired-state-reconciliation"],"lab_ids":["lab-apply-observe-pod-state"],
-  "blocks":[
-    {"type":"prose","title":"A manifest is a proposal to the API","paragraphs":["Declarative work describes a condition that should hold. A client sends object intent to the API; admission and validation may change or reject it; controllers and node components then act over time. The command is not the whole deployment.","The file, live object, controller status, and actual user behavior can diverge. Reliable work names which source is authoritative and which evidence verifies convergence." ]},
-    {"type":"contrast_desk","title":"Desired and observed","left_label":"Desired state","left_text":"Intent in object spec and reviewed configuration: what should exist or behave.","right_label":"Observed state","right_text":"What components currently report or what direct checks establish at a time.","test":"If spec requests one image while status reports a waiting container for another historical attempt, which fields describe intent and progress?"},
-    {"type":"completion_gate","title":"Module gate","prompt":"Use a disposable namespace and preserved manifest.","items":["Explain manifest/API/controller boundaries.","Show spec and status evidence.","Identify source of truth and field ownership.","Explain drift and rollback.","Verify intended behavior, not apply exit alone."],"redact":["Kubeconfig data, internal endpoints, proprietary manifests, and Secret values"]}
+  "schema_version": 1,
+  "kind": "module",
+  "id": "module-declarative-kubernetes",
+  "title": "Declarative Kubernetes",
+  "slug": "declarative-kubernetes",
+  "summary": "Treat manifests as reviewed intent, API objects as persisted state, and reconciliation as ongoing work rather than a one-time command.",
+  "status": "implemented",
+  "source_ids": ["source-kubernetes-objects", "source-kubernetes-declarative-config", "source-kubernetes-components", "source-linux-foundation-lfs158"],
+  "attribution_status": "reviewed-original",
+  "review": {
+    "last_technical_review": "2026-07-10",
+    "reviewer": "Clusterwise maintainers",
+    "tested_environments": ["v1.36 documentation and manifest safety review; live kubectl apply lab requires a disposable cluster"],
+    "kubernetes_versions": ["v1.32–v1.36 conceptual scope; v1.36 docs reviewed"]
+  },
+  "phase_id": "phase-2",
+  "order": 1,
+  "estimated_effort": "2.5–3.5 hours",
+  "prerequisite_lessons": ["lesson-kubectl-first-steps", "lesson-from-scheduled-to-running"],
+  "prerequisite_capabilities": [
+    "Use kubectl context, get, describe, and -o wide against a disposable cluster.",
+    "Explain the scheduler-to-kubelet responsibility boundary and read nodeName as assignment evidence."
+  ],
+  "outcomes": [
+    "Explain object metadata, spec, status, generation, and resourceVersion.",
+    "Read and validate a manifest before apply.",
+    "Observe controller progress without editing status.",
+    "Explain ownership, drift, and source-of-truth boundaries."
+  ],
+  "concepts_introduced": ["concept-declarative-reconciliation"],
+  "concepts_reinforced": ["concept-observed-state", "concept-evidence-boundary", "concept-kubectl-context"],
+  "vocabulary_introduced": ["term-desired-state", "term-reconciliation", "term-controller", "term-observed-state"],
+  "vocabulary_reinforced": ["term-context", "term-evidence", "term-verification"],
+  "contrast_pairs": ["contrast-desired-observed", "contrast-observation-hypothesis"],
+  "common_misconception": "kubectl apply directly makes containers run, and a successful exit proves the system converged.",
+  "visual_requirement": "An accessible reconciliation loop showing manifest, client, API object spec, controller observation and action, status, and repeating comparison.",
+  "guided_exercise": {
+    "title": "Apply and observe intent",
+    "description": "Validate and apply a namespace-scoped manifest, then inspect spec and status and compare source with live state.",
+    "outcome_ids": ["outcome-reconciliation"]
+  },
+  "failure_exercise": {
+    "title": "Live drift and the wrong edit",
+    "description": "Distinguish source, API object, controller-owned status, and an unmanaged direct change before correction.",
+    "outcome_ids": ["outcome-drift"]
+  },
+  "communication_exercise": {
+    "title": "Declarative change note",
+    "description": "Write intended state, source revision, observed progress, divergence, rollback, and verification.",
+    "outcome_ids": ["outcome-declarative-update"]
+  },
+  "interview_connection": "Explain desired versus observed state, reconciliation, and what kubectl apply contributes without saying it deploys containers directly.",
+  "production_translation": "Production uses Git review, admission, policy, multiple field managers, delivery controllers, drift detection, rollout and rollback, and audit. API state and controller evidence remain central.",
+  "evidence_ids": ["evidence-kubernetes-foundations-record"],
+  "completion_gate": "Apply a reviewed manifest in a disposable cluster, watch reconciliation, identify owner references, and record drift and verification evidence.",
+  "safety_notes": [
+    "Confirm context and namespace before apply.",
+    "Use only supplied manifests and namespace cleanup.",
+    "Do not edit status fields or production objects."
+  ],
+  "lesson_ids": ["lesson-desired-state-reconciliation"],
+  "lab_ids": ["lab-apply-observe-pod-state"],
+  "blocks": [
+    {
+      "type": "prose",
+      "title": "A manifest is a proposal to the API",
+      "paragraphs": [
+        "Declarative work describes a condition that should hold. A client sends object intent to the API; admission and validation may change or reject it; controllers and node components then act over time. The command is not the whole deployment.",
+        "The file, the live object, the controller status, and the actual user behavior can diverge. Reliable work names which source is authoritative and which evidence verifies convergence."
+      ]
+    },
+    {
+      "type": "contrast_desk",
+      "title": "Desired and observed",
+      "left_label": "Desired state",
+      "left_text": "Intent in object spec and reviewed configuration: what should exist or behave.",
+      "right_label": "Observed state",
+      "right_text": "What components currently report or what direct checks establish at a time.",
+      "test": "If spec requests one image while status reports a Waiting container for another historical attempt, which fields describe intent and progress?"
+    },
+    {
+      "type": "completion_gate",
+      "title": "Module gate",
+      "prompt": "Use a disposable namespace and preserved manifest.",
+      "items": [
+        "Explain manifest, API, and controller boundaries.",
+        "Show spec and status evidence from your own kubectl output.",
+        "Identify source of truth and field ownership.",
+        "Explain drift and rollback at the source rather than on live objects.",
+        "Verify intended behavior, not apply exit alone."
+      ],
+      "redact": ["kubeconfig data", "internal endpoints", "proprietary manifests", "Secret values"]
+    }
   ]
 }

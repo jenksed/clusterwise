@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en" class="no-js">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="A kernel-to-process notification that can interrupt or terminate execution.">
+  <meta name="generator" content="Clusterwise standard-library static generator">
+  <meta name="clusterwise-route" content="vocabulary/signal/index.html">
+  <title>Signal · Clusterwise</title>
+  <meta property="og:title" content="Signal · Clusterwise">
+  <meta property="og:description" content="A kernel-to-process notification that can interrupt or terminate execution.">
+  <meta property="og:type" content="article">
+  <meta property="og:image" content="../../assets/brand/social-card-1200x630.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="../../assets/brand/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="icon" href="../../assets/brand/favicon-64.png" sizes="64x64" type="image/png">
+  <link rel="apple-touch-icon" href="../../assets/brand/app-icon-512.png">
+  <link rel="stylesheet" href="../../assets/css/fonts.css">
+  <link rel="stylesheet" href="../../assets/css/tokens.css">
+  <link rel="stylesheet" href="../../assets/css/base.css">
+  <link rel="stylesheet" href="../../assets/css/layout.css">
+  <link rel="stylesheet" href="../../assets/css/typography.css">
+  <link rel="stylesheet" href="../../assets/css/patterns.css">
+  <link rel="stylesheet" href="../../assets/css/code.css">
+  <link rel="stylesheet" href="../../assets/css/navigation.css">
+  <link rel="stylesheet" href="../../assets/css/diagrams.css">
+  <link rel="stylesheet" href="../../assets/css/utilities.css">
+  <link rel="stylesheet" href="../../assets/css/print.css" media="print">
+  <script defer src="../../assets/js/navigation.js"></script>
+  <script defer src="../../assets/js/copy.js"></script>
+  <script defer src="../../assets/js/progress.js"></script>
+  
+</head>
+<body class="page-vocabulary">
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+  <header class="site-header">
+    <div class="site-header__inner">
+      <a class="brand" href="../../index.html" aria-label="Clusterwise home">
+        <img class="brand__mark" src="../../assets/brand/otto-icon.svg" alt="" width="46" height="40">
+        <span><strong>clusterwise</strong><small>Kubernetes, understood.</small></span>
+      </a>
+      <button class="nav-toggle js-only" type="button" aria-expanded="false" aria-controls="primary-navigation">Menu</button>
+      <nav id="primary-navigation" class="primary-nav" aria-label="Primary navigation">
+        <ul class="primary-nav__list"><li><a href="../../start-here/index.html">Start here</a></li><li><a href="../../curriculum/index.html">Curriculum</a></li><li><a href="../../lessons/index.html">Lessons</a></li><li><a href="../../labs/index.html">Labs</a></li><li><a href="../index.html" aria-current="page">Vocabulary</a></li><li><a href="../../troubleshooting/index.html">Troubleshooting</a></li><li><a href="../../hard-way/index.html">Hard Way</a></li><li><a href="../../interviews/index.html">Interviews</a></li><li><a href="../../portfolio/index.html">Portfolio</a></li><li><a href="../../search/index.html">Search</a></li></ul>
+      </nav>
+    </div>
+  </header>
+  <nav class="breadcrumbs" aria-label="Breadcrumb"><ol><li><a href="../../index.html">Home</a></li><li><a href="../index.html">Vocabulary</a></li><li aria-current="page">Signal</li></ol></nav>
+  <main id="main-content" tabindex="-1">
+    <div class="page-shell"><aside class="page-rail"><p class="rail-label">Vocabulary</p><p>implemented</p></aside><article class="lesson-content"><header class="page-intro"><p class="eyebrow">Vocabulary</p><h1>Signal</h1><p class="lede">A kernel-to-process notification that can interrupt or terminate execution.</p><dl class="meta-list"><div><dt>Type</dt><dd>Vocabulary</dd></div><div><dt>Status</dt><dd>implemented</dd></div><div><dt>Technical review</dt><dd>2026-07-10</dd></div><div><dt>Kubernetes scope</dt><dd>Foundational</dd></div></dl></header><section id="why-signals-matter" class="content-section"><h2>Why signals matter</h2><p>Signals are how the kernel and the service manager ask a process to do something. A polite shutdown starts with SIGTERM and gives the application time to release locks and close connections. If the application ignores the request, SIGKILL removes it without cleanup.</p><p>Choosing the right signal matters in operations. A SIGKILL during a database shutdown can leave transactions in inconsistent states. A SIGTERM with a generous grace period usually does the right thing.</p></section><section id="vocabulary-gate" class="pattern pattern--completion_gate"><p class="pattern__label">Completion Gate</p><h2>Vocabulary gate</h2><p class="pattern__prompt">Use the term in one new sentence.</p><ul><li>Name three signals and their default behavior.</li><li>Explain when SIGKILL is appropriate.</li><li>State what Ctrl-C sends in most terminals.</li></ul><h3>Redact or protect</h3><ul><li>Specific PIDs from production systems</li></ul><div class="progress-control"><label><input type="checkbox" data-progress-id="term-signal:completion"> Mark locally after you can prove this gate</label><p class="progress-note">Stored only in this browser when local storage is available. This check does not grade or verify your work.</p></div></section><section id="sources" class="source-notes"><h2>Sources and review boundary</h2><p>Sources support technical traceability. Clusterwise explanations and examples are original unless stated otherwise.</p><ul><li><a href="https://www.kernel.org/doc/man-pages/">Linux man-pages project</a><span>Online documentation reviewed 2026-07-10 · reviewed 2026-07-10</span></li></ul></section></article><aside class="toc-rail"><nav class="page-toc" aria-label="On this page"><h2>On this page</h2><ol><li><a href="#why-signals-matter">Why signals matter</a></li><li><a href="#vocabulary-gate">Vocabulary gate</a></li><li><a href="#sources">Sources</a></li></ol></nav></aside></div>
+  </main>
+  <footer class="site-footer">
+    <div class="site-footer__inner">
+      <p><strong>Clusterwise</strong> is an original, offline-capable Kubernetes apprenticeship.</p>
+      <p>Foundation release 0.1.0 · No analytics · Progress stays in your browser.</p>
+      <nav aria-label="Project links">
+        <a href="../../curriculum/index.html">Curriculum</a>
+        <a href="../../portfolio/index.html">Evidence</a>
+        <a href="../../search/index.html">Search</a>
+      </nav>
+    </div>
+  </footer>
+  <div id="global-status" class="visually-hidden" aria-live="polite"></div>
+</body>
+</html>

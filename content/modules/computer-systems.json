@@ -1,24 +1,94 @@
 {
-  "schema_version":1,"kind":"module","id":"module-computer-systems","title":"Computer systems foundations","slug":"computer-systems-foundations","summary":"See commands, services, and containers as processes running with identity, permissions, files, memory, and operating-system state.","status":"implemented","source_ids":["source-curriculum-overview","source-linux-man-pages"],"attribution_status":"reviewed-original",
-  "review":{"last_technical_review":"2026-07-10","reviewer":"Clusterwise maintainers","tested_environments":["Primary-source review; portable process-inspection commands reviewed on macOS 26.5.2 arm64; Linux-specific fields disclosed"],"kubernetes_versions":["Foundational to v1.32–v1.36"]},
-  "phase_id":"phase-1","order":0,"estimated_effort":"2.5–3.5 hours",
-  "prerequisite_lessons":["lesson-map-career-capabilities"],"prerequisite_capabilities":["Use a terminal and record evidence without exposing sensitive values."],
-  "outcomes":["Explain a process as a running program instance.","Inspect PID, parent, user, command, open files, and resource use.","Reason about user and permission context.","Distinguish a host, VM, container, and Kubernetes node by responsibility."],
-  "concepts_introduced":["concept-process-execution"],"concepts_reinforced":["concept-learning-evidence"],
-  "vocabulary_introduced":["term-process"],"vocabulary_reinforced":["term-evidence","term-scope"],
-  "contrast_pairs":["contrast-host-vm-node","contrast-process-service"],"common_misconception":"A command is an abstract action rather than a process executed by a particular user in a particular environment.",
-  "visual_requirement":"A process execution-context diagram showing parentage, identity, files, memory, environment, and permissions.",
-  "guided_exercise":{"title":"Inspect one harmless process","description":"Start, find, inspect, and stop a disposable process while bounding what each field proves.","outcome_ids":["outcome-process-context"]},
-  "failure_exercise":{"title":"The right command in the wrong context","description":"Diagnose a permission or working-directory mismatch without escalating privileges by reflex.","outcome_ids":["outcome-execution-context"]},
-  "communication_exercise":{"title":"Process evidence note","description":"Write a handoff naming process identity, owner, parent, state, evidence, and remaining unknowns.","outcome_ids":["outcome-process-note"]},
-  "interview_connection":"Explain what a process is and which execution-context facts you would inspect when a command behaves differently across machines.",
-  "production_translation":"Production systems add supervisors, namespaces, security policy, cgroups, telemetry, and change controls; PID, identity, resources, files, and parentage remain core evidence.",
-  "evidence_ids":["evidence-systems-foundations-casebook"],"completion_gate":"Inspect a disposable process, explain five execution-context dimensions, and produce a bounded evidence note without using unnecessary privilege.",
-  "safety_notes":["Inspect only processes you are authorized to view.","Never terminate an unknown production process to test a hypothesis."],
-  "lesson_ids":["lesson-processes-execution-context"],"lab_ids":["lab-inspect-process-service-boundary"],
-  "blocks":[
-    {"type":"prose","title":"Every command lands somewhere","paragraphs":["When a shell runs a command, the operating system creates or reuses process state under a user identity, with a current directory, environment, permissions, open descriptors, memory, and parent relationship. Those details explain why the same text can succeed in one context and fail in another.","Kubernetes later adds orchestration, but it never removes process reality. A container entrypoint, kubelet, runtime, and application server ultimately execute as processes."]},
-    {"type":"contrast_desk","title":"Machine and cluster role","left_label":"Host or virtual machine","left_text":"A computing environment with an operating system, processes, storage, interfaces, and administrative boundaries.","right_label":"Kubernetes node","right_text":"A machine registered to perform a cluster role, with node components and reported capacity/state.","test":"Can one VM be a node? Can a machine exist without being a node? Which word describes cluster participation?"},
-    {"type":"completion_gate","title":"Module gate","prompt":"Use evidence from the process lab.","items":["Name PID, parent, user, state, and command.","Explain working directory and permissions as execution context.","State what process existence does not prove about service health.","Describe the same process boundary inside a container."],"redact":["Usernames, private paths, command arguments containing secrets, and unrelated process details"]}
+  "schema_version": 1,
+  "kind": "module",
+  "id": "module-computer-systems",
+  "title": "Computer systems foundations",
+  "slug": "computer-systems-foundations",
+  "summary": "Open a terminal, look at the machine in front of you, and learn what a kernel, a shell, a process, and a user actually are before you study Kubernetes.",
+  "status": "implemented",
+  "source_ids": ["source-curriculum-overview", "source-linux-man-pages"],
+  "attribution_status": "reviewed-original",
+  "review": {
+    "last_technical_review": "2026-07-10",
+    "reviewer": "Clusterwise maintainers",
+    "tested_environments": ["Loopback and process inspection commands validated on macOS 26.5.2 arm64; Linux variations documented per step"],
+    "kubernetes_versions": ["Foundational to v1.32–v1.36"]
+  },
+  "phase_id": "phase-1",
+  "order": 0,
+  "estimated_effort": "2–3 hours",
+  "prerequisite_lessons": ["lesson-map-career-capabilities"],
+  "prerequisite_capabilities": ["Type a command at a shell prompt and read its output.", "Maintain a learning journal without exposing private values."],
+  "outcomes": [
+    "Identify the kernel, shell, user, working directory, and running processes on your own machine.",
+    "Explain a process as a running program instance with identity, parents, environment, files, resources, and exit.",
+    "Inspect a process and a service without confusing process existence with useful application behavior.",
+    "Distinguish a host, a VM, a container, and a Kubernetes node by responsibility."
+  ],
+  "concepts_introduced": ["concept-machine-anatomy", "concept-process-execution"],
+  "concepts_reinforced": ["concept-learning-evidence", "concept-evidence-boundary"],
+  "vocabulary_introduced": ["term-kernel", "term-shell", "term-filesystem", "term-user", "term-hostname", "term-process", "term-pid", "term-environment", "term-signal", "term-exit-status"],
+  "vocabulary_reinforced": ["term-evidence", "term-scope", "term-verification"],
+  "contrast_pairs": ["contrast-shell-kernel", "contrast-program-process", "contrast-host-vm-node", "contrast-process-service"],
+  "common_misconception": "The terminal is the computer and the commands you type are the work itself.",
+  "visual_requirement": "A machine-anatomy diagram connecting kernel, shell, user, filesystem, and process. A process execution-context diagram showing parentage, identity, environment, files, and lifecycle.",
+  "guided_exercise": {
+    "title": "Inspect one harmless process",
+    "description": "Start, find, inspect, and stop a disposable process while bounding what each field proves.",
+    "outcome_ids": ["outcome-process-context"]
+  },
+  "failure_exercise": {
+    "title": "A command that does not exist",
+    "description": "A command fails with 'command not found'. Identify which boundary broke: the path lookup, the executable permission, or the package being absent.",
+    "outcome_ids": ["outcome-command-not-found"]
+  },
+  "communication_exercise": {
+    "title": "Describe your host in three sentences",
+    "description": "Write the host identity, the user identity, and the directory you are in without exposing private values.",
+    "outcome_ids": ["outcome-host-summary"]
+  },
+  "interview_connection": "When you are told 'the server is acting up,' the first thing you say back is what kind of machine it is, who you are on it, and where you are standing in its filesystem.",
+  "production_translation": "Production hosts usually do not give you a desktop. You arrive at a shell prompt over SSH with a username and a hostname. The same five concepts describe them.",
+  "evidence_ids": ["evidence-systems-foundations-casebook"],
+  "completion_gate": "Inspect a disposable process, explain five execution-context dimensions, and produce a bounded evidence note without using elevated privileges.",
+  "safety_notes": [
+    "Inspect only processes you are authorized to view.",
+    "Never terminate an unknown production process to test a hypothesis.",
+    "Redact usernames, hostnames, and home paths before sharing evidence."
+  ],
+  "lesson_ids": ["lesson-how-to-read-a-machine", "lesson-processes-execution-context"],
+  "lab_ids": ["lab-meet-your-machine", "lab-inspect-process-service-boundary"],
+  "blocks": [
+    {
+      "type": "prose",
+      "title": "Why this comes first",
+      "paragraphs": [
+        "Every Kubernetes node is one of these machines. Every kubelet is a process. Every container is a process. Every API request is a process on a machine opening a socket to another process on another machine. If the parts of one machine feel abstract, the same parts scaled across a cluster will feel magical.",
+        "The module begins with the machine anatomy — kernel, shell, user, filesystem, and at least one process. The second lesson explains what a process actually is and what evidence you can collect about it."
+      ]
+    },
+    {
+      "type": "evidence_desk",
+      "title": "Evidence you will produce",
+      "prompt": "By the end of this module your journal should contain at least three labeled observations.",
+      "items": [
+        "Kernel identity and hostname from uname, with environment and time.",
+        "Your own shell as a process, captured by ps with $$, with parent, identity, and elapsed time.",
+        "Either a systemd unit trace (Linux VM) or a documented unexecuted plan for one."
+      ]
+    },
+    {
+      "type": "completion_gate",
+      "title": "Module gate",
+      "prompt": "Use evidence from the labs.",
+      "items": [
+        "Name the kernel, shell, user, and working directory on your host.",
+        "Show PID, PPID, USER, STAT, and ETIME for a process you started.",
+        "Explain one permission or execution-context difference without reflexively escalating privileges.",
+        "State one thing a process existing does not prove about a service or application.",
+        "Describe the same process boundary inside a container without calling the container a VM."
+      ],
+      "redact": ["Usernames", "private paths", "command arguments containing secrets", "unrelated process details"]
+    }
   ]
 }

@@ -1,0 +1,56 @@
+{
+  "schema_version": 1,
+  "kind": "vocabulary",
+  "id": "term-exit-status",
+  "title": "Exit status",
+  "slug": "exit-status",
+  "summary": "A small integer the process returns to its parent at termination, indicating success or failure.",
+  "status": "implemented",
+  "source_ids": ["source-linux-man-pages"],
+  "attribution_status": "reviewed-original",
+  "review": {
+    "last_technical_review": "2026-07-10",
+    "reviewer": "Clusterwise maintainers",
+    "tested_environments": ["Term usage reviewed"],
+    "kubernetes_versions": ["Foundational"]
+  },
+  "term": "exit status",
+  "plain_definition": "A small integer a process returns when it terminates, indicating success or failure.",
+  "technical_definition": "On Unix-like systems, exit status 0 means success by convention. Non-zero values indicate failure, with the meaning defined by the program. Shell scripts use this convention heavily. Service managers record the last exit status and use it to decide whether to restart, mark the unit as failed, or move on.",
+  "correct_usage": "The Python process exited with status 1; the journal shows the configuration error.",
+  "common_misuse": "Exit status 0 means the application worked; exit status 0 means the process returned successfully, which may or may not reflect application correctness.",
+  "related_terms": ["term-process", "term-signal", "term-service"],
+  "contrast_terms": [],
+  "first_introduction": "lesson-processes-execution-context",
+  "reinforcement_locations": ["lesson-services-lifecycle-evidence"],
+  "troubleshooting_usage": "Record the exit status alongside the command and the timestamp.",
+  "incident_usage": "A unit in a restart loop usually has a non-zero exit status; find it before restarting.",
+  "support_usage": "Ask for the exit status, not just 'the command failed.'",
+  "interview_usage": "Explain that exit status is process-returned and does not necessarily reflect application semantics.",
+  "production_relevance": "Kubernetes uses container exit codes to decide restart policy and to mark Pod status; understanding the convention helps read container termination messages.",
+  "pronunciation": "EGG-zit STAT-us",
+  "acronym_expansion": "",
+  "scope_limitations": "Exit status does not describe the application's business outcome, only its termination semantics.",
+  "progression": ["Introduced", "Recognized", "Recalled", "Contrasted", "Used in context", "Applied during investigation", "Used in written communication", "Used in spoken explanation", "Used in an unfamiliar scenario"],
+  "blocks": [
+    {
+      "type": "prose",
+      "title": "Why exit status matters",
+      "paragraphs": [
+        "Exit status is the cheapest summary of a process's outcome. Scripts and service managers read it constantly. systemd uses it to decide whether a unit is failed. CI systems use it to decide whether a step passed.",
+        "Treating exit status as proof of business correctness is a mistake. A process can return zero after failing to do useful work, or non-zero after a partial but acceptable run. Always pair exit status with the actual evidence of behavior."
+      ]
+    },
+    {
+      "type": "completion_gate",
+      "title": "Vocabulary gate",
+      "prompt": "Use the term in one new sentence.",
+      "items": [
+        "Explain the convention for exit status zero.",
+        "Distinguish exit status from exit signal.",
+        "State one thing exit status does not prove."
+      ],
+      "redact": ["Specific exit statuses from production systems if sensitive"]
+    }
+  ]
+}

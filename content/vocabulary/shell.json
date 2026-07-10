@@ -1,0 +1,56 @@
+{
+  "schema_version": 1,
+  "kind": "vocabulary",
+  "id": "term-shell",
+  "title": "Shell",
+  "slug": "shell",
+  "summary": "A user-level program that reads commands and asks the kernel to launch processes.",
+  "status": "implemented",
+  "source_ids": ["source-linux-man-pages"],
+  "attribution_status": "reviewed-original",
+  "review": {
+    "last_technical_review": "2026-07-10",
+    "reviewer": "Clusterwise maintainers",
+    "tested_environments": ["Term usage reviewed across Phase 1 lessons"],
+    "kubernetes_versions": ["Foundational"]
+  },
+  "term": "shell",
+  "plain_definition": "A program that reads what you type and asks the kernel to run processes for you.",
+  "technical_definition": "Common shells include bash and zsh. A shell runs with the user's permissions, not the kernel's, and cannot directly access hardware. It performs command lookup, expansion, and process launch via system calls.",
+  "correct_usage": "The shell looks up the command in PATH and asks the kernel to start the process.",
+  "common_misuse": "The shell is the kernel.",
+  "related_terms": ["term-kernel", "term-process", "term-user", "term-environment"],
+  "contrast_terms": ["term-kernel"],
+  "first_introduction": "lesson-how-to-read-a-machine",
+  "reinforcement_locations": ["lesson-processes-execution-context", "lab-meet-your-machine"],
+  "troubleshooting_usage": "When a command fails with 'not found,' the shell's lookup step failed before the kernel was involved.",
+  "incident_usage": "If only some users see a command work, compare their shells and PATH values before changing the command.",
+  "support_usage": "Ask for the shell and PATH when a script behaves differently across hosts.",
+  "interview_usage": "Distinguish what the shell does from what the kernel does, and explain why both layers matter.",
+  "production_relevance": "Production automation is usually shell scripts or compiled programs; understanding the shell's lookup and quoting rules prevents subtle failures.",
+  "pronunciation": "shell",
+  "acronym_expansion": "",
+  "scope_limitations": "A shell is one program running with your user identity; it is not the host, the kernel, or the application.",
+  "progression": ["Introduced", "Recognized", "Recalled", "Contrasted", "Used in context", "Applied during investigation", "Used in written communication", "Used in spoken explanation", "Used in an unfamiliar scenario"],
+  "blocks": [
+    {
+      "type": "prose",
+      "title": "What the shell does",
+      "paragraphs": [
+        "The shell parses your command, looks up the program in PATH, sets up arguments and environment, and asks the kernel to launch a process. It then waits for output and prints it.",
+        "If the lookup fails, the shell returns 'command not found' and never asks the kernel. This is the first boundary to recognize when commands misbehave."
+      ]
+    },
+    {
+      "type": "completion_gate",
+      "title": "Vocabulary gate",
+      "prompt": "Use the term in one new sentence.",
+      "items": [
+        "Name the shell you are using.",
+        "Explain one thing the shell does that the kernel does not.",
+        "State what 'command not found' tells you about which layer failed."
+      ],
+      "redact": ["Hostnames and usernames if real"]
+    }
+  ]
+}

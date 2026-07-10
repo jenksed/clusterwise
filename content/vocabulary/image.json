@@ -1,0 +1,56 @@
+{
+  "schema_version": 1,
+  "kind": "vocabulary",
+  "id": "term-image",
+  "title": "Image",
+  "slug": "image",
+  "summary": "Packaged content and metadata used as input for container creation.",
+  "status": "implemented",
+  "source_ids": ["source-oci-runtime-spec"],
+  "attribution_status": "reviewed-original",
+  "review": {
+    "last_technical_review": "2026-07-10",
+    "reviewer": "Clusterwise maintainers",
+    "tested_environments": ["Term usage reviewed"],
+    "kubernetes_versions": ["Foundational"]
+  },
+  "term": "image",
+  "plain_definition": "Packaged content and metadata used as input for container creation.",
+  "technical_definition": "An OCI image is a set of filesystem layers plus metadata about default command, environment, and labels. Images are identified by tags (mutable labels) or by digests (immutable content hashes). Pulling an image is independent from running it; running an image is independent from the application's health.",
+  "correct_usage": "The image digest is sha256:9c9b...; the tag is 1.27-alpine. Pull succeeded; the container is still not necessarily running.",
+  "common_misuse": "The image is the application; an image is content and configuration. The application is whatever the resulting process does.",
+  "related_terms": ["term-runtime", "term-process"],
+  "contrast_terms": [],
+  "first_introduction": "lesson-containers-are-isolated-processes",
+  "reinforcement_locations": ["lab-observe-container-process-boundary"],
+  "troubleshooting_usage": "Use the digest when reproducing a failure; tags can move between runs.",
+  "incident_usage": "Record the exact digest that was running at the time of the incident.",
+  "support_usage": "Ask for the image digest, not just the tag.",
+  "interview_usage": "Explain that an image is content, a container is runtime state, and the application is the behavior the resulting process provides.",
+  "production_relevance": "Kubernetes Pods reference images by tag or digest; using a digest pins behavior across rollouts and is a foundation of reproducible deployments.",
+  "pronunciation": "IM-ij",
+  "acronym_expansion": "OCI = Open Container Initiative",
+  "scope_limitations": "Image identity does not prove the application will run, listen, or respond correctly.",
+  "progression": ["Introduced", "Recognized", "Recalled", "Contrasted", "Used in context", "Applied during investigation", "Used in written communication", "Used in spoken explanation", "Used in an unfamiliar scenario"],
+  "blocks": [
+    {
+      "type": "prose",
+      "title": "Tag is mutable, digest is not",
+      "paragraphs": [
+        "An image tag is a label that points to a digest. The same tag can point to different digests over time. A digest is a content hash; the same digest always refers to the same image.",
+        "When you need to reproduce a failure exactly, use the digest. When you need to follow upstream updates, use the tag with awareness of what that means."
+      ]
+    },
+    {
+      "type": "completion_gate",
+      "title": "Vocabulary gate",
+      "prompt": "Use the term in one new sentence.",
+      "items": [
+        "Distinguish a tag from a digest.",
+        "Explain why pulling an image does not prove the application runs.",
+        "State when to pin by digest."
+      ],
+      "redact": ["Private registry names, digests, or tags"]
+    }
+  ]
+}

@@ -1,0 +1,56 @@
+{
+  "schema_version": 1,
+  "kind": "vocabulary",
+  "id": "term-signal",
+  "title": "Signal",
+  "slug": "signal",
+  "summary": "A kernel-to-process notification that can interrupt or terminate execution.",
+  "status": "implemented",
+  "source_ids": ["source-linux-man-pages"],
+  "attribution_status": "reviewed-original",
+  "review": {
+    "last_technical_review": "2026-07-10",
+    "reviewer": "Clusterwise maintainers",
+    "tested_environments": ["Term usage reviewed"],
+    "kubernetes_versions": ["Foundational"]
+  },
+  "term": "signal",
+  "plain_definition": "A kernel-to-process notification that can request an action like exit or reload.",
+  "technical_definition": "Signals are a small set of kernel-to-process messages identified by integer numbers and short names. SIGTERM (15) is the polite request to exit. SIGKILL (9) forces the kernel to stop the process with no cleanup. SIGINT (2) is what Ctrl-C sends to a foreground process. Signals that the process does not handle have default behavior (often exit).",
+  "correct_usage": "Send SIGTERM first and let the application release locks before considering SIGKILL.",
+  "common_misuse": "SIGKILL is faster; SIGKILL skips cleanup and can leave shared state inconsistent. SIGTERM is usually what you want.",
+  "related_terms": ["term-process", "term-exit-status"],
+  "contrast_terms": [],
+  "first_introduction": "lesson-processes-execution-context",
+  "reinforcement_locations": ["lesson-services-lifecycle-evidence"],
+  "troubleshooting_usage": "When a service will not stop, escalate signal strength in order: SIGTERM, then SIGKILL only if cleanup is not required.",
+  "incident_usage": "Note which signal you sent and why in the incident record.",
+  "support_usage": "Ask which signal was used when a process did not exit cleanly.",
+  "interview_usage": "Explain the difference between SIGTERM and SIGKILL and when each is appropriate.",
+  "production_relevance": "systemd and Kubernetes both send SIGTERM first, wait a configurable period, then escalate to SIGKILL on graceful shutdown.",
+  "pronunciation": "SIG-nul",
+  "acronym_expansion": "SIG = signal",
+  "scope_limitations": "Signals are notifications, not messages; they do not carry payload data beyond the signal number.",
+  "progression": ["Introduced", "Recognized", "Recalled", "Contrasted", "Used in context", "Applied during investigation", "Used in written communication", "Used in spoken explanation", "Used in an unfamiliar scenario"],
+  "blocks": [
+    {
+      "type": "prose",
+      "title": "Why signals matter",
+      "paragraphs": [
+        "Signals are how the kernel and the service manager ask a process to do something. A polite shutdown starts with SIGTERM and gives the application time to release locks and close connections. If the application ignores the request, SIGKILL removes it without cleanup.",
+        "Choosing the right signal matters in operations. A SIGKILL during a database shutdown can leave transactions in inconsistent states. A SIGTERM with a generous grace period usually does the right thing."
+      ]
+    },
+    {
+      "type": "completion_gate",
+      "title": "Vocabulary gate",
+      "prompt": "Use the term in one new sentence.",
+      "items": [
+        "Name three signals and their default behavior.",
+        "Explain when SIGKILL is appropriate.",
+        "State what Ctrl-C sends in most terminals."
+      ],
+      "redact": ["Specific PIDs from production systems"]
+    }
+  ]
+}

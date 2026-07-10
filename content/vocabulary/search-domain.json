@@ -1,0 +1,56 @@
+{
+  "schema_version": 1,
+  "kind": "vocabulary",
+  "id": "term-search-domain",
+  "title": "Search domain",
+  "slug": "search-domain",
+  "summary": "A suffix the resolver appends to short names before giving up.",
+  "status": "implemented",
+  "source_ids": ["source-rfc-3397"],
+  "attribution_status": "reviewed-original",
+  "review": {
+    "last_technical_review": "2026-07-10",
+    "reviewer": "Clusterwise maintainers",
+    "tested_environments": ["Term usage reviewed"],
+    "kubernetes_versions": ["Foundational"]
+  },
+  "term": "search domain",
+  "plain_definition": "A suffix the resolver tries appending to a short name before reporting failure.",
+  "technical_definition": "Resolvers read a list of search domains from /etc/resolv.conf or equivalent. When an application asks for 'api', the resolver tries 'api', then 'api.search1', then 'api.search2', and so on, in order, until one returns an answer. Kubernetes Pods receive a search list that includes pod namespace and cluster domain.",
+  "correct_usage": "The Pod's resolv.conf appends the namespace and cluster.local, so 'database' resolves inside the cluster without a fully qualified name.",
+  "common_misuse": "The search domain is the only way a name resolves; the search list is a fallback list, not a routing table.",
+  "related_terms": ["term-resolution"],
+  "contrast_terms": [],
+  "first_introduction": "lesson-resolution-before-reachability",
+  "reinforcement_locations": ["lab-trace-local-network-request"],
+  "troubleshooting_usage": "Compare resolv.conf between a working and a failing client to spot search list differences.",
+  "incident_usage": "Name the search list in the update when short-name resolution is involved.",
+  "support_usage": "Ask for /etc/resolv.conf or its equivalent when investigating name lookups.",
+  "interview_usage": "Explain that the search list lets applications use short names while the resolver expands them, and that different clients with different search lists will resolve the same short name differently.",
+  "production_relevance": "Kubernetes heavily relies on search paths in Pod resolv.conf; understanding them is essential to Pod DNS behavior.",
+  "pronunciation": "SERCH doh-MAYN",
+  "acronym_expansion": "",
+  "scope_limitations": "The search list does not by itself affect which authoritative server answers; the resolver still follows referrals.",
+  "progression": ["Introduced", "Recognized", "Recalled", "Contrasted", "Used in context", "Applied during investigation", "Used in written communication", "Used in spoken explanation", "Used in an unfamiliar scenario"],
+  "blocks": [
+    {
+      "type": "prose",
+      "title": "Search lists make short names work",
+      "paragraphs": [
+        "A search list is the reason you can type 'database' inside a Pod and reach a Service. The resolver tries the short name, then appends each search suffix in turn, then gives up. Different clients with different search lists resolve the same short name to different services.",
+        "When you compare evidence across clients, the search list is part of the context. Two engineers reporting 'DNS works on my machine' may both be correct under their own search lists."
+      ]
+    },
+    {
+      "type": "completion_gate",
+      "title": "Vocabulary gate",
+      "prompt": "Use the term in one new sentence.",
+      "items": [
+        "Read /etc/resolv.conf on your host and identify the search list.",
+        "Explain what the search list does.",
+        "State why the same short name may resolve differently for two clients."
+      ],
+      "redact": ["Internal search suffixes"]
+    }
+  ]
+}

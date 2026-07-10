@@ -1,0 +1,56 @@
+{
+  "schema_version": 1,
+  "kind": "vocabulary",
+  "id": "term-filesystem",
+  "title": "Filesystem",
+  "slug": "filesystem",
+  "summary": "How the kernel organizes bytes under names; a tree of directories and files.",
+  "status": "implemented",
+  "source_ids": ["source-linux-man-pages"],
+  "attribution_status": "reviewed-original",
+  "review": {
+    "last_technical_review": "2026-07-10",
+    "reviewer": "Clusterwise maintainers",
+    "tested_environments": ["Term usage reviewed"],
+    "kubernetes_versions": ["Foundational"]
+  },
+  "term": "filesystem",
+  "plain_definition": "The kernel's organization of bytes under names, with a top-level root called /.",
+  "technical_definition": "A filesystem is a tree of directories and files. The kernel exposes names and paths; relative paths resolve against the working directory of the calling process. Filesystem permissions are enforced through the kernel's view of user identity and mode bits (or richer ACLs).",
+  "correct_usage": "The process's working directory is /home/alice; relative paths resolve from there.",
+  "common_misuse": "The filesystem is what you see in a graphical file browser; the directory tree has many namespaces and remote mounts the browser may not show.",
+  "related_terms": ["term-kernel", "term-process", "term-user"],
+  "contrast_terms": [],
+  "first_introduction": "lesson-how-to-read-a-machine",
+  "reinforcement_locations": ["lesson-processes-execution-context"],
+  "troubleshooting_usage": "Identify whether the failure is on a local filesystem, a network mount, or a virtual filesystem before changing permissions.",
+  "incident_usage": "When paths fail, name the filesystem type and mount point in the update.",
+  "support_usage": "Ask for absolute paths and which filesystem they live on.",
+  "interview_usage": "Distinguish the kernel's filesystem view from the application or user-level view of files.",
+  "production_relevance": "Kubernetes volumes mount filesystems into Pods; understanding the host filesystem view is the basis for understanding mounts, emptydir, and persistent volumes.",
+  "pronunciation": "FILE-sis-tem",
+  "acronym_expansion": "",
+  "scope_limitations": "A filesystem name does not prove the file is readable, the disk has space, or the backing device is healthy.",
+  "progression": ["Introduced", "Recognized", "Recalled", "Contrasted", "Used in context", "Applied during investigation", "Used in written communication", "Used in spoken explanation", "Used in an unfamiliar scenario"],
+  "blocks": [
+    {
+      "type": "prose",
+      "title": "Why the filesystem matters",
+      "paragraphs": [
+        "Every process operates inside a filesystem view: a working directory, environment values that point to paths, configuration files, libraries. When a permission error or missing file appears, the filesystem view is the right place to look first.",
+        "Kubernetes volumes are filesystem boundaries: emptydir, hostPath, persistent volumes, and ConfigMap mounts each give the container a different filesystem view."
+      ]
+    },
+    {
+      "type": "completion_gate",
+      "title": "Vocabulary gate",
+      "prompt": "Use the term in one new sentence.",
+      "items": [
+        "Name your working directory and home directory.",
+        "Explain what an absolute path means.",
+        "State one thing a path proves and one thing it does not."
+      ],
+      "redact": ["Home directory paths if real"]
+    }
+  ]
+}

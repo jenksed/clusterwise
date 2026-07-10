@@ -1,21 +1,228 @@
 {
-  "schema_version":1,"kind":"troubleshooting","id":"troubleshooting-kubernetes-foundations","title":"Kubernetes foundations first response","slug":"kubernetes-foundations","summary":"Investigate object, reconciliation, Pod lifecycle, selector, and namespace failures before reaching for broad cluster changes.","status":"implemented","source_ids":["source-kubernetes-objects","source-kubernetes-pods","source-kubernetes-pod-lifecycle","source-kubernetes-labels","source-kubernetes-namespaces","source-kubernetes-debug-pods"],"attribution_status":"reviewed-original",
-  "review":{"last_technical_review":"2026-07-10","reviewer":"Clusterwise maintainers","tested_environments":["Official v1.36 documentation/scenario review; new Phase 2 labs unexecuted"],"kubernetes_versions":["v1.32–v1.36"]},
-  "phase_id":"phase-2","module_id":"module-pods","symptoms":["Apply succeeds but desired behavior does not converge.","Pod is Pending, Running-but-not-ready, Waiting, restarting, or terminated.","Selector returns empty or unintended set.","Object is NotFound because scope/context is wrong."],
-  "scope_questions":["Which context, namespace, kind, name/UID, controller, revision, selector, Pod, node, or dependency is affected?","Does a healthy peer share template, node, image, namespace, labels, or dependency?","Is the issue one object, workload, namespace, node, or cluster-wide?"],
-  "impact_questions":["Which user behavior or controller objective is unavailable?","Is traffic still served by healthy replicas?","Will deletion/restart/rollout increase disruption or destroy evidence?","Could a scope mistake affect another tenant/environment?"],
-  "evidence_to_collect":["Reviewed source and live spec/metadata/ownership.","Status, conditions, generation observations, events, and controller progress.","Pod owner, assignment, phase, per-container current/last state, restarts, readiness, logs.","Exact namespace, labels, selector expression, and selected set.","Comparison peer and affected user behavior."],
-  "hypotheses":["Intent was rejected, mutated, overwritten, or accepted but controller progress is blocked.","Scheduling, image, configuration, volume, runtime, process, probe, or dependency prevents Pod health.","Selector/label contract or namespace context does not match intended objects.","Authorization or cluster-scoped dependency changes visibility/action."],
-  "safe_tests":["Get/describe the exact object in explicit scope.","Compare source spec, live spec/status, owner, conditions, and events.","Read per-container current/previous state/logs with redaction.","List intended labels/selected set before any relabel.","Compare one healthy peer."],
-  "mitigations":["Pause a failing rollout through its owner when approved.","Route to healthy capacity if available.","Use an explicit correct namespace/query as a temporary support action; do not make direct IP/insecure/broad access a fix."],
-  "remediation":["Correct the owning manifest/controller configuration, label contract, namespace target, image/config/dependency, or policy at source.","Use rollout/rollback rather than standalone Pod mutation for controller-owned work.","Preserve field ownership and compatibility."],
-  "verification":["Live spec matches reviewed intent.","Controller conditions/progress reach intended state.","New Pods show healthy per-container/readiness evidence.","Selectors contain exactly intended objects in explicit namespace.","User behavior succeeds and cleanup/temporary mitigation is resolved."],
-  "communication_prompt":"Write context/namespace, impact/scope, source/live intent, controller/Pod/selector evidence, fact versus hypothesis, action/owner, verification, and remaining risk.",
-  "related_ids":["lesson-desired-state-reconciliation","lesson-pods-lifecycle-boundaries","lesson-labels-selectors-association","lesson-namespaces-scope-not-security","lab-apply-observe-pod-state","lab-repair-selector-scope","evidence-kubernetes-foundations-record"],
-  "blocks":[
-    {"type":"evidence_desk","title":"Foundation evidence order","prompt":"Move from object identity to behavior.","items":["Context + namespace + kind + name/UID","Source intent + live spec + owner","Controller status/conditions/events","Pod assignment + per-container lifecycle","Labels + selector selected set","Actual user behavior" ]},
-    {"type":"contrast_desk","title":"Not found and not selected","left_label":"Object not found","left_text":"No object with that kind/name exists in the queried scope or visibility under current request.","right_label":"Selector empty","right_text":"Objects may exist, but none in scope satisfy the selector requirements.","test":"Which inventory distinguishes these without creating anything?"},
-    {"type":"incident_desk","title":"A useful first update","prompt":"Do not wait for root cause to communicate.","items":["Impact and explicit scope","Confirmed source/live/object/Pod evidence","Layer that completed and layer blocked","Hypotheses with confidence","Safe next test and risky action avoided","Owner and next update" ]},
-    {"type":"completion_gate","title":"Troubleshooting gate","prompt":"Use an unfamiliar object/selector case.","items":["Qualify scope.","Separate intent and observation.","Read per-container detail.","Prove selected set.","Choose safe correction at source.","Verify controller and user behavior."],"redact":["Kubeconfig/tokens, Secret values, private images/endpoints, internal labels/namespaces, and proprietary logs"]}
+  "schema_version": 1,
+  "kind": "troubleshooting",
+  "id": "troubleshooting-kubernetes-foundations",
+  "title": "Kubernetes foundations first response: a walk-through",
+  "slug": "kubernetes-foundations",
+  "summary": "Investigate object, reconciliation, Pod lifecycle, selector, and namespace failures before reaching for broad cluster changes. One walked incident plus a condensed checklist.",
+  "status": "implemented",
+  "source_ids": ["source-kubernetes-objects", "source-kubernetes-pods", "source-kubernetes-pod-lifecycle", "source-kubernetes-labels", "source-kubernetes-namespaces", "source-kubernetes-debug-pods"],
+  "attribution_status": "reviewed-original",
+  "review": {
+    "last_technical_review": "2026-07-10",
+    "reviewer": "Clusterwise maintainers",
+    "tested_environments": ["Scenario review against v1.36 documentation"],
+    "kubernetes_versions": ["v1.32–v1.36"]
+  },
+  "phase_id": "phase-2",
+  "module_id": "module-pods",
+  "symptoms": [
+    "Apply succeeds but the desired behavior does not converge.",
+    "Pod is Pending, Running but not ready, Waiting, restarting, or terminated.",
+    "Selector returns an empty or unintended set.",
+    "Object is NotFound because scope or context is wrong."
+  ],
+  "scope_questions": [
+    "Which context, namespace, kind, name, UID, controller, revision, selector, Pod, node, or dependency is affected?",
+    "Does a healthy peer share template, node, image, namespace, labels, or dependency?",
+    "Is the issue one object, one workload, one namespace, one node, or cluster-wide?"
+  ],
+  "impact_questions": [
+    "Which user behavior or controller objective is unavailable?",
+    "Is traffic still served by healthy replicas?",
+    "Will deletion, restart, or rollout increase disruption or destroy evidence?",
+    "Could a scope mistake affect another tenant or environment?"
+  ],
+  "evidence_to_collect": [
+    "Reviewed source and live spec, metadata, and ownership.",
+    "Status, conditions, generation observations, events, and controller progress.",
+    "Pod owner, assignment, phase, per-container current and last state, restarts, readiness, and logs.",
+    "Exact namespace, labels, selector expression, and selected set.",
+    "Comparison peer and affected user behavior."
+  ],
+  "hypotheses": [
+    "Intent was rejected, mutated, overwritten, or accepted but controller progress is blocked.",
+    "Scheduling, image, configuration, volume, runtime, process, probe, or dependency prevents Pod health.",
+    "Selector or label contract or namespace context does not match intended objects.",
+    "Authorization or cluster-scoped dependency changes visibility or action."
+  ],
+  "safe_tests": [
+    "get or describe the exact object in explicit scope.",
+    "Compare source spec, live spec and status, owner, conditions, and events.",
+    "Read per-container current and previous state and logs with redaction.",
+    "List intended labels and selected set before any relabel.",
+    "Compare one healthy peer."
+  ],
+  "mitigations": [
+    "Pause a failing rollout through its owner when approved.",
+    "Route to healthy capacity if available.",
+    "Use an explicit correct namespace or query as a temporary support action; do not make direct IP access or insecure bypasses a fix."
+  ],
+  "remediation": [
+    "Correct the owning manifest, controller configuration, label contract, namespace target, image, configuration, dependency, or policy at source.",
+    "Use rollout and rollback rather than standalone Pod mutation for controller-owned work.",
+    "Preserve field ownership and compatibility."
+  ],
+  "verification": [
+    "Live spec matches reviewed intent.",
+    "Controller conditions and progress reach intended state.",
+    "New Pods show healthy per-container and readiness evidence.",
+    "Selectors contain exactly intended objects in explicit namespace.",
+    "User behavior succeeds and cleanup and temporary mitigation are resolved."
+  ],
+  "communication_prompt": "Write context, namespace, impact, scope, source, live intent, controller and Pod and selector evidence, fact versus hypothesis, action and owner, verification, and remaining risk.",
+  "related_ids": ["lesson-kubectl-first-steps", "lesson-desired-state-reconciliation", "lesson-pods-lifecycle-boundaries", "lesson-labels-selectors-association", "lesson-namespaces-scope-not-security", "lab-apply-observe-pod-state", "lab-repair-selector-scope", "evidence-kubernetes-foundations-record"],
+  "blocks": [
+    {
+      "type": "prose",
+      "title": "How to read this page",
+      "paragraphs": [
+        "The first section walks one incident that touches every Phase 2 boundary: kubectl context, declarative intent, Pod lifecycle, label selection, and namespace scope. Read it the way you would read an experienced colleague's runbook.",
+        "The condensed checklist at the end is a fast reference. Use it after the walked incident has trained your judgment."
+      ]
+    },
+    {
+      "type": "incident_desk",
+      "title": "Incident: 'the new release disappeared'",
+      "prompt": "A team reports that their release vanished. The dashboard shows zero healthy replicas. The team's git history shows the manifest and selector are unchanged.",
+      "items": [
+        "Apply reports configured.",
+        "Selector query returns no Pods.",
+        "Healthy peer Deployments on the same node and cluster are unaffected.",
+        "kubectl get pods -A in the namespace shows the old replica set is being torn down and the new replica set has zero Pods.",
+        "The new replica set's Pod template includes a new label that the Service selector does not list."
+      ]
+    },
+    {
+      "type": "prose",
+      "title": "Step 1 — Establish scope and impact",
+      "paragraphs": [
+        "The user's words are 'the release disappeared,' which is a conclusion, not a symptom. Reframe: zero healthy replicas for one Deployment in one namespace.",
+        "Healthy peers are unaffected. The blast radius is the team's namespace. The provider cluster, the nodes, and the other namespaces are not implicated yet."
+      ]
+    },
+    {
+      "type": "prose",
+      "title": "Step 2 — Capture initial evidence",
+      "paragraphs": [
+        "kubectl get on the Deployment, then kubectl describe on the Deployment, then a focused Pod query on the namespace. Three reads, not ten.",
+        "describe reveals what the system reports. Pod query confirms what is actually visible."
+      ]
+    },
+    {
+      "type": "command",
+      "title": "Read the Deployment state",
+      "context": {
+        "machine": "cluster",
+        "user": "on-call engineer",
+        "directory": "any directory",
+        "purpose": "Read desired and current replicas, conditions, and selector",
+        "changes_state": false,
+        "safe_to_rerun": true
+      },
+      "command": "kubectl get deployment release -o wide && echo '---' && kubectl describe deployment release | head -40",
+      "explanation": "Wide shows replica counts and selector. describe shows conditions and recent events including scaling and rollout messages.",
+      "expected_state": "Wide shows DESIRED 3, CURRENT 0 (or climbing slowly). describe shows the new ReplicaSet and a recent ScalingReplicaSet event."
+    },
+    {
+      "type": "command",
+      "title": "Inventory Pods in the team's namespace",
+      "context": {
+        "machine": "cluster",
+        "user": "on-call engineer",
+        "directory": "any directory",
+        "purpose": "Compare intended vs visible Pods in the namespace",
+        "changes_state": false,
+        "safe_to_rerun": true
+      },
+      "command": "kubectl get pods -n team-release --show-labels",
+      "explanation": "--show-labels reveals the actual label set on each Pod. The selector mismatch often appears here.",
+      "expected_state": "Pods from the old replica set carrying app=release,track=stable. The new replica set's Pods are missing or carry an extra label that the Service does not list."
+    },
+    {
+      "type": "prose",
+      "title": "Step 3 — Form hypotheses, not conclusions",
+      "paragraphs": [
+        "Three hypotheses fit: the new Pods are Pending because of an image or capacity problem; the selector was edited but the template was not; or the template was edited to add a label the consumer does not list.",
+        "The cheapest discriminating test is to compare the selector with the actual labels. If the selector asks for a label the new Pods do not carry, the new replica set is not selected and that explains the empty set."
+      ]
+    },
+    {
+      "type": "command",
+      "title": "Compare the selector with actual labels",
+      "context": {
+        "machine": "cluster",
+        "user": "on-call engineer",
+        "directory": "any directory",
+        "purpose": "Confirm whether the consumer asks for a label the new Pods carry",
+        "changes_state": false,
+        "safe_to_rerun": true
+      },
+      "command": "kubectl get service release -n team-release -o jsonpath='{.spec.selector}{\"\\n\"}' && echo '---' && kubectl get pods -n team-release --show-labels | head -20",
+      "explanation": "JSONPath returns the selector map. The Pod list shows actual labels. Compare.",
+      "expected_state": "The selector asks for app=release,track=stable. The new Pods carry app=release,track=stable,env=production. The selector matches; the missing Pods are explained by the rollout, not the selector."
+    },
+    {
+      "type": "prose",
+      "title": "Step 4 — Confirm the cause",
+      "paragraphs": [
+        "If the selector matches and the Pods are absent, the cause is rollout progression. Wait for the new replica set to converge.",
+        "If the selector does not match the new Pods' labels, the cause is a label-schema change. The fix is at the source of truth; the new replica set needs the labels the consumer selects on, or the consumer needs to be updated."
+      ]
+    },
+    {
+      "type": "command",
+      "title": "Wait for the rollout to converge",
+      "context": {
+        "machine": "cluster",
+        "user": "on-call engineer",
+        "directory": "any directory",
+        "purpose": "Verify the rollout reaches the desired number of ready replicas",
+        "changes_state": false,
+        "safe_to_rerun": true
+      },
+      "command": "kubectl rollout status deployment/release -n team-release --timeout=180s",
+      "explanation": "rollout status watches the Deployment until the desired count of ready replicas is reached or the timeout expires.",
+      "expected_state": "Rollout reports successful. kubectl get deployment reports DESIRED 3, READY 3."
+    },
+    {
+      "type": "prose",
+      "title": "Step 5 — Verify end-to-end",
+      "paragraphs": [
+        "Manager state alone is not verification. Make the same request the user reported. The Service's endpoint list shows the selected Pods.",
+        "Verification is the user-visible behavior returning. If the user reports partial recovery, inspect whether the new Pods are Ready (readiness probe) rather than Running (process state)."
+      ]
+    },
+    {
+      "type": "incident_desk",
+      "title": "Write the first update and the closing update",
+      "prompt": "Use times from your run.",
+      "items": [
+        "Impact and scope: one Deployment in one namespace; other deployments unaffected.",
+        "Initial symptom: zero healthy replicas; apply reported configured.",
+        "Layer currently healthy: scheduler, node, registry.",
+        "Layer currently failing: rollout progression or selector membership.",
+        "Leading hypothesis: rollout in progress; new replica set empty for the same selector; old replica set terminating.",
+        "Safe next test: compare selector with actual Pod labels and watch rollout status.",
+        "Risky action explicitly avoided: do not relabel live Pods to match the selector.",
+        "Correction: wait for rollout or correct the source of truth on selector-template mismatch.",
+        "Verification: kubectl rollout status succeeded; Service endpoints include ready Pods.",
+        "Remaining risk: review the rollout gate so this kind of label schema change is caught before apply."
+      ]
+    },
+    {
+      "type": "evidence_desk",
+      "title": "Condensed checklist for live use",
+      "prompt": "Use after you have practiced the walked incident.",
+      "items": [
+        "Confirm context and namespace before any kubectl command.",
+        "Capture object, controller, Pod, selector, and scope evidence in that order.",
+        "Form at least two hypotheses before choosing the next command.",
+        "Run the cheapest discriminating test, not the most familiar one.",
+        "Avoid broad corrections: do not relabel live Pods, do not delete objects, do not flush caches.",
+        "Verify the user-visible behavior, not just the manager state.",
+        "Write the update while the incident is open. Update it again when it closes."
+      ]
+    }
   ]
 }

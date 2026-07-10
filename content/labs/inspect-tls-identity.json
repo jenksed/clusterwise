@@ -1,33 +1,179 @@
 {
-  "schema_version":1,"kind":"lab","id":"lab-inspect-tls-identity","title":"Guided lab: inspect TLS identity and trust","slug":"inspect-tls-identity","summary":"Inspect a public or disposable certificate, map identity and chain evidence, test hostname verification, and explain a mismatch without disabling security as remediation.","status":"implemented","source_ids":["source-openssl-docs"],"attribution_status":"reviewed-original",
-  "review":{"last_technical_review":"2026-07-10","reviewer":"Clusterwise maintainers","tested_environments":["Command and safety review; not executed end to end because OpenSSL/LibreSSL and network availability differ on the authoring host"],"kubernetes_versions":["PKI foundations supporting Kubernetes v1.32–v1.36"]},
-  "lab_type":"guided","objective":"Turn certificate fields and verification results into bounded identity/trust claims without exposing key material.",
-  "environment":"Disposable Linux/macOS terminal with OpenSSL 3.x preferred and outbound HTTPS permitted; public endpoint only.","supported_architectures":["Any"],"supported_operating_systems":["Linux with OpenSSL 3.x preferred","macOS variations unvalidated"],"kubernetes_version_assumptions":["None"],
-  "required_tools":["openssl","date","text editor"],"required_resources":["An approved public HTTPS hostname","Network access for the inspection step"],
-  "prerequisites":["Complete DNS and TLS/PKI lessons.","Never use a private production endpoint or client credential."],"estimated_time":"40–60 minutes","difficulty":"foundation",
-  "scenario":"A support case reports a certificate-name error. You need to record requested identity, presented SANs, chain, validity, and safe next action.",
-  "initial_state":"No private keys are present; the learner has an approved public hostname.","desired_end_state":"A sanitized trust map and mismatch explanation are complete; no certificate/key files or insecure configuration remain.",
-  "concepts_introduced":[],"concepts_reinforced":["concept-trust-chain","concept-name-resolution","concept-network-path","concept-evidence-boundary"],
-  "vocabulary":["term-certificate-authority","term-identity","term-authentication","term-trust","term-verification"],
-  "safety_warning":"Use public certificate data only. Never paste private keys, client certificates, tokens, kubeconfigs, or private endpoint inventories. Do not use insecure verification as the solution.",
-  "credential_risks":["Private keys and client credentials must never be collected.","Internal names and certificate inventories can be sensitive."],"cost_risks":["None beyond ordinary network access."],"destructive_action_risks":["None; this is read-only remote inspection."],
-  "checkpoints":["Requested name is recorded.","SANs, issuer, validity, and fingerprint are identified.","Chain/trust context is distinguished from hostname match.","Authentication is separated from authorization."],
-  "common_failure_signals":["No peer certificate can indicate lower transport/TLS negotiation failure.","Hostname mismatch means identity check failed, not that encryption necessarily failed.","Local trust-store differences can change verification results."],
-  "investigation_guidance":["Record tool/version and time.","Separate DNS/connection from certificate verification.","Do not publish full environment trust-store inventories."],
-  "evidence_requirements":["Approved public hostname","Tool/version/time","SAN and issuer summary","Validity and fingerprint","Verification result and limitation","Safe mismatch remediation"],
-  "completion_criteria":["Trust map is accurate.","No secret material is captured.","Mismatch explanation names safe correction.","Environment variation is disclosed."],
-  "cleanup":["Remove any temporary public-certificate file created for the exercise.","Confirm no private-key or insecure client configuration was created."],
-  "reset_procedure":["Choose another approved public endpoint if network policy blocks the first.","If OpenSSL syntax differs, consult the installed primary manual and record the variation rather than improvising insecure flags."],
-  "sensitive_information":["Private keys","Client certificates","Internal hostnames","Trust-store inventory","Account identifiers"],
-  "production_connection":"Production response coordinates certificate owner, issuer automation, trust distribution, rotation windows, rollback, monitoring, and impacted clients.",
-  "interview_connection":"Explain each verification check and why authentication does not authorize access.",
-  "related_ids":["lesson-identities-trust-chains","interview-explain-systems-foundations","evidence-systems-foundations-casebook"],
-  "blocks":[
-    {"type":"warning","severity":"danger","title":"Public server certificates only","text":"Do not inspect or publish private production endpoints, client credentials, private keys, kubeconfigs, or internal trust inventories. Never add insecure mode as a lasting configuration."},
-    {"type":"command","title":"Record OpenSSL version","context":{"machine":"Approved workstation","user":"normal user","directory":"any directory","purpose":"Record tool semantics for reproducibility","changes_state":false,"safe_to_rerun":true},"command":"openssl version -a","explanation":"OpenSSL and LibreSSL versions support different flags and defaults. Record the implementation before interpreting results.","expected_state":"Version/build information is printed; redact local paths if needed."},
-    {"type":"command","title":"Inspect the public server certificate","context":{"machine":"Approved workstation with outbound HTTPS","user":"normal user","directory":"any directory","purpose":"Request the public server's certificate chain and print selected end-entity fields","changes_state":false,"safe_to_rerun":true},"command":"openssl s_client -connect kubernetes.io:443 -servername kubernetes.io -showcerts </dev/null 2>/dev/null | openssl x509 -noout -subject -issuer -dates -ext subjectAltName -fingerprint -sha256","explanation":"SNI requests kubernetes.io identity; the pipeline prints public certificate metadata. Network, server certificate, and tool output can change.","expected_state":"Subject, issuer, validity dates, SANs including kubernetes.io, and SHA-256 fingerprint are printed. This pass did not execute the command end to end."},
-    {"type":"evidence_desk","title":"Map the verification questions","prompt":"Do not call the certificate trusted from fields alone.","items":["Requested name and resolved/connected endpoint context","SAN match","Observation time within validity","Issuer and chain material presented","Local trust-anchor/policy result","Key purpose/constraints","Private-key proof occurs in handshake","Authorization remains separate" ]},
-    {"type":"brain_check","title":"What would mismatch mean?","prompt":"The connection endpoint is reachable, but the requested hostname is absent from SANs. What has failed?","answer":"Server identity verification for the requested name. Correct the endpoint name or certificate issuance/SAN source, then verify normally; do not treat insecure mode as remediation.","reasoning":["Transport reachability completed.","The peer presented some certificate.","The certificate did not establish the intended identity under the name check." ]},
-    {"type":"completion_gate","title":"Lab gate","prompt":"Use actual public output only if you executed it.","items":["Record tool/version and time.","Map SAN, issuer, validity, fingerprint, and chain context.","State what each field does not prove.","Explain mismatch remediation.","Separate authentication and authorization.","Disclose that this repository pass did not execute the lab."],"redact":["Private endpoints, local trust inventory, usernames, paths, and all private key material"]}
+  "schema_version": 1,
+  "kind": "lab",
+  "id": "lab-inspect-tls-identity",
+  "title": "Guided lab: inspect a TLS identity and explain a mismatch",
+  "slug": "inspect-tls-identity",
+  "summary": "Inspect a public certificate, map identity and chain evidence, reproduce a SAN mismatch, and propose a safe correction without disabling security.",
+  "status": "implemented",
+  "source_ids": ["source-openssl-docs", "source-rfc-5280"],
+  "attribution_status": "reviewed-original",
+  "review": {
+    "last_technical_review": "2026-07-10",
+    "reviewer": "Clusterwise maintainers",
+    "tested_environments": ["Commands and outputs documented for OpenSSL 3.x; remote certificate fetch not executed during authoring"],
+    "kubernetes_versions": ["PKI foundations supporting Kubernetes v1.32–v1.36"]
+  },
+  "lab_type": "guided",
+  "objective": "Turn certificate fields and verification results into bounded identity and trust claims without exposing key material.",
+  "environment": "Disposable Linux or macOS terminal with OpenSSL 3.x preferred and outbound HTTPS permitted. Use a public endpoint only.",
+  "supported_architectures": ["Any"],
+  "supported_operating_systems": ["Linux with OpenSSL 3.x preferred", "macOS with LibreSSL or OpenSSL acceptable with version notes"],
+  "kubernetes_version_assumptions": ["None"],
+  "required_tools": ["openssl", "curl", "date"],
+  "required_resources": ["An approved public HTTPS hostname", "Network access for the inspection step"],
+  "prerequisites": ["Complete the resolution and TLS lessons.", "Never use a private production endpoint or client credential."],
+  "estimated_time": "35–55 minutes",
+  "difficulty": "foundation",
+  "scenario": "A support case reports a certificate-name error. You need to record requested identity, presented SANs, chain, validity, and the safe next action.",
+  "initial_state": "No private keys are present; you have an approved public hostname.",
+  "desired_end_state": "A sanitized trust map and mismatch explanation are complete. No certificate or key files or insecure configuration remain.",
+  "concepts_introduced": [],
+  "concepts_reinforced": ["concept-trust-chain", "concept-name-resolution", "concept-network-path", "concept-evidence-boundary"],
+  "vocabulary": ["term-certificate-authority", "term-identity", "term-authentication", "term-trust", "term-san"],
+  "safety_warning": "Use public certificate data only. Never paste private keys, client certificates, tokens, kubeconfigs, or private endpoint inventories. Do not use insecure verification as the lasting configuration.",
+  "credential_risks": ["Private keys and client credentials must never be collected.", "Internal names and certificate inventories can be sensitive."],
+  "cost_risks": ["None beyond ordinary network access."],
+  "destructive_action_risks": ["None; this is read-only remote inspection."],
+  "checkpoints": [
+    "Requested name is recorded.",
+    "SANs, issuer, validity, and fingerprint are identified.",
+    "Chain and trust context are distinguished from hostname match.",
+    "Authentication is separated from authorization.",
+    "Safe correction is named for a SAN mismatch."
+  ],
+  "common_failure_signals": [
+    "'No peer certificate' can indicate lower transport or TLS negotiation failure.",
+    "Hostname mismatch means identity check failed, not that encryption necessarily failed.",
+    "Local trust-store differences can change verification results."
+  ],
+  "investigation_guidance": [
+    "Record tool version and time.",
+    "Separate DNS, connection, and certificate verification.",
+    "Do not publish full environment trust-store inventories."
+  ],
+  "evidence_requirements": [
+    "Approved public hostname",
+    "Tool version and time",
+    "SAN and issuer summary",
+    "Validity and fingerprint",
+    "Verification result and limitation",
+    "Safe mismatch remediation"
+  ],
+  "completion_criteria": [
+    "Trust map is accurate.",
+    "No secret material is captured.",
+    "Mismatch explanation names safe correction.",
+    "Environment variation is disclosed."
+  ],
+  "cleanup": ["Remove any temporary public-certificate file created for the exercise.", "Confirm no private key or insecure client configuration was created."],
+  "reset_procedure": ["Choose another approved public endpoint if network policy blocks the first.", "If OpenSSL syntax differs, consult the installed primary manual and record the variation rather than improvising insecure flags."],
+  "sensitive_information": ["Private keys", "client certificates", "internal hostnames", "trust-store inventory", "account identifiers"],
+  "production_connection": "Production response coordinates certificate owner, issuer automation, trust distribution, rotation windows, rollback, monitoring, and impacted clients.",
+  "interview_connection": "Explain each verification check and why authentication does not authorize access.",
+  "related_ids": ["lesson-identities-trust-chains", "interview-explain-systems-foundations", "evidence-systems-foundations-casebook"],
+  "blocks": [
+    {
+      "type": "warning",
+      "severity": "danger",
+      "title": "Public server certificates only",
+      "text": "Do not inspect or publish private production endpoints, client credentials, private keys, kubeconfigs, or internal trust inventories. Never add insecure mode as a lasting configuration."
+    },
+    {
+      "type": "brain_check",
+      "title": "Predict before you connect",
+      "prompt": "You are about to fetch a public certificate and read its SAN extension. Predict one fact the SAN will contain and one fact it will not.",
+      "answer": "The SAN will contain the hostname you connected to (and possibly aliases). It will not contain the issuer chain, the validity dates, or the private key.",
+      "reasoning": [
+        "The SAN is a list of names the certificate is valid for.",
+        "The issuer chain is part of the certificate but is not in the SAN.",
+        "Knowing what a field does not contain prevents later confusion."
+      ]
+    },
+    {
+      "type": "command",
+      "title": "Record your OpenSSL version and the time",
+      "context": {
+        "machine": "Approved workstation",
+        "user": "normal user",
+        "directory": "any directory",
+        "purpose": "Capture tool version and time for reproducibility",
+        "changes_state": false,
+        "safe_to_rerun": true
+      },
+      "command": "openssl version && date -u +'%Y-%m-%dT%H:%M:%SZ'",
+      "explanation": "OpenSSL and LibreSSL versions support different flags and defaults. The UTC timestamp gives the observation context.",
+      "expected_state": "Version and timestamp printed. Redact local paths if needed."
+    },
+    {
+      "type": "command",
+      "title": "Fetch the public server certificate",
+      "context": {
+        "machine": "Approved workstation with outbound HTTPS",
+        "user": "normal user",
+        "directory": "any directory",
+        "purpose": "Capture the public certificate metadata",
+        "changes_state": false,
+        "safe_to_rerun": true
+      },
+      "command": "echo | openssl s_client -connect kubernetes.io:443 -servername kubernetes.io -showcerts 2>/dev/null | openssl x509 -noout -subject -issuer -dates -ext subjectAltName -fingerprint -sha256",
+      "explanation": "s_client performs the TLS handshake and prints the chain. The leading echo closes the connection after the certificate is returned. The pipeline extracts the public fields you need for the trust map.",
+      "expected_state": "Subject CN=kubernetes.io, issuer identifies a CA, dates give the validity window, SAN lists kubernetes.io and possibly www.kubernetes.io, fingerprint is a long hex string."
+    },
+    {
+      "type": "evidence_desk",
+      "title": "Build the verification map",
+      "prompt": "One row per check.",
+      "items": [
+        "Requested name and resolved endpoint",
+        "SAN match",
+        "Observation time within validity",
+        "Issuer and chain material presented",
+        "Local trust-anchor and policy result",
+        "Key purpose and constraints",
+        "Private-key proof occurs in handshake",
+        "Authorization remains a separate decision"
+      ]
+    },
+    {
+      "type": "command",
+      "title": "Reproduce a hostname mismatch safely",
+      "context": {
+        "machine": "Approved workstation with outbound HTTPS",
+        "user": "normal user",
+        "directory": "any directory",
+        "purpose": "See what verification reports when the requested name is not in the SAN",
+        "changes_state": false,
+        "safe_to_rerun": true
+      },
+      "command": "curl -v --connect-timeout 5 https://www.kubernetes.io/ 2>&1 | head -40",
+      "explanation": "curl with -v prints the TLS handshake details. The 'subject alternative name' and 'SSL certificate verify ok' lines tell you whether verification succeeded for the requested name.",
+      "expected_state": "Verbose output that either shows 'SSL certificate verify ok' or reports a verification failure that names the SAN mismatch. Use this only to learn the shape of a mismatch; never modify curl's verification flags."
+    },
+    {
+      "type": "brain_check",
+      "title": "What would mismatch mean?",
+      "prompt": "The connection endpoint is reachable but the requested hostname is absent from the SANs. What has failed?",
+      "answer": "Server identity verification for the requested name. Correct the endpoint name or certificate issuance and SAN source, then verify normally. Do not treat insecure mode as remediation.",
+      "reasoning": [
+        "Transport reachability completed.",
+        "The peer presented a certificate.",
+        "The certificate did not establish the intended identity under the name check."
+      ]
+    },
+    {
+      "type": "completion_gate",
+      "title": "Lab gate",
+      "prompt": "Use actual public output only if you executed the lab.",
+      "items": [
+        "Record tool version and time.",
+        "Map SAN, issuer, validity, fingerprint, and chain context.",
+        "State what each field does not prove.",
+        "Explain a SAN mismatch and safe correction.",
+        "Separate authentication and authorization.",
+        "Disclose that this repository pass did not execute the lab if that is the case."
+      ],
+      "redact": ["Private endpoints", "local trust inventory", "usernames", "paths", "all private key material"]
+    }
   ]
 }

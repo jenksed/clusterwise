@@ -1,0 +1,56 @@
+{
+  "schema_version": 1,
+  "kind": "vocabulary",
+  "id": "term-user",
+  "title": "User",
+  "slug": "user",
+  "summary": "An operating-system identity that owns files and runs processes.",
+  "status": "implemented",
+  "source_ids": ["source-linux-man-pages"],
+  "attribution_status": "reviewed-original",
+  "review": {
+    "last_technical_review": "2026-07-10",
+    "reviewer": "Clusterwise maintainers",
+    "tested_environments": ["Term usage reviewed"],
+    "kubernetes_versions": ["Foundational"]
+  },
+  "term": "user",
+  "plain_definition": "An identity the kernel uses to decide what files and operations a process can access.",
+  "technical_definition": "Each process runs under a real UID and an effective UID; both are usually equal. The kernel also tracks a primary group and supplementary groups. A user account may map to a long username for humans and a numeric UID for the kernel.",
+  "correct_usage": "The process runs as user 'alice' (UID 1000); file ownership is also alice:alice.",
+  "common_misuse": "The user is the same as the human at the keyboard; the user is a process identity, not a person.",
+  "related_terms": ["term-process", "term-filesystem", "term-kernel"],
+  "contrast_terms": [],
+  "first_introduction": "lesson-how-to-read-a-machine",
+  "reinforcement_locations": ["lesson-processes-execution-context", "lab-meet-your-machine"],
+  "troubleshooting_usage": "When a permission denied appears, compare the effective user of the failing process with the file's owner.",
+  "incident_usage": "Name the user identity in updates; the same symptom from two users may have two different causes.",
+  "support_usage": "Ask which user ran the failing command.",
+  "interview_usage": "Explain that a user is a process identity the kernel uses for access decisions.",
+  "production_relevance": "Kubernetes runs containers under a container user; understanding the user identity of the underlying process helps reason about file and capability permissions.",
+  "pronunciation": "YOO-zer",
+  "acronym_expansion": "UID = user identifier",
+  "scope_limitations": "The user identity does not by itself grant privileges; the kernel also checks group membership, file mode, capabilities, and policy.",
+  "progression": ["Introduced", "Recognized", "Recalled", "Contrasted", "Used in context", "Applied during investigation", "Used in written communication", "Used in spoken explanation", "Used in an unfamiliar scenario"],
+  "blocks": [
+    {
+      "type": "prose",
+      "title": "User is a process identity",
+      "paragraphs": [
+        "When the kernel creates a process, it assigns an identity. That identity is a number (the UID), which usually maps to a username. The kernel uses the UID for permission checks; the username is for humans.",
+        "The same human can have multiple identities, and the same identity can be shared across processes started by different humans. Identity is not the same as the person at the keyboard."
+      ]
+    },
+    {
+      "type": "completion_gate",
+      "title": "Vocabulary gate",
+      "prompt": "Use the term in one new sentence.",
+      "items": [
+        "Name your user identity and your primary group.",
+        "Distinguish UID from username.",
+        "Explain why 'I ran the command' does not identify the user identity of the resulting process."
+      ],
+      "redact": ["Usernames if real"]
+    }
+  ]
+}

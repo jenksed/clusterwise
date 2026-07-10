@@ -1,0 +1,56 @@
+{
+  "schema_version": 1,
+  "kind": "vocabulary",
+  "id": "term-pid",
+  "title": "PID (process ID)",
+  "slug": "pid",
+  "summary": "The integer the kernel uses to identify a process within the process table.",
+  "status": "implemented",
+  "source_ids": ["source-linux-man-pages"],
+  "attribution_status": "reviewed-original",
+  "review": {
+    "last_technical_review": "2026-07-10",
+    "reviewer": "Clusterwise maintainers",
+    "tested_environments": ["Term usage reviewed"],
+    "kubernetes_versions": ["Foundational"]
+  },
+  "term": "PID",
+  "plain_definition": "The integer the kernel uses to identify a process within its process table.",
+  "technical_definition": "A PID is a small integer assigned by the kernel when it creates a process. PIDs are not permanent: when a process exits, its PID can be reused for a future process. Inside containers, PIDs are scoped by a PID namespace; the same PID can refer to different processes on the host and inside the container.",
+  "correct_usage": "The PID was 8742 when I checked, but PIDs are reused; the command, parent, and start time identify the actual instance.",
+  "common_misuse": "The PID identifies a service; the PID identifies one process instance, not a long-lived service.",
+  "related_terms": ["term-process", "term-namespace", "term-runtime"],
+  "contrast_terms": [],
+  "first_introduction": "lesson-processes-execution-context",
+  "reinforcement_locations": ["lab-inspect-process-service-boundary", "lesson-containers-are-isolated-processes"],
+  "troubleshooting_usage": "Always record timestamp, command, parent, and user alongside the PID.",
+  "incident_usage": "PIDs in old notes may already refer to a different process.",
+  "support_usage": "Ask for the PID and the command, parent, and start time together.",
+  "interview_usage": "Explain that PIDs are reused and that namespace scoping means the same number can refer to different processes on different views.",
+  "production_relevance": "Inside Kubernetes, a container's PID namespace often starts at 1 even though the host sees the process with a different PID.",
+  "pronunciation": "P-I-D",
+  "acronym_expansion": "PID = process identifier",
+  "scope_limitations": "A PID does not prove the process is healthy, the application is responsive, or the process will continue to exist.",
+  "progression": ["Introduced", "Recognized", "Recalled", "Contrasted", "Used in context", "Applied during investigation", "Used in written communication", "Used in spoken explanation", "Used in an unfamiliar scenario"],
+  "blocks": [
+    {
+      "type": "prose",
+      "title": "PID is a moving target",
+      "paragraphs": [
+        "PIDs are small integers the kernel hands out when it creates a process. They are convenient and quick, but they are reused. Notes that say only 'PID 8742' are notes about a moving target.",
+        "Inside containers, a PID namespace may make PID 1 mean the container's init process. On the host, the same process has a different PID. Always record the view you saw the PID from."
+      ]
+    },
+    {
+      "type": "completion_gate",
+      "title": "Vocabulary gate",
+      "prompt": "Use the term in one new sentence.",
+      "items": [
+        "Name three fields you would record alongside a PID.",
+        "Explain why PID 1 is special on the host and inside a container.",
+        "State one thing a PID does not prove."
+      ],
+      "redact": ["Specific PIDs from production systems"]
+    }
+  ]
+}

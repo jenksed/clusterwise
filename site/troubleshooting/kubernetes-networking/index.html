@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en" class="no-js">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Localize connectivity failures to the correct layer — resolution, Service selection, dataplane forwarding, Pod reachability, exposure, or policy — with two cheap tests and a hop walk, before any component is restarted or blamed.">
+  <meta name="generator" content="Clusterwise standard-library static generator">
+  <meta name="clusterwise-route" content="troubleshooting/kubernetes-networking/index.html">
+  <title>Kubernetes networking first response · Clusterwise</title>
+  <meta property="og:title" content="Kubernetes networking first response · Clusterwise">
+  <meta property="og:description" content="Localize connectivity failures to the correct layer — resolution, Service selection, dataplane forwarding, Pod reachability, exposure, or policy — with two cheap tests and a hop walk, before any component is restarted or blamed.">
+  <meta property="og:type" content="article">
+  <meta property="og:image" content="../../assets/brand/social-card-1200x630.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="../../assets/brand/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="icon" href="../../assets/brand/favicon-64.png" sizes="64x64" type="image/png">
+  <link rel="apple-touch-icon" href="../../assets/brand/app-icon-512.png">
+  <link rel="stylesheet" href="../../assets/css/fonts.css">
+  <link rel="stylesheet" href="../../assets/css/tokens.css">
+  <link rel="stylesheet" href="../../assets/css/base.css">
+  <link rel="stylesheet" href="../../assets/css/layout.css">
+  <link rel="stylesheet" href="../../assets/css/typography.css">
+  <link rel="stylesheet" href="../../assets/css/patterns.css">
+  <link rel="stylesheet" href="../../assets/css/code.css">
+  <link rel="stylesheet" href="../../assets/css/navigation.css">
+  <link rel="stylesheet" href="../../assets/css/diagrams.css">
+  <link rel="stylesheet" href="../../assets/css/utilities.css">
+  <link rel="stylesheet" href="../../assets/css/print.css" media="print">
+  <script defer src="../../assets/js/navigation.js"></script>
+  <script defer src="../../assets/js/copy.js"></script>
+  <script defer src="../../assets/js/progress.js"></script>
+  
+</head>
+<body class="page-troubleshooting">
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+  <header class="site-header">
+    <div class="site-header__inner">
+      <a class="brand" href="../../index.html" aria-label="Clusterwise home">
+        <img class="brand__mark" src="../../assets/brand/otto-icon.svg" alt="" width="46" height="40">
+        <span><strong>clusterwise</strong><small>Kubernetes, understood.</small></span>
+      </a>
+      <button class="nav-toggle js-only" type="button" aria-expanded="false" aria-controls="primary-navigation">Menu</button>
+      <nav id="primary-navigation" class="primary-nav" aria-label="Primary navigation">
+        <ul class="primary-nav__list"><li><a href="../../start-here/index.html">Start here</a></li><li><a href="../../curriculum/index.html">Curriculum</a></li><li><a href="../../lessons/index.html">Lessons</a></li><li><a href="../../labs/index.html">Labs</a></li><li><a href="../../vocabulary/index.html">Vocabulary</a></li><li><a href="../index.html" aria-current="page">Troubleshooting</a></li><li><a href="../../hard-way/index.html">Hard Way</a></li><li><a href="../../interviews/index.html">Interviews</a></li><li><a href="../../portfolio/index.html">Portfolio</a></li><li><a href="../../search/index.html">Search</a></li></ul>
+      </nav>
+    </div>
+  </header>
+  <nav class="breadcrumbs" aria-label="Breadcrumb"><ol><li><a href="../../index.html">Home</a></li><li><a href="../index.html">Troubleshooting</a></li><li aria-current="page">Kubernetes networking first response</li></ol></nav>
+  <main id="main-content" tabindex="-1">
+    <div class="page-shell"><aside class="page-rail"><p class="rail-label">Troubleshooting</p><p>implemented</p></aside><article class="lesson-content"><header class="page-intro"><p class="eyebrow">Troubleshooting</p><h1>Kubernetes networking first response</h1><p class="lede">Localize connectivity failures to the correct layer — resolution, Service selection, dataplane forwarding, Pod reachability, exposure, or policy — with two cheap tests and a hop walk, before any component is restarted or blamed.</p><dl class="meta-list"><div><dt>Type</dt><dd>Troubleshooting</dd></div><div><dt>Status</dt><dd>implemented</dd></div><div><dt>Technical review</dt><dd>2026-07-10</dd></div><div><dt>Kubernetes scope</dt><dd>v1.32–v1.36</dd></div></dl></header><section id="the-two-test-fork-always-first" class="pattern pattern--evidence_desk"><p class="pattern__label">Evidence Desk</p><h2>The two-test fork, always first</h2><p class="pattern__prompt">Run both from the affected client&#x27;s position before any hypothesis.</p><ul><li>Test 1 — resolution: does the name return an address? (bad address vs. an IP)</li><li>Test 2 — direct reachability: does the backend&#x27;s Pod IP:port answer?</li><li>Both pass: the gap is Service selection/ports or policy between them</li><li>Resolution fails, control name passes: name/scope problem, DNS healthy</li><li>Direct IP fails between ready Pods: CNI/policy layer, with evidence earned</li><li>Write the verdict before collecting anything else</li></ul></section><section id="refused-and-timed-out" class="pattern pattern--contrast_desk"><p class="pattern__label">Contrast Desk</p><h2>Refused and timed out</h2><div class="contrast-grid"><article><h3>Connection refused</h3><p>A live network stack actively rejected: wrong port, no listener, or dataplane rejecting an empty Service.</p></article><article><h3>Timeout</h3><p>Silence: packets dropped (policy), blackholed (routing/edge), or the peer never existed at that address.</p></article></div><p class="pattern__prompt"><strong>Test the distinction:</strong> A policy denies your test flow. Which of the two do you expect, and why does getting the other one redirect the investigation?</p></section><section id="a-useful-first-update" class="pattern pattern--incident_desk"><p class="pattern__label">Incident Desk</p><h2>A useful first update</h2><p class="pattern__prompt">Send it after the fork, before root cause.</p><ul><li>The exact request, error class, and client position</li><li>Layer verdict from the two tests, with outputs</li><li>East-west or north-south, and the deepest verified-healthy hop</li><li>Hypotheses ranked, with the next discriminating test</li><li>Components deliberately not restarted and why</li><li>Owner and next update time</li></ul></section><section id="troubleshooting-gate" class="pattern pattern--completion_gate"><p class="pattern__label">Completion Gate</p><h2>Troubleshooting gate</h2><p class="pattern__prompt">Use one unfamiliar connectivity incident, real or drawn from the phase labs.</p><ul><li>Run the two-test fork and state the verdict.</li><li>Walk the correct hop list for the symptom&#x27;s direction.</li><li>Quote the deciding evidence (expansion, slice, diff, policy union).</li><li>Choose the source-level fix and name the mitigation you refused.</li><li>Verify with the original request and, where policy is involved, the should-fail test.</li></ul><h3>Redact or protect</h3><ul><li>Names, addresses, ranges, policies, and edge configuration from real systems</li></ul><div class="progress-control"><label><input type="checkbox" data-progress-id="troubleshooting-kubernetes-networking:completion"> Mark locally after you can prove this gate</label><p class="progress-note">Stored only in this browser when local storage is available. This check does not grade or verify your work.</p></div></section><section class="related"><h2>Related learning</h2><ul><li><a href="../../lessons/pod-network-model/index.html">The Pod network model: every Pod gets a real address</a></li><li><a href="../../lessons/services-endpointslices/index.html">Services and EndpointSlices: a stable name for a moving target</a></li><li><a href="../../lessons/kubernetes-dns-resolution/index.html">DNS in Kubernetes: how names find Services</a></li><li><a href="../../lessons/north-south-path/index.html">North-south access: how the outside world reaches a Pod</a></li><li><a href="../../lessons/network-policy-boundaries/index.html">NetworkPolicy: drawing boundaries in a network born open</a></li><li><a href="../../labs/trace-service-request/index.html">Guided lab: trace one request through a Service</a></li><li><a href="../../labs/resolve-service-names/index.html">Guided lab: predict, then resolve</a></li><li><a href="../../labs/expose-and-restrict/index.html">Guided lab: expose a workload, then draw its boundary</a></li><li><a href="../../portfolio/kubernetes-networking-record/index.html">Portfolio evidence: networking trace record</a></li></ul></section><section id="sources" class="source-notes"><h2>Sources and review boundary</h2><p>Sources support technical traceability. Clusterwise explanations and examples are original unless stated otherwise.</p><ul><li><a href="https://kubernetes.io/docs/concepts/cluster-administration/networking/">Cluster Networking</a><span>v1.36 documentation served 2026-07-10 · reviewed 2026-07-10</span></li><li><a href="https://kubernetes.io/docs/concepts/services-networking/service/">Service</a><span>v1.36 documentation served 2026-07-10 · reviewed 2026-07-10</span></li><li><a href="https://kubernetes.io/docs/concepts/services-networking/endpoint-slices/">EndpointSlices</a><span>v1.36 documentation served 2026-07-10 · reviewed 2026-07-10</span></li><li><a href="https://kubernetes.io/docs/concepts/services-networking/dns-pod-service/">DNS for Services and Pods</a><span>v1.36 documentation served 2026-07-10 · reviewed 2026-07-10</span></li><li><a href="https://kubernetes.io/docs/concepts/services-networking/ingress/">Ingress</a><span>v1.36 documentation served 2026-07-10 · reviewed 2026-07-10</span></li><li><a href="https://kubernetes.io/docs/concepts/services-networking/network-policies/">Network Policies</a><span>v1.36 documentation served 2026-07-10 · reviewed 2026-07-10</span></li><li><a href="https://kubernetes.io/docs/tasks/debug/debug-application/debug-pods/">Debug Pods</a><span>v1.36 documentation served 2026-07-09 · reviewed 2026-07-09</span></li></ul></section></article><aside class="toc-rail"><nav class="page-toc" aria-label="On this page"><h2>On this page</h2><ol><li><a href="#the-two-test-fork-always-first">The two-test fork, always first</a></li><li><a href="#refused-and-timed-out">Refused and timed out</a></li><li><a href="#a-useful-first-update">A useful first update</a></li><li><a href="#troubleshooting-gate">Troubleshooting gate</a></li><li><a href="#sources">Sources</a></li></ol></nav></aside></div>
+  </main>
+  <footer class="site-footer">
+    <div class="site-footer__inner">
+      <p><strong>Clusterwise</strong> is an original, offline-capable Kubernetes apprenticeship.</p>
+      <p>Foundation release 0.1.0 · No analytics · Progress stays in your browser.</p>
+      <nav aria-label="Project links">
+        <a href="../../curriculum/index.html">Curriculum</a>
+        <a href="../../portfolio/index.html">Evidence</a>
+        <a href="../../search/index.html">Search</a>
+      </nav>
+    </div>
+  </footer>
+  <div id="global-status" class="visually-hidden" aria-live="polite"></div>
+</body>
+</html>
