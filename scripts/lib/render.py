@@ -36,6 +36,7 @@ KIND_INDEX_ROUTES = {
 }
 
 PRIMARY_NAV = (
+    ("Start here", Path("start-here/index.html")),
     ("Curriculum", Path("curriculum/index.html")),
     ("Lessons", Path("lessons/index.html")),
     ("Labs", Path("labs/index.html")),

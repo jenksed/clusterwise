@@ -17,6 +17,7 @@ from search_index import build_index
 
 INDEX_ROUTES = {
     "home": Path("index.html"),
+    "start-here": Path("start-here/index.html"),
     "curriculum": Path("curriculum/index.html"),
     "phases": Path("curriculum/phases/index.html"),
     "modules": Path("curriculum/modules/index.html"),
@@ -49,7 +50,6 @@ def simple_crumbs(route: Path, title: str, parent: tuple[str, Path] | None = Non
 
 def home_main(project: Project, route: Path) -> str:
     lesson = project.documents_by_id["lesson-from-scheduled-to-running"]
-    lab = project.documents_by_id["lab-observe-scheduling-handoff"]
     return f'''
 <section class="hero">
   <div class="hero__content">
@@ -57,15 +57,16 @@ def home_main(project: Project, route: Path) -> str:
     <h1>Build from the machine upward.</h1>
     <p class="hero__lede">Learn to observe Kubernetes, investigate failures from evidence, explain findings precisely, and preserve credible proof of what you can do.</p>
     <div class="hero__actions">
-      <a class="button" href="{e(href(route, lesson.route))}">Start the foundation lesson</a>
-      <a class="text-link" href="{e(href(route, INDEX_ROUTES['curriculum']))}">Explore all 13 phases</a>
+      <a class="button" href="{e(href(route, INDEX_ROUTES['start-here']))}">Start here</a>
+      <a class="text-link" href="{e(href(route, lesson.route))}">Skip to the foundation lesson</a>
     </div>
+    <p class="hero__scope">New here? <a href="{e(href(route, INDEX_ROUTES['start-here']))}">Start here</a> explains who this is for, what you need, and the exact order to follow.</p>
   </div>
   <aside class="hero__note" aria-label="Current release scope">
-    <p class="pattern__label">Foundation release</p>
-    <h2>One complete responsibility trace</h2>
-    <p>Follow a Pod from scheduler selection to kubelet and runtime action, then investigate a failure after assignment.</p>
-    <a href="{e(href(route, lab.route))}">View the guided lab</a>
+    <p class="pattern__label">Foundation release · v0.1</p>
+    <h2>One complete sequence, honestly labeled</h2>
+    <p>One module of 76 is published today: a full trace of a Pod from scheduler selection to kubelet and runtime action, then a failure investigation after assignment. The other 12 phases are designed and in development.</p>
+    <a href="{e(href(route, INDEX_ROUTES['curriculum']))}">See what is published and what is planned</a>
   </aside>
 </section>
 <section class="home-section">
@@ -100,18 +101,147 @@ def home_main(project: Project, route: Path) -> str:
 '''
 
 
+def start_here_main(project: Project, route: Path) -> str:
+    docs = project.documents_by_id
+    module = docs["module-first-cluster"]
+
+    def link(doc_id: str) -> str:
+        return e(href(route, docs[doc_id].route))
+
+    steps = [
+        ("1", "Lesson", "read",
+         "From scheduled to running", "lesson-from-scheduled-to-running",
+         "40–55 min",
+         "Build the mental model first: where the API server, scheduler, kubelet, and runtime live, and why “the scheduler started it” is wrong. No cluster needed for this step."),
+        ("2", "Guided lab", "run",
+         "Observe the scheduling handoff", "lab-observe-scheduling-handoff",
+         "30–45 min",
+         "In your own disposable cluster, create one Pod and collect assignment, container-state, and event evidence. This is where reading becomes observation."),
+        ("3", "Failure lab", "run",
+         "Scheduled, not running", "lab-scheduled-not-running",
+         "45–60 min",
+         "Investigate a seeded startup failure after assignment succeeds. Practice separating what evidence proves from what it only suggests, then recover the workload."),
+        ("4", "Troubleshooting", "read",
+         "Scheduled but not running: first response", "troubleshooting-scheduled-not-running",
+         "20–30 min",
+         "See the same failure as a structured first-response method: symptom, scope, evidence, hypothesis, mitigation, remediation, verification."),
+        ("5", "Interview practice", "read",
+         "Explain the scheduling handoff", "interview-explain-scheduling-handoff",
+         "20–30 min",
+         "Turn the work into an interview-ready explanation judged on reasoning, not memorized phrasing. Practice saying what each observation does and does not prove."),
+        ("6", "Portfolio evidence", "prove",
+         "Preserve a scheduling-handoff investigation record", "evidence-scheduling-handoff-record",
+         "30–45 min",
+         "Assemble a sanitized, credible artifact another engineer could continue from. This is the proof you bring to interviews."),
+        ("7", "Optional depth", "read",
+         "Kubernetes the Hard Way: worker responsibility boundary", "kth-worker-responsibility-boundary",
+         "read + optional build",
+         "Optional. Connect the same responsibility boundary to a cluster you build from components. Deepen the model before later phases."),
+    ]
+    step_items = []
+    for number, kind_label, mode, title, doc_id, effort, description in steps:
+        step_items.append(
+            f'<li class="path-step path-step--{mode}"><div class="path-step__index" aria-hidden="true">{e(number)}</div>'
+            f'<div class="path-step__body"><p class="path-step__kind">{e(kind_label)} · {e(effort)}</p>'
+            f'<h3><a href="{link(doc_id)}">{e(title)}</a></h3><p>{e(description)}</p></div></li>'
+        )
+    steps_html = '<ol class="path-steps">' + "".join(step_items) + "</ol>"
+
+    careers = [
+        ("Kubernetes &amp; cloud support", "Triage, evidence collection, safe mitigation, customer communication, and escalation."),
+        ("Technical &amp; product support", "Application-versus-platform boundaries, API behavior, auth, configuration, and workload failures."),
+        ("Platform &amp; junior DevOps", "Cluster lifecycle, reliability, deployment, observability, and recovery reasoning."),
+        ("Customer-facing technical roles", "Scoping impact, communicating uncertainty, and writing useful handoffs without overstating findings."),
+    ]
+    career_cards = "".join(f'<article><h3>{title}</h3><p>{text}</p></article>' for title, text in careers)
+
+    return f'''<div class="index-shell start-here">
+  <header class="index-intro">
+    <p class="eyebrow">Start here</p>
+    <h1>Your first path through Clusterwise</h1>
+    <p class="lede">Clusterwise teaches you to observe Kubernetes, investigate failures from evidence, explain them precisely, and preserve proof of what you can do &mdash; building from the machine upward, not from memorized commands.</p>
+    <div class="index-actions"><a class="button" href="{link('lesson-from-scheduled-to-running')}">Begin step 1: the foundation lesson</a><a class="text-link" href="{e(href(route, INDEX_ROUTES['curriculum']))}">See the full 13-phase plan</a></div>
+  </header>
+
+  <section class="start-block" aria-labelledby="who-heading">
+    <h2 id="who-heading">Who this is for</h2>
+    <p>Motivated learners building toward roles that involve Kubernetes: support, cloud support, technical and product support, platform and infrastructure support, junior platform engineering, and DevOps-adjacent operations. You are assumed to be intelligent and willing to work, but not to already think like a Kubernetes engineer.</p>
+    <div class="principle-grid start-careers">{career_cards}</div>
+  </section>
+
+  <section class="start-block" aria-labelledby="need-heading">
+    <h2 id="need-heading">What you need first</h2>
+    <p>Useful but not mandatory: comfort with a terminal, and a basic sense of processes, files, and containers. If a term is unfamiliar, that is expected &mdash; the lessons name their assumptions. For the labs you provide your own environment; Clusterwise never touches your machine, credentials, or cluster.</p>
+    <ul class="start-checklist">
+      <li><strong>A terminal</strong> you are comfortable typing into.</li>
+      <li><strong>kubectl</strong> and a disposable single-node cluster (for example kind, minikube, or k3s) for the two labs in steps 2 and 3.</li>
+      <li><strong>A plain-text notes file or repository</strong> to keep a short learning journal and sanitized evidence.</li>
+      <li><strong>No accounts, no cloud spend, no build step.</strong> The reading works fully offline.</li>
+    </ul>
+  </section>
+
+  <section class="start-block" aria-labelledby="how-heading">
+    <h2 id="how-heading">Lessons teach; labs are where you work</h2>
+    <p>Two kinds of page do two different jobs. Keep the distinction clear as you go:</p>
+    <div class="contrast-grid">
+      <article><h3>Lessons, troubleshooting, interviews</h3><p>Read-only. They build the model, the vocabulary, the evidence reasoning, and the language. They change nothing on any machine. Read these before you touch a cluster.</p></article>
+      <article><h3>Labs</h3><p>Work you run yourself in your own disposable environment. They carry safety context, expected state, cleanup, and recovery. Only run state-changing commands in the disposable namespaces each lab names.</p></article>
+    </div>
+    <p class="start-note">Inside a lesson you will meet recurring aids: a <strong>Brain Check</strong> asks you to predict before revealing an answer, a <strong>Wrong Turn</strong> corrects a plausible misconception, and a <strong>Completion Gate</strong> states what you must be able to demonstrate before moving on. Use them; they are the point, not decoration.</p>
+  </section>
+
+  <section class="start-block" aria-labelledby="path-heading">
+    <h2 id="path-heading">The path (one published module, in order)</h2>
+    <p>Today one module of 76 is published: <a href="{e(href(route, module.route))}">First cluster</a>. It is a complete sequence, and it is the right place to begin. Follow these seven steps in order. Steps marked <em>run</em> need your cluster; the rest are read-only.</p>
+    {steps_html}
+  </section>
+
+  <section class="start-block" aria-labelledby="evidence-heading">
+    <h2 id="evidence-heading">Keep a journal and preserve evidence</h2>
+    <p>After each step, write a few sentences in your journal: what you predicted, what you observed, what surprised you, and one thing you still cannot explain. In the labs, save sanitized command output and a short interpretation. Redact tokens, kubeconfig content, private endpoints, and any workplace or customer identifiers. Good evidence explains what it proves; a screenshot with no explanation does not.</p>
+  </section>
+
+  <section class="start-block" aria-labelledby="next-heading">
+    <h2 id="next-heading">When you finish, and when you return</h2>
+    <p>You have finished this module when you can pass its <a href="{e(href(route, module.route))}#module-gate">completion gate</a>: narrate the four-component handoff without the diagram, point to assignment and container-state evidence, recover the failure lab, and write a bounded incident update. After that, the next phases are still in development &mdash; check the <a href="{e(href(route, INDEX_ROUTES['curriculum']))}">curriculum overview</a> for what is published. Returning later? Your local progress checkboxes and your journal tell you where you stopped.</p>
+    <p><a class="button" href="{link('lesson-from-scheduled-to-running')}">Begin step 1 now</a></p>
+  </section>
+</div>'''
+
+
 def curriculum_main(project: Project, route: Path) -> str:
     phases = project.registries["phases"]
     modules = project.registries["modules"]
     phase_docs = project.documents_by_id
+    published = [module for module in modules if module["id"] in phase_docs]
     phase_sections = []
     for phase in phases:
         phase_modules = [module for module in modules if module["phase_id"] == phase["id"]]
         phase_doc = phase_docs.get(phase["id"])
         title = f'<a href="{e(href(route, phase_doc.route))}">{e(phase["title"])}</a>' if phase_doc else e(phase["title"])
-        module_items = "".join(f'<li><span>{e(module["title"])}</span><small>{e(module["status"])}</small></li>' for module in phase_modules)
-        phase_sections.append(f'<section id="{e(phase["id"])}" class="phase-summary"><header><p class="phase-number">Phase {phase["order"]}</p><h2>{title}</h2><p>{e(phase["summary"])}</p></header><ol>{module_items}</ol></section>')
-    return f'<div class="index-shell"><header class="index-intro"><p class="eyebrow">13 phases · 76 modules</p><h1>Curriculum overview</h1><p class="lede">From learning method and Linux foundations through Kubernetes the Hard Way, production operations, communication, and a defensible capstone.</p><div class="index-actions"><a href="{e(href(route, INDEX_ROUTES["prerequisites"]))}">Prerequisite map</a><a href="{e(href(route, INDEX_ROUTES["concepts"]))}">Concept map</a><a href="{e(href(route, INDEX_ROUTES["modules"]))}">Module index</a></div></header><div class="curriculum-timeline">{"".join(phase_sections)}</div></div>'
+        module_items = []
+        for module in phase_modules:
+            module_doc = phase_docs.get(module["id"])
+            if module_doc is not None:
+                name = f'<a href="{e(href(route, module_doc.route))}">{e(module["title"])}</a>'
+                badge = '<small class="status-tag status-tag--available">Available now</small>'
+            else:
+                name = f'<span>{e(module["title"])}</span>'
+                badge = '<small class="status-tag status-tag--planned">In development</small>'
+            module_items.append(f'<li>{name}{badge}</li>')
+        phase_sections.append(f'<section id="{e(phase["id"])}" class="phase-summary"><header><p class="phase-number">Phase {phase["order"]}</p><h2>{title}</h2><p>{e(phase["summary"])}</p></header><ol>{"".join(module_items)}</ol></section>')
+    published_note = ", ".join(sorted(module["title"] for module in published)) or "none yet"
+    status_banner = (
+        '<aside class="status-summary" aria-label="Curriculum completion status">'
+        f'<p class="eyebrow">Honest status</p>'
+        f'<p><strong>Published today: {len(published)} of {len(modules)} modules</strong> ({e(published_note)}). '
+        f'The remaining {len(modules) - len(published)} modules across {sum(1 for phase in phases if phase["id"] not in phase_docs)} phases are designed and in development. '
+        'Modules marked <span class="status-tag status-tag--planned">In development</span> are not yet readable; only '
+        '<span class="status-tag status-tag--available">Available now</span> modules link to real content.</p>'
+        f'<p><a class="text-link" href="{e(href(route, INDEX_ROUTES["start-here"]))}">Start here for the recommended path &rarr;</a></p>'
+        '</aside>'
+    )
+    return f'<div class="index-shell"><header class="index-intro"><p class="eyebrow">13 phases · 76 modules planned</p><h1>Curriculum overview</h1><p class="lede">From learning method and Linux foundations through Kubernetes the Hard Way, production operations, communication, and a defensible capstone. This page shows the full plan and marks exactly what you can read today.</p>{status_banner}<div class="index-actions"><a href="{e(href(route, INDEX_ROUTES["prerequisites"]))}">Prerequisite map</a><a href="{e(href(route, INDEX_ROUTES["concepts"]))}">Concept map</a><a href="{e(href(route, INDEX_ROUTES["modules"]))}">Module index</a></div></header><div class="curriculum-timeline">{"".join(phase_sections)}</div></div>'
 
 
 def registry_index_main(project: Project, route: Path, registry_name: str, title: str, summary: str) -> str:
@@ -188,6 +318,10 @@ def build_site(output: Path, root: Path = ROOT) -> int:
 
     route = INDEX_ROUTES["home"]
     write_page(output, route, render_page(template, route, "Clusterwise", project.registries["curriculum"]["promise"], home_main(project, route), "", "page-home"))
+
+    route = INDEX_ROUTES["start-here"]
+    start_here_summary = "New to Clusterwise? The recommended order, what you need, the difference between lessons and labs, and where to begin."
+    write_page(output, route, render_page(template, route, "Start here", start_here_summary, start_here_main(project, route), simple_crumbs(route, "Start here"), "page-index"))
 
     route = INDEX_ROUTES["curriculum"]
     write_page(output, route, render_page(template, route, "Curriculum overview", "Explore all 13 Clusterwise learning phases and 76 modules.", curriculum_main(project, route), simple_crumbs(route, "Curriculum overview"), "page-index"))

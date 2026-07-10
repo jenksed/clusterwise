@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en" class="no-js">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="New to Clusterwise? The recommended order, what you need, the difference between lessons and labs, and where to begin.">
+  <meta name="generator" content="Clusterwise standard-library static generator">
+  <meta name="clusterwise-route" content="start-here/index.html">
+  <title>Start here · Clusterwise</title>
+  <link rel="stylesheet" href="../assets/css/tokens.css">
+  <link rel="stylesheet" href="../assets/css/base.css">
+  <link rel="stylesheet" href="../assets/css/layout.css">
+  <link rel="stylesheet" href="../assets/css/typography.css">
+  <link rel="stylesheet" href="../assets/css/patterns.css">
+  <link rel="stylesheet" href="../assets/css/code.css">
+  <link rel="stylesheet" href="../assets/css/navigation.css">
+  <link rel="stylesheet" href="../assets/css/diagrams.css">
+  <link rel="stylesheet" href="../assets/css/utilities.css">
+  <link rel="stylesheet" href="../assets/css/print.css" media="print">
+  <script defer src="../assets/js/navigation.js"></script>
+  <script defer src="../assets/js/copy.js"></script>
+  <script defer src="../assets/js/progress.js"></script>
+  
+</head>
+<body class="page-index">
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+  <header class="site-header">
+    <div class="site-header__inner">
+      <a class="brand" href="../index.html" aria-label="Clusterwise home">
+        <span class="brand__mark" aria-hidden="true">CW</span>
+        <span><strong>Clusterwise</strong><small>Learn from the machine upward</small></span>
+      </a>
+      <button class="nav-toggle js-only" type="button" aria-expanded="false" aria-controls="primary-navigation">Menu</button>
+      <nav id="primary-navigation" class="primary-nav" aria-label="Primary navigation">
+        <ul class="primary-nav__list"><li><a href="index.html" aria-current="page">Start here</a></li><li><a href="../curriculum/index.html">Curriculum</a></li><li><a href="../lessons/index.html">Lessons</a></li><li><a href="../labs/index.html">Labs</a></li><li><a href="../vocabulary/index.html">Vocabulary</a></li><li><a href="../troubleshooting/index.html">Troubleshooting</a></li><li><a href="../hard-way/index.html">Hard Way</a></li><li><a href="../interviews/index.html">Interviews</a></li><li><a href="../portfolio/index.html">Portfolio</a></li><li><a href="../search/index.html">Search</a></li></ul>
+      </nav>
+    </div>
+  </header>
+  <nav class="breadcrumbs" aria-label="Breadcrumb"><ol><li><a href="../index.html">Home</a></li><li aria-current="page">Start here</li></ol></nav>
+  <main id="main-content" tabindex="-1">
+    <div class="index-shell start-here">
+  <header class="index-intro">
+    <p class="eyebrow">Start here</p>
+    <h1>Your first path through Clusterwise</h1>
+    <p class="lede">Clusterwise teaches you to observe Kubernetes, investigate failures from evidence, explain them precisely, and preserve proof of what you can do &mdash; building from the machine upward, not from memorized commands.</p>
+    <div class="index-actions"><a class="button" href="../lessons/from-scheduled-to-running/index.html">Begin step 1: the foundation lesson</a><a class="text-link" href="../curriculum/index.html">See the full 13-phase plan</a></div>
+  </header>
+
+  <section class="start-block" aria-labelledby="who-heading">
+    <h2 id="who-heading">Who this is for</h2>
+    <p>Motivated learners building toward roles that involve Kubernetes: support, cloud support, technical and product support, platform and infrastructure support, junior platform engineering, and DevOps-adjacent operations. You are assumed to be intelligent and willing to work, but not to already think like a Kubernetes engineer.</p>
+    <div class="principle-grid start-careers"><article><h3>Kubernetes &amp; cloud support</h3><p>Triage, evidence collection, safe mitigation, customer communication, and escalation.</p></article><article><h3>Technical &amp; product support</h3><p>Application-versus-platform boundaries, API behavior, auth, configuration, and workload failures.</p></article><article><h3>Platform &amp; junior DevOps</h3><p>Cluster lifecycle, reliability, deployment, observability, and recovery reasoning.</p></article><article><h3>Customer-facing technical roles</h3><p>Scoping impact, communicating uncertainty, and writing useful handoffs without overstating findings.</p></article></div>
+  </section>
+
+  <section class="start-block" aria-labelledby="need-heading">
+    <h2 id="need-heading">What you need first</h2>
+    <p>Useful but not mandatory: comfort with a terminal, and a basic sense of processes, files, and containers. If a term is unfamiliar, that is expected &mdash; the lessons name their assumptions. For the labs you provide your own environment; Clusterwise never touches your machine, credentials, or cluster.</p>
+    <ul class="start-checklist">
+      <li><strong>A terminal</strong> you are comfortable typing into.</li>
+      <li><strong>kubectl</strong> and a disposable single-node cluster (for example kind, minikube, or k3s) for the two labs in steps 2 and 3.</li>
+      <li><strong>A plain-text notes file or repository</strong> to keep a short learning journal and sanitized evidence.</li>
+      <li><strong>No accounts, no cloud spend, no build step.</strong> The reading works fully offline.</li>
+    </ul>
+  </section>
+
+  <section class="start-block" aria-labelledby="how-heading">
+    <h2 id="how-heading">Lessons teach; labs are where you work</h2>
+    <p>Two kinds of page do two different jobs. Keep the distinction clear as you go:</p>
+    <div class="contrast-grid">
+      <article><h3>Lessons, troubleshooting, interviews</h3><p>Read-only. They build the model, the vocabulary, the evidence reasoning, and the language. They change nothing on any machine. Read these before you touch a cluster.</p></article>
+      <article><h3>Labs</h3><p>Work you run yourself in your own disposable environment. They carry safety context, expected state, cleanup, and recovery. Only run state-changing commands in the disposable namespaces each lab names.</p></article>
+    </div>
+    <p class="start-note">Inside a lesson you will meet recurring aids: a <strong>Brain Check</strong> asks you to predict before revealing an answer, a <strong>Wrong Turn</strong> corrects a plausible misconception, and a <strong>Completion Gate</strong> states what you must be able to demonstrate before moving on. Use them; they are the point, not decoration.</p>
+  </section>
+
+  <section class="start-block" aria-labelledby="path-heading">
+    <h2 id="path-heading">The path (one published module, in order)</h2>
+    <p>Today one module of 76 is published: <a href="../curriculum/modules/first-cluster/index.html">First cluster</a>. It is a complete sequence, and it is the right place to begin. Follow these seven steps in order. Steps marked <em>run</em> need your cluster; the rest are read-only.</p>
+    <ol class="path-steps"><li class="path-step path-step--read"><div class="path-step__index" aria-hidden="true">1</div><div class="path-step__body"><p class="path-step__kind">Lesson · 40–55 min</p><h3><a href="../lessons/from-scheduled-to-running/index.html">From scheduled to running</a></h3><p>Build the mental model first: where the API server, scheduler, kubelet, and runtime live, and why “the scheduler started it” is wrong. No cluster needed for this step.</p></div></li><li class="path-step path-step--run"><div class="path-step__index" aria-hidden="true">2</div><div class="path-step__body"><p class="path-step__kind">Guided lab · 30–45 min</p><h3><a href="../labs/observe-scheduling-handoff/index.html">Observe the scheduling handoff</a></h3><p>In your own disposable cluster, create one Pod and collect assignment, container-state, and event evidence. This is where reading becomes observation.</p></div></li><li class="path-step path-step--run"><div class="path-step__index" aria-hidden="true">3</div><div class="path-step__body"><p class="path-step__kind">Failure lab · 45–60 min</p><h3><a href="../labs/scheduled-not-running/index.html">Scheduled, not running</a></h3><p>Investigate a seeded startup failure after assignment succeeds. Practice separating what evidence proves from what it only suggests, then recover the workload.</p></div></li><li class="path-step path-step--read"><div class="path-step__index" aria-hidden="true">4</div><div class="path-step__body"><p class="path-step__kind">Troubleshooting · 20–30 min</p><h3><a href="../troubleshooting/scheduled-not-running/index.html">Scheduled but not running: first response</a></h3><p>See the same failure as a structured first-response method: symptom, scope, evidence, hypothesis, mitigation, remediation, verification.</p></div></li><li class="path-step path-step--read"><div class="path-step__index" aria-hidden="true">5</div><div class="path-step__body"><p class="path-step__kind">Interview practice · 20–30 min</p><h3><a href="../interviews/explain-scheduling-handoff/index.html">Explain the scheduling handoff</a></h3><p>Turn the work into an interview-ready explanation judged on reasoning, not memorized phrasing. Practice saying what each observation does and does not prove.</p></div></li><li class="path-step path-step--prove"><div class="path-step__index" aria-hidden="true">6</div><div class="path-step__body"><p class="path-step__kind">Portfolio evidence · 30–45 min</p><h3><a href="../portfolio/scheduling-handoff-investigation-record/index.html">Preserve a scheduling-handoff investigation record</a></h3><p>Assemble a sanitized, credible artifact another engineer could continue from. This is the proof you bring to interviews.</p></div></li><li class="path-step path-step--read"><div class="path-step__index" aria-hidden="true">7</div><div class="path-step__body"><p class="path-step__kind">Optional depth · read + optional build</p><h3><a href="../hard-way/worker-responsibility-boundary/index.html">Kubernetes the Hard Way: worker responsibility boundary</a></h3><p>Optional. Connect the same responsibility boundary to a cluster you build from components. Deepen the model before later phases.</p></div></li></ol>
+  </section>
+
+  <section class="start-block" aria-labelledby="evidence-heading">
+    <h2 id="evidence-heading">Keep a journal and preserve evidence</h2>
+    <p>After each step, write a few sentences in your journal: what you predicted, what you observed, what surprised you, and one thing you still cannot explain. In the labs, save sanitized command output and a short interpretation. Redact tokens, kubeconfig content, private endpoints, and any workplace or customer identifiers. Good evidence explains what it proves; a screenshot with no explanation does not.</p>
+  </section>
+
+  <section class="start-block" aria-labelledby="next-heading">
+    <h2 id="next-heading">When you finish, and when you return</h2>
+    <p>You have finished this module when you can pass its <a href="../curriculum/modules/first-cluster/index.html#module-gate">completion gate</a>: narrate the four-component handoff without the diagram, point to assignment and container-state evidence, recover the failure lab, and write a bounded incident update. After that, the next phases are still in development &mdash; check the <a href="../curriculum/index.html">curriculum overview</a> for what is published. Returning later? Your local progress checkboxes and your journal tell you where you stopped.</p>
+    <p><a class="button" href="../lessons/from-scheduled-to-running/index.html">Begin step 1 now</a></p>
+  </section>
+</div>
+  </main>
+  <footer class="site-footer">
+    <div class="site-footer__inner">
+      <p><strong>Clusterwise</strong> is an original, offline-capable Kubernetes apprenticeship.</p>
+      <p>Foundation release 0.1.0 · No analytics · Progress stays in your browser.</p>
+      <nav aria-label="Project links">
+        <a href="../curriculum/index.html">Curriculum</a>
+        <a href="../portfolio/index.html">Evidence</a>
+        <a href="../search/index.html">Search</a>
+      </nav>
+    </div>
+  </footer>
+  <div id="global-status" class="visually-hidden" aria-live="polite"></div>
+</body>
+</html>
