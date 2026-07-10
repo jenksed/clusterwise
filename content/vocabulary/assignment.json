@@ -1,0 +1,76 @@
+{
+  "schema_version": 1,
+  "kind": "vocabulary",
+  "id": "term-assignment",
+  "title": "Assignment",
+  "slug": "assignment",
+  "summary": "The recorded association between a Pod and the node selected to receive it.",
+  "status": "implemented",
+  "source_ids": ["source-kubernetes-scheduler", "source-kubernetes-assign-node", "source-kubernetes-pod-lifecycle"],
+  "attribution_status": "reviewed-original",
+  "review": {
+    "last_technical_review": "2026-07-09",
+    "reviewer": "Clusterwise maintainers",
+    "tested_environments": ["Primary-source review; vocabulary usage checked across the foundation slice"],
+    "kubernetes_versions": ["v1.32–v1.36 conceptual scope; official v1.36 documentation reviewed"]
+  },
+  "term": "assignment",
+  "plain_definition": "The decision, recorded in Kubernetes state, that a particular Pod belongs on a particular node.",
+  "technical_definition": "For an ordinarily scheduled Pod, assignment is the persisted Pod-to-node association produced after scheduler selection and binding, visible as a non-empty spec.nodeName. The same field can be set directly by a user or other component, so the field proves association but not necessarily which scheduler path chose it.",
+  "correct_usage": "The Pod is assigned to worker-1, but its container is still Waiting; placement completed and node-local startup needs investigation.",
+  "common_misuse": "The assignment started the container on worker-1.",
+  "related_terms": ["term-scheduler", "term-binding", "term-kubelet", "term-observed-state"],
+  "contrast_terms": [],
+  "first_introduction": "lesson-from-scheduled-to-running",
+  "reinforcement_locations": ["lab-observe-scheduling-handoff", "lab-scheduled-not-running", "troubleshooting-scheduled-not-running", "interview-explain-scheduling-handoff"],
+  "troubleshooting_usage": "Check for recorded assignment before deciding whether to investigate scheduling eligibility or node-local startup.",
+  "incident_usage": "State whether assignment completed, identify the node if appropriate, and separate that fact from container and application health.",
+  "support_usage": "Ask for the Pod specification, current container state, and relevant events so the case can be scoped across placement and startup boundaries.",
+  "interview_usage": "Use assignment as the handoff between scheduler selection and kubelet responsibility, then name the evidence that makes the boundary observable.",
+  "production_relevance": "Assignment lets an operator scope a failure to an unscheduled control-plane decision or to work associated with a particular node, while avoiding an unsupported root-cause claim.",
+  "pronunciation": "uh-SINE-ment",
+  "acronym_expansion": "",
+  "scope_limitations": "A non-empty nodeName does not prove that the default scheduler made the decision, that the node is healthy, that required images or volumes are available, that a container started, or that an application is ready.",
+  "progression": ["Introduced", "Recognized", "Recalled", "Contrasted", "Used in context", "Applied during investigation", "Used in written communication", "Used in spoken explanation", "Used in an unfamiliar scenario"],
+  "blocks": [
+    {
+      "type": "prose",
+      "title": "A boundary word",
+      "paragraphs": [
+        "Assignment is useful because it names a boundary, not because it explains every internal scheduling detail. Before assignment, the central question is which node should receive the Pod. After assignment, a particular node has work to observe and reconcile.",
+        "In ordinary default scheduling, the scheduler selects and binds a node. Kubernetes also permits direct nodeName assignment and custom schedulers. That is why careful language says the association is recorded before claiming exactly how the decision was made."
+      ]
+    },
+    {
+      "type": "contrast_desk",
+      "title": "Assignment is not startup",
+      "left_label": "Assignment evidence",
+      "left_text": "The Pod specification records a node name.",
+      "right_label": "Startup evidence",
+      "right_text": "Container state, readiness, and events report later node-local progress.",
+      "test": "If nodeName is worker-1 and the container is Waiting, can you call the Pod unassigned? Can you call it running?"
+    },
+    {
+      "type": "say_it_precisely",
+      "title": "Use assignment as a bounded claim",
+      "avoid": "The scheduler started it on worker-1.",
+      "prefer": "The Pod has a recorded assignment to worker-1. I am checking container state and events to determine whether node-local startup completed.",
+      "why": "The preferred sentence communicates what is known and what remains to investigate without assigning a cause or later success to the scheduler."
+    },
+    {
+      "type": "retrieval_check",
+      "title": "Retrieve before revealing",
+      "paragraphs": [
+        "Without returning to the lesson, name the field that shows association, two things it does not prove, and the component on the selected node that acts next.",
+        "Check yourself: spec.nodeName shows the association; it does not prove container startup or readiness; the kubelet on the selected node owns the next reconciliation stage."
+      ]
+    },
+    {
+      "type": "completion_gate",
+      "title": "Vocabulary gate",
+      "prompt": "Use the term in a new sentence that contains both a confirmed fact and a remaining unknown.",
+      "items": ["Name the assigned node only if your evidence shows it.", "Do not use assignment as a synonym for startup.", "Identify the next evidence you would collect."],
+      "redact": ["Use generic node and workload names if real identifiers are sensitive"]
+    }
+  ]
+}

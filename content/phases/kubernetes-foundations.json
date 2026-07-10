@@ -1,0 +1,54 @@
+{
+  "schema_version": 1,
+  "kind": "phase",
+  "id": "phase-2",
+  "title": "Kubernetes foundations",
+  "slug": "kubernetes-foundations",
+  "summary": "Meet a cluster as a set of API objects and cooperating components, then learn to trace declared intent into observable state.",
+  "status": "implemented",
+  "source_ids": ["source-curriculum-overview", "source-kubernetes-components"],
+  "attribution_status": "reviewed-original",
+  "review": {
+    "last_technical_review": "2026-07-09",
+    "reviewer": "Clusterwise maintainers",
+    "tested_environments": ["Static content and primary-source review; live cluster lab validation remains open"],
+    "kubernetes_versions": ["v1.32–v1.36 conceptual scope; documentation reviewed at v1.36"]
+  },
+  "order": 2,
+  "outcomes": [
+    "Identify the control plane, worker nodes, API objects, and major component responsibilities.",
+    "Explain desired state, observed state, and reconciliation in plain and professional language.",
+    "Inspect a Pod's lifecycle and distinguish assignment from node-local startup.",
+    "Use labels, selectors, annotations, and namespaces without treating namespaces as complete security boundaries."
+  ],
+  "module_ids": ["module-first-cluster", "module-declarative-kubernetes", "module-pods", "module-labels-selectors", "module-namespaces-boundaries"],
+  "completion_gate": "Trace a workload from API request through placement and node-local execution, then identify which state and scope each foundational resource represents.",
+  "blocks": [
+    {
+      "type": "prose",
+      "title": "The cluster becomes inspectable",
+      "paragraphs": [
+        "A first cluster can feel like one large machine that accepts commands and makes containers appear. This phase replaces that impression with a useful map: API objects record intent, control-plane components make decisions, and node components perform local work.",
+        "The foundation slice starts with one boundary that working operators use constantly. A scheduler can complete its job while a workload still fails later. Knowing that boundary changes which evidence you collect and which component you investigate."
+      ]
+    },
+    {
+      "type": "production_reality",
+      "title": "A managed control plane still has responsibilities",
+      "paragraphs": [
+        "A managed Kubernetes provider may hide scheduler processes and API server hosts, but the conceptual responsibilities remain. Provider ownership changes what you can inspect directly; it does not turn scheduling, assignment, kubelet reconciliation, and container startup into one undifferentiated action."
+      ]
+    },
+    {
+      "type": "completion_gate",
+      "title": "Phase evidence",
+      "prompt": "Progress only when your explanation is grounded in observed state rather than component-name memorization.",
+      "items": [
+        "Locate major cluster components and state where they run.",
+        "Show a Pod's recorded node assignment and separate it from container state.",
+        "Explain one failure using symptom, evidence, hypothesis, correction, and verification."
+      ],
+      "redact": ["Kubeconfig data, tokens, private endpoints, account names, and unnecessary internal addresses"]
+    }
+  ]
+}

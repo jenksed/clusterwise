@@ -1,0 +1,9 @@
+{
+  "site_version": "0.1.0-foundation",
+  "schema_version": 1,
+  "reviewed_on": "2026-07-09",
+  "kubernetes_documentation_version": "v1.36",
+  "foundation_command_scope": "kubectl and core/v1 Pod behavior reviewed against v1.36 documentation; procedures are intended for supported v1.32–v1.36 clusters but have not been executed in every minor version.",
+  "kubernetes_the_hard_way": {"upstream_revision":"52eb26dad1a3e9e8083a899bc854421eb4842a73","kubernetes_version":"v1.32.3","reviewed_on":"2026-07-09"},
+  "content_status_policy": "Foundation pages remain implemented until browser review and the documented environment limitations are accepted in the validation report."
+}

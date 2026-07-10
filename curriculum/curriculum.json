@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "id": "curriculum-clusterwise",
+  "title": "Clusterwise Curriculum",
+  "promise": "Build Kubernetes knowledge from the machine upward. Learn to observe it, investigate it, explain it, and prove what you know.",
+  "phase_count": 13,
+  "module_count": 76,
+  "learning_cycle": ["Encounter", "Understand", "Name", "Predict", "Observe", "Apply", "Break", "Investigate", "Recover", "Communicate", "Translate", "Prove", "Revisit"],
+  "foundation_slice": {
+    "phase_id": "phase-2",
+    "module_id": "module-first-cluster",
+    "lesson_id": "lesson-from-scheduled-to-running",
+    "reason": "This Phase 2 introduction identifies where major components run and proves the platform with the scheduler-to-kubelet responsibility boundary. Phase 3 revisits scheduling constraints in depth."
+  },
+  "first_expansion_boundary": ["module-learning-clusterwise", "module-linux-services", "module-networking-foundations", "module-tls-pki", "module-utm-debian", "module-jumpbox"],
+  "release_slices": [
+    {"version": "v0.1", "scope": "Learning model, Linux essentials, networking, PKI, UTM setup, and KTH jumpbox"},
+    {"version": "v0.2", "scope": "Complete KTH companion"},
+    {"version": "v0.3", "scope": "Kubernetes foundations and workloads"},
+    {"version": "v0.4", "scope": "Networking, configuration, security, and storage"},
+    {"version": "v0.5", "scope": "Observability and structured troubleshooting"},
+    {"version": "v0.6", "scope": "Production Kubernetes and managed services"},
+    {"version": "v0.7", "scope": "Communication, interviews, and portfolio generation"},
+    {"version": "v0.8", "scope": "Full capstone and blind incident system"},
+    {"version": "v1.0", "scope": "Validated curriculum, contributor system, accessibility, and multiple environments"}
+  ]
+}

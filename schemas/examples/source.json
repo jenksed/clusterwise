@@ -1,0 +1,20 @@
+{
+  "schema_version": 1,
+  "kind": "source",
+  "id": "source-clusterwise-contract",
+  "title": "Clusterwise Engineering Foundation Prompt",
+  "slug": "clusterwise-engineering-foundation-prompt",
+  "summary": "The supplied product and engineering source-of-truth contract.",
+  "status": "accepted",
+  "source_ids": [],
+  "attribution_status": "original",
+  "review": {"last_technical_review": "2026-07-09", "reviewer": "Clusterwise maintainers", "tested_environments": ["Document review"], "kubernetes_versions": ["Not applicable"]},
+  "source_type": "original-contract",
+  "publisher": "Clusterwise project owner",
+  "url": "",
+  "revision": "Supplied 2026-07-09",
+  "license": "Project-controlled source contract",
+  "usage": "Product boundaries, architecture requirements, and acceptance criteria.",
+  "accessed": "2026-07-09",
+  "version_sensitive": false
+}

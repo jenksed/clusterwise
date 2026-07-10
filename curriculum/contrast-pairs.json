@@ -1,0 +1,6 @@
+[
+  {"id":"contrast-selection-execution","left":"Node selection","right":"Node-local execution","distinction":"The scheduler chooses and records a node; the kubelet and runtime act on that node.","tested_in":["lesson-from-scheduled-to-running","interview-explain-scheduling-handoff"]},
+  {"id":"contrast-assignment-startup","left":"Assignment","right":"Container startup","distinction":"A non-empty Pod node assignment shows placement state; it does not show that an image was pulled or a container started.","tested_in":["lab-observe-scheduling-handoff","lab-scheduled-not-running"]},
+  {"id":"contrast-observation-hypothesis","left":"Observation","right":"Hypothesis","distinction":"An observation is collected state; a hypothesis is a testable explanation for it.","tested_in":["lab-scheduled-not-running","troubleshooting-scheduled-not-running"]},
+  {"id":"contrast-mitigation-remediation","left":"Mitigation","right":"Remediation","distinction":"Mitigation reduces immediate impact; remediation corrects the underlying condition.","tested_in":["troubleshooting-scheduled-not-running"]}
+]

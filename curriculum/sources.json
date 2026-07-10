@@ -1,0 +1,42 @@
+[
+  {
+    "schema_version":1,"kind":"source","id":"source-engineering-contract","title":"Clusterwise Engineering Foundation Prompt","slug":"engineering-foundation-prompt","summary":"The supplied product and engineering source-of-truth contract.","status":"accepted","source_ids":[],"attribution_status":"original",
+    "review":{"last_technical_review":"2026-07-09","reviewer":"Clusterwise maintainers","tested_environments":["Document review"],"kubernetes_versions":["Not applicable"]},
+    "source_type":"original-contract","publisher":"Clusterwise project owner","url":"","revision":"SHA-256 e3b3ba6563920306bd5fedd7e17a306507d61c532e3845f5468889f73db12844","license":"Project-controlled source contract","usage":"Product boundaries, architecture, and acceptance criteria.","accessed":"2026-07-09","version_sensitive":false
+  },
+  {
+    "schema_version":1,"kind":"source","id":"source-curriculum-overview","title":"Clusterwise Curriculum Plan","slug":"curriculum-plan","summary":"The supplied learning phases, modules, vocabulary, labs, evidence, and release plan.","status":"accepted","source_ids":[],"attribution_status":"original",
+    "review":{"last_technical_review":"2026-07-09","reviewer":"Clusterwise maintainers","tested_environments":["Document review"],"kubernetes_versions":["Not applicable"]},
+    "source_type":"original-contract","publisher":"Clusterwise project owner","url":"","revision":"SHA-256 d6e8f2057a0171222d600c6c78e775879265a0e8fdb33587aeb789ac340ff0f0","license":"Project-controlled source contract","usage":"Curriculum scope, sequence, outcomes, vocabulary, and evidence requirements.","accessed":"2026-07-09","version_sensitive":false
+  },
+  {
+    "schema_version":1,"kind":"source","id":"source-kubernetes-components","title":"Kubernetes Components","slug":"kubernetes-components","summary":"Official overview of control-plane and node component responsibilities.","status":"accepted","source_ids":[],"attribution_status":"reviewed-original",
+    "review":{"last_technical_review":"2026-07-09","reviewer":"Clusterwise maintainers","tested_environments":["Documentation review"],"kubernetes_versions":["v1.36"]},
+    "source_type":"primary-documentation","publisher":"Kubernetes project","url":"https://kubernetes.io/docs/concepts/overview/components/","revision":"v1.36 documentation served 2026-07-09","license":"Kubernetes documentation license applies at source","usage":"Verify scheduler, kubelet, and runtime responsibility claims.","accessed":"2026-07-09","version_sensitive":true
+  },
+  {
+    "schema_version":1,"kind":"source","id":"source-kubernetes-scheduler","title":"Kubernetes Scheduler","slug":"kubernetes-scheduler","summary":"Official description of feasible-node filtering, scoring, selection, and binding.","status":"accepted","source_ids":[],"attribution_status":"reviewed-original",
+    "review":{"last_technical_review":"2026-07-09","reviewer":"Clusterwise maintainers","tested_environments":["Documentation review"],"kubernetes_versions":["v1.36"]},
+    "source_type":"primary-documentation","publisher":"Kubernetes project","url":"https://kubernetes.io/docs/concepts/scheduling-eviction/kube-scheduler/","revision":"v1.36 documentation served 2026-07-09","license":"Kubernetes documentation license applies at source","usage":"Verify scheduler selection and binding behavior.","accessed":"2026-07-09","version_sensitive":true
+  },
+  {
+    "schema_version":1,"kind":"source","id":"source-kubernetes-assign-node","title":"Assigning Pods to Nodes","slug":"assigning-pods-to-nodes","summary":"Official guidance for node selection and the direct nodeName field.","status":"accepted","source_ids":[],"attribution_status":"reviewed-original",
+    "review":{"last_technical_review":"2026-07-09","reviewer":"Clusterwise maintainers","tested_environments":["Documentation review"],"kubernetes_versions":["v1.36"]},
+    "source_type":"primary-documentation","publisher":"Kubernetes project","url":"https://kubernetes.io/docs/concepts/scheduling-eviction/assign-pod-node/","revision":"v1.36 documentation served 2026-07-09","license":"Kubernetes documentation license applies at source","usage":"Verify that direct nodeName assignment bypasses normal scheduler selection.","accessed":"2026-07-09","version_sensitive":true
+  },
+  {
+    "schema_version":1,"kind":"source","id":"source-kubernetes-pod-lifecycle","title":"Pod Lifecycle","slug":"pod-lifecycle","summary":"Official Pod and container state lifecycle documentation.","status":"accepted","source_ids":[],"attribution_status":"reviewed-original",
+    "review":{"last_technical_review":"2026-07-09","reviewer":"Clusterwise maintainers","tested_environments":["Documentation review"],"kubernetes_versions":["v1.36"]},
+    "source_type":"primary-documentation","publisher":"Kubernetes project","url":"https://kubernetes.io/docs/concepts/workloads/pods/pod-lifecycle/","revision":"v1.36 documentation served 2026-07-09","license":"Kubernetes documentation license applies at source","usage":"Verify kubelet/runtime startup boundary and Waiting, Running, Terminated states.","accessed":"2026-07-09","version_sensitive":true
+  },
+  {
+    "schema_version":1,"kind":"source","id":"source-kubernetes-debug-pods","title":"Debug Pods","slug":"debug-pods","summary":"Official Pod inspection and event-oriented debugging guidance.","status":"accepted","source_ids":[],"attribution_status":"reviewed-original",
+    "review":{"last_technical_review":"2026-07-09","reviewer":"Clusterwise maintainers","tested_environments":["Documentation review"],"kubernetes_versions":["v1.36"]},
+    "source_type":"primary-documentation","publisher":"Kubernetes project","url":"https://kubernetes.io/docs/tasks/debug/debug-application/debug-pods/","revision":"v1.36 documentation served 2026-07-09","license":"Kubernetes documentation license applies at source","usage":"Verify describe-based inspection of Pod state, container state, and recent events.","accessed":"2026-07-09","version_sensitive":true
+  },
+  {
+    "schema_version":1,"kind":"source","id":"source-kubernetes-the-hard-way","title":"Kubernetes the Hard Way","slug":"kubernetes-the-hard-way","summary":"External canonical cluster bootstrap project used by the companion page.","status":"accepted","source_ids":[],"attribution_status":"includes-attributed-material",
+    "review":{"last_technical_review":"2026-07-09","reviewer":"Clusterwise maintainers","tested_environments":["Upstream document review; lab not executed in this repository environment"],"kubernetes_versions":["v1.32.3"]},
+    "source_type":"upstream-project","publisher":"Kelsey Hightower and contributors","url":"https://github.com/kelseyhightower/kubernetes-the-hard-way","revision":"52eb26dad1a3e9e8083a899bc854421eb4842a73","license":"Apache-2.0 at upstream source","usage":"Link to the worker bootstrap procedure and identify containerd/kubelet service boundaries; no upstream prose or commands are bundled.","accessed":"2026-07-09","version_sensitive":true
+  }
+]

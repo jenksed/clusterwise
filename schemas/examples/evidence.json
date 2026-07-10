@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "kind": "evidence",
+  "id": "evidence-scheduling-investigation",
+  "title": "Scheduling investigation record",
+  "slug": "scheduling-investigation-record",
+  "summary": "A sanitized evidence packet tracing one Pod through assignment and startup.",
+  "status": "accepted",
+  "source_ids": ["source-clusterwise-contract"],
+  "attribution_status": "original",
+  "review": {"last_technical_review": "2026-07-09", "reviewer": "Clusterwise maintainers", "tested_environments": ["Contract example only"], "kubernetes_versions": ["Version-independent metadata example"]},
+  "capabilities_proven": ["Inspect assignment state", "Separate confirmed facts from hypotheses", "Communicate a component boundary"],
+  "artifact_format": "Markdown investigation note with a simple flow diagram",
+  "capture_steps": ["Record context and timestamp.", "Capture sanitized Pod state and relevant events.", "Annotate what each item proves."],
+  "required_elements": ["Problem statement", "Evidence table", "Responsibility trace", "Verification"],
+  "redaction_requirements": ["Remove tokens, credentials, account names, private endpoints, and unnecessary internal addresses."],
+  "credibility_checks": ["Commands and observed output are distinguished from explanations.", "Claims are bounded by evidence."],
+  "portfolio_use": "Publish as a short case study only after redaction and a fresh accuracy review.",
+  "interview_use": "Use the artifact to ground a troubleshooting story in direct observation.",
+  "completion_criteria": ["Another learner can follow the evidence and reach the same scoped conclusion."],
+  "related_ids": ["lesson-from-selection-to-running", "lab-observe-scheduling"],
+  "blocks": [{"type": "prove_it", "title": "Preserve the reasoning", "prompt": "Build an evidence packet another engineer could review.", "items": ["Include what the evidence proves and does not prove."], "redact": ["Credentials and private infrastructure identifiers"]}]
+}

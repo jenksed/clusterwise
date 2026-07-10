@@ -1,0 +1,71 @@
+{
+  "schema_version": 1,
+  "kind": "evidence",
+  "id": "evidence-scheduling-handoff-record",
+  "title": "Portfolio evidence: scheduling handoff investigation record",
+  "slug": "scheduling-handoff-investigation-record",
+  "summary": "Create a sanitized case record showing how you traced, investigated, corrected, verified, and communicated a Pod startup boundary.",
+  "status": "implemented",
+  "source_ids": ["source-engineering-contract", "source-curriculum-overview"],
+  "attribution_status": "original",
+  "review": {
+    "last_technical_review": "2026-07-09",
+    "reviewer": "Clusterwise maintainers",
+    "tested_environments": ["Evidence template and redaction review; no learner artifact reviewed"],
+    "kubernetes_versions": ["Artifact structure is version-independent; linked lab scope is v1.32–v1.36"]
+  },
+  "capabilities_proven": ["Trace component responsibilities.", "Collect assignment and container-state evidence.", "Bound claims and test hypotheses.", "Apply and verify a minimal correction.", "Write an incident-quality update.", "Redact operational material for public use."],
+  "artifact_format": "A Markdown case record with one original responsibility diagram, an evidence table, a short incident update, and a verification receipt.",
+  "capture_steps": ["Record the disposable environment type, date, and declared version scope.", "Add the four-stage responsibility diagram in your own words.", "Insert only sanitized command/output excerpts needed for the claim.", "For each excerpt, write what it proves, suggests, and does not prove.", "Describe the hypothesis, discriminating evidence, correction, and verification.", "Add the incident update and a final redaction pass."],
+  "required_elements": ["Context and scope", "Architecture/responsibility map", "Symptoms and impact", "Evidence table", "Hypotheses and safe test", "Correction and production caveat", "Recovery verification", "Incident update", "Lessons and next revisit"],
+  "redaction_requirements": ["Remove kubeconfigs, tokens, certificates, private keys, Secret values, registry credentials, and environment dumps.", "Replace private endpoints, cloud account/project identifiers, internal domains, and unnecessary node addresses.", "Remove employer, customer, personal, and proprietary incident details.", "Check screenshots for browser tabs, shell prompts, usernames, paths, and notifications.", "Do not fabricate names or results; label generic substitutions and representative diagrams."],
+  "credibility_checks": ["Observed output is distinguishable from explanation and representative examples.", "Every conclusion points to evidence and includes a limitation.", "The correction matches the established seed cause and avoids unrelated changes.", "Recovery includes both container readiness and cleanup verification.", "The version/test statement is honest about what was and was not executed.", "Another engineer can follow the reasoning without access to private infrastructure."],
+  "portfolio_use": "Publish the case as evidence of troubleshooting method and component understanding, not as proof of production ownership or broad cluster administration. Keep the repository source and review date visible.",
+  "interview_use": "Use the record as a direct-experience story: situation, responsibility boundary, evidence, hypothesis, minimal correction, verification, communication, and what you would change in production.",
+  "completion_criteria": ["All required sections exist and contain learner-generated reasoning.", "Evidence is sanitized and claims remain within it.", "A peer can identify scheduler, API server, kubelet, and runtime responsibilities from the artifact.", "The artifact states the live-lab and version limitations honestly.", "No sensitive or fabricated material remains."],
+  "related_ids": ["lesson-from-scheduled-to-running", "lab-observe-scheduling-handoff", "lab-scheduled-not-running", "interview-explain-scheduling-handoff"],
+  "blocks": [
+    {
+      "type": "warning",
+      "severity": "danger",
+      "title": "Redaction is part of the skill",
+      "text": "Do not publish first and sanitize later. Build the public artifact from deliberately selected evidence, then perform a separate credential, identifier, screenshot, and proprietary-information review."
+    },
+    {
+      "type": "prose",
+      "title": "Evidence beats a completion badge",
+      "paragraphs": [
+        "A screenshot of a green Pod says little about how you reasoned. A credible record shows the boundary you were testing, the evidence you collected, the claims you refused to make, the correction you chose, and how you verified recovery.",
+        "This artifact is intentionally small. It demonstrates one capability honestly and points to future work rather than claiming mastery of every scheduler or runtime scenario."
+      ]
+    },
+    {
+      "type": "prove_it",
+      "title": "Recommended evidence table",
+      "prompt": "For each selected observation, write all four columns before drafting the narrative.",
+      "items": ["Observation or sanitized excerpt", "What it proves", "What it suggests", "What it does not prove / next check"],
+      "redact": ["All credential material", "Private infrastructure and account identifiers", "Unrelated command output"]
+    },
+    {
+      "type": "incident_desk",
+      "title": "Add the professional handoff",
+      "prompt": "Include a timestamped update that would let another engineer continue.",
+      "items": ["Impact and scope", "Confirmed assignment and failed stage", "Evidence and hypothesis confidence", "Correction and verification", "Remaining risk, cleanup, and next action"]
+    },
+    {
+      "type": "production_reality",
+      "title": "State the lab-to-production difference",
+      "paragraphs": [
+        "The disposable lab mutates a standalone Pod image to isolate one concept. A production workload is normally owned by a controller and delivery source, with review, rollout, rollback, monitoring, and stakeholder responsibilities.",
+        "Say that directly in the artifact. Recognizing the difference strengthens the evidence; it does not weaken the learning."
+      ]
+    },
+    {
+      "type": "completion_gate",
+      "title": "Publication gate",
+      "prompt": "Ask a reviewer to verify credibility and redaction before making the artifact public.",
+      "items": ["Technically bounded claims", "Clear observed-versus-representative labels", "Complete redaction", "Honest test/version scope", "Reproducible reasoning", "No fabricated production claim"],
+      "redact": ["If any required redaction cannot be confirmed, keep the artifact private"]
+    }
+  ]
+}

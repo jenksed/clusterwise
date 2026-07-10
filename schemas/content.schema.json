@@ -1,0 +1,450 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://clusterwise.dev/schemas/content.schema.json",
+  "title": "Clusterwise content contracts",
+  "oneOf": [
+    { "$ref": "#/$defs/phase" },
+    { "$ref": "#/$defs/module" },
+    { "$ref": "#/$defs/lesson" },
+    { "$ref": "#/$defs/lab" },
+    { "$ref": "#/$defs/vocabulary" },
+    { "$ref": "#/$defs/troubleshooting" },
+    { "$ref": "#/$defs/interview" },
+    { "$ref": "#/$defs/evidence" },
+    { "$ref": "#/$defs/kth" },
+    { "$ref": "#/$defs/source" }
+  ],
+  "$defs": {
+    "nonEmptyString": { "type": "string", "minLength": 1 },
+    "stringList": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/nonEmptyString" },
+      "uniqueItems": true
+    },
+    "idList": {
+      "type": "array",
+      "items": { "type": "string", "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)+$" },
+      "uniqueItems": true
+    },
+    "status": {
+      "enum": ["proposed", "accepted", "drafting", "implemented", "validated"]
+    },
+    "difficulty": { "enum": ["foundation", "beginner", "intermediate", "advanced"] },
+    "safety": { "enum": ["read-only", "low-risk", "state-changing", "destructive"] },
+    "review": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["last_technical_review", "reviewer", "tested_environments", "kubernetes_versions"],
+      "properties": {
+        "last_technical_review": { "type": "string", "format": "date" },
+        "reviewer": { "$ref": "#/$defs/nonEmptyString" },
+        "tested_environments": { "$ref": "#/$defs/stringList" },
+        "kubernetes_versions": { "$ref": "#/$defs/stringList" }
+      }
+    },
+    "base": {
+      "type": "object",
+      "required": ["schema_version", "kind", "id", "title", "slug", "summary", "status", "source_ids", "attribution_status", "review"],
+      "properties": {
+        "schema_version": { "const": 1 },
+        "kind": { "$ref": "#/$defs/nonEmptyString" },
+        "id": { "type": "string", "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)+$" },
+        "title": { "$ref": "#/$defs/nonEmptyString" },
+        "slug": { "type": "string", "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$" },
+        "summary": { "$ref": "#/$defs/nonEmptyString" },
+        "status": { "$ref": "#/$defs/status" },
+        "source_ids": { "$ref": "#/$defs/idList" },
+        "attribution_status": { "enum": ["original", "reviewed-original", "includes-attributed-material"] },
+        "review": { "$ref": "#/$defs/review" }
+      }
+    },
+    "simpleBlock": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "title", "paragraphs"],
+      "properties": {
+        "type": { "enum": ["prose", "note", "under_the_hood", "memory_hook", "production_reality", "retrieval_check"] },
+        "title": { "$ref": "#/$defs/nonEmptyString" },
+        "paragraphs": { "$ref": "#/$defs/stringList" }
+      }
+    },
+    "headingBlock": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "id", "level", "text"],
+      "properties": {
+        "type": { "const": "heading" },
+        "id": { "type": "string", "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$" },
+        "level": { "type": "integer", "minimum": 2, "maximum": 4 },
+        "text": { "$ref": "#/$defs/nonEmptyString" }
+      }
+    },
+    "listBlock": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "style", "items"],
+      "properties": {
+        "type": { "const": "list" },
+        "style": { "enum": ["ordered", "unordered"] },
+        "items": { "$ref": "#/$defs/stringList" }
+      }
+    },
+    "promptBlock": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "title", "prompt", "items"],
+      "properties": {
+        "type": { "enum": ["evidence_desk", "incident_desk", "interview_loop", "prove_it", "completion_gate"] },
+        "title": { "$ref": "#/$defs/nonEmptyString" },
+        "prompt": { "$ref": "#/$defs/nonEmptyString" },
+        "items": { "$ref": "#/$defs/stringList" },
+        "redact": { "$ref": "#/$defs/stringList" }
+      }
+    },
+    "brainCheckBlock": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "title", "prompt", "answer", "reasoning"],
+      "properties": {
+        "type": { "const": "brain_check" },
+        "title": { "$ref": "#/$defs/nonEmptyString" },
+        "prompt": { "$ref": "#/$defs/nonEmptyString" },
+        "answer": { "$ref": "#/$defs/nonEmptyString" },
+        "reasoning": { "$ref": "#/$defs/stringList" }
+      }
+    },
+    "wrongTurnBlock": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "title", "claim", "why_plausible", "accurate_part", "correction", "operational_consequence"],
+      "properties": {
+        "type": { "const": "wrong_turn" },
+        "title": { "$ref": "#/$defs/nonEmptyString" },
+        "claim": { "$ref": "#/$defs/nonEmptyString" },
+        "why_plausible": { "$ref": "#/$defs/nonEmptyString" },
+        "accurate_part": { "$ref": "#/$defs/nonEmptyString" },
+        "correction": { "$ref": "#/$defs/nonEmptyString" },
+        "operational_consequence": { "$ref": "#/$defs/nonEmptyString" }
+      }
+    },
+    "precisionBlock": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "title", "avoid", "prefer", "why"],
+      "properties": {
+        "type": { "const": "say_it_precisely" },
+        "title": { "$ref": "#/$defs/nonEmptyString" },
+        "avoid": { "$ref": "#/$defs/nonEmptyString" },
+        "prefer": { "$ref": "#/$defs/nonEmptyString" },
+        "why": { "$ref": "#/$defs/nonEmptyString" }
+      }
+    },
+    "conversationLine": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["speaker", "line"],
+      "properties": {
+        "speaker": { "$ref": "#/$defs/nonEmptyString" },
+        "line": { "$ref": "#/$defs/nonEmptyString" }
+      }
+    },
+    "conversationBlock": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "title", "conceptual_notice", "lines", "precise_model"],
+      "properties": {
+        "type": { "const": "component_conversation" },
+        "title": { "$ref": "#/$defs/nonEmptyString" },
+        "conceptual_notice": { "$ref": "#/$defs/nonEmptyString" },
+        "lines": { "type": "array", "minItems": 2, "items": { "$ref": "#/$defs/conversationLine" } },
+        "precise_model": { "$ref": "#/$defs/nonEmptyString" }
+      }
+    },
+    "contrastBlock": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "title", "left_label", "left_text", "right_label", "right_text", "test"],
+      "properties": {
+        "type": { "const": "contrast_desk" },
+        "title": { "$ref": "#/$defs/nonEmptyString" },
+        "left_label": { "$ref": "#/$defs/nonEmptyString" },
+        "left_text": { "$ref": "#/$defs/nonEmptyString" },
+        "right_label": { "$ref": "#/$defs/nonEmptyString" },
+        "right_text": { "$ref": "#/$defs/nonEmptyString" },
+        "test": { "$ref": "#/$defs/nonEmptyString" }
+      }
+    },
+    "breakRoomBlock": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "title", "scenario", "safety", "symptoms", "reset"],
+      "properties": {
+        "type": { "const": "break_room" },
+        "title": { "$ref": "#/$defs/nonEmptyString" },
+        "scenario": { "$ref": "#/$defs/nonEmptyString" },
+        "safety": { "$ref": "#/$defs/nonEmptyString" },
+        "symptoms": { "$ref": "#/$defs/stringList" },
+        "reset": { "$ref": "#/$defs/nonEmptyString" }
+      }
+    },
+    "clusterStoryBlock": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "title", "scenario", "timeline", "known_facts", "learner_role"],
+      "properties": {
+        "type": { "const": "cluster_story" },
+        "title": { "$ref": "#/$defs/nonEmptyString" },
+        "scenario": { "$ref": "#/$defs/nonEmptyString" },
+        "timeline": { "$ref": "#/$defs/stringList" },
+        "known_facts": { "$ref": "#/$defs/stringList" },
+        "learner_role": { "$ref": "#/$defs/nonEmptyString" }
+      }
+    },
+    "warningBlock": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "severity", "title", "text"],
+      "properties": {
+        "type": { "const": "warning" },
+        "severity": { "enum": ["caution", "danger"] },
+        "title": { "$ref": "#/$defs/nonEmptyString" },
+        "text": { "$ref": "#/$defs/nonEmptyString" }
+      }
+    },
+    "diagramBlock": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "title", "src", "alt", "long_description"],
+      "properties": {
+        "type": { "const": "diagram" },
+        "title": { "$ref": "#/$defs/nonEmptyString" },
+        "src": { "type": "string", "pattern": "^assets/svg/[a-z0-9-]+\\.svg$" },
+        "alt": { "$ref": "#/$defs/nonEmptyString" },
+        "long_description": { "$ref": "#/$defs/stringList" }
+      }
+    },
+    "commandContext": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["machine", "user", "directory", "purpose", "changes_state", "safe_to_rerun"],
+      "properties": {
+        "machine": { "$ref": "#/$defs/nonEmptyString" },
+        "user": { "$ref": "#/$defs/nonEmptyString" },
+        "directory": { "$ref": "#/$defs/nonEmptyString" },
+        "purpose": { "$ref": "#/$defs/nonEmptyString" },
+        "changes_state": { "type": "boolean" },
+        "safe_to_rerun": { "type": "boolean" },
+        "risk": { "$ref": "#/$defs/nonEmptyString" },
+        "recovery": { "$ref": "#/$defs/nonEmptyString" },
+        "verification": { "$ref": "#/$defs/nonEmptyString" }
+      }
+    },
+    "commandBlock": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "title", "context", "command", "explanation", "expected_state"],
+      "properties": {
+        "type": { "const": "command" },
+        "title": { "$ref": "#/$defs/nonEmptyString" },
+        "context": { "$ref": "#/$defs/commandContext" },
+        "command": { "$ref": "#/$defs/nonEmptyString" },
+        "explanation": { "$ref": "#/$defs/nonEmptyString" },
+        "expected_state": { "$ref": "#/$defs/nonEmptyString" }
+      }
+    },
+    "outputBlock": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "title", "output", "interpretation", "variability_note"],
+      "properties": {
+        "type": { "const": "output" },
+        "title": { "$ref": "#/$defs/nonEmptyString" },
+        "output": { "$ref": "#/$defs/nonEmptyString" },
+        "interpretation": { "$ref": "#/$defs/nonEmptyString" },
+        "variability_note": { "$ref": "#/$defs/nonEmptyString" }
+      }
+    },
+    "block": {
+      "oneOf": [
+        { "$ref": "#/$defs/simpleBlock" },
+        { "$ref": "#/$defs/headingBlock" },
+        { "$ref": "#/$defs/listBlock" },
+        { "$ref": "#/$defs/promptBlock" },
+        { "$ref": "#/$defs/brainCheckBlock" },
+        { "$ref": "#/$defs/wrongTurnBlock" },
+        { "$ref": "#/$defs/precisionBlock" },
+        { "$ref": "#/$defs/conversationBlock" },
+        { "$ref": "#/$defs/contrastBlock" },
+        { "$ref": "#/$defs/breakRoomBlock" },
+        { "$ref": "#/$defs/clusterStoryBlock" },
+        { "$ref": "#/$defs/warningBlock" },
+        { "$ref": "#/$defs/diagramBlock" },
+        { "$ref": "#/$defs/commandBlock" },
+        { "$ref": "#/$defs/outputBlock" }
+      ]
+    },
+    "blocks": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/block" } },
+    "activity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["title", "description", "outcome_ids"],
+      "properties": {
+        "title": { "$ref": "#/$defs/nonEmptyString" },
+        "description": { "$ref": "#/$defs/nonEmptyString" },
+        "outcome_ids": { "$ref": "#/$defs/idList" }
+      }
+    },
+    "phase": {
+      "allOf": [
+        { "$ref": "#/$defs/base" },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["schema_version", "kind", "id", "title", "slug", "summary", "status", "source_ids", "attribution_status", "review", "order", "outcomes", "module_ids", "completion_gate", "blocks"],
+          "properties": {
+            "schema_version": {}, "kind": { "const": "phase" }, "id": { "pattern": "^phase-[0-9]+$" }, "title": {}, "slug": {}, "summary": {}, "status": {}, "source_ids": {}, "attribution_status": {}, "review": {},
+            "order": { "type": "integer", "minimum": 0 },
+            "outcomes": { "$ref": "#/$defs/stringList" },
+            "module_ids": { "$ref": "#/$defs/idList" },
+            "completion_gate": { "$ref": "#/$defs/nonEmptyString" },
+            "blocks": { "$ref": "#/$defs/blocks" }
+          }
+        }
+      ]
+    },
+    "module": {
+      "allOf": [
+        { "$ref": "#/$defs/base" },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["schema_version", "kind", "id", "title", "slug", "summary", "status", "source_ids", "attribution_status", "review", "phase_id", "order", "estimated_effort", "prerequisite_lessons", "prerequisite_capabilities", "outcomes", "concepts_introduced", "concepts_reinforced", "vocabulary_introduced", "vocabulary_reinforced", "contrast_pairs", "common_misconception", "visual_requirement", "guided_exercise", "failure_exercise", "communication_exercise", "interview_connection", "production_translation", "evidence_ids", "completion_gate", "safety_notes", "lesson_ids", "lab_ids", "blocks"],
+          "properties": {
+            "schema_version": {}, "kind": { "const": "module" }, "id": { "pattern": "^module-[a-z0-9]+(?:-[a-z0-9]+)*$" }, "title": {}, "slug": {}, "summary": {}, "status": {}, "source_ids": {}, "attribution_status": {}, "review": {},
+            "phase_id": { "pattern": "^phase-[0-9]+$" }, "order": { "type": "integer", "minimum": 0 }, "estimated_effort": { "$ref": "#/$defs/nonEmptyString" },
+            "prerequisite_lessons": { "$ref": "#/$defs/idList" }, "prerequisite_capabilities": { "$ref": "#/$defs/stringList" }, "outcomes": { "$ref": "#/$defs/stringList" },
+            "concepts_introduced": { "$ref": "#/$defs/idList" }, "concepts_reinforced": { "$ref": "#/$defs/idList" }, "vocabulary_introduced": { "$ref": "#/$defs/idList" }, "vocabulary_reinforced": { "$ref": "#/$defs/idList" }, "contrast_pairs": { "$ref": "#/$defs/idList" },
+            "common_misconception": { "$ref": "#/$defs/nonEmptyString" }, "visual_requirement": { "$ref": "#/$defs/nonEmptyString" },
+            "guided_exercise": { "$ref": "#/$defs/activity" }, "failure_exercise": { "$ref": "#/$defs/activity" }, "communication_exercise": { "$ref": "#/$defs/activity" },
+            "interview_connection": { "$ref": "#/$defs/nonEmptyString" }, "production_translation": { "$ref": "#/$defs/nonEmptyString" }, "evidence_ids": { "$ref": "#/$defs/idList" }, "completion_gate": { "$ref": "#/$defs/nonEmptyString" }, "safety_notes": { "$ref": "#/$defs/stringList" },
+            "lesson_ids": { "$ref": "#/$defs/idList" }, "lab_ids": { "$ref": "#/$defs/idList" }, "blocks": { "$ref": "#/$defs/blocks" }
+          }
+        }
+      ]
+    },
+    "lesson": {
+      "allOf": [
+        { "$ref": "#/$defs/base" },
+        {
+          "type": "object", "additionalProperties": false,
+          "required": ["schema_version", "kind", "id", "title", "slug", "summary", "status", "source_ids", "attribution_status", "review", "phase_id", "module_id", "lesson_type", "difficulty", "estimated_effort", "prerequisite_lessons", "prerequisite_capabilities", "learning_outcomes", "concepts_introduced", "concepts_reinforced", "vocabulary_introduced", "vocabulary_reinforced", "contrast_pairs", "common_misconception", "required_visual", "required_patterns", "guided_activity", "external_lab_ids", "failure_exercise", "communication_exercise", "interview_connection", "production_translation", "evidence_ids", "completion_gate", "cleanup_requirement", "safety_classification", "kubernetes_version_relevance", "related_ids", "blocks"],
+          "properties": {
+            "schema_version": {}, "kind": { "const": "lesson" }, "id": { "pattern": "^lesson-[a-z0-9]+(?:-[a-z0-9]+)*$" }, "title": {}, "slug": {}, "summary": {}, "status": {}, "source_ids": {}, "attribution_status": {}, "review": {},
+            "phase_id": { "pattern": "^phase-[0-9]+$" }, "module_id": { "pattern": "^module-[a-z0-9]+(?:-[a-z0-9]+)*$" },
+            "lesson_type": { "enum": ["concept", "inspection", "contrast", "communication", "review"] }, "difficulty": { "$ref": "#/$defs/difficulty" }, "estimated_effort": { "$ref": "#/$defs/nonEmptyString" },
+            "prerequisite_lessons": { "$ref": "#/$defs/idList" }, "prerequisite_capabilities": { "$ref": "#/$defs/stringList" }, "learning_outcomes": { "$ref": "#/$defs/stringList" }, "concepts_introduced": { "$ref": "#/$defs/idList" }, "concepts_reinforced": { "$ref": "#/$defs/idList" }, "vocabulary_introduced": { "$ref": "#/$defs/idList" }, "vocabulary_reinforced": { "$ref": "#/$defs/idList" }, "contrast_pairs": { "$ref": "#/$defs/idList" },
+            "common_misconception": { "$ref": "#/$defs/nonEmptyString" }, "required_visual": { "$ref": "#/$defs/nonEmptyString" }, "required_patterns": { "$ref": "#/$defs/stringList" },
+            "guided_activity": { "$ref": "#/$defs/activity" }, "external_lab_ids": { "$ref": "#/$defs/idList" }, "failure_exercise": { "$ref": "#/$defs/activity" }, "communication_exercise": { "$ref": "#/$defs/activity" },
+            "interview_connection": { "$ref": "#/$defs/nonEmptyString" }, "production_translation": { "$ref": "#/$defs/nonEmptyString" }, "evidence_ids": { "$ref": "#/$defs/idList" }, "completion_gate": { "$ref": "#/$defs/nonEmptyString" }, "cleanup_requirement": { "$ref": "#/$defs/nonEmptyString" }, "safety_classification": { "$ref": "#/$defs/safety" }, "kubernetes_version_relevance": { "$ref": "#/$defs/nonEmptyString" }, "related_ids": { "$ref": "#/$defs/idList" }, "blocks": { "$ref": "#/$defs/blocks" }
+          }
+        }
+      ]
+    },
+    "lab": {
+      "allOf": [
+        { "$ref": "#/$defs/base" },
+        {
+          "type": "object", "additionalProperties": false,
+          "required": ["schema_version", "kind", "id", "title", "slug", "summary", "status", "source_ids", "attribution_status", "review", "lab_type", "objective", "environment", "supported_architectures", "supported_operating_systems", "kubernetes_version_assumptions", "required_tools", "required_resources", "prerequisites", "estimated_time", "difficulty", "scenario", "initial_state", "desired_end_state", "concepts_introduced", "concepts_reinforced", "vocabulary", "safety_warning", "credential_risks", "cost_risks", "destructive_action_risks", "checkpoints", "common_failure_signals", "investigation_guidance", "evidence_requirements", "completion_criteria", "cleanup", "reset_procedure", "sensitive_information", "production_connection", "interview_connection", "related_ids", "blocks"],
+          "properties": {
+            "schema_version": {}, "kind": { "const": "lab" }, "id": { "pattern": "^lab-[a-z0-9]+(?:-[a-z0-9]+)*$" }, "title": {}, "slug": {}, "summary": {}, "status": {}, "source_ids": {}, "attribution_status": {}, "review": {},
+            "lab_type": { "enum": ["guided", "assisted-investigation", "blind-incident", "recovery", "design"] }, "objective": { "$ref": "#/$defs/nonEmptyString" }, "environment": { "$ref": "#/$defs/nonEmptyString" },
+            "supported_architectures": { "$ref": "#/$defs/stringList" }, "supported_operating_systems": { "$ref": "#/$defs/stringList" }, "kubernetes_version_assumptions": { "$ref": "#/$defs/stringList" }, "required_tools": { "$ref": "#/$defs/stringList" }, "required_resources": { "$ref": "#/$defs/stringList" }, "prerequisites": { "$ref": "#/$defs/stringList" },
+            "estimated_time": { "$ref": "#/$defs/nonEmptyString" }, "difficulty": { "$ref": "#/$defs/difficulty" }, "scenario": { "$ref": "#/$defs/nonEmptyString" }, "initial_state": { "$ref": "#/$defs/nonEmptyString" }, "desired_end_state": { "$ref": "#/$defs/nonEmptyString" },
+            "concepts_introduced": { "$ref": "#/$defs/idList" }, "concepts_reinforced": { "$ref": "#/$defs/idList" }, "vocabulary": { "$ref": "#/$defs/idList" },
+            "safety_warning": { "$ref": "#/$defs/nonEmptyString" }, "credential_risks": { "$ref": "#/$defs/stringList" }, "cost_risks": { "$ref": "#/$defs/stringList" }, "destructive_action_risks": { "$ref": "#/$defs/stringList" },
+            "checkpoints": { "$ref": "#/$defs/stringList" }, "common_failure_signals": { "$ref": "#/$defs/stringList" }, "investigation_guidance": { "$ref": "#/$defs/stringList" }, "evidence_requirements": { "$ref": "#/$defs/stringList" }, "completion_criteria": { "$ref": "#/$defs/stringList" }, "cleanup": { "$ref": "#/$defs/stringList" }, "reset_procedure": { "$ref": "#/$defs/stringList" }, "sensitive_information": { "$ref": "#/$defs/stringList" }, "production_connection": { "$ref": "#/$defs/nonEmptyString" }, "interview_connection": { "$ref": "#/$defs/nonEmptyString" }, "related_ids": { "$ref": "#/$defs/idList" }, "blocks": { "$ref": "#/$defs/blocks" }
+          }
+        }
+      ]
+    },
+    "vocabulary": {
+      "allOf": [
+        { "$ref": "#/$defs/base" },
+        {
+          "type": "object", "additionalProperties": false,
+          "required": ["schema_version", "kind", "id", "title", "slug", "summary", "status", "source_ids", "attribution_status", "review", "term", "plain_definition", "technical_definition", "correct_usage", "common_misuse", "related_terms", "contrast_terms", "first_introduction", "reinforcement_locations", "troubleshooting_usage", "incident_usage", "support_usage", "interview_usage", "production_relevance", "pronunciation", "acronym_expansion", "scope_limitations", "progression", "blocks"],
+          "properties": {
+            "schema_version": {}, "kind": { "const": "vocabulary" }, "id": { "pattern": "^term-[a-z0-9]+(?:-[a-z0-9]+)*$" }, "title": {}, "slug": {}, "summary": {}, "status": {}, "source_ids": {}, "attribution_status": {}, "review": {},
+            "term": { "$ref": "#/$defs/nonEmptyString" }, "plain_definition": { "$ref": "#/$defs/nonEmptyString" }, "technical_definition": { "$ref": "#/$defs/nonEmptyString" }, "correct_usage": { "$ref": "#/$defs/nonEmptyString" }, "common_misuse": { "$ref": "#/$defs/nonEmptyString" }, "related_terms": { "$ref": "#/$defs/idList" }, "contrast_terms": { "$ref": "#/$defs/idList" }, "first_introduction": { "pattern": "^lesson-[a-z0-9]+(?:-[a-z0-9]+)*$" }, "reinforcement_locations": { "$ref": "#/$defs/idList" }, "troubleshooting_usage": { "$ref": "#/$defs/nonEmptyString" }, "incident_usage": { "$ref": "#/$defs/nonEmptyString" }, "support_usage": { "$ref": "#/$defs/nonEmptyString" }, "interview_usage": { "$ref": "#/$defs/nonEmptyString" }, "production_relevance": { "$ref": "#/$defs/nonEmptyString" }, "pronunciation": { "type": "string" }, "acronym_expansion": { "type": "string" }, "scope_limitations": { "$ref": "#/$defs/nonEmptyString" }, "progression": { "$ref": "#/$defs/stringList" }, "blocks": { "$ref": "#/$defs/blocks" }
+          }
+        }
+      ]
+    },
+    "troubleshooting": {
+      "allOf": [
+        { "$ref": "#/$defs/base" },
+        {
+          "type": "object", "additionalProperties": false,
+          "required": ["schema_version", "kind", "id", "title", "slug", "summary", "status", "source_ids", "attribution_status", "review", "phase_id", "module_id", "symptoms", "scope_questions", "impact_questions", "evidence_to_collect", "hypotheses", "safe_tests", "mitigations", "remediation", "verification", "communication_prompt", "related_ids", "blocks"],
+          "properties": {
+            "schema_version": {}, "kind": { "const": "troubleshooting" }, "id": { "pattern": "^troubleshooting-[a-z0-9]+(?:-[a-z0-9]+)*$" }, "title": {}, "slug": {}, "summary": {}, "status": {}, "source_ids": {}, "attribution_status": {}, "review": {},
+            "phase_id": { "pattern": "^phase-[0-9]+$" }, "module_id": { "pattern": "^module-[a-z0-9]+(?:-[a-z0-9]+)*$" }, "symptoms": { "$ref": "#/$defs/stringList" }, "scope_questions": { "$ref": "#/$defs/stringList" }, "impact_questions": { "$ref": "#/$defs/stringList" }, "evidence_to_collect": { "$ref": "#/$defs/stringList" }, "hypotheses": { "$ref": "#/$defs/stringList" }, "safe_tests": { "$ref": "#/$defs/stringList" }, "mitigations": { "$ref": "#/$defs/stringList" }, "remediation": { "$ref": "#/$defs/stringList" }, "verification": { "$ref": "#/$defs/stringList" }, "communication_prompt": { "$ref": "#/$defs/nonEmptyString" }, "related_ids": { "$ref": "#/$defs/idList" }, "blocks": { "$ref": "#/$defs/blocks" }
+          }
+        }
+      ]
+    },
+    "interview": {
+      "allOf": [
+        { "$ref": "#/$defs/base" },
+        {
+          "type": "object", "additionalProperties": false,
+          "required": ["schema_version", "kind", "id", "title", "slug", "summary", "status", "source_ids", "attribution_status", "review", "question", "follow_up_questions", "capabilities_evaluated", "evaluation_criteria", "strong_answer_shape", "warning_signs", "practice_method", "related_ids", "blocks"],
+          "properties": {
+            "schema_version": {}, "kind": { "const": "interview" }, "id": { "pattern": "^interview-[a-z0-9]+(?:-[a-z0-9]+)*$" }, "title": {}, "slug": {}, "summary": {}, "status": {}, "source_ids": {}, "attribution_status": {}, "review": {},
+            "question": { "$ref": "#/$defs/nonEmptyString" }, "follow_up_questions": { "$ref": "#/$defs/stringList" }, "capabilities_evaluated": { "$ref": "#/$defs/stringList" }, "evaluation_criteria": { "$ref": "#/$defs/stringList" }, "strong_answer_shape": { "$ref": "#/$defs/stringList" }, "warning_signs": { "$ref": "#/$defs/stringList" }, "practice_method": { "$ref": "#/$defs/nonEmptyString" }, "related_ids": { "$ref": "#/$defs/idList" }, "blocks": { "$ref": "#/$defs/blocks" }
+          }
+        }
+      ]
+    },
+    "evidence": {
+      "allOf": [
+        { "$ref": "#/$defs/base" },
+        {
+          "type": "object", "additionalProperties": false,
+          "required": ["schema_version", "kind", "id", "title", "slug", "summary", "status", "source_ids", "attribution_status", "review", "capabilities_proven", "artifact_format", "capture_steps", "required_elements", "redaction_requirements", "credibility_checks", "portfolio_use", "interview_use", "completion_criteria", "related_ids", "blocks"],
+          "properties": {
+            "schema_version": {}, "kind": { "const": "evidence" }, "id": { "pattern": "^evidence-[a-z0-9]+(?:-[a-z0-9]+)*$" }, "title": {}, "slug": {}, "summary": {}, "status": {}, "source_ids": {}, "attribution_status": {}, "review": {},
+            "capabilities_proven": { "$ref": "#/$defs/stringList" }, "artifact_format": { "$ref": "#/$defs/nonEmptyString" }, "capture_steps": { "$ref": "#/$defs/stringList" }, "required_elements": { "$ref": "#/$defs/stringList" }, "redaction_requirements": { "$ref": "#/$defs/stringList" }, "credibility_checks": { "$ref": "#/$defs/stringList" }, "portfolio_use": { "$ref": "#/$defs/nonEmptyString" }, "interview_use": { "$ref": "#/$defs/nonEmptyString" }, "completion_criteria": { "$ref": "#/$defs/stringList" }, "related_ids": { "$ref": "#/$defs/idList" }, "blocks": { "$ref": "#/$defs/blocks" }
+          }
+        }
+      ]
+    },
+    "kth": {
+      "allOf": [
+        { "$ref": "#/$defs/base" },
+        {
+          "type": "object", "additionalProperties": false,
+          "required": ["schema_version", "kind", "id", "title", "slug", "summary", "status", "source_ids", "attribution_status", "review", "upstream_repository", "upstream_document", "upstream_revision", "last_compatibility_review", "architectures_tested", "operating_systems_tested", "known_deviations", "attribution_boundary", "preparation", "checkpoints", "common_failure_signals", "production_translation", "related_ids", "blocks"],
+          "properties": {
+            "schema_version": {}, "kind": { "const": "kth" }, "id": { "pattern": "^kth-[a-z0-9]+(?:-[a-z0-9]+)*$" }, "title": {}, "slug": {}, "summary": {}, "status": {}, "source_ids": {}, "attribution_status": {}, "review": {},
+            "upstream_repository": { "type": "string", "pattern": "^https://" }, "upstream_document": { "$ref": "#/$defs/nonEmptyString" }, "upstream_revision": { "$ref": "#/$defs/nonEmptyString" }, "last_compatibility_review": { "type": "string", "format": "date" }, "architectures_tested": { "$ref": "#/$defs/stringList" }, "operating_systems_tested": { "$ref": "#/$defs/stringList" }, "known_deviations": { "$ref": "#/$defs/stringList" }, "attribution_boundary": { "$ref": "#/$defs/nonEmptyString" }, "preparation": { "$ref": "#/$defs/stringList" }, "checkpoints": { "$ref": "#/$defs/stringList" }, "common_failure_signals": { "$ref": "#/$defs/stringList" }, "production_translation": { "$ref": "#/$defs/nonEmptyString" }, "related_ids": { "$ref": "#/$defs/idList" }, "blocks": { "$ref": "#/$defs/blocks" }
+          }
+        }
+      ]
+    },
+    "source": {
+      "allOf": [
+        { "$ref": "#/$defs/base" },
+        {
+          "type": "object", "additionalProperties": false,
+          "required": ["schema_version", "kind", "id", "title", "slug", "summary", "status", "source_ids", "attribution_status", "review", "source_type", "publisher", "url", "revision", "license", "usage", "accessed", "version_sensitive"],
+          "properties": {
+            "schema_version": {}, "kind": { "const": "source" }, "id": { "pattern": "^source-[a-z0-9]+(?:-[a-z0-9]+)*$" }, "title": {}, "slug": {}, "summary": {}, "status": {}, "source_ids": {}, "attribution_status": {}, "review": {},
+            "source_type": { "enum": ["primary-documentation", "upstream-project", "standard", "original-contract", "included-asset"] }, "publisher": { "$ref": "#/$defs/nonEmptyString" }, "url": { "type": "string" }, "revision": { "$ref": "#/$defs/nonEmptyString" }, "license": { "$ref": "#/$defs/nonEmptyString" }, "usage": { "$ref": "#/$defs/nonEmptyString" }, "accessed": { "type": "string", "format": "date" }, "version_sensitive": { "type": "boolean" }
+          }
+        }
+      ]
+    }
+  }
+}

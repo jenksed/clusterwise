@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "kind": "phase",
+  "id": "phase-2",
+  "title": "Kubernetes foundations",
+  "slug": "kubernetes-foundations",
+  "summary": "Build a precise model of Kubernetes API objects and component responsibilities.",
+  "status": "accepted",
+  "source_ids": ["source-clusterwise-contract"],
+  "attribution_status": "original",
+  "review": {"last_technical_review": "2026-07-09", "reviewer": "Clusterwise maintainers", "tested_environments": ["Contract example only"], "kubernetes_versions": ["Version-independent metadata example"]},
+  "order": 2,
+  "outcomes": ["Trace a workload from declared intent to node-local execution."],
+  "module_ids": ["module-first-cluster"],
+  "completion_gate": "Explain which component selects a node and which component starts containers.",
+  "blocks": [{"type": "prose", "title": "Phase orientation", "paragraphs": ["This phase turns familiar kubectl actions into an accurate component model."]}]
+}

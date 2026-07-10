@@ -1,0 +1,108 @@
+{
+  "schema_version": 1,
+  "kind": "kth",
+  "id": "kth-worker-responsibility-boundary",
+  "title": "Hard Way companion: see the worker responsibility boundary",
+  "slug": "worker-responsibility-boundary",
+  "summary": "Use the separately bootstrapped scheduler, kubelet, and containerd services to make the scheduling-to-execution boundary concrete.",
+  "status": "implemented",
+  "source_ids": ["source-kubernetes-the-hard-way", "source-kubernetes-components", "source-kubernetes-pod-lifecycle"],
+  "attribution_status": "includes-attributed-material",
+  "review": {
+    "last_technical_review": "2026-07-09",
+    "reviewer": "Clusterwise maintainers",
+    "tested_environments": ["Upstream revision and document reviewed; companion inspection commands not executed against the four-machine environment"],
+    "kubernetes_versions": ["Upstream Kubernetes v1.32.3; Clusterwise conceptual comparison reviewed against v1.36 documentation"]
+  },
+  "upstream_repository": "https://github.com/kelseyhightower/kubernetes-the-hard-way",
+  "upstream_document": "docs/09-bootstrapping-kubernetes-workers.md",
+  "upstream_revision": "52eb26dad1a3e9e8083a899bc854421eb4842a73",
+  "last_compatibility_review": "2026-07-09",
+  "architectures_tested": ["No local execution recorded; upstream revision declares ARM64 and AMD64 support"],
+  "operating_systems_tested": ["No local execution recorded; use the operating system required by the pinned upstream revision"],
+  "known_deviations": [
+    "Clusterwise does not reproduce the upstream worker-bootstrap procedure or command sequence.",
+    "The upstream revision uses Kubernetes v1.32.3 while current Clusterwise primary-source review used v1.36 documentation.",
+    "This companion page is conceptual and inspection-oriented until the four-machine lab is executed and recorded."
+  ],
+  "attribution_boundary": "Kubernetes the Hard Way owns the linked bootstrap procedure and upstream text. Clusterwise owns this original responsibility model, inspection context, evidence prompts, vocabulary, production translation, and interview practice.",
+  "preparation": ["Complete the pinned upstream control-plane and worker bootstrap stages.", "Verify both workers register as Ready using the upstream procedure.", "Know how to SSH to node-0 or node-1 from the jumpbox without publishing key material."],
+  "checkpoints": ["Identify where the scheduler service runs and where kubelet/containerd run.", "Verify kubelet and containerd are active on a worker before tracing a workload.", "Connect a recorded Pod assignment to the kubelet service on the named node.", "Use local service logs only after API state places the investigation on that node."],
+  "common_failure_signals": ["A worker that does not register cannot receive ordinary scheduled Pods.", "A Pod may have an assignment while kubelet, containerd, image, CNI, mount, or node health prevents startup.", "Service active state proves a process is currently considered active by systemd; it does not prove the whole worker path is healthy."],
+  "production_translation": "The Hard Way makes service and machine boundaries visible. Production automation and managed control planes may hide installation details, add redundancy, and divide ownership, but operators still need to map observed state to the responsible control-plane or node-local layer.",
+  "related_ids": ["lesson-from-scheduled-to-running", "lab-observe-scheduling-handoff", "term-assignment", "interview-explain-scheduling-handoff"],
+  "blocks": [
+    {
+      "type": "warning",
+      "severity": "caution",
+      "title": "Companion, not procedure",
+      "text": "Use the pinned upstream document for bootstrap steps. This page adds original explanation and read-only inspection context; it is not a replacement or a promise of compatibility beyond the recorded review."
+    },
+    {
+      "type": "prose",
+      "title": "The abstraction has machine addresses now",
+      "paragraphs": [
+        "In a managed cluster, scheduler and node services can feel distant. Kubernetes the Hard Way places them on machines you provisioned. The scheduler belongs to the control-plane service set. Kubelet and containerd are worker services. That physical separation makes an important fact difficult to miss: node selection and container execution cannot be the same component action.",
+        "The API is their coordination surface. A scheduler decision becomes recorded cluster state; the kubelet on the named worker observes assigned work and uses the runtime locally."
+      ]
+    },
+    {
+      "type": "diagram",
+      "title": "Map the service boundary to your four machines",
+      "src": "assets/svg/scheduler-kubelet-runtime-flow.svg",
+      "alt": "A control-plane scheduler records a worker assignment through the API, and the selected worker's kubelet asks its local runtime to create containers.",
+      "long_description": [
+        "The KTH server machine hosts control-plane services including the scheduler and API server in the pinned upstream topology.",
+        "node-0 and node-1 host kubelet and containerd worker services.",
+        "The scheduler selects a worker and communicates the binding through the API server.",
+        "The kubelet on the selected worker observes the assignment and works with its local container runtime.",
+        "A healthy scheduler cannot compensate for an inactive kubelet or runtime on the assigned worker."
+      ]
+    },
+    {
+      "type": "command",
+      "title": "Inspect kubelet service state",
+      "context": {"machine":"the worker named by your Pod assignment, such as node-0","user":"root","directory":"any directory","purpose":"Inspect systemd's current state and recent status lines for the kubelet service","changes_state":false,"safe_to_rerun":true},
+      "command": "systemctl status kubelet --no-pager",
+      "explanation": "Run this only after assignment evidence places the Pod on this worker. Active state is a starting signal; read status and logs before treating it as proof of healthy reconciliation.",
+      "expected_state": "In the upstream healthy baseline, systemd reports kubelet active (running). PIDs, timestamps, memory, and log lines vary."
+    },
+    {
+      "type": "command",
+      "title": "Inspect containerd service state",
+      "context": {"machine":"the same assigned worker","user":"root","directory":"any directory","purpose":"Inspect systemd's current state and recent status lines for the container runtime","changes_state":false,"safe_to_rerun":true},
+      "command": "systemctl status containerd --no-pager",
+      "explanation": "Containerd is the runtime in the pinned upstream environment. An active service is necessary for the intended path but does not prove a particular container request succeeded.",
+      "expected_state": "In the upstream healthy baseline, systemd reports containerd active (running). Environment-specific details vary."
+    },
+    {
+      "type": "evidence_desk",
+      "title": "What do two active services prove?",
+      "prompt": "Bound the conclusion before opening logs or restarting anything.",
+      "items": ["What does systemd active state prove about each process?", "What does it not prove about a particular Pod?", "Which API state connected you to this worker?", "Which container state or event would connect a Pod symptom to runtime work?"]
+    },
+    {
+      "type": "under_the_hood",
+      "title": "A service restart is not an inspection command",
+      "paragraphs": [
+        "Restarting kubelet or containerd changes state for more than one workload on a worker and can erase useful transient evidence. Service status, journal logs, Pod state, events, and node conditions come first. A restart requires an impact assessment, reason, recovery plan, and verification appropriate to the environment.",
+        "Clusterwise intentionally does not provide a restart command here. The absence preserves the investigation boundary rather than making a broad mutation feel like a harmless next step."
+      ]
+    },
+    {
+      "type": "production_reality",
+      "title": "Automation changes installation, not reasoning",
+      "paragraphs": [
+        "A production cluster may run several scheduler replicas behind leader election, use managed control-plane services, replace workers automatically, and integrate a provider-specific runtime and monitoring stack. Operators may lack SSH access entirely.",
+        "The production translation is to seek equivalent evidence through the service boundary: API assignment and conditions, provider node health, managed logs, workload events, runtime telemetry, and the documented escalation path."
+      ]
+    },
+    {
+      "type": "completion_gate",
+      "title": "KTH companion gate",
+      "prompt": "Stand at the jumpbox and point to the machines and services involved in the handoff.",
+      "items": ["Name where scheduler, API server, kubelet, and containerd run in the pinned topology.", "Explain why assignment is the bridge between control plane and worker.", "State what active service status proves and does not prove.", "Describe the safe evidence order before any restart."],
+      "redact": ["SSH private keys, host credentials, kubeconfigs, tokens, private addresses if the artifact will be public"]
+    }
+  ]
+}

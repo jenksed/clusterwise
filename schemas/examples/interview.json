@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "kind": "interview",
+  "id": "interview-who-starts-containers",
+  "title": "Who starts the containers?",
+  "slug": "who-starts-containers",
+  "summary": "Practice explaining the scheduler-to-kubelet handoff.",
+  "status": "accepted",
+  "source_ids": ["source-clusterwise-contract"],
+  "attribution_status": "original",
+  "review": {"last_technical_review": "2026-07-09", "reviewer": "Clusterwise maintainers", "tested_environments": ["Contract example only"], "kubernetes_versions": ["Version-independent metadata example"]},
+  "question": "What happens after the Kubernetes scheduler selects a node for a Pod?",
+  "follow_up_questions": ["What state would you inspect to prove assignment?", "What changes if startup fails on the node?"],
+  "capabilities_evaluated": ["Component responsibility", "Evidence-based explanation"],
+  "evaluation_criteria": ["Names the API server, scheduler, kubelet, and runtime accurately."],
+  "strong_answer_shape": ["Starts with desired state", "Separates selection from execution", "Names observable evidence"],
+  "warning_signs": ["Claims the scheduler directly starts containers."],
+  "practice_method": "Answer aloud in 90 seconds, then compare the answer to the criteria rather than memorizing a script.",
+  "related_ids": ["lesson-from-selection-to-running"],
+  "blocks": [{"type": "interview_loop", "title": "Explain the handoff", "prompt": "Give a precise 90-second answer.", "items": ["Use responsibilities, not a list of component definitions.", "Include one piece of observable evidence."]}]
+}

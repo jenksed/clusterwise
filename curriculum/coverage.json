@@ -1,0 +1,46 @@
+{
+  "concepts": [
+    {
+      "concept_id": "concept-node-assignment",
+      "stages": {
+        "Encounter": ["lesson-from-scheduled-to-running"],
+        "Understand": ["lesson-from-scheduled-to-running"],
+        "Name": ["term-assignment"],
+        "Predict": ["lesson-from-scheduled-to-running"],
+        "Observe": ["lab-observe-scheduling-handoff"],
+        "Apply": ["lab-observe-scheduling-handoff"],
+        "Break": ["lab-scheduled-not-running"],
+        "Investigate": ["lab-scheduled-not-running"],
+        "Recover": ["lab-scheduled-not-running"],
+        "Communicate": ["troubleshooting-scheduled-not-running"],
+        "Translate": ["lesson-from-scheduled-to-running", "kth-worker-responsibility-boundary"],
+        "Prove": ["evidence-scheduling-handoff-record"],
+        "Revisit": ["module-scheduling"]
+      }
+    },
+    {
+      "concept_id": "concept-evidence-boundary",
+      "stages": {
+        "Encounter": ["lesson-from-scheduled-to-running"],
+        "Understand": ["lesson-from-scheduled-to-running"],
+        "Name": ["term-observed-state"],
+        "Predict": ["lesson-from-scheduled-to-running"],
+        "Observe": ["lab-observe-scheduling-handoff"],
+        "Apply": ["lab-observe-scheduling-handoff"],
+        "Break": ["lab-scheduled-not-running"],
+        "Investigate": ["lab-scheduled-not-running"],
+        "Recover": ["lab-scheduled-not-running"],
+        "Communicate": ["troubleshooting-scheduled-not-running"],
+        "Translate": ["lesson-from-scheduled-to-running"],
+        "Prove": ["evidence-scheduling-handoff-record"],
+        "Revisit": ["module-troubleshooting-method"]
+      }
+    }
+  ],
+  "outcomes": [
+    {"id":"outcome-trace-handoff","statement":"Trace a Pod from unscheduled API object to node-local container creation.","activities":["lesson-from-scheduled-to-running","lab-observe-scheduling-handoff"],"evidence":["evidence-scheduling-handoff-record"]},
+    {"id":"outcome-bound-claims","statement":"State what assignment and container-state evidence proves and does not prove.","activities":["lab-observe-scheduling-handoff","lab-scheduled-not-running"],"evidence":["evidence-scheduling-handoff-record"]},
+    {"id":"outcome-investigate-startup","statement":"Investigate a Pod that is assigned but not running without blaming the scheduler by default.","activities":["lab-scheduled-not-running","troubleshooting-scheduled-not-running"],"evidence":["evidence-scheduling-handoff-record"]},
+    {"id":"outcome-communicate-handoff","statement":"Write and speak a precise explanation of the component boundary and remaining unknowns.","activities":["troubleshooting-scheduled-not-running","interview-explain-scheduling-handoff"],"evidence":["evidence-scheduling-handoff-record"]}
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "lesson_prerequisites": {"lesson-from-scheduled-to-running": []},
+  "capability_prerequisites": {
+    "lesson-from-scheduled-to-running": ["Recognize a Pod, node, and control plane at a basic level."],
+    "lab-observe-scheduling-handoff": ["Use kubectl against a disposable cluster and confirm the active context."],
+    "lab-scheduled-not-running": ["Complete the guided scheduling-handoff lab and interpret Pod conditions/events."]
+  },
+  "future_revisit_edges": [
+    {"from":"lesson-from-scheduled-to-running","to":"module-scheduling","purpose":"Revisit scheduling with resources, constraints, affinity, taints, capacity, and failure domains."},
+    {"from":"lab-scheduled-not-running","to":"module-workload-failures","purpose":"Revisit node-local startup failures among broader workload failure modes."}
+  ]
+}

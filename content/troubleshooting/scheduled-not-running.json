@@ -1,0 +1,77 @@
+{
+  "schema_version": 1,
+  "kind": "troubleshooting",
+  "id": "troubleshooting-scheduled-not-running",
+  "title": "Troubleshooting: scheduled, not running",
+  "slug": "scheduled-not-running",
+  "summary": "A first-response guide for Pods with recorded node assignment but incomplete container startup.",
+  "status": "implemented",
+  "source_ids": ["source-kubernetes-pod-lifecycle", "source-kubernetes-debug-pods", "source-kubernetes-components"],
+  "attribution_status": "reviewed-original",
+  "review": {
+    "last_technical_review": "2026-07-09",
+    "reviewer": "Clusterwise maintainers",
+    "tested_environments": ["Primary-source and scenario review; no live incident execution recorded in this repository environment"],
+    "kubernetes_versions": ["v1.32–v1.36 conceptual and kubectl scope; official v1.36 documentation reviewed"]
+  },
+  "phase_id": "phase-2",
+  "module_id": "module-first-cluster",
+  "symptoms": ["The Pod has a non-empty spec.nodeName.", "One or more containers are Waiting or repeatedly failing before stable Running state.", "The workload is unavailable or not ready despite completed placement."],
+  "scope_questions": ["Does the failure affect one Pod, one workload, one namespace, one node, one node pool, or several nodes?", "Do other Pods using the same image, volume, configuration, or node show the same signal?", "Did a recent release, credential rotation, node change, policy change, or registry event precede the failure?"],
+  "impact_questions": ["Which user journey, batch deadline, or internal dependency is affected?", "Is healthy capacity available elsewhere?", "Is the current failure causing retries, queue growth, resource pressure, or data risk?"],
+  "evidence_to_collect": ["Pod nodeName, phase, conditions, and detailed per-container state.", "Waiting reason/message, last termination state, restart count, and relevant recent events.", "Requested image and pull policy, required Secrets/ConfigMaps/volumes, and node conditions.", "Comparison with a healthy peer while minimizing sensitive output."],
+  "hypotheses": ["The image reference does not exist or points to an unintended tag/digest.", "The node cannot authenticate to or reach the registry.", "Admission allowed the Pod but node-local policy or runtime cannot use the image.", "A required volume, Secret, ConfigMap, sandbox, or network dependency prevents startup.", "The assigned node or container runtime is unhealthy or under pressure."],
+  "safe_tests": ["Describe the Pod and inspect per-container state/events.", "Compare the configured reference with the reviewed source of truth.", "Check whether another authorized workload can use the same dependency without publishing credentials.", "Inspect node conditions and approved node/runtime telemetry before restarting services."],
+  "mitigations": ["If impact requires and policy permits, route or scale traffic to known healthy capacity.", "Prevent additional placement on a confirmed unhealthy node through the approved cordon/drain or provider process.", "Pause a broken rollout using the workload owner's documented recovery path."],
+  "remediation": ["Correct the evidenced configuration, credential, policy, registry, volume, or node/runtime condition at its source of truth.", "Use the workload controller or delivery system for production changes and preserve rollback criteria.", "Remove temporary mitigation only after recovery is verified and risk is reassessed."],
+  "verification": ["Confirm the expected image/configuration is now active.", "Confirm containers reach Running, required readiness succeeds, and repeating failure events stop.", "Confirm the workload serves the intended behavior, not merely that the process exists.", "Confirm scope returns to baseline and no temporary mitigation remains unmanaged."],
+  "communication_prompt": "Write an update with impact, scope, assignment fact, failed operation, strongest evidence, current hypothesis/confidence, mitigation or remediation, verification, and next owner/action.",
+  "related_ids": ["lesson-from-scheduled-to-running", "lab-scheduled-not-running", "term-assignment", "evidence-scheduling-handoff-record"],
+  "blocks": [
+    {
+      "type": "prose",
+      "title": "Start where the evidence places you",
+      "paragraphs": [
+        "A recorded node assignment is a scoping fact. It means the first useful question is no longer only “Why is this Pod unscheduled?” The investigation moves toward container state, node conditions, dependency availability, and the kubelet/runtime path on the selected node.",
+        "It does not mean every later failure is the node's fault. Workload configuration, registry access, credentials, volumes, admission-era defaults, and node health can all influence what happens next."
+      ]
+    },
+    {
+      "type": "evidence_desk",
+      "title": "First-response evidence order",
+      "prompt": "Collect enough state to narrow the layer before changing it.",
+      "items": ["Assignment: is nodeName populated?", "Container: Waiting, Running, or Terminated; which reason/message?", "Events: which operation repeats and against which object/reference?", "Scope: do healthy peers share the same node or dependency?", "Node: which conditions or runtime signals support a node hypothesis?"]
+    },
+    {
+      "type": "contrast_desk",
+      "title": "Observation and hypothesis",
+      "left_label": "Observation",
+      "left_text": "The observer container is Waiting and recent events report failed pulls for a named image.",
+      "right_label": "Hypothesis",
+      "right_text": "The image reference is invalid, the registry is unreachable, credentials are missing, or policy/runtime behavior prevents the pull.",
+      "test": "Which next evidence distinguishes reference error from authentication, reachability, policy, or node failure?"
+    },
+    {
+      "type": "contrast_desk",
+      "title": "Mitigation and remediation",
+      "left_label": "Mitigation",
+      "left_text": "Reduce immediate impact—for example, hold a rollout or use known healthy capacity.",
+      "right_label": "Remediation",
+      "right_text": "Correct the underlying evidenced condition—for example, fix the image reference in the delivery source.",
+      "test": "Could the incident recur when the temporary action is removed? If yes, remediation is still open."
+    },
+    {
+      "type": "incident_desk",
+      "title": "A bounded first update",
+      "prompt": "Write without overclaiming cause or ETA.",
+      "items": ["Impact and affected scope", "Confirmed assignment and failed stage", "Evidence and current hypothesis with confidence", "Immediate mitigation or why none is required", "Next check, owner, and next update expectation"]
+    },
+    {
+      "type": "completion_gate",
+      "title": "Troubleshooting gate",
+      "prompt": "Use a fresh scenario, not the exact seeded lab wording.",
+      "items": ["Narrow the failure past assignment using evidence.", "Offer at least three plausible hypotheses before choosing a cause.", "Choose a safe discriminating test.", "Separate mitigation, remediation, and verification in the update."],
+      "redact": ["Credentials, private endpoints, customer details, and internal identifiers not needed for the reasoning"]
+    }
+  ]
+}

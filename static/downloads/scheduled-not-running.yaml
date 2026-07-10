@@ -1,0 +1,23 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: clusterwise-failure
+  labels:
+    app.kubernetes.io/part-of: clusterwise
+    clusterwise.dev/lab: scheduled-not-running
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: scheduled-not-running
+  namespace: clusterwise-failure
+  labels:
+    app.kubernetes.io/name: scheduled-not-running
+    app.kubernetes.io/part-of: clusterwise
+    clusterwise.dev/lab: scheduled-not-running
+spec:
+  restartPolicy: Never
+  containers:
+    - name: observer
+      image: registry.k8s.io/pause:clusterwise-missing
+      imagePullPolicy: Always
