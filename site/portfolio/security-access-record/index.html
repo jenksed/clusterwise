@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en" class="no-js">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="A sanitized proof of Field Notes principal, least-privilege RBAC, runtime controls, and preserved denials.">
+  <meta name="generator" content="Clusterwise standard-library static generator">
+  <meta name="clusterwise-route" content="portfolio/security-access-record/index.html">
+  <title>Evidence gate: workload identity and access · Clusterwise</title>
+  <meta property="og:title" content="Evidence gate: workload identity and access · Clusterwise">
+  <meta property="og:description" content="A sanitized proof of Field Notes principal, least-privilege RBAC, runtime controls, and preserved denials.">
+  <meta property="og:type" content="article">
+  <meta property="og:image" content="../../assets/brand/social-card-1200x630.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="../../assets/brand/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="icon" href="../../assets/brand/favicon-64.png" sizes="64x64" type="image/png">
+  <link rel="apple-touch-icon" href="../../assets/brand/app-icon-512.png">
+  <link rel="stylesheet" href="../../assets/css/fonts.css">
+  <link rel="stylesheet" href="../../assets/css/tokens.css">
+  <link rel="stylesheet" href="../../assets/css/base.css">
+  <link rel="stylesheet" href="../../assets/css/layout.css">
+  <link rel="stylesheet" href="../../assets/css/typography.css">
+  <link rel="stylesheet" href="../../assets/css/patterns.css">
+  <link rel="stylesheet" href="../../assets/css/code.css">
+  <link rel="stylesheet" href="../../assets/css/navigation.css">
+  <link rel="stylesheet" href="../../assets/css/diagrams.css">
+  <link rel="stylesheet" href="../../assets/css/utilities.css">
+  <link rel="stylesheet" href="../../assets/css/print.css" media="print">
+  <script defer src="../../assets/js/navigation.js"></script>
+  <script defer src="../../assets/js/copy.js"></script>
+  <script defer src="../../assets/js/progress.js"></script>
+
+</head>
+<body class="page-evidence">
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+  <header class="site-header">
+    <div class="site-header__inner">
+      <a class="brand" href="../../index.html" aria-label="Clusterwise home">
+        <img class="brand__mark" src="../../assets/brand/otto-icon.svg" alt="" width="46" height="40">
+        <span><strong>clusterwise</strong><small>Kubernetes, understood.</small></span>
+      </a>
+      <button class="nav-toggle js-only" type="button" aria-expanded="false" aria-controls="primary-navigation">Menu</button>
+      <nav id="primary-navigation" class="primary-nav" aria-label="Primary navigation">
+        <ul class="primary-nav__list"><li><a href="../../start-here/index.html">Start here</a></li><li><a href="../../path/index.html">Learning path</a></li><li><a href="../../curriculum/index.html">Curriculum</a></li><li><a href="../../labs/index.html">Labs</a></li><li><a href="../../vocabulary/index.html">Vocabulary</a></li><li><a href="../../troubleshooting/index.html">Troubleshooting</a></li><li><a href="../../search/index.html">Search</a></li></ul>
+      </nav>
+    </div>
+  </header>
+  <nav class="breadcrumbs" aria-label="Breadcrumb"><ol><li><a href="../../index.html">Home</a></li><li><a href="../../path/index.html">Learning path</a></li><li><a href="../../path/index.html">Enforce security and access</a></li><li aria-current="page">Evidence gate: workload identity and access</li></ol></nav>
+  <main id="main-content" tabindex="-1">
+    <aside class="learning-context" aria-label="Learning location" data-path-step="evidence-security-access-record" data-path-title="Full Kubernetes apprenticeship" data-sequence-title="Enforce security and access" data-step-position="5" data-step-total="5"><div class="learning-context__location"><p class="learning-context__path">Enforce security and access <span>Step 5 of 5</span></p><p>Identity and policy become meaningful after learners can trace the objects, workloads, traffic, configuration, and data they protect.</p></div><dl><div><dt>Bring</dt><dd>Inspect peer identity and trust; Reason about selectors and scope; Manage configuration and storage</dd></div><div><dt>Building</dt><dd>Enforce identity and access</dd></div></dl><a href="../../path/index.html#sequence-security-access">View this sequence</a></aside><div class="page-shell"><article class="lesson-content"><header class="page-intro"><p class="eyebrow">Portfolio evidence</p><h1>Evidence gate: workload identity and access</h1><p class="lede">A sanitized proof of Field Notes principal, least-privilege RBAC, runtime controls, and preserved denials.</p><details class="page-meta"><summary>Scope, effort, and review boundary</summary><dl class="meta-list"><div><dt>Content type</dt><dd>Portfolio evidence</dd></div><div><dt>Review stage</dt><dd>editorially-reviewed</dd></div><div><dt>Technical review</dt><dd>2026-07-10</dd></div><div><dt>Kubernetes scope</dt><dd>v1.32–v1.36; v1.36 docs reviewed</dd></div></dl></details></header><section id="evidence-is-the-reasoning-not-the-screenshot" class="content-section"><h2>Evidence is the reasoning, not the screenshot</h2><p>A credible record lets another engineer reproduce the conclusion. Preserve the prediction, the discriminating evidence, the source correction, and separate system and user-path verification.</p><p>Do not publish this artifact from representative or expected output. It becomes portfolio evidence only after the learner executes the required lab.</p></section><section id="assemble-the-record" class="pattern pattern--prove_it"><p class="pattern__label">Prove It</p><h2>Assemble the record</h2><p class="pattern__prompt">Build one bounded case another engineer can audit.</p><ul><li>Principal and request tuple table</li><li>Role and RoleBinding interpretation</li><li>One allowed and two denied auth checks</li><li>Admission/runtime boundary map</li><li>Declared and observed process controls</li><li>Verification, cleanup, and limitations</li></ul><h3>Redact or protect</h3><ul><li>Credentials, tokens, Secret values, private endpoints, and identifying infrastructure details</li></ul></section><section id="evidence-gate" class="pattern pattern--completion_gate"><p class="pattern__label">Completion Gate</p><h2>Evidence gate</h2><p class="pattern__prompt">Another engineer should be able to reach the same conclusion without trusting your authority.</p><ul><li>No credential value appears.</li><li>Denials are treated as evidence, not test failures.</li><li>The request stage is named precisely.</li><li>Runtime and API claims are separate.</li><li>Cleanup is recorded.</li></ul><h3>Redact or protect</h3><ul><li>Credentials, tokens, Secret values, private endpoints, and identifying infrastructure details</li></ul><div class="progress-control"><label><input type="checkbox" data-progress-id="evidence-security-access-record:completion"> Mark locally after you can prove this gate</label><p class="progress-note">Stored only in this browser when local storage is available. This check does not grade or verify your work.</p></div></section><section class="next-action"><p class="pattern__label">Primary continuation</p><h2>Next: Observability: signals are witnesses, not verdicts</h2><p>Build the next part of the model.</p><a class="button" href="../../lessons/observability-evidence-model/index.html">Continue in Observe and troubleshoot the whole system</a></section><details class="related"><summary>Explore nearby resources</summary><ul><li><a href="../../lessons/workload-identity-rbac/index.html">Workload identity and RBAC: who is asking for what?</a></li><li><a href="../../lessons/admission-workload-security/index.html">Admission and workload security: allowed request, constrained object</a></li><li><a href="../../labs/field-notes-access-boundaries/index.html">Lab: prove Field Notes identity and access boundaries</a></li></ul></details><section id="sources" class="source-notes"><h2>Sources and review boundary</h2><p>Sources support technical traceability. Clusterwise explanations and examples are original unless stated otherwise.</p><ul><li><a href="https://kubernetes.io/docs/concepts/security/service-accounts/">Service Accounts</a><span>v1.36 documentation served 2026-07-10 · reviewed 2026-07-10</span></li><li><a href="https://kubernetes.io/docs/reference/access-authn-authz/rbac/">Using RBAC Authorization</a><span>v1.36 documentation served 2026-07-10 · reviewed 2026-07-10</span></li><li><a href="https://kubernetes.io/docs/reference/access-authn-authz/admission-controllers/">Admission Control</a><span>v1.36 documentation served 2026-07-10 · reviewed 2026-07-10</span></li></ul></section></article><aside class="toc-rail"><nav class="page-toc" aria-label="On this page"><h2>On this page</h2><ol><li><a href="#evidence-is-the-reasoning-not-the-screenshot">Evidence is the reasoning, not the screenshot</a></li><li><a href="#evidence-gate">Evidence gate</a></li><li><a href="#sources">Sources</a></li></ol></nav></aside></div>
+  </main>
+  <footer class="site-footer">
+    <div class="site-footer__inner">
+      <p><strong>Clusterwise</strong> is an original, offline-capable Kubernetes apprenticeship.</p>
+      <p>Foundation release 0.1.0 · No analytics · Progress stays in your browser.</p>
+      <nav aria-label="Project links">
+        <a href="../../path/index.html">Learning path</a>
+        <a href="../../curriculum/index.html">Curriculum</a>
+        <a href="../../portfolio/index.html">Evidence</a>
+        <a href="../../search/index.html">Search</a>
+      </nav>
+    </div>
+  </footer>
+  <div id="global-status" class="visually-hidden" aria-live="polite"></div>
+</body>
+</html>

@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en" class="no-js">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Respond to a bad Kubernetes change with prewritten criteria, bounded rollback, source correction, verification, and handoff.">
+  <meta name="generator" content="Clusterwise standard-library static generator">
+  <meta name="clusterwise-route" content="troubleshooting/change-recovery/index.html">
+  <title>Change failure, rollback, and recovery · Clusterwise</title>
+  <meta property="og:title" content="Change failure, rollback, and recovery · Clusterwise">
+  <meta property="og:description" content="Respond to a bad Kubernetes change with prewritten criteria, bounded rollback, source correction, verification, and handoff.">
+  <meta property="og:type" content="article">
+  <meta property="og:image" content="../../assets/brand/social-card-1200x630.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="../../assets/brand/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="icon" href="../../assets/brand/favicon-64.png" sizes="64x64" type="image/png">
+  <link rel="apple-touch-icon" href="../../assets/brand/app-icon-512.png">
+  <link rel="stylesheet" href="../../assets/css/fonts.css">
+  <link rel="stylesheet" href="../../assets/css/tokens.css">
+  <link rel="stylesheet" href="../../assets/css/base.css">
+  <link rel="stylesheet" href="../../assets/css/layout.css">
+  <link rel="stylesheet" href="../../assets/css/typography.css">
+  <link rel="stylesheet" href="../../assets/css/patterns.css">
+  <link rel="stylesheet" href="../../assets/css/code.css">
+  <link rel="stylesheet" href="../../assets/css/navigation.css">
+  <link rel="stylesheet" href="../../assets/css/diagrams.css">
+  <link rel="stylesheet" href="../../assets/css/utilities.css">
+  <link rel="stylesheet" href="../../assets/css/print.css" media="print">
+  <script defer src="../../assets/js/navigation.js"></script>
+  <script defer src="../../assets/js/copy.js"></script>
+  <script defer src="../../assets/js/progress.js"></script>
+
+</head>
+<body class="page-troubleshooting">
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+  <header class="site-header">
+    <div class="site-header__inner">
+      <a class="brand" href="../../index.html" aria-label="Clusterwise home">
+        <img class="brand__mark" src="../../assets/brand/otto-icon.svg" alt="" width="46" height="40">
+        <span><strong>clusterwise</strong><small>Kubernetes, understood.</small></span>
+      </a>
+      <button class="nav-toggle js-only" type="button" aria-expanded="false" aria-controls="primary-navigation">Menu</button>
+      <nav id="primary-navigation" class="primary-nav" aria-label="Primary navigation">
+        <ul class="primary-nav__list"><li><a href="../../start-here/index.html">Start here</a></li><li><a href="../../path/index.html">Learning path</a></li><li><a href="../../curriculum/index.html">Curriculum</a></li><li><a href="../../labs/index.html">Labs</a></li><li><a href="../../vocabulary/index.html">Vocabulary</a></li><li><a href="../index.html" aria-current="page">Troubleshooting</a></li><li><a href="../../search/index.html">Search</a></li></ul>
+      </nav>
+    </div>
+  </header>
+  <nav class="breadcrumbs" aria-label="Breadcrumb"><ol><li><a href="../../index.html">Home</a></li><li><a href="../../path/index.html">Learning path</a></li><li><a href="../../path/index.html">Operate production change</a></li><li aria-current="page">Change failure, rollback, and recovery</li></ol></nav>
+  <main id="main-content" tabindex="-1">
+    <aside class="learning-context" aria-label="Learning location" data-path-step="troubleshooting-change-recovery" data-path-title="Full Kubernetes apprenticeship" data-sequence-title="Operate production change" data-step-position="4" data-step-total="5"><div class="learning-context__location"><p class="learning-context__path">Operate production change <span>Step 4 of 5</span></p><p>Production decisions require the accumulated workload, traffic, state, security, and observability models.</p></div><dl><div><dt>Bring</dt><dd>Observe a distributed system; Communicate a bounded operational update</dd></div><div><dt>Building</dt><dd>Operate production change</dd></div></dl><a href="../../path/index.html#sequence-production-operations">View this sequence</a></aside><div class="page-shell"><article class="lesson-content"><header class="page-intro"><p class="eyebrow">Troubleshooting</p><h1>Change failure, rollback, and recovery</h1><p class="lede">Respond to a bad Kubernetes change with prewritten criteria, bounded rollback, source correction, verification, and handoff.</p><details class="page-meta"><summary>Scope, effort, and review boundary</summary><dl class="meta-list"><div><dt>Content type</dt><dd>Troubleshooting</dd></div><div><dt>Review stage</dt><dd>editorially-reviewed</dd></div><div><dt>Technical review</dt><dd>2026-07-10</dd></div><div><dt>Kubernetes scope</dt><dd>v1.32–v1.36; v1.36 docs reviewed</dd></div></dl></details></header><section id="rollback-is-impact-control-not-source-repair" class="content-section"><h2>Rollback is impact control, not source repair</h2><p>A rollback can restore the last known good ReplicaSet quickly. It does not remove the bad manifest from Git, a chart, or release automation.</p><p>The incident remains open until source is corrected, desired and observed state converge, the original request succeeds, and temporary controls are resolved.</p></section><section id="choose-the-discriminating-test" class="pattern pattern--brain_check"><p class="pattern__label">Brain Check</p><h2>Choose the discriminating test</h2><p class="pattern__prompt">Rollout status is successful but the user path fails. Should you wait for Kubernetes to fix it?</p><details><summary>Compare your prediction</summary><p><strong>Answer:</strong> No. Kubernetes achieved its declared controller state. Apply the prewritten user-path rollback criterion, then investigate and repair source.</p><ul><li>Controller convergence and application correctness are separate.</li><li>The rollback criterion was defined before pressure.</li><li>Verification must include the original request.</li></ul></details></section><section id="evidence-order" class="pattern pattern--evidence_desk"><p class="pattern__label">Evidence Desk</p><h2>Evidence order</h2><p class="pattern__prompt">Collect the smallest set that separates the plausible mechanisms.</p><ul><li>Source diff and approval</li><li>Deployment generation/conditions</li><li>ReplicaSet ownership and counts</li><li>Pod readiness/events/logs</li><li>EndpointSlice membership</li><li>Original request</li><li>PVC and configuration state</li></ul></section><section id="first-operational-update" class="pattern pattern--incident_desk"><p class="pattern__label">Incident Desk</p><h2>First operational update</h2><p class="pattern__prompt">Communicate before certainty becomes perfect.</p><ul><li>Impact and scope</li><li>Confirmed evidence and its boundary</li><li>Ranked hypotheses</li><li>Safe action taken or proposed</li><li>Verification still owed</li><li>Next owner and update point</li></ul></section><section id="troubleshooting-gate" class="pattern pattern--completion_gate"><p class="pattern__label">Completion Gate</p><h2>Troubleshooting gate</h2><p class="pattern__prompt">Use explicit rollback criteria, restore service, repair source, and close every temporary state.</p><ul><li>Generation converges.</li><li>Ready endpoints match intended release.</li><li>Original request succeeds.</li><li>PVC/data/security checks remain valid.</li><li>Rollback source debt resolved.</li></ul><h3>Redact or protect</h3><ul><li>Credentials, private addresses, internal names, and customer data</li></ul><div class="progress-control"><label><input type="checkbox" data-progress-id="troubleshooting-change-recovery:completion"> Mark locally after you can prove this gate</label><p class="progress-note">Stored only in this browser when local storage is available. This check does not grade or verify your work.</p></div></section><section class="next-action"><p class="pattern__label">Primary continuation</p><h2>Next: Evidence gate: controlled production change</h2><p>Turn executed work into a bounded evidence record.</p><a class="button" href="../../portfolio/production-change-record/index.html">Continue in Operate production change</a></section><details class="related"><summary>Explore nearby resources</summary><ul><li><a href="../../lessons/controlled-production-change/index.html">Controlled change: preconditions, rollout, rollback, and proof</a></li><li><a href="../../lessons/production-responsibility-boundaries/index.html">Production responsibility: platform, workload, provider, and evidence</a></li><li><a href="../../labs/field-notes-controlled-change/index.html">Lab: operate and defend a controlled Field Notes release</a></li><li><a href="../../portfolio/production-change-record/index.html">Evidence gate: controlled production change</a></li></ul></details><section id="sources" class="source-notes"><h2>Sources and review boundary</h2><p>Sources support technical traceability. Clusterwise explanations and examples are original unless stated otherwise.</p><ul><li><a href="https://kubernetes.io/docs/concepts/workloads/controllers/deployment/">Deployments</a><span>v1.36 documentation served 2026-07-10 · reviewed 2026-07-10</span></li><li><a href="https://kubernetes.io/docs/reference/kubectl/generated/kubectl_rollout/">kubectl rollout reference</a><span>v1.36 kubectl reference served 2026-07-10 · reviewed 2026-07-10</span></li><li><a href="https://kubernetes.io/docs/tasks/administer-cluster/cluster-upgrade/">Cluster Upgrade</a><span>v1.36 documentation served 2026-07-10 · reviewed 2026-07-10</span></li></ul></section></article><aside class="toc-rail"><nav class="page-toc" aria-label="On this page"><h2>On this page</h2><ol><li><a href="#rollback-is-impact-control-not-source-repair">Rollback is impact control, not source repair</a></li><li><a href="#troubleshooting-gate">Troubleshooting gate</a></li><li><a href="#sources">Sources</a></li></ol></nav></aside></div>
+  </main>
+  <footer class="site-footer">
+    <div class="site-footer__inner">
+      <p><strong>Clusterwise</strong> is an original, offline-capable Kubernetes apprenticeship.</p>
+      <p>Foundation release 0.1.0 · No analytics · Progress stays in your browser.</p>
+      <nav aria-label="Project links">
+        <a href="../../path/index.html">Learning path</a>
+        <a href="../../curriculum/index.html">Curriculum</a>
+        <a href="../../portfolio/index.html">Evidence</a>
+        <a href="../../search/index.html">Search</a>
+      </nav>
+    </div>
+  </footer>
+  <div id="global-status" class="visually-hidden" aria-live="polite"></div>
+</body>
+</html>

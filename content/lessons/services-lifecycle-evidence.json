@@ -6,21 +6,34 @@
   "slug": "services-lifecycle-evidence",
   "summary": "See how systemd turns process execution into managed lifecycle, restart policy, dependencies, and journal evidence — and why active does not mean the application is serving users.",
   "status": "implemented",
-  "source_ids": ["source-systemd-manual", "source-linux-man-pages", "source-curriculum-overview"],
+  "source_ids": [
+    "source-systemd-manual",
+    "source-linux-man-pages",
+    "source-curriculum-overview"
+  ],
   "attribution_status": "reviewed-original",
   "review": {
     "last_technical_review": "2026-07-10",
     "reviewer": "Clusterwise maintainers",
-    "tested_environments": ["Linux commands and outputs documented for a Debian 12 systemd baseline; not executed on the macOS authoring host"],
-    "kubernetes_versions": ["Foundational to kubelet and container runtime service operation"]
+    "tested_environments": [
+      "Linux commands and outputs documented for a Debian 12 systemd baseline; not executed on the macOS authoring host"
+    ],
+    "kubernetes_versions": [
+      "Foundational to kubelet and container runtime service operation"
+    ]
   },
   "phase_id": "phase-1",
   "module_id": "module-linux-services",
   "lesson_type": "concept",
   "difficulty": "foundation",
   "estimated_effort": "60–75 minutes",
-  "prerequisite_lessons": ["lesson-processes-execution-context"],
-  "prerequisite_capabilities": ["Inspect a process and explain its identity, parent, state, and resources.", "Stop a process and confirm it is gone."],
+  "prerequisite_lessons": [
+    "lesson-processes-execution-context"
+  ],
+  "prerequisite_capabilities": [
+    "Inspect a process and explain its identity, parent, state, and resources.",
+    "Stop a process and confirm it is gone."
+  ],
   "learning_outcomes": [
     "Distinguish a unit, a service, a daemon, and a process.",
     "Read active, sub-state, result, main PID, restart count, dependencies, and journal evidence.",
@@ -29,38 +42,80 @@
     "Investigate a failed unit before restarting it.",
     "Connect systemd to kubelet and container runtime service operation."
   ],
-  "concepts_introduced": ["concept-service-lifecycle"],
-  "concepts_reinforced": ["concept-process-execution", "concept-evidence-boundary"],
-  "vocabulary_introduced": ["term-service", "term-daemon", "term-unit", "term-journal"],
-  "vocabulary_reinforced": ["term-process", "term-signal", "term-exit-status", "term-verification"],
-  "contrast_pairs": ["contrast-process-service", "contrast-service-application"],
+  "concepts_introduced": [
+    "concept-service-lifecycle"
+  ],
+  "concepts_reinforced": [
+    "concept-process-execution",
+    "concept-evidence-boundary"
+  ],
+  "vocabulary_introduced": [
+    "term-service",
+    "term-daemon",
+    "term-unit",
+    "term-journal"
+  ],
+  "vocabulary_reinforced": [
+    "term-process",
+    "term-signal",
+    "term-exit-status",
+    "term-verification"
+  ],
+  "contrast_pairs": [
+    "contrast-process-service",
+    "contrast-service-application"
+  ],
   "common_misconception": "If systemctl reports active, the application is healthy and serving its intended users.",
   "guided_activity": {
     "title": "Trace a systemd unit to its process and listener",
     "description": "Read a unit file, identify the main process and its identity, scan the journal, and verify the application responds on its expected endpoint.",
-    "outcome_ids": ["outcome-service-evidence"]
+    "outcome_ids": [
+      "outcome-service-evidence"
+    ]
   },
-  "external_lab_ids": ["lab-inspect-process-service-boundary"],
+  "external_lab_ids": [
+    "lab-inspect-process-service-boundary"
+  ],
   "failure_exercise": {
     "title": "A failed unit, evidence before restart",
     "description": "A disposable unit fails to start. Capture status, main PID, recent logs, and exit result before choosing the smallest correction.",
-    "outcome_ids": ["outcome-service-recovery"]
+    "outcome_ids": [
+      "outcome-service-recovery"
+    ]
   },
   "communication_exercise": {
     "title": "Service incident handoff",
     "description": "Write impact, scope, unit state, process evidence, corrective action, verification, and remaining risk.",
-    "outcome_ids": ["outcome-service-handoff"]
+    "outcome_ids": [
+      "outcome-service-handoff"
+    ]
   },
   "interview_connection": "Explain what systemd contributes to a Kubernetes node and how you investigate a failed kubelet without restarting first.",
   "production_translation": "Managed nodes may restrict SSH or replace machines rather than repair them in place. Service, process, log, dependency, and restart evidence remain useful for escalation.",
-  "evidence_ids": ["evidence-systems-foundations-casebook"],
+  "evidence_ids": [
+    "evidence-systems-foundations-casebook"
+  ],
   "completion_gate": "Trace a systemd unit to its process and journal evidence, recover a controlled failure, and prove both supervisor state and intended application behavior.",
-  "required_patterns": ["brain_check", "command", "output", "wrong_turn", "retrieval_check", "production_reality", "completion_gate"],
+  "required_patterns": [
+    "brain_check",
+    "command",
+    "output",
+    "wrong_turn",
+    "retrieval_check",
+    "completion_gate"
+  ],
   "required_visual": "service-lifecycle.svg",
   "cleanup_requirement": "Stop, disable if enabled, and remove only the disposable Clusterwise unit; reload systemd and verify the unit is gone.",
   "safety_classification": "state-changing",
   "kubernetes_version_relevance": "systemd is common but not required by Kubernetes. Kubernetes the Hard Way and many Linux distributions use it for kubelet and container runtime lifecycle.",
-  "related_ids": ["lesson-processes-execution-context", "lab-inspect-process-service-boundary", "lesson-containers-are-isolated-processes", "troubleshooting-systems-first-response", "interview-explain-systems-foundations", "evidence-systems-foundations-casebook"],
+  "related_ids": [
+    "lesson-processes-execution-context",
+    "lab-inspect-process-service-boundary",
+    "lesson-containers-are-isolated-processes",
+    "troubleshooting-systems-first-response",
+    "interview-explain-systems-foundations",
+    "evidence-systems-foundations-casebook"
+  ],
   "blocks": [
     {
       "type": "prose",
@@ -191,7 +246,7 @@
       "expected_state": "An indented list with the unit itself at the top, followed by the units it depends on. cron typically depends on sysinit.target and time-sync.target and is wanted by timers.target."
     },
     {
-      "type": "production_reality",
+      "type": "prose",
       "title": "What changes on a managed Kubernetes node",
       "paragraphs": [
         "On a self-managed node, you SSH in, read the kubelet unit, look at its journal, and follow the same procedure you would follow for cron. On a managed Kubernetes service, the node may not let you SSH, may not let you change units, and may replace the entire node if it goes bad. The provider owns the unit; you own the workload requests.",
@@ -220,7 +275,13 @@
         "State the evidence you would capture before restarting a failing unit.",
         "Connect systemd to kubelet and container runtime responsibility."
       ],
-      "redact": ["Hostnames", "usernames", "internal paths", "credentials", "unrelated journal entries"]
+      "redact": [
+        "Hostnames",
+        "usernames",
+        "internal paths",
+        "credentials",
+        "unrelated journal entries"
+      ]
     }
   ]
 }

@@ -1,0 +1,13 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: field-notes-api
+  namespace: clusterwise-operations
+spec:
+  template:
+    spec:
+      containers:
+        - name: api
+          env:
+            - name: FIELD_NOTES_DEPENDENCY_URL
+              value: http://127.0.0.1:1/healthz

@@ -39,6 +39,8 @@ class BuildTests(unittest.TestCase):
             "assets/svg/scheduler-kubelet-runtime-flow.svg",
             "assets/svg/local-request-path.svg",
             "assets/downloads/scheduled-not-running.yaml",
+            "assets/lab-system/app.py",
+            "assets/lab-system/k8s/base/workload.yaml",
         ]
         for relative in required:
             with self.subTest(relative=relative):
@@ -52,6 +54,8 @@ class BuildTests(unittest.TestCase):
         self.assertIn("lesson-address-route-port-path", ids)
         self.assertIn("term-assignment", ids)
         self.assertTrue(all(not str(record["url"]).startswith("/") for record in records))
+        self.assertTrue(all(record["sequence"] and record["position"] for record in records))
+        self.assertTrue(all("assumes" in record for record in records))
 
     def test_two_builds_are_byte_identical(self):
         second = Path(self.temp.name) / "second"

@@ -1,0 +1,153 @@
+{
+  "schema_version": 1,
+  "kind": "troubleshooting",
+  "id": "troubleshooting-integrated-incident",
+  "title": "Integrated incident defense",
+  "slug": "integrated-incident",
+  "summary": "A final reasoning guide for defending impact, evidence, source correction, recovery, preserved boundaries, uncertainty, and escalation.",
+  "status": "implemented",
+  "source_ids": [
+    "source-kubernetes-debug-pods",
+    "source-kubernetes-services",
+    "source-kubernetes-observability"
+  ],
+  "attribution_status": "reviewed-original",
+  "review": {
+    "last_technical_review": "2026-07-10",
+    "reviewer": "Clusterwise maintainers",
+    "tested_environments": [
+      "Kustomize render and command review; live Kind execution blocked after the approval service reached its usage limit on 2026-07-10"
+    ],
+    "kubernetes_versions": [
+      "v1.32–v1.36; v1.36 docs reviewed"
+    ]
+  },
+  "phase_id": "phase-12",
+  "module_id": "module-capstone-incidents",
+  "symptoms": [
+    "Original Field Notes request fails after change.",
+    "Most object health appears green.",
+    "Several layers remain plausible."
+  ],
+  "scope_questions": [
+    "Exact client, name, port, path, namespace, and time",
+    "Last known good source and behavior",
+    "One instance or system-wide"
+  ],
+  "impact_questions": [
+    "Unavailable or degraded",
+    "Data/credential/security risk",
+    "Mitigation authority and rollback criteria"
+  ],
+  "evidence_to_collect": [
+    "Original request",
+    "Object ownership/generation",
+    "DNS",
+    "Service/EndpointSlice/Pod ports and readiness",
+    "Direct listener request",
+    "Config/release status",
+    "PVC/task state",
+    "RBAC denial",
+    "Events/logs"
+  ],
+  "hypotheses": [
+    "Selection/readiness",
+    "Port mapping/dataplane",
+    "Application/listener",
+    "Dependency/configuration",
+    "Storage/access"
+  ],
+  "safe_tests": [
+    "Choose the cheapest pair that makes hypotheses predict different outcomes.",
+    "Preserve positive and negative controls.",
+    "Verify source and live state separately."
+  ],
+  "mitigations": [
+    "Rollback known change when criteria are met.",
+    "Preserve data and intended denials.",
+    "Avoid shared-component restarts without evidence."
+  ],
+  "remediation": [
+    "Correct the narrow source defect.",
+    "Reconcile through the normal owner.",
+    "Remove temporary mitigations."
+  ],
+  "verification": [
+    "Original request succeeds.",
+    "Controller/endpoint state converges.",
+    "Data/configuration remain valid.",
+    "Intended denial remains denied.",
+    "Cleanup and handoff complete."
+  ],
+  "communication_prompt": "State impact, timeline, evidence fork, correction, recovery, preserved boundaries, uncertainty, owner, and escalation evidence.",
+  "related_ids": [
+    "lesson-integrated-kubernetes-operations",
+    "lab-field-notes-integrated-incident",
+    "evidence-integrated-incident-record"
+  ],
+  "blocks": [
+    {
+      "type": "prose",
+      "title": "Defend the method, not just the answer",
+      "paragraphs": [
+        "The target-port defect is one incident. The capability is choosing evidence that would also have exposed selection, readiness, listener, policy, or dependency failures.",
+        "A good defense includes what would have changed your mind and which production claims the local cluster cannot establish."
+      ]
+    },
+    {
+      "type": "brain_check",
+      "title": "Choose the discriminating test",
+      "prompt": "What makes the capstone complete after the request recovers?",
+      "answer": "Source correction, convergence, original-path verification, preservation of data/config/access boundaries, cleanup, limitations, and a handoff another engineer can follow.",
+      "reasoning": [
+        "Recovery alone may be transient.",
+        "Security or data regressions can hide behind a green request.",
+        "Operational work ends with ownership and remaining risk."
+      ]
+    },
+    {
+      "type": "evidence_desk",
+      "title": "Evidence order",
+      "prompt": "Collect the smallest set that separates the plausible mechanisms.",
+      "items": [
+        "Original request",
+        "Object ownership/generation",
+        "DNS",
+        "Service/EndpointSlice/Pod ports and readiness",
+        "Direct listener request",
+        "Config/release status",
+        "PVC/task state",
+        "RBAC denial",
+        "Events/logs"
+      ]
+    },
+    {
+      "type": "incident_desk",
+      "title": "First operational update",
+      "prompt": "Communicate before certainty becomes perfect.",
+      "items": [
+        "Impact and scope",
+        "Confirmed evidence and its boundary",
+        "Ranked hypotheses",
+        "Safe action taken or proposed",
+        "Verification still owed",
+        "Next owner and update point"
+      ]
+    },
+    {
+      "type": "completion_gate",
+      "title": "Troubleshooting gate",
+      "prompt": "Another engineer can reproduce the conclusion and continue any remaining production work.",
+      "items": [
+        "Original request succeeds.",
+        "Controller/endpoint state converges.",
+        "Data/configuration remain valid.",
+        "Intended denial remains denied.",
+        "Cleanup and handoff complete."
+      ],
+      "redact": [
+        "Credentials, private addresses, internal names, and customer data"
+      ]
+    }
+  ]
+}

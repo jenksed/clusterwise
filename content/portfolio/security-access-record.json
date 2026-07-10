@@ -1,0 +1,111 @@
+{
+  "schema_version": 1,
+  "kind": "evidence",
+  "id": "evidence-security-access-record",
+  "title": "Evidence gate: workload identity and access",
+  "slug": "security-access-record",
+  "summary": "A sanitized proof of Field Notes principal, least-privilege RBAC, runtime controls, and preserved denials.",
+  "status": "implemented",
+  "source_ids": [
+    "source-kubernetes-service-accounts",
+    "source-kubernetes-rbac",
+    "source-kubernetes-admission"
+  ],
+  "attribution_status": "reviewed-original",
+  "review": {
+    "last_technical_review": "2026-07-10",
+    "reviewer": "Clusterwise maintainers",
+    "tested_environments": [
+      "Kustomize render and command review; live Kind execution blocked after the approval service reached its usage limit on 2026-07-10"
+    ],
+    "kubernetes_versions": [
+      "v1.32–v1.36; v1.36 docs reviewed"
+    ]
+  },
+  "capabilities_proven": [
+    "Trace a workload principal",
+    "Explain authorization tuples",
+    "Verify runtime security controls",
+    "Preserve least privilege"
+  ],
+  "artifact_format": "Sanitized Markdown case record with an evidence table and before/after state",
+  "capture_steps": [
+    "State the initial prediction and context.",
+    "Capture selected evidence with timestamps.",
+    "Separate observed facts from interpretation.",
+    "Record the source correction and verification.",
+    "Document limitations and cleanup."
+  ],
+  "required_elements": [
+    "Principal and request tuple table",
+    "Role and RoleBinding interpretation",
+    "One allowed and two denied auth checks",
+    "Admission/runtime boundary map",
+    "Declared and observed process controls",
+    "Verification, cleanup, and limitations"
+  ],
+  "redaction_requirements": [
+    "Remove tokens, Secret values, kubeconfig content, private endpoints, node addresses, and unnecessary internal names."
+  ],
+  "credibility_checks": [
+    "Commands are separated from observed output.",
+    "Every conclusion names the evidence that supports it.",
+    "Execution status and limitations are explicit.",
+    "Cleanup is recorded."
+  ],
+  "portfolio_use": "Publish only after direct execution, redaction, and a fresh technical review.",
+  "interview_use": "Ground identity, RBAC, admission, and securityContext distinctions in direct evidence.",
+  "completion_criteria": [
+    "No credential value appears.",
+    "Denials are treated as evidence, not test failures.",
+    "The request stage is named precisely.",
+    "Runtime and API claims are separate.",
+    "Cleanup is recorded."
+  ],
+  "related_ids": [
+    "lesson-workload-identity-rbac",
+    "lesson-admission-workload-security",
+    "lab-field-notes-access-boundaries"
+  ],
+  "blocks": [
+    {
+      "type": "prose",
+      "title": "Evidence is the reasoning, not the screenshot",
+      "paragraphs": [
+        "A credible record lets another engineer reproduce the conclusion. Preserve the prediction, the discriminating evidence, the source correction, and separate system and user-path verification.",
+        "Do not publish this artifact from representative or expected output. It becomes portfolio evidence only after the learner executes the required lab."
+      ]
+    },
+    {
+      "type": "prove_it",
+      "title": "Assemble the record",
+      "prompt": "Build one bounded case another engineer can audit.",
+      "items": [
+        "Principal and request tuple table",
+        "Role and RoleBinding interpretation",
+        "One allowed and two denied auth checks",
+        "Admission/runtime boundary map",
+        "Declared and observed process controls",
+        "Verification, cleanup, and limitations"
+      ],
+      "redact": [
+        "Credentials, tokens, Secret values, private endpoints, and identifying infrastructure details"
+      ]
+    },
+    {
+      "type": "completion_gate",
+      "title": "Evidence gate",
+      "prompt": "Another engineer should be able to reach the same conclusion without trusting your authority.",
+      "items": [
+        "No credential value appears.",
+        "Denials are treated as evidence, not test failures.",
+        "The request stage is named precisely.",
+        "Runtime and API claims are separate.",
+        "Cleanup is recorded."
+      ],
+      "redact": [
+        "Credentials, tokens, Secret values, private endpoints, and identifying infrastructure details"
+      ]
+    }
+  ]
+}

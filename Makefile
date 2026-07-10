@@ -7,6 +7,7 @@ setup:
 	$(PYTHON) scripts/check_environment.py
 
 validate:
+	$(PYTHON) scripts/generate_learning_audit.py --check
 	$(PYTHON) scripts/validate.py
 
 build: validate

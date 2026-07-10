@@ -2,39 +2,92 @@
   "schema_version": 1,
   "kind": "lab",
   "id": "lab-recover-missing-listener",
-  "title": "Failure lab: recover a missing listener without breaking anything else",
+  "title": "Failure lab: a local endpoint stopped responding",
   "slug": "recover-missing-listener",
-  "summary": "Investigate an immediate local connection failure without blaming DNS or 'the network,' restore the listener, verify HTTP recovery, and write a professional update.",
+  "summary": "Investigate an immediate local connection failure without blaming DNS or 'the network,' choose a discriminating test, correct the supported cause, verify the user path, and write a bounded update.",
   "status": "implemented",
-  "source_ids": ["source-rfc-9293", "source-rfc-1122", "source-rfc-6761"],
+  "source_ids": [
+    "source-rfc-9293",
+    "source-rfc-1122",
+    "source-rfc-6761"
+  ],
   "attribution_status": "reviewed-original",
   "review": {
     "last_technical_review": "2026-07-10",
     "reviewer": "Clusterwise maintainers",
-    "tested_environments": ["Failure and recovery executed on macOS 26.5.2 arm64: curl 8.7.1 returned error 7 after listener stop; restart restored HTTP 200"],
-    "kubernetes_versions": ["Not applicable; foundational lab"]
+    "tested_environments": [
+      "Field Notes failure and recovery executed from generated site assets on macOS 26.5.2 arm64: curl 8.7.1 returned error 7 after listener stop; source-process restart restored listener and /api/status HTTP 200; cleanup verified; remaining exact learner-path execution blocked when the approval service reached its usage limit on 2026-07-10"
+    ],
+    "kubernetes_versions": [
+      "Not applicable; foundational lab"
+    ]
   },
   "lab_type": "assisted-investigation",
   "objective": "Use symptom, scope, layered evidence, hypotheses, a safe test, the smallest correction, recovery verification, communication, and cleanup.",
   "environment": "Two terminal windows on the same disposable macOS or Linux workstation after completing the guided loopback lab.",
-  "supported_architectures": ["arm64 validated", "x86_64 expected but unvalidated"],
-  "supported_operating_systems": ["macOS 13+ validated", "Debian 12 / Ubuntu 24.04 expected with command adaptations noted"],
-  "kubernetes_version_assumptions": ["None"],
-  "required_tools": ["Python 3.11+", "curl", "nc", "lsof", "route or ip", "dig or nslookup"],
-  "required_resources": ["The guided lab's empty /tmp/clusterwise-network-lab directory", "TCP port 18765"],
-  "prerequisites": ["Complete the request-path and DNS lessons.", "Complete the guided loopback lab and retain its healthy evidence.", "Know how to stop only the foreground Python process you started."],
+  "supported_architectures": [
+    "arm64 validated",
+    "x86_64 expected but unvalidated"
+  ],
+  "supported_operating_systems": [
+    "macOS 13+ validated",
+    "Debian 12 / Ubuntu 24.04 expected with command adaptations noted"
+  ],
+  "kubernetes_version_assumptions": [
+    "None"
+  ],
+  "required_tools": [
+    "Python 3.11+",
+    "curl",
+    "nc",
+    "lsof",
+    "route or ip",
+    "dig or nslookup"
+  ],
+  "required_resources": [
+    "The cloned Clusterwise site directory",
+    "The guided lab's empty /tmp/clusterwise-field-notes data directory",
+    "TCP port 18765"
+  ],
+  "prerequisites": [
+    "Complete the request-path and DNS lessons.",
+    "Complete the guided loopback lab and retain its healthy evidence.",
+    "Know how to stop only the foreground Python process you started."
+  ],
   "estimated_time": "35–55 minutes",
   "difficulty": "foundation",
   "scenario": "A local support endpoint that worked moments ago now fails immediately. A teammate proposes flushing DNS and changing firewall rules. You must establish the failed layer before changing anything broad.",
-  "initial_state": "The empty lab directory exists but the Python listener on 127.0.0.1:18765 is intentionally stopped.",
+  "initial_state": "You retained a healthy Field Notes baseline from the guided lab. The same endpoint now fails immediately; the setup does not name the failed boundary.",
   "desired_end_state": "You have proved earlier layers remain, established listener absence, restored the intended process, verified TCP and HTTP recovery, communicated the result, and cleaned up.",
   "concepts_introduced": [],
-  "concepts_reinforced": ["concept-network-path", "concept-name-resolution", "concept-service-lifecycle", "concept-evidence-boundary"],
-  "vocabulary": ["term-symptom", "term-scope", "term-evidence", "term-hypothesis", "term-route", "term-listener", "term-connection-refusal", "term-timeout", "term-remediation", "term-verification"],
+  "concepts_reinforced": [
+    "concept-network-path",
+    "concept-name-resolution",
+    "concept-service-lifecycle",
+    "concept-evidence-boundary"
+  ],
+  "vocabulary": [
+    "term-symptom",
+    "term-scope",
+    "term-evidence",
+    "term-hypothesis",
+    "term-route",
+    "term-listener",
+    "term-connection-refusal",
+    "term-timeout",
+    "term-remediation",
+    "term-verification"
+  ],
   "safety_warning": "Do not kill an unknown process, change firewall or DNS settings, or broaden the bind address. The only correction is to restore the disposable listener after evidence supports that step.",
-  "credential_risks": ["Do not capture unrelated lsof or process output or private interface configuration."],
-  "cost_risks": ["None."],
-  "destructive_action_risks": ["Stopping the disposable foreground server intentionally removes only this lab's endpoint. Cleanup removes only the empty lab directory."],
+  "credential_risks": [
+    "Do not capture unrelated lsof or process output or private interface configuration."
+  ],
+  "cost_risks": [
+    "None."
+  ],
+  "destructive_action_risks": [
+    "Stopping the disposable foreground server intentionally removes only this lab's endpoint. Cleanup removes only the empty lab directory."
+  ],
   "checkpoints": [
     "Symptom is described without cause language.",
     "Scope is local endpoint and current workstation.",
@@ -73,17 +126,29 @@
   "cleanup": [
     "Press Control-C in the server terminal.",
     "Confirm no listener with lsof.",
-    "rmdir /tmp/clusterwise-network-lab."
+    "rmdir /tmp/clusterwise-field-notes."
   ],
   "reset_procedure": [
     "Ensure no unknown listener uses port 18765.",
     "Create the empty directory if absent.",
     "Start the documented Python server to reproduce healthy state, capture baseline, then stop it to reseed the failure."
   ],
-  "sensitive_information": ["Private network or interface inventory", "unrelated process details", "usernames", "filesystem paths beyond the lab directory"],
+  "sensitive_information": [
+    "Private network or interface inventory",
+    "unrelated process details",
+    "usernames",
+    "filesystem paths beyond the lab directory"
+  ],
   "production_connection": "A real refusal could involve a crashed service, wrong endpoint, active reject policy, sidecar or proxy state, or load-balancer or backend configuration. Restore from the approved source of truth and verify the actual user path.",
   "interview_connection": "Troubleshoot refusal aloud: symptom, scope, evidence, hypotheses, safest test, smallest correction, verification, and what remains unknown.",
-  "related_ids": ["lesson-address-route-port-path", "lesson-resolution-before-reachability", "lab-trace-local-network-request", "troubleshooting-systems-first-response", "interview-explain-systems-foundations", "evidence-systems-foundations-casebook"],
+  "related_ids": [
+    "lesson-address-route-port-path",
+    "lesson-resolution-before-reachability",
+    "lab-trace-local-network-request",
+    "troubleshooting-systems-first-response",
+    "interview-explain-systems-foundations",
+    "evidence-systems-foundations-casebook"
+  ],
   "blocks": [
     {
       "type": "warning",
@@ -108,7 +173,7 @@
       "context": {
         "machine": "Disposable workstation, terminal B",
         "user": "your normal unprivileged user",
-        "directory": "any directory",
+        "directory": "The site directory in your cloned Clusterwise repository",
         "purpose": "Capture the failed HTTP request and its error code without waiting indefinitely",
         "changes_state": false,
         "safe_to_rerun": true
@@ -178,17 +243,17 @@
       "context": {
         "machine": "Disposable workstation, terminal A",
         "user": "your normal unprivileged user",
-        "directory": "any directory",
+        "directory": "The site directory in your cloned Clusterwise repository",
         "purpose": "Restore only the intended disposable listener after evidence supports its absence",
         "changes_state": true,
         "safe_to_rerun": false,
-        "risk": "A second copy conflicts. Bind only to loopback and serve only the empty lab directory.",
+        "risk": "A second copy conflicts. Bind only to loopback and use only the synthetic lab data directory.",
         "recovery": "Press Control-C in terminal A after verification.",
         "verification": "Use lsof, nc, and curl from terminal B."
       },
-      "command": "python3 -m http.server 18765 --bind 127.0.0.1 --directory /tmp/clusterwise-network-lab",
-      "explanation": "This restores the known healthy process and listener configuration from the guided baseline. It does not change DNS or firewall state.",
-      "expected_state": "The process remains in the foreground and reports serving on 127.0.0.1:18765."
+      "command": "python3 assets/lab-system/app.py --host 127.0.0.1 --port 18765 --data-dir /tmp/clusterwise-field-notes",
+      "explanation": "This restores the same Field Notes source process and listener from the guided baseline. It does not change DNS, routes, or firewall state.",
+      "expected_state": "The process remains in the foreground and reports field-notes-api listening on 127.0.0.1:18765."
     },
     {
       "type": "command",
@@ -201,7 +266,7 @@
         "changes_state": false,
         "safe_to_rerun": true
       },
-      "command": "curl -sS -o /dev/null -w 'Recovery HTTP %{http_code} from %{remote_ip}:%{remote_port}\\n' http://127.0.0.1:18765/",
+      "command": "curl -sS -o /dev/null -w 'Recovery HTTP %{http_code} from %{remote_ip}:%{remote_port}\\n' http://127.0.0.1:18765/api/status",
       "explanation": "Recovery requires the previously failed path to succeed. The HTTP result is stronger than process existence alone.",
       "expected_state": "Recovery HTTP 200 from 127.0.0.1:18765."
     },
@@ -231,9 +296,14 @@
         "Justify the smallest correction.",
         "Show HTTP recovery.",
         "Submit the update.",
-        "Stop the server and remove the empty directory."
+        "Stop the application and remove the empty data directory."
       ],
-      "redact": ["Unrelated processes", "private interface details", "usernames", "non-lab files"]
+      "redact": [
+        "Unrelated processes",
+        "private interface details",
+        "usernames",
+        "non-lab files"
+      ]
     }
   ]
 }

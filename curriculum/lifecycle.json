@@ -1,0 +1,967 @@
+{
+  "schema_version": 1,
+  "stages": [
+    "draft",
+    "technically-reviewed",
+    "lab-validated",
+    "editorially-reviewed",
+    "learner-tested",
+    "stable",
+    "maintenance-due"
+  ],
+  "policy": "Stable requires technical review, executed labs where applicable, editorial review, and recorded target-learner testing. Generated or unexecuted material cannot be stable.",
+  "records": [
+    {
+      "content_id": "evidence-configuration-storage-record",
+      "stage": "editorially-reviewed",
+      "evidence": "The page is on the canonical path and passed the cumulative prerequisite, learning-arc, component-budget, evidence-boundary, and continuation review.",
+      "next_action": "Conduct target-learner testing; do not mark stable before confusion points and revisions are recorded.",
+      "learner_tested": "no"
+    },
+    {
+      "content_id": "evidence-controllers-workload-lifecycle-record",
+      "stage": "editorially-reviewed",
+      "evidence": "The bounded Field Notes sequence has current primary-source review, an explicit learning arc, evidence boundaries, and editorial review; its Kubernetes labs remain below lab-validated.",
+      "next_action": "Execute the disposable-cluster path, revise from observed output, then conduct target-learner testing.",
+      "learner_tested": "no"
+    },
+    {
+      "content_id": "evidence-integrated-incident-record",
+      "stage": "editorially-reviewed",
+      "evidence": "The page is on the canonical path and passed the cumulative prerequisite, learning-arc, component-budget, evidence-boundary, and continuation review.",
+      "next_action": "Conduct target-learner testing; do not mark stable before confusion points and revisions are recorded.",
+      "learner_tested": "no"
+    },
+    {
+      "content_id": "evidence-kubernetes-foundations-record",
+      "stage": "editorially-reviewed",
+      "evidence": "The page is on the canonical path and passed the cumulative prerequisite, learning-arc, component-budget, evidence-boundary, and continuation review.",
+      "next_action": "Conduct target-learner testing; do not mark stable before confusion points and revisions are recorded.",
+      "learner_tested": "no"
+    },
+    {
+      "content_id": "evidence-kubernetes-networking-record",
+      "stage": "editorially-reviewed",
+      "evidence": "The page is on the canonical path and passed the cumulative prerequisite, learning-arc, component-budget, evidence-boundary, and continuation review.",
+      "next_action": "Conduct target-learner testing; do not mark stable before confusion points and revisions are recorded.",
+      "learner_tested": "no"
+    },
+    {
+      "content_id": "evidence-learning-career-plan",
+      "stage": "draft",
+      "evidence": "Useful only after technical evidence exists; removed from the required opening path.",
+      "next_action": "Re-test after a learner has completed at least one technical evidence record.",
+      "learner_tested": "no"
+    },
+    {
+      "content_id": "evidence-observability-record",
+      "stage": "editorially-reviewed",
+      "evidence": "The page is on the canonical path and passed the cumulative prerequisite, learning-arc, component-budget, evidence-boundary, and continuation review.",
+      "next_action": "Conduct target-learner testing; do not mark stable before confusion points and revisions are recorded.",
+      "learner_tested": "no"
+    },
+    {
+      "content_id": "evidence-production-change-record",
+      "stage": "editorially-reviewed",
+      "evidence": "The page is on the canonical path and passed the cumulative prerequisite, learning-arc, component-budget, evidence-boundary, and continuation review.",
+      "next_action": "Conduct target-learner testing; do not mark stable before confusion points and revisions are recorded.",
+      "learner_tested": "no"
+    },
+    {
+      "content_id": "evidence-scheduling-handoff-record",
+      "stage": "editorially-reviewed",
+      "evidence": "The page is on the canonical path and passed the cumulative prerequisite, learning-arc, component-budget, evidence-boundary, and continuation review.",
+      "next_action": "Conduct target-learner testing; do not mark stable before confusion points and revisions are recorded.",
+      "learner_tested": "no"
+    },
+    {
+      "content_id": "evidence-security-access-record",
+      "stage": "editorially-reviewed",
+      "evidence": "The page is on the canonical path and passed the cumulative prerequisite, learning-arc, component-budget, evidence-boundary, and continuation review.",
+      "next_action": "Conduct target-learner testing; do not mark stable before confusion points and revisions are recorded.",
+      "learner_tested": "no"
+    },
+    {
+      "content_id": "evidence-systems-foundations-casebook",
+      "stage": "editorially-reviewed",
+      "evidence": "The page is on the canonical path and passed the cumulative prerequisite, learning-arc, component-budget, evidence-boundary, and continuation review.",
+      "next_action": "Conduct target-learner testing; do not mark stable before confusion points and revisions are recorded.",
+      "learner_tested": "no"
+    },
+    {
+      "content_id": "evidence-workloads-scheduling-record",
+      "stage": "editorially-reviewed",
+      "evidence": "The page is on the canonical path and passed the cumulative prerequisite, learning-arc, component-budget, evidence-boundary, and continuation review.",
+      "next_action": "Conduct target-learner testing; do not mark stable before confusion points and revisions are recorded.",
+      "learner_tested": "no"
+    },
+    {
+      "content_id": "interview-explain-declarative-pods-scope",
+      "stage": "editorially-reviewed",
+      "evidence": "The page is on the canonical path and passed the cumulative prerequisite, learning-arc, component-budget, evidence-boundary, and continuation review.",
+      "next_action": "Conduct target-learner testing; do not mark stable before confusion points and revisions are recorded.",
+      "learner_tested": "no"
+    },
+    {
+      "content_id": "interview-explain-kubernetes-networking",
+      "stage": "editorially-reviewed",
+      "evidence": "The page is on the canonical path and passed the cumulative prerequisite, learning-arc, component-budget, evidence-boundary, and continuation review.",
+      "next_action": "Conduct target-learner testing; do not mark stable before confusion points and revisions are recorded.",
+      "learner_tested": "no"
+    },
+    {
+      "content_id": "interview-explain-learning-path",
+      "stage": "draft",
+      "evidence": "Useful only after technical evidence exists; removed from the required opening path.",
+      "next_action": "Re-test after a learner has completed at least one technical evidence record.",
+      "learner_tested": "no"
+    },
+    {
+      "content_id": "interview-explain-scheduling-handoff",
+      "stage": "editorially-reviewed",
+      "evidence": "The page has recorded technical review and belongs to a previously rebuilt foundation sequence.",
+      "next_action": "Conduct target-learner testing; do not mark stable before confusion points and revisions are recorded.",
+      "learner_tested": "no"
+    },
+    {
+      "content_id": "interview-explain-systems-foundations",
+      "stage": "editorially-reviewed",
+      "evidence": "The page is on the canonical path and passed the cumulative prerequisite, learning-arc, component-budget, evidence-boundary, and continuation review.",
+      "next_action": "Conduct target-learner testing; do not mark stable before confusion points and revisions are recorded.",
+      "learner_tested": "no"
+    },
+    {
+      "content_id": "interview-explain-workloads-scheduling",
+      "stage": "editorially-reviewed",
+      "evidence": "The page is on the canonical path and passed the cumulative prerequisite, learning-arc, component-budget, evidence-boundary, and continuation review.",
+      "next_action": "Conduct target-learner testing; do not mark stable before confusion points and revisions are recorded.",
+      "learner_tested": "no"
+    },
+    {
+      "content_id": "kth-worker-responsibility-boundary",
+      "stage": "technically-reviewed",
+      "evidence": "The upstream revision is pinned and the compatibility boundary is recorded; the companion procedure remains optional and unexecuted.",
+      "next_action": "Execute against the pinned revision before lab validation.",
+      "learner_tested": "no"
+    },
+    {
+      "content_id": "lab-apply-observe-pod-state",
+      "stage": "technically-reviewed",
+      "evidence": "Manifest, command, reset, and safety review passed; live execution is individually blocked by the recorded approval-service limit.",
+      "next_action": "Execute this lab in the named disposable cluster when approval capacity is available; do not infer lab validation from structural checks.",
+      "learner_tested": "no"
+    },
+    {
+      "content_id": "lab-build-learning-evidence-plan",
+      "stage": "technically-reviewed",
+      "evidence": "Manifest, command, reset, and safety review passed; live execution is individually blocked by the recorded approval-service limit.",
+      "next_action": "Execute this lab in the named disposable cluster when approval capacity is available; do not infer lab validation from structural checks.",
+      "learner_tested": "no"
+    },
+    {
+      "content_id": "lab-controller-transfer-challenge",
+      "stage": "lab-validated",
+      "evidence": "The recorded procedure was executed in at least one named supported environment.",
+      "next_action": "Run in a second supported environment and conduct editorial and learner review.",
+      "learner_tested": "no"
+    },
+    {
+      "content_id": "lab-expose-and-restrict",
+      "stage": "technically-reviewed",
+      "evidence": "Manifest, command, reset, and safety review passed; live execution is individually blocked by the recorded approval-service limit.",
+      "next_action": "Execute this lab in the named disposable cluster when approval capacity is available; do not infer lab validation from structural checks.",
+      "learner_tested": "no"
+    },
+    {
+      "content_id": "lab-field-notes-access-boundaries",
+      "stage": "technically-reviewed",
+      "evidence": "Manifest, command, reset, and safety review passed; live execution is individually blocked by the recorded approval-service limit.",
+      "next_action": "Execute this lab in the named disposable cluster when approval capacity is available; do not infer lab validation from structural checks.",
+      "learner_tested": "no"
+    },
+    {
+      "content_id": "lab-field-notes-config-persistence",
+      "stage": "technically-reviewed",
+      "evidence": "Manifest, command, reset, and safety review passed; live execution is individually blocked by the recorded approval-service limit.",
+      "next_action": "Execute this lab in the named disposable cluster when approval capacity is available; do not infer lab validation from structural checks.",
+      "learner_tested": "no"
+    },
+    {
+      "content_id": "lab-field-notes-controlled-change",
+      "stage": "technically-reviewed",
+      "evidence": "Manifest, command, reset, and safety review passed; live execution is individually blocked by the recorded approval-service limit.",
+      "next_action": "Execute this lab in the named disposable cluster when approval capacity is available; do not infer lab validation from structural checks.",
+      "learner_tested": "no"
+    },
+    {
+      "content_id": "lab-field-notes-integrated-incident",
+      "stage": "technically-reviewed",
+      "evidence": "Manifest, command, reset, and safety review passed; live execution is individually blocked by the recorded approval-service limit.",
+      "next_action": "Execute this lab in the named disposable cluster when approval capacity is available; do not infer lab validation from structural checks.",
+      "learner_tested": "no"
+    },
+    {
+      "content_id": "lab-field-notes-observability-incident",
+      "stage": "technically-reviewed",
+      "evidence": "Manifest, command, reset, and safety review passed; live execution is individually blocked by the recorded approval-service limit.",
+      "next_action": "Execute this lab in the named disposable cluster when approval capacity is available; do not infer lab validation from structural checks.",
+      "learner_tested": "no"
+    },
+    {
+      "content_id": "lab-inspect-process-service-boundary",
+      "stage": "technically-reviewed",
+      "evidence": "Manifest, command, reset, and safety review passed; live execution is individually blocked by the recorded approval-service limit.",
+      "next_action": "Execute this lab in the named disposable cluster when approval capacity is available; do not infer lab validation from structural checks.",
+      "learner_tested": "no"
+    },
+    {
+      "content_id": "lab-inspect-tls-identity",
+      "stage": "technically-reviewed",
+      "evidence": "Manifest, command, reset, and safety review passed; live execution is individually blocked by the recorded approval-service limit.",
+      "next_action": "Execute this lab in the named disposable cluster when approval capacity is available; do not infer lab validation from structural checks.",
+      "learner_tested": "no"
+    },
+    {
+      "content_id": "lab-kubectl-first-steps",
+      "stage": "technically-reviewed",
+      "evidence": "Manifest, command, reset, and safety review passed; live execution is individually blocked by the recorded approval-service limit.",
+      "next_action": "Execute this lab in the named disposable cluster when approval capacity is available; do not infer lab validation from structural checks.",
+      "learner_tested": "no"
+    },
+    {
+      "content_id": "lab-meet-your-machine",
+      "stage": "technically-reviewed",
+      "evidence": "Manifest, command, reset, and safety review passed; live execution is individually blocked by the recorded approval-service limit.",
+      "next_action": "Execute this lab in the named disposable cluster when approval capacity is available; do not infer lab validation from structural checks.",
+      "learner_tested": "no"
+    },
+    {
+      "content_id": "lab-observe-container-process-boundary",
+      "stage": "technically-reviewed",
+      "evidence": "Manifest, command, reset, and safety review passed; live execution is individually blocked by the recorded approval-service limit.",
+      "next_action": "Execute this lab in the named disposable cluster when approval capacity is available; do not infer lab validation from structural checks.",
+      "learner_tested": "no"
+    },
+    {
+      "content_id": "lab-observe-field-notes-reconciliation",
+      "stage": "lab-validated",
+      "evidence": "The recorded procedure was executed in at least one named supported environment.",
+      "next_action": "Run in a second supported environment and conduct editorial and learner review.",
+      "learner_tested": "no"
+    },
+    {
+      "content_id": "lab-observe-scheduling-handoff",
+      "stage": "technically-reviewed",
+      "evidence": "Manifest, command, reset, and safety review passed; live execution is individually blocked by the recorded approval-service limit.",
+      "next_action": "Execute this lab in the named disposable cluster when approval capacity is available; do not infer lab validation from structural checks.",
+      "learner_tested": "no"
+    },
+    {
+      "content_id": "lab-observe-workload-patterns",
+      "stage": "technically-reviewed",
+      "evidence": "Manifest, command, reset, and safety review passed; live execution is individually blocked by the recorded approval-service limit.",
+      "next_action": "Execute this lab in the named disposable cluster when approval capacity is available; do not infer lab validation from structural checks.",
+      "learner_tested": "no"
+    },
+    {
+      "content_id": "lab-recover-missing-listener",
+      "stage": "technically-reviewed",
+      "evidence": "Manifest, command, reset, and safety review passed; live execution is individually blocked by the recorded approval-service limit.",
+      "next_action": "Execute this lab in the named disposable cluster when approval capacity is available; do not infer lab validation from structural checks.",
+      "learner_tested": "no"
+    },
+    {
+      "content_id": "lab-repair-selector-scope",
+      "stage": "lab-validated",
+      "evidence": "The recorded procedure was executed in at least one named supported environment.",
+      "next_action": "Run in a second supported environment and conduct editorial and learner review.",
+      "learner_tested": "no"
+    },
+    {
+      "content_id": "lab-resolve-service-names",
+      "stage": "technically-reviewed",
+      "evidence": "Manifest, command, reset, and safety review passed; live execution is individually blocked by the recorded approval-service limit.",
+      "next_action": "Execute this lab in the named disposable cluster when approval capacity is available; do not infer lab validation from structural checks.",
+      "learner_tested": "no"
+    },
+    {
+      "content_id": "lab-rollout-probe-recovery",
+      "stage": "lab-validated",
+      "evidence": "The recorded procedure was executed in at least one named supported environment.",
+      "next_action": "Run in a second supported environment and conduct editorial and learner review.",
+      "learner_tested": "no"
+    },
+    {
+      "content_id": "lab-scheduled-not-running",
+      "stage": "lab-validated",
+      "evidence": "The recorded procedure was executed in at least one named supported environment.",
+      "next_action": "Run in a second supported environment and conduct editorial and learner review.",
+      "learner_tested": "no"
+    },
+    {
+      "content_id": "lab-scheduling-resource-pressure",
+      "stage": "technically-reviewed",
+      "evidence": "Manifest, command, reset, and safety review passed; live execution is individually blocked by the recorded approval-service limit.",
+      "next_action": "Execute this lab in the named disposable cluster when approval capacity is available; do not infer lab validation from structural checks.",
+      "learner_tested": "no"
+    },
+    {
+      "content_id": "lab-trace-local-network-request",
+      "stage": "technically-reviewed",
+      "evidence": "Manifest, command, reset, and safety review passed; live execution is individually blocked by the recorded approval-service limit.",
+      "next_action": "Execute this lab in the named disposable cluster when approval capacity is available; do not infer lab validation from structural checks.",
+      "learner_tested": "no"
+    },
+    {
+      "content_id": "lab-trace-service-request",
+      "stage": "lab-validated",
+      "evidence": "The recorded procedure was executed in at least one named supported environment.",
+      "next_action": "Run in a second supported environment and conduct editorial and learner review.",
+      "learner_tested": "no"
+    },
+    {
+      "content_id": "lesson-address-route-port-path",
+      "stage": "editorially-reviewed",
+      "evidence": "The page is on the canonical path and passed the cumulative prerequisite, learning-arc, component-budget, evidence-boundary, and continuation review.",
+      "next_action": "Conduct target-learner testing; do not mark stable before confusion points and revisions are recorded.",
+      "learner_tested": "no"
+    },
+    {
+      "content_id": "lesson-admission-workload-security",
+      "stage": "editorially-reviewed",
+      "evidence": "The page is on the canonical path and passed the cumulative prerequisite, learning-arc, component-budget, evidence-boundary, and continuation review.",
+      "next_action": "Conduct target-learner testing; do not mark stable before confusion points and revisions are recorded.",
+      "learner_tested": "no"
+    },
+    {
+      "content_id": "lesson-config-delivery-boundaries",
+      "stage": "editorially-reviewed",
+      "evidence": "The page is on the canonical path and passed the cumulative prerequisite, learning-arc, component-budget, evidence-boundary, and continuation review.",
+      "next_action": "Conduct target-learner testing; do not mark stable before confusion points and revisions are recorded.",
+      "learner_tested": "no"
+    },
+    {
+      "content_id": "lesson-containers-are-isolated-processes",
+      "stage": "editorially-reviewed",
+      "evidence": "The page is on the canonical path and passed the cumulative prerequisite, learning-arc, component-budget, evidence-boundary, and continuation review.",
+      "next_action": "Conduct target-learner testing; do not mark stable before confusion points and revisions are recorded.",
+      "learner_tested": "no"
+    },
+    {
+      "content_id": "lesson-controlled-production-change",
+      "stage": "editorially-reviewed",
+      "evidence": "The page is on the canonical path and passed the cumulative prerequisite, learning-arc, component-budget, evidence-boundary, and continuation review.",
+      "next_action": "Conduct target-learner testing; do not mark stable before confusion points and revisions are recorded.",
+      "learner_tested": "no"
+    },
+    {
+      "content_id": "lesson-controllers-rollouts",
+      "stage": "editorially-reviewed",
+      "evidence": "The bounded Field Notes sequence has current primary-source review, an explicit learning arc, evidence boundaries, and editorial review; its Kubernetes labs remain below lab-validated.",
+      "next_action": "Execute the disposable-cluster path, revise from observed output, then conduct target-learner testing.",
+      "learner_tested": "no"
+    },
+    {
+      "content_id": "lesson-desired-state-reconciliation",
+      "stage": "editorially-reviewed",
+      "evidence": "The page is on the canonical path and passed the cumulative prerequisite, learning-arc, component-budget, evidence-boundary, and continuation review.",
+      "next_action": "Conduct target-learner testing; do not mark stable before confusion points and revisions are recorded.",
+      "learner_tested": "no"
+    },
+    {
+      "content_id": "lesson-from-scheduled-to-running",
+      "stage": "editorially-reviewed",
+      "evidence": "The page is on the canonical path and passed the cumulative prerequisite, learning-arc, component-budget, evidence-boundary, and continuation review.",
+      "next_action": "Conduct target-learner testing; do not mark stable before confusion points and revisions are recorded.",
+      "learner_tested": "no"
+    },
+    {
+      "content_id": "lesson-how-to-read-a-machine",
+      "stage": "editorially-reviewed",
+      "evidence": "The page is on the canonical path and passed the cumulative prerequisite, learning-arc, component-budget, evidence-boundary, and continuation review.",
+      "next_action": "Conduct target-learner testing; do not mark stable before confusion points and revisions are recorded.",
+      "learner_tested": "no"
+    },
+    {
+      "content_id": "lesson-identities-trust-chains",
+      "stage": "editorially-reviewed",
+      "evidence": "The page is on the canonical path and passed the cumulative prerequisite, learning-arc, component-budget, evidence-boundary, and continuation review.",
+      "next_action": "Conduct target-learner testing; do not mark stable before confusion points and revisions are recorded.",
+      "learner_tested": "no"
+    },
+    {
+      "content_id": "lesson-integrated-kubernetes-operations",
+      "stage": "editorially-reviewed",
+      "evidence": "The page is on the canonical path and passed the cumulative prerequisite, learning-arc, component-budget, evidence-boundary, and continuation review.",
+      "next_action": "Conduct target-learner testing; do not mark stable before confusion points and revisions are recorded.",
+      "learner_tested": "no"
+    },
+    {
+      "content_id": "lesson-jobs-completion-semantics",
+      "stage": "editorially-reviewed",
+      "evidence": "The page has recorded technical review and belongs to a previously rebuilt foundation sequence.",
+      "next_action": "Conduct target-learner testing; do not mark stable before confusion points and revisions are recorded.",
+      "learner_tested": "no"
+    },
+    {
+      "content_id": "lesson-kubectl-first-steps",
+      "stage": "editorially-reviewed",
+      "evidence": "The page is on the canonical path and passed the cumulative prerequisite, learning-arc, component-budget, evidence-boundary, and continuation review.",
+      "next_action": "Conduct target-learner testing; do not mark stable before confusion points and revisions are recorded.",
+      "learner_tested": "no"
+    },
+    {
+      "content_id": "lesson-kubernetes-dns-resolution",
+      "stage": "editorially-reviewed",
+      "evidence": "The page is on the canonical path and passed the cumulative prerequisite, learning-arc, component-budget, evidence-boundary, and continuation review.",
+      "next_action": "Conduct target-learner testing; do not mark stable before confusion points and revisions are recorded.",
+      "learner_tested": "no"
+    },
+    {
+      "content_id": "lesson-labels-selectors-association",
+      "stage": "editorially-reviewed",
+      "evidence": "The page is on the canonical path and passed the cumulative prerequisite, learning-arc, component-budget, evidence-boundary, and continuation review.",
+      "next_action": "Conduct target-learner testing; do not mark stable before confusion points and revisions are recorded.",
+      "learner_tested": "no"
+    },
+    {
+      "content_id": "lesson-learning-from-evidence",
+      "stage": "editorially-reviewed",
+      "evidence": "The page is on the canonical path and passed the cumulative prerequisite, learning-arc, component-budget, evidence-boundary, and continuation review.",
+      "next_action": "Conduct target-learner testing; do not mark stable before confusion points and revisions are recorded.",
+      "learner_tested": "no"
+    },
+    {
+      "content_id": "lesson-map-career-capabilities",
+      "stage": "draft",
+      "evidence": "Useful only after technical evidence exists; removed from the required opening path.",
+      "next_action": "Re-test after a learner has completed at least one technical evidence record.",
+      "learner_tested": "no"
+    },
+    {
+      "content_id": "lesson-namespaces-scope-not-security",
+      "stage": "editorially-reviewed",
+      "evidence": "The page is on the canonical path and passed the cumulative prerequisite, learning-arc, component-budget, evidence-boundary, and continuation review.",
+      "next_action": "Conduct target-learner testing; do not mark stable before confusion points and revisions are recorded.",
+      "learner_tested": "no"
+    },
+    {
+      "content_id": "lesson-network-policy-boundaries",
+      "stage": "editorially-reviewed",
+      "evidence": "The page is on the canonical path and passed the cumulative prerequisite, learning-arc, component-budget, evidence-boundary, and continuation review.",
+      "next_action": "Conduct target-learner testing; do not mark stable before confusion points and revisions are recorded.",
+      "learner_tested": "no"
+    },
+    {
+      "content_id": "lesson-north-south-path",
+      "stage": "editorially-reviewed",
+      "evidence": "The page is on the canonical path and passed the cumulative prerequisite, learning-arc, component-budget, evidence-boundary, and continuation review.",
+      "next_action": "Conduct target-learner testing; do not mark stable before confusion points and revisions are recorded.",
+      "learner_tested": "no"
+    },
+    {
+      "content_id": "lesson-observability-evidence-model",
+      "stage": "editorially-reviewed",
+      "evidence": "The page is on the canonical path and passed the cumulative prerequisite, learning-arc, component-budget, evidence-boundary, and continuation review.",
+      "next_action": "Conduct target-learner testing; do not mark stable before confusion points and revisions are recorded.",
+      "learner_tested": "no"
+    },
+    {
+      "content_id": "lesson-persistent-data-lifecycle",
+      "stage": "editorially-reviewed",
+      "evidence": "The page is on the canonical path and passed the cumulative prerequisite, learning-arc, component-budget, evidence-boundary, and continuation review.",
+      "next_action": "Conduct target-learner testing; do not mark stable before confusion points and revisions are recorded.",
+      "learner_tested": "no"
+    },
+    {
+      "content_id": "lesson-pod-network-model",
+      "stage": "editorially-reviewed",
+      "evidence": "The page is on the canonical path and passed the cumulative prerequisite, learning-arc, component-budget, evidence-boundary, and continuation review.",
+      "next_action": "Conduct target-learner testing; do not mark stable before confusion points and revisions are recorded.",
+      "learner_tested": "no"
+    },
+    {
+      "content_id": "lesson-pods-lifecycle-boundaries",
+      "stage": "editorially-reviewed",
+      "evidence": "The page is on the canonical path and passed the cumulative prerequisite, learning-arc, component-budget, evidence-boundary, and continuation review.",
+      "next_action": "Conduct target-learner testing; do not mark stable before confusion points and revisions are recorded.",
+      "learner_tested": "no"
+    },
+    {
+      "content_id": "lesson-processes-execution-context",
+      "stage": "editorially-reviewed",
+      "evidence": "The page is on the canonical path and passed the cumulative prerequisite, learning-arc, component-budget, evidence-boundary, and continuation review.",
+      "next_action": "Conduct target-learner testing; do not mark stable before confusion points and revisions are recorded.",
+      "learner_tested": "no"
+    },
+    {
+      "content_id": "lesson-production-responsibility-boundaries",
+      "stage": "editorially-reviewed",
+      "evidence": "The page is on the canonical path and passed the cumulative prerequisite, learning-arc, component-budget, evidence-boundary, and continuation review.",
+      "next_action": "Conduct target-learner testing; do not mark stable before confusion points and revisions are recorded.",
+      "learner_tested": "no"
+    },
+    {
+      "content_id": "lesson-requests-limits-pressure",
+      "stage": "editorially-reviewed",
+      "evidence": "The page is on the canonical path and passed the cumulative prerequisite, learning-arc, component-budget, evidence-boundary, and continuation review.",
+      "next_action": "Conduct target-learner testing; do not mark stable before confusion points and revisions are recorded.",
+      "learner_tested": "no"
+    },
+    {
+      "content_id": "lesson-resolution-before-reachability",
+      "stage": "editorially-reviewed",
+      "evidence": "The page is on the canonical path and passed the cumulative prerequisite, learning-arc, component-budget, evidence-boundary, and continuation review.",
+      "next_action": "Conduct target-learner testing; do not mark stable before confusion points and revisions are recorded.",
+      "learner_tested": "no"
+    },
+    {
+      "content_id": "lesson-scheduling-constraints",
+      "stage": "editorially-reviewed",
+      "evidence": "The page is on the canonical path and passed the cumulative prerequisite, learning-arc, component-budget, evidence-boundary, and continuation review.",
+      "next_action": "Conduct target-learner testing; do not mark stable before confusion points and revisions are recorded.",
+      "learner_tested": "no"
+    },
+    {
+      "content_id": "lesson-services-endpointslices",
+      "stage": "editorially-reviewed",
+      "evidence": "The page is on the canonical path and passed the cumulative prerequisite, learning-arc, component-budget, evidence-boundary, and continuation review.",
+      "next_action": "Conduct target-learner testing; do not mark stable before confusion points and revisions are recorded.",
+      "learner_tested": "no"
+    },
+    {
+      "content_id": "lesson-services-lifecycle-evidence",
+      "stage": "editorially-reviewed",
+      "evidence": "The page is on the canonical path and passed the cumulative prerequisite, learning-arc, component-budget, evidence-boundary, and continuation review.",
+      "next_action": "Conduct target-learner testing; do not mark stable before confusion points and revisions are recorded.",
+      "learner_tested": "no"
+    },
+    {
+      "content_id": "lesson-stateful-daemon-workloads",
+      "stage": "editorially-reviewed",
+      "evidence": "The page has recorded technical review and belongs to a previously rebuilt foundation sequence.",
+      "next_action": "Conduct target-learner testing; do not mark stable before confusion points and revisions are recorded.",
+      "learner_tested": "no"
+    },
+    {
+      "content_id": "lesson-structured-incident-method",
+      "stage": "editorially-reviewed",
+      "evidence": "The page is on the canonical path and passed the cumulative prerequisite, learning-arc, component-budget, evidence-boundary, and continuation review.",
+      "next_action": "Conduct target-learner testing; do not mark stable before confusion points and revisions are recorded.",
+      "learner_tested": "no"
+    },
+    {
+      "content_id": "lesson-workload-health-signals",
+      "stage": "editorially-reviewed",
+      "evidence": "The bounded Field Notes sequence has current primary-source review, an explicit learning arc, evidence boundaries, and editorial review; its Kubernetes labs remain below lab-validated.",
+      "next_action": "Execute the disposable-cluster path, revise from observed output, then conduct target-learner testing.",
+      "learner_tested": "no"
+    },
+    {
+      "content_id": "lesson-workload-identity-rbac",
+      "stage": "editorially-reviewed",
+      "evidence": "The page is on the canonical path and passed the cumulative prerequisite, learning-arc, component-budget, evidence-boundary, and continuation review.",
+      "next_action": "Conduct target-learner testing; do not mark stable before confusion points and revisions are recorded.",
+      "learner_tested": "no"
+    },
+    {
+      "content_id": "module-career-orientation",
+      "stage": "editorially-reviewed",
+      "evidence": "The page has recorded technical review and belongs to a previously rebuilt foundation sequence.",
+      "next_action": "Conduct target-learner testing; do not mark stable before confusion points and revisions are recorded.",
+      "learner_tested": "no"
+    },
+    {
+      "content_id": "module-computer-systems",
+      "stage": "editorially-reviewed",
+      "evidence": "The page has recorded technical review and belongs to a previously rebuilt foundation sequence.",
+      "next_action": "Conduct target-learner testing; do not mark stable before confusion points and revisions are recorded.",
+      "learner_tested": "no"
+    },
+    {
+      "content_id": "module-containers-beneath-kubernetes",
+      "stage": "editorially-reviewed",
+      "evidence": "The page has recorded technical review and belongs to a previously rebuilt foundation sequence.",
+      "next_action": "Conduct target-learner testing; do not mark stable before confusion points and revisions are recorded.",
+      "learner_tested": "no"
+    },
+    {
+      "content_id": "module-declarative-kubernetes",
+      "stage": "editorially-reviewed",
+      "evidence": "The page has recorded technical review and belongs to a previously rebuilt foundation sequence.",
+      "next_action": "Conduct target-learner testing; do not mark stable before confusion points and revisions are recorded.",
+      "learner_tested": "no"
+    },
+    {
+      "content_id": "module-dns-service-discovery",
+      "stage": "editorially-reviewed",
+      "evidence": "The page has recorded technical review and belongs to a previously rebuilt foundation sequence.",
+      "next_action": "Conduct target-learner testing; do not mark stable before confusion points and revisions are recorded.",
+      "learner_tested": "no"
+    },
+    {
+      "content_id": "module-first-cluster",
+      "stage": "editorially-reviewed",
+      "evidence": "The page has recorded technical review and belongs to a previously rebuilt foundation sequence.",
+      "next_action": "Conduct target-learner testing; do not mark stable before confusion points and revisions are recorded.",
+      "learner_tested": "no"
+    },
+    {
+      "content_id": "module-jobs-scheduled-work",
+      "stage": "editorially-reviewed",
+      "evidence": "The page has recorded technical review and belongs to a previously rebuilt foundation sequence.",
+      "next_action": "Conduct target-learner testing; do not mark stable before confusion points and revisions are recorded.",
+      "learner_tested": "no"
+    },
+    {
+      "content_id": "module-kubernetes-dns",
+      "stage": "editorially-reviewed",
+      "evidence": "The page has recorded technical review and belongs to a previously rebuilt foundation sequence.",
+      "next_action": "Conduct target-learner testing; do not mark stable before confusion points and revisions are recorded.",
+      "learner_tested": "no"
+    },
+    {
+      "content_id": "module-labels-selectors",
+      "stage": "editorially-reviewed",
+      "evidence": "The page has recorded technical review and belongs to a previously rebuilt foundation sequence.",
+      "next_action": "Conduct target-learner testing; do not mark stable before confusion points and revisions are recorded.",
+      "learner_tested": "no"
+    },
+    {
+      "content_id": "module-learning-clusterwise",
+      "stage": "editorially-reviewed",
+      "evidence": "The page has recorded technical review and belongs to a previously rebuilt foundation sequence.",
+      "next_action": "Conduct target-learner testing; do not mark stable before confusion points and revisions are recorded.",
+      "learner_tested": "no"
+    },
+    {
+      "content_id": "module-linux-services",
+      "stage": "editorially-reviewed",
+      "evidence": "The page has recorded technical review and belongs to a previously rebuilt foundation sequence.",
+      "next_action": "Conduct target-learner testing; do not mark stable before confusion points and revisions are recorded.",
+      "learner_tested": "no"
+    },
+    {
+      "content_id": "module-namespaces-boundaries",
+      "stage": "editorially-reviewed",
+      "evidence": "The page has recorded technical review and belongs to a previously rebuilt foundation sequence.",
+      "next_action": "Conduct target-learner testing; do not mark stable before confusion points and revisions are recorded.",
+      "learner_tested": "no"
+    },
+    {
+      "content_id": "module-network-policy",
+      "stage": "editorially-reviewed",
+      "evidence": "The page has recorded technical review and belongs to a previously rebuilt foundation sequence.",
+      "next_action": "Conduct target-learner testing; do not mark stable before confusion points and revisions are recorded.",
+      "learner_tested": "no"
+    },
+    {
+      "content_id": "module-networking-foundations",
+      "stage": "editorially-reviewed",
+      "evidence": "The page has recorded technical review and belongs to a previously rebuilt foundation sequence.",
+      "next_action": "Conduct target-learner testing; do not mark stable before confusion points and revisions are recorded.",
+      "learner_tested": "no"
+    },
+    {
+      "content_id": "module-north-south-access",
+      "stage": "editorially-reviewed",
+      "evidence": "The page has recorded technical review and belongs to a previously rebuilt foundation sequence.",
+      "next_action": "Conduct target-learner testing; do not mark stable before confusion points and revisions are recorded.",
+      "learner_tested": "no"
+    },
+    {
+      "content_id": "module-pod-networking",
+      "stage": "editorially-reviewed",
+      "evidence": "The page has recorded technical review and belongs to a previously rebuilt foundation sequence.",
+      "next_action": "Conduct target-learner testing; do not mark stable before confusion points and revisions are recorded.",
+      "learner_tested": "no"
+    },
+    {
+      "content_id": "module-pods",
+      "stage": "editorially-reviewed",
+      "evidence": "The page has recorded technical review and belongs to a previously rebuilt foundation sequence.",
+      "next_action": "Conduct target-learner testing; do not mark stable before confusion points and revisions are recorded.",
+      "learner_tested": "no"
+    },
+    {
+      "content_id": "module-replicasets-deployments",
+      "stage": "editorially-reviewed",
+      "evidence": "The bounded Field Notes sequence has current primary-source review, an explicit learning arc, evidence boundaries, and editorial review; its Kubernetes labs remain below lab-validated.",
+      "next_action": "Execute the disposable-cluster path, revise from observed output, then conduct target-learner testing.",
+      "learner_tested": "no"
+    },
+    {
+      "content_id": "module-resource-management",
+      "stage": "editorially-reviewed",
+      "evidence": "The page has recorded technical review and belongs to a previously rebuilt foundation sequence.",
+      "next_action": "Conduct target-learner testing; do not mark stable before confusion points and revisions are recorded.",
+      "learner_tested": "no"
+    },
+    {
+      "content_id": "module-scheduling",
+      "stage": "editorially-reviewed",
+      "evidence": "The page has recorded technical review and belongs to a previously rebuilt foundation sequence.",
+      "next_action": "Conduct target-learner testing; do not mark stable before confusion points and revisions are recorded.",
+      "learner_tested": "no"
+    },
+    {
+      "content_id": "module-services",
+      "stage": "editorially-reviewed",
+      "evidence": "The page has recorded technical review and belongs to a previously rebuilt foundation sequence.",
+      "next_action": "Conduct target-learner testing; do not mark stable before confusion points and revisions are recorded.",
+      "learner_tested": "no"
+    },
+    {
+      "content_id": "module-stateful-node-scoped-workloads",
+      "stage": "editorially-reviewed",
+      "evidence": "The page has recorded technical review and belongs to a previously rebuilt foundation sequence.",
+      "next_action": "Conduct target-learner testing; do not mark stable before confusion points and revisions are recorded.",
+      "learner_tested": "no"
+    },
+    {
+      "content_id": "module-tls-pki",
+      "stage": "editorially-reviewed",
+      "evidence": "The page has recorded technical review and belongs to a previously rebuilt foundation sequence.",
+      "next_action": "Conduct target-learner testing; do not mark stable before confusion points and revisions are recorded.",
+      "learner_tested": "no"
+    },
+    {
+      "content_id": "module-workload-health",
+      "stage": "editorially-reviewed",
+      "evidence": "The bounded Field Notes sequence has current primary-source review, an explicit learning arc, evidence boundaries, and editorial review; its Kubernetes labs remain below lab-validated.",
+      "next_action": "Execute the disposable-cluster path, revise from observed output, then conduct target-learner testing.",
+      "learner_tested": "no"
+    },
+    {
+      "content_id": "phase-0",
+      "stage": "editorially-reviewed",
+      "evidence": "The page has recorded technical review and belongs to a previously rebuilt foundation sequence.",
+      "next_action": "Conduct target-learner testing; do not mark stable before confusion points and revisions are recorded.",
+      "learner_tested": "no"
+    },
+    {
+      "content_id": "phase-1",
+      "stage": "editorially-reviewed",
+      "evidence": "The page has recorded technical review and belongs to a previously rebuilt foundation sequence.",
+      "next_action": "Conduct target-learner testing; do not mark stable before confusion points and revisions are recorded.",
+      "learner_tested": "no"
+    },
+    {
+      "content_id": "phase-2",
+      "stage": "editorially-reviewed",
+      "evidence": "The page has recorded technical review and belongs to a previously rebuilt foundation sequence.",
+      "next_action": "Conduct target-learner testing; do not mark stable before confusion points and revisions are recorded.",
+      "learner_tested": "no"
+    },
+    {
+      "content_id": "phase-3",
+      "stage": "editorially-reviewed",
+      "evidence": "The page has recorded technical review and belongs to a previously rebuilt foundation sequence.",
+      "next_action": "Conduct target-learner testing; do not mark stable before confusion points and revisions are recorded.",
+      "learner_tested": "no"
+    },
+    {
+      "content_id": "phase-4",
+      "stage": "editorially-reviewed",
+      "evidence": "The page has recorded technical review and belongs to a previously rebuilt foundation sequence.",
+      "next_action": "Conduct target-learner testing; do not mark stable before confusion points and revisions are recorded.",
+      "learner_tested": "no"
+    },
+    {
+      "content_id": "term-assignment",
+      "stage": "editorially-reviewed",
+      "evidence": "The page has recorded technical review and belongs to a previously rebuilt foundation sequence.",
+      "next_action": "Conduct target-learner testing; do not mark stable before confusion points and revisions are recorded.",
+      "learner_tested": "no"
+    },
+    {
+      "content_id": "term-context",
+      "stage": "editorially-reviewed",
+      "evidence": "The page has recorded technical review and belongs to a previously rebuilt foundation sequence.",
+      "next_action": "Conduct target-learner testing; do not mark stable before confusion points and revisions are recorded.",
+      "learner_tested": "no"
+    },
+    {
+      "content_id": "term-environment",
+      "stage": "editorially-reviewed",
+      "evidence": "The page has recorded technical review and belongs to a previously rebuilt foundation sequence.",
+      "next_action": "Conduct target-learner testing; do not mark stable before confusion points and revisions are recorded.",
+      "learner_tested": "no"
+    },
+    {
+      "content_id": "term-exit-status",
+      "stage": "editorially-reviewed",
+      "evidence": "The page has recorded technical review and belongs to a previously rebuilt foundation sequence.",
+      "next_action": "Conduct target-learner testing; do not mark stable before confusion points and revisions are recorded.",
+      "learner_tested": "no"
+    },
+    {
+      "content_id": "term-filesystem",
+      "stage": "editorially-reviewed",
+      "evidence": "The page has recorded technical review and belongs to a previously rebuilt foundation sequence.",
+      "next_action": "Conduct target-learner testing; do not mark stable before confusion points and revisions are recorded.",
+      "learner_tested": "no"
+    },
+    {
+      "content_id": "term-hostname",
+      "stage": "editorially-reviewed",
+      "evidence": "The page has recorded technical review and belongs to a previously rebuilt foundation sequence.",
+      "next_action": "Conduct target-learner testing; do not mark stable before confusion points and revisions are recorded.",
+      "learner_tested": "no"
+    },
+    {
+      "content_id": "term-image",
+      "stage": "editorially-reviewed",
+      "evidence": "The page has recorded technical review and belongs to a previously rebuilt foundation sequence.",
+      "next_action": "Conduct target-learner testing; do not mark stable before confusion points and revisions are recorded.",
+      "learner_tested": "no"
+    },
+    {
+      "content_id": "term-journal",
+      "stage": "editorially-reviewed",
+      "evidence": "The page has recorded technical review and belongs to a previously rebuilt foundation sequence.",
+      "next_action": "Conduct target-learner testing; do not mark stable before confusion points and revisions are recorded.",
+      "learner_tested": "no"
+    },
+    {
+      "content_id": "term-kernel",
+      "stage": "editorially-reviewed",
+      "evidence": "The page has recorded technical review and belongs to a previously rebuilt foundation sequence.",
+      "next_action": "Conduct target-learner testing; do not mark stable before confusion points and revisions are recorded.",
+      "learner_tested": "no"
+    },
+    {
+      "content_id": "term-namespace",
+      "stage": "editorially-reviewed",
+      "evidence": "The page has recorded technical review and belongs to a previously rebuilt foundation sequence.",
+      "next_action": "Conduct target-learner testing; do not mark stable before confusion points and revisions are recorded.",
+      "learner_tested": "no"
+    },
+    {
+      "content_id": "term-pid",
+      "stage": "editorially-reviewed",
+      "evidence": "The page has recorded technical review and belongs to a previously rebuilt foundation sequence.",
+      "next_action": "Conduct target-learner testing; do not mark stable before confusion points and revisions are recorded.",
+      "learner_tested": "no"
+    },
+    {
+      "content_id": "term-san",
+      "stage": "editorially-reviewed",
+      "evidence": "The page has recorded technical review and belongs to a previously rebuilt foundation sequence.",
+      "next_action": "Conduct target-learner testing; do not mark stable before confusion points and revisions are recorded.",
+      "learner_tested": "no"
+    },
+    {
+      "content_id": "term-search-domain",
+      "stage": "editorially-reviewed",
+      "evidence": "The page has recorded technical review and belongs to a previously rebuilt foundation sequence.",
+      "next_action": "Conduct target-learner testing; do not mark stable before confusion points and revisions are recorded.",
+      "learner_tested": "no"
+    },
+    {
+      "content_id": "term-shell",
+      "stage": "editorially-reviewed",
+      "evidence": "The page has recorded technical review and belongs to a previously rebuilt foundation sequence.",
+      "next_action": "Conduct target-learner testing; do not mark stable before confusion points and revisions are recorded.",
+      "learner_tested": "no"
+    },
+    {
+      "content_id": "term-signal",
+      "stage": "editorially-reviewed",
+      "evidence": "The page has recorded technical review and belongs to a previously rebuilt foundation sequence.",
+      "next_action": "Conduct target-learner testing; do not mark stable before confusion points and revisions are recorded.",
+      "learner_tested": "no"
+    },
+    {
+      "content_id": "term-ttl",
+      "stage": "editorially-reviewed",
+      "evidence": "The page has recorded technical review and belongs to a previously rebuilt foundation sequence.",
+      "next_action": "Conduct target-learner testing; do not mark stable before confusion points and revisions are recorded.",
+      "learner_tested": "no"
+    },
+    {
+      "content_id": "term-unit",
+      "stage": "editorially-reviewed",
+      "evidence": "The page has recorded technical review and belongs to a previously rebuilt foundation sequence.",
+      "next_action": "Conduct target-learner testing; do not mark stable before confusion points and revisions are recorded.",
+      "learner_tested": "no"
+    },
+    {
+      "content_id": "term-user",
+      "stage": "editorially-reviewed",
+      "evidence": "The page has recorded technical review and belongs to a previously rebuilt foundation sequence.",
+      "next_action": "Conduct target-learner testing; do not mark stable before confusion points and revisions are recorded.",
+      "learner_tested": "no"
+    },
+    {
+      "content_id": "troubleshooting-access-denied",
+      "stage": "editorially-reviewed",
+      "evidence": "The page is on the canonical path and passed the cumulative prerequisite, learning-arc, component-budget, evidence-boundary, and continuation review.",
+      "next_action": "Conduct target-learner testing; do not mark stable before confusion points and revisions are recorded.",
+      "learner_tested": "no"
+    },
+    {
+      "content_id": "troubleshooting-change-recovery",
+      "stage": "editorially-reviewed",
+      "evidence": "The page is on the canonical path and passed the cumulative prerequisite, learning-arc, component-budget, evidence-boundary, and continuation review.",
+      "next_action": "Conduct target-learner testing; do not mark stable before confusion points and revisions are recorded.",
+      "learner_tested": "no"
+    },
+    {
+      "content_id": "troubleshooting-configuration-storage",
+      "stage": "editorially-reviewed",
+      "evidence": "The page is on the canonical path and passed the cumulative prerequisite, learning-arc, component-budget, evidence-boundary, and continuation review.",
+      "next_action": "Conduct target-learner testing; do not mark stable before confusion points and revisions are recorded.",
+      "learner_tested": "no"
+    },
+    {
+      "content_id": "troubleshooting-integrated-evidence",
+      "stage": "editorially-reviewed",
+      "evidence": "The page is on the canonical path and passed the cumulative prerequisite, learning-arc, component-budget, evidence-boundary, and continuation review.",
+      "next_action": "Conduct target-learner testing; do not mark stable before confusion points and revisions are recorded.",
+      "learner_tested": "no"
+    },
+    {
+      "content_id": "troubleshooting-integrated-incident",
+      "stage": "editorially-reviewed",
+      "evidence": "The page is on the canonical path and passed the cumulative prerequisite, learning-arc, component-budget, evidence-boundary, and continuation review.",
+      "next_action": "Conduct target-learner testing; do not mark stable before confusion points and revisions are recorded.",
+      "learner_tested": "no"
+    },
+    {
+      "content_id": "troubleshooting-kubernetes-foundations",
+      "stage": "editorially-reviewed",
+      "evidence": "The page is on the canonical path and passed the cumulative prerequisite, learning-arc, component-budget, evidence-boundary, and continuation review.",
+      "next_action": "Conduct target-learner testing; do not mark stable before confusion points and revisions are recorded.",
+      "learner_tested": "no"
+    },
+    {
+      "content_id": "troubleshooting-kubernetes-networking",
+      "stage": "editorially-reviewed",
+      "evidence": "The page is on the canonical path and passed the cumulative prerequisite, learning-arc, component-budget, evidence-boundary, and continuation review.",
+      "next_action": "Conduct target-learner testing; do not mark stable before confusion points and revisions are recorded.",
+      "learner_tested": "no"
+    },
+    {
+      "content_id": "troubleshooting-scheduled-not-running",
+      "stage": "editorially-reviewed",
+      "evidence": "The page is on the canonical path and passed the cumulative prerequisite, learning-arc, component-budget, evidence-boundary, and continuation review.",
+      "next_action": "Conduct target-learner testing; do not mark stable before confusion points and revisions are recorded.",
+      "learner_tested": "no"
+    },
+    {
+      "content_id": "troubleshooting-systems-first-response",
+      "stage": "editorially-reviewed",
+      "evidence": "The page is on the canonical path and passed the cumulative prerequisite, learning-arc, component-budget, evidence-boundary, and continuation review.",
+      "next_action": "Conduct target-learner testing; do not mark stable before confusion points and revisions are recorded.",
+      "learner_tested": "no"
+    },
+    {
+      "content_id": "troubleshooting-workloads-scheduling",
+      "stage": "editorially-reviewed",
+      "evidence": "The page is on the canonical path and passed the cumulative prerequisite, learning-arc, component-budget, evidence-boundary, and continuation review.",
+      "next_action": "Conduct target-learner testing; do not mark stable before confusion points and revisions are recorded.",
+      "learner_tested": "no"
+    }
+  ]
+}

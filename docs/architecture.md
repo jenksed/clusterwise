@@ -21,3 +21,14 @@ curriculum + content + template + local assets
 ```
 
 Do not add a dependency or abstraction without updating the relevant ADR and its replacement plan.
+
+## Learning-system registries
+
+The generator treats curriculum order and review state as first-class source:
+
+- `curriculum/path.json` defines canonical sequences and primary steps.
+- `curriculum/capabilities.json` defines prerequisites and proof targets.
+- `curriculum/audit.json` records a disposition for every published document.
+- `curriculum/lifecycle.json` records honest educational review stage.
+
+These registries drive the path map, local orientation, breadcrumbs, primary continuation, search context, resume state, and structural validation. See [Curriculum architecture](curriculum-architecture.md).

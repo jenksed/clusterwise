@@ -1,0 +1,298 @@
+{
+  "schema_version": 1,
+  "kind": "lab",
+  "id": "lab-field-notes-integrated-incident",
+  "title": "Capstone: resolve an unfamiliar Field Notes incident",
+  "slug": "field-notes-integrated-incident",
+  "summary": "Investigate a Service failure with healthy Pods and ready endpoints, repair source, verify the complete Field Notes path, and defend the evidence record.",
+  "status": "implemented",
+  "source_ids": [
+    "source-kubernetes-services",
+    "source-kubernetes-endpointslices",
+    "source-kubernetes-observability",
+    "source-kubernetes-rbac"
+  ],
+  "attribution_status": "reviewed-original",
+  "review": {
+    "last_technical_review": "2026-07-10",
+    "reviewer": "Clusterwise maintainers",
+    "tested_environments": [
+      "Kustomize render and command review; live Kind execution blocked after the approval service reached its usage limit on 2026-07-10"
+    ],
+    "kubernetes_versions": [
+      "v1.32–v1.36; v1.36 docs reviewed"
+    ]
+  },
+  "lab_type": "assisted-investigation",
+  "objective": "Independently resolve and communicate a multi-boundary Kubernetes incident without a prescribed command sequence.",
+  "environment": "Disposable Kind cluster using Kubernetes v1.32.2 and the local Field Notes image",
+  "supported_architectures": [
+    "arm64",
+    "amd64"
+  ],
+  "supported_operating_systems": [
+    "macOS or Linux with a supported local container runtime, Kind, and kubectl"
+  ],
+  "kubernetes_version_assumptions": [
+    "Validated manifests target Kubernetes v1.32–v1.36 APIs",
+    "kubectl is within the supported version-skew range"
+  ],
+  "required_tools": [
+    "kubectl",
+    "Kustomize support built into kubectl",
+    "The local Field Notes image loaded by lab-system/k8s/scripts/build-load-image.sh"
+  ],
+  "required_resources": [
+    "One Ready schedulable node",
+    "A default dynamic StorageClass for the persistence exercise",
+    "Permission to create and delete clusterwise-operations"
+  ],
+  "prerequisites": [
+    "Complete all prior required sequences and evidence gates.",
+    "Use the disposable operations checkpoint and local image.",
+    "Do not open the scenario patch until after writing a bounded hypothesis."
+  ],
+  "estimated_time": "55–75 minutes",
+  "difficulty": "intermediate",
+  "scenario": "Users cannot reach Field Notes through Service port 80 after a change. The cluster and workload appear mostly healthy. Determine impact, localize the failing edge, repair source, and prove no data or access boundary regressed.",
+  "initial_state": "The disposable cluster is reachable; clusterwise-operations is absent; the local Field Notes image is loaded.",
+  "desired_end_state": "The original request succeeds; configuration, storage, identity, denial, and cleanup checks pass; the learner produces an incident handoff and architecture defense.",
+  "concepts_introduced": [],
+  "concepts_reinforced": [
+    "concept-service-abstraction",
+    "concept-evidence-boundary",
+    "concept-controller-ownership"
+  ],
+  "vocabulary": [
+    "term-hypothesis",
+    "term-mitigation",
+    "term-remediation",
+    "term-verification"
+  ],
+  "safety_warning": "This lab creates and deletes clusterwise-operations. Confirm the disposable context and namespace ownership before every state-changing command.",
+  "credential_risks": [
+    "The included Secret contains only a disposable demonstration value; never substitute a workplace credential.",
+    "Do not publish kubeconfig data, tokens, or decoded Secret values."
+  ],
+  "cost_risks": [
+    "The lab creates only small local resources and no cloud load balancer."
+  ],
+  "destructive_action_risks": [
+    "Cleanup deletes every resource in clusterwise-operations after an explicit scope check."
+  ],
+  "checkpoints": [
+    "Healthy operations baseline captured.",
+    "Scenario reproduces Service failure while Pod remains Ready.",
+    "Learner compares resolution, endpoints, direct Pod request, and Service port mapping.",
+    "Base source repairs targetPort.",
+    "Original request, PVC, release, credential presence, and RBAC denial are verified.",
+    "Cleanup and handoff complete."
+  ],
+  "common_failure_signals": [
+    "If baseline fails, stop and restore it before arming the incident.",
+    "If direct Pod request fails, do not assume targetPort; investigate listener or Pod reachability.",
+    "If the Service succeeds, confirm the failure overlay was applied and live Service targetPort is 18799."
+  ],
+  "investigation_guidance": [
+    "Targets are allowed: original request, DNS, Service, EndpointSlice, Pod, listener, config, PVC, authorization.",
+    "Preserve the scenario until the evidence argument is written.",
+    "Do not restart shared components or delete the PVC.",
+    "Open the scenario source only after localizing the failing edge."
+  ],
+  "evidence_requirements": [
+    "Impact and baseline",
+    "Three hypotheses",
+    "Resolution and endpoint evidence",
+    "Direct Pod request",
+    "Service/targetPort evidence",
+    "Source correction",
+    "Full post-fix proof matrix",
+    "Handoff and cleanup"
+  ],
+  "completion_criteria": [
+    "Localize the failing edge without revealed cause.",
+    "Correct source rather than patching a Pod.",
+    "Verify original request and all preserved boundaries.",
+    "Keep Secret value hidden and denial intact.",
+    "Defend remaining limitations and handoff."
+  ],
+  "cleanup": [
+    "Delete clusterwise-operations after capturing evidence.",
+    "Verify the namespace returns NotFound."
+  ],
+  "reset_procedure": [
+    "Delete clusterwise-operations, verify absence, then reapply the operations base."
+  ],
+  "sensitive_information": [
+    "Kubeconfig content, tokens, private addresses, real Secret values, and internal infrastructure names."
+  ],
+  "production_connection": "This is the full support/platform workflow in a small cluster; production adds distributed ownership, durable telemetry, change authority, and larger blast radius.",
+  "interview_connection": "Use the evidence record as an integrated Kubernetes troubleshooting story.",
+  "related_ids": [
+    "lesson-integrated-kubernetes-operations",
+    "troubleshooting-integrated-incident",
+    "evidence-integrated-incident-record"
+  ],
+  "blocks": [
+    {
+      "type": "warning",
+      "severity": "danger",
+      "title": "Disposable namespace only",
+      "text": "Confirm the active context is the named disposable cluster and that clusterwise-operations contains no work to preserve."
+    },
+    {
+      "type": "prose",
+      "title": "Question before command",
+      "paragraphs": [
+        "This is the first required lab whose primary flow does not prescribe the command order. You receive the problem, approved evidence surfaces, safety boundaries, and success criteria.",
+        "Establish the healthy baseline before applying the scenario. After impact is reproduced, write three hypotheses and one discriminating test before changing state."
+      ]
+    },
+    {
+      "type": "brain_check",
+      "title": "Rank before reveal",
+      "prompt": "After the scenario, Pod Ready is true and EndpointSlice contains it, but Service request fails. Rank selection, readiness, targetPort, and application failure.",
+      "answer": "Selection and readiness are weakened by ready membership. targetPort and application/listener remain until a direct Pod request separates them.",
+      "reasoning": [
+        "One positive signal cannot prove the entire path.",
+        "Direct Pod success weakens application/listener failure.",
+        "Service-to-endpoint port mapping then becomes the narrow edge."
+      ]
+    },
+    {
+      "type": "command",
+      "title": "Apply the known operations baseline",
+      "context": {
+        "machine": "workstation with kubectl",
+        "user": "your normal user",
+        "directory": "Clusterwise repository root",
+        "purpose": "Create the ConfigMap, Secret, PVC, ServiceAccount, RBAC, Deployment, Service, and client Pod",
+        "changes_state": true,
+        "safe_to_rerun": true,
+        "risk": "Creates small namespace-scoped workloads and storage.",
+        "recovery": "Delete clusterwise-operations.",
+        "verification": "The PVC is Bound and the API and client Pods become Ready."
+      },
+      "command": "kubectl apply -k lab-system/k8s/operations/base && kubectl wait --for=condition=Ready pod --all -n clusterwise-operations --timeout=180s",
+      "explanation": "The common baseline makes every later observation comparable. Wait for readiness before attributing a later change to the scenario.",
+      "expected_state": "The PVC is Bound; field-notes-api and operations-client are Ready."
+    },
+    {
+      "type": "command",
+      "title": "Capture healthy baseline and arm the incident",
+      "context": {
+        "machine": "workstation with kubectl",
+        "user": "your normal user",
+        "directory": "Clusterwise repository root",
+        "purpose": "Prove last known good, then create the unknown Service failure",
+        "changes_state": true,
+        "safe_to_rerun": true,
+        "risk": "Changes only the disposable Field Notes checkpoint.",
+        "recovery": "Reapply lab-system/k8s/operations/base or delete the namespace.",
+        "verification": "The failing original request is reproduced from operations-client."
+      },
+      "command": "kubectl exec operations-client -n clusterwise-operations -- wget -q -O- http://field-notes-api/api/status && kubectl get deployment,pod,pvc,service,endpointslice -n clusterwise-operations -o wide && kubectl apply -k lab-system/k8s/operations/scenarios/integrated-port-failure",
+      "explanation": "The first request is the last-known-good user path. The overlay changes source; investigate live evidence before opening it.",
+      "expected_state": "Baseline succeeds; after apply the Service keeps its ClusterIP and ready endpoint but requests fail."
+    },
+    {
+      "type": "command",
+      "title": "Use the approved evidence surfaces",
+      "context": {
+        "machine": "workstation with kubectl",
+        "user": "your normal user",
+        "directory": "Clusterwise repository root",
+        "purpose": "Separate DNS, selection, readiness, listener, and port mapping",
+        "changes_state": false,
+        "safe_to_rerun": true
+      },
+      "command": "kubectl exec operations-client -n clusterwise-operations -- nslookup field-notes-api; kubectl get service,endpointslice,pod -n clusterwise-operations -o wide; POD_IP=$(kubectl get pod -n clusterwise-operations -l app=field-notes-api -o jsonpath='{.items[0].status.podIP}'); kubectl exec operations-client -n clusterwise-operations -- wget -q -O- \"http://${POD_IP}:18765/api/status\"; kubectl exec operations-client -n clusterwise-operations -- sh -c 'wget -q -O- --timeout=3 http://field-notes-api/api/status; echo service-exit=$?'",
+      "explanation": "Resolution, ready membership, and direct Pod success progressively narrow the failed edge. The final Service request preserves the symptom.",
+      "expected_state": "DNS resolves; endpoint is ready; direct Pod request succeeds; Service request fails."
+    },
+    {
+      "type": "command",
+      "title": "Inspect and correct source",
+      "context": {
+        "machine": "workstation with kubectl",
+        "user": "your normal user",
+        "directory": "Clusterwise repository root",
+        "purpose": "Confirm the port mismatch, restore the reviewed base, and verify convergence",
+        "changes_state": true,
+        "safe_to_rerun": true,
+        "risk": "Changes only the disposable Field Notes checkpoint.",
+        "recovery": "Reapply lab-system/k8s/operations/base or delete the namespace.",
+        "verification": "Live Service targetPort matches the endpoint listener."
+      },
+      "command": "kubectl get service field-notes-api -n clusterwise-operations -o yaml; kubectl kustomize lab-system/k8s/operations/scenarios/integrated-port-failure | grep -A6 'kind: Service'; kubectl apply -k lab-system/k8s/operations/base && sleep 3",
+      "explanation": "Live and rendered source should show targetPort 18799. Reapplying base restores the named http target port at source.",
+      "expected_state": "Service targetPort returns to http/18765."
+    },
+    {
+      "type": "command",
+      "title": "Run the full preservation matrix",
+      "context": {
+        "machine": "workstation with kubectl",
+        "user": "your normal user",
+        "directory": "Clusterwise repository root",
+        "purpose": "Prove recovery did not weaken configuration, storage, identity, or access",
+        "changes_state": false,
+        "safe_to_rerun": true
+      },
+      "command": "kubectl exec operations-client -n clusterwise-operations -- wget -q -O- http://field-notes-api/api/status; kubectl get pvc,endpointslice -n clusterwise-operations -o wide; kubectl auth can-i get secret/field-notes-credentials -n clusterwise-operations --as=system:serviceaccount:clusterwise-operations:field-notes-api",
+      "explanation": "The original request is the recovery claim. PVC, endpoint, non-sensitive status, and the expected no verdict protect earlier capabilities.",
+      "expected_state": "Request succeeds; PVC Bound; ready endpoint present; credential_present true without value; Secret read remains no."
+    },
+    {
+      "type": "evidence_desk",
+      "title": "Build the argument",
+      "prompt": "Defend the full chain and the boundaries preserved.",
+      "items": [
+        "Last known good",
+        "Impact and client position",
+        "Hypothesis ranking",
+        "DNS result",
+        "Ready endpoint and port",
+        "Direct Pod success",
+        "Live/source targetPort mismatch",
+        "Source correction",
+        "Original request recovery",
+        "PVC/config/identity/denial preservation",
+        "Cleanup and handoff"
+      ]
+    },
+    {
+      "type": "command",
+      "title": "Cleanup and verify absence",
+      "context": {
+        "machine": "workstation with kubectl",
+        "user": "your normal user",
+        "directory": "Clusterwise repository root",
+        "purpose": "Remove every object created by this lab",
+        "changes_state": true,
+        "safe_to_rerun": true,
+        "risk": "Deletes every resource in clusterwise-operations.",
+        "recovery": "Deletion is not undo; reapply the base to begin again.",
+        "verification": "A namespace lookup returns NotFound."
+      },
+      "command": "kubectl delete namespace clusterwise-operations --wait=true && ! kubectl get namespace clusterwise-operations",
+      "explanation": "Cleanup is part of the proof that the lab is repeatable and bounded.",
+      "expected_state": "The namespace is deleted and the final lookup reports NotFound."
+    },
+    {
+      "type": "completion_gate",
+      "title": "Lab gate",
+      "prompt": "Present the incident as an auditable sequence of decisions, not a lucky port fix.",
+      "items": [
+        "Localize the failing edge without revealed cause.",
+        "Correct source rather than patching a Pod.",
+        "Verify original request and all preserved boundaries.",
+        "Keep Secret value hidden and denial intact.",
+        "Defend remaining limitations and handoff."
+      ],
+      "redact": [
+        "Tokens, Secret values, kubeconfig data, node addresses, and real internal names"
+      ]
+    }
+  ]
+}

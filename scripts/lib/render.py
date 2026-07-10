@@ -37,14 +37,11 @@ KIND_INDEX_ROUTES = {
 
 PRIMARY_NAV = (
     ("Start here", Path("start-here/index.html")),
+    ("Learning path", Path("path/index.html")),
     ("Curriculum", Path("curriculum/index.html")),
-    ("Lessons", Path("lessons/index.html")),
     ("Labs", Path("labs/index.html")),
     ("Vocabulary", Path("vocabulary/index.html")),
     ("Troubleshooting", Path("troubleshooting/index.html")),
-    ("Hard Way", Path("hard-way/index.html")),
-    ("Interviews", Path("interviews/index.html")),
-    ("Portfolio", Path("portfolio/index.html")),
     ("Search", Path("search/index.html")),
 )
 
@@ -210,6 +207,106 @@ def _link_for_id(project: Project, current_route: Path, ref: str) -> tuple[str, 
     return None
 
 
+def learning_location(project: Project, content_id: str) -> tuple[dict[str, Any], int] | None:
+    for sequence in project.registries["path"]["sequences"]:
+        for index, step in enumerate(sequence["steps"]):
+            if step["content_id"] == content_id:
+                return sequence, index
+    return None
+
+
+def capability_titles(project: Project, capability_ids: list[str]) -> list[str]:
+    titles = {record["id"]: record["title"] for record in project.registries["capabilities"]}
+    return [titles[capability_id] for capability_id in capability_ids if capability_id in titles]
+
+
+def lifecycle_stage(project: Project, content_id: str) -> str:
+    for record in project.registries["lifecycle"]["records"]:
+        if record["content_id"] == content_id:
+            return record["stage"]
+    return "draft"
+
+
+def render_learning_context(project: Project, doc: Document, current_route: Path) -> str:
+    location = learning_location(project, doc.id)
+    if not location:
+        return (
+            '<aside class="learning-context learning-context--optional" aria-label="Learning location">'
+            '<div><p class="learning-context__path">Optional resource</p>'
+            '<p>This page is outside the required route. Use it after the underlying capability has been developed.</p></div>'
+            f'<a href="{e(href(current_route, Path("path/index.html")))}">Return to the learning path</a>'
+            '</aside>'
+        )
+    sequence, index = location
+    total = len(sequence["steps"])
+    requires = capability_titles(project, sequence["requires"])
+    building = capability_titles(project, sequence["teaches"])
+    requires_text = "; ".join(requires) if requires else "No prior technical capability; begin here."
+    building_text = "; ".join(building)
+    return (
+        f'<aside class="learning-context" aria-label="Learning location" data-path-step="{e(doc.id)}" '
+        f'data-path-title="{e(project.registries["path"]["title"])}" data-sequence-title="{e(sequence["title"])}" '
+        f'data-step-position="{index + 1}" data-step-total="{total}">'
+        '<div class="learning-context__location">'
+        f'<p class="learning-context__path">{e(sequence["title"])} <span>Step {index + 1} of {total}</span></p>'
+        f'<p>{e(sequence["why_now"])}</p></div>'
+        '<dl><div><dt>Bring</dt><dd>' + e(requires_text) + '</dd></div>'
+        '<div><dt>Building</dt><dd>' + e(building_text) + '</dd></div></dl>'
+        f'<a href="{e(href(current_route, Path("path/index.html"), sequence["id"]))}">View this sequence</a>'
+        '</aside>'
+    )
+
+
+def next_primary_step(project: Project, content_id: str) -> tuple[Document | None, dict[str, Any] | None, str] | None:
+    sequences = project.registries["path"]["sequences"]
+    for sequence_index, sequence in enumerate(sequences):
+        for step_index, step in enumerate(sequence["steps"]):
+            if step["content_id"] != content_id:
+                continue
+            if step_index + 1 < len(sequence["steps"]):
+                next_step = sequence["steps"][step_index + 1]
+                return project.documents_by_id[next_step["content_id"]], sequence, next_step["mode"]
+            for later in sequences[sequence_index + 1:]:
+                if later["status"] == "available" and later["steps"]:
+                    next_step = later["steps"][0]
+                    return project.documents_by_id[next_step["content_id"]], later, next_step["mode"]
+                if later["status"] == "planned":
+                    return None, later, "planned"
+            return None
+    return None
+
+
+def render_next_action(project: Project, doc: Document, current_route: Path) -> str:
+    next_step = next_primary_step(project, doc.id)
+    if next_step is None:
+        return (
+            '<section class="next-action"><p class="pattern__label">Primary continuation</p>'
+            '<h2>Return to the recommended path</h2><p>This resource is optional or supporting material. Resume from your current sequence.</p>'
+            f'<a class="button" href="{e(href(current_route, Path("path/index.html")))}">Open the learning path</a></section>'
+        )
+    next_doc, sequence, mode = next_step
+    if next_doc is None and sequence is not None:
+        return (
+            '<section class="next-action next-action--planned"><p class="pattern__label">Published path complete</p>'
+            f'<h2>Next sequence: {e(sequence["title"])}</h2><p>{e(sequence["why_now"])} This sequence is planned and is not presented as complete instruction yet.</p>'
+            f'<a class="button" href="{e(href(current_route, Path("path/index.html"), sequence["id"]))}">Review what comes next</a></section>'
+        )
+    assert next_doc is not None and sequence is not None
+    verbs = {
+        "learn": "Build the next part of the model.",
+        "practice": "Predict, run, and interpret the next observation.",
+        "investigate": "Use competing hypotheses to investigate a realistic failure.",
+        "integrate": "Combine the sequence into one worked investigation.",
+        "explain": "Retrieve the capability and explain it without inflating the evidence.",
+        "prove": "Turn executed work into a bounded evidence record.",
+    }
+    return (
+        '<section class="next-action"><p class="pattern__label">Primary continuation</p>'
+        f'<h2>Next: {e(next_doc.title)}</h2><p>{e(verbs[mode])}</p>'
+        f'<a class="button" href="{e(href(current_route, next_doc.route))}">Continue in {e(sequence["title"])}</a></section>'
+    )
+
+
 def render_sources(project: Project, doc: Document, current_route: Path) -> str:
     items = []
     for source_id in doc.data.get("source_ids", []):
@@ -239,11 +336,18 @@ def render_related(project: Project, doc: Document, current_route: Path) -> str:
             links.append(f'<li><a href="{e(link)}">{e(label)}</a></li>')
     if not links:
         return ""
-    return '<section class="related"><h2>Related learning</h2><ul>' + "".join(links) + "</ul></section>"
+    return '<details class="related"><summary>Explore nearby resources</summary><ul>' + "".join(links) + "</ul></details>"
 
 
 def _document_crumbs(project: Project, doc: Document) -> list[tuple[str, Path | None]]:
     crumbs: list[tuple[str, Path | None]] = [("Home", Path("index.html"))]
+    location = learning_location(project, doc.id)
+    if location:
+        sequence, _index = location
+        crumbs.append(("Learning path", Path("path/index.html")))
+        crumbs.append((sequence["title"], Path("path/index.html")))
+        crumbs.append((doc.title, None))
+        return crumbs
     if doc.kind in {"phase", "module", "lesson"}:
         crumbs.append(("Curriculum", Path("curriculum/index.html")))
     else:
@@ -270,22 +374,23 @@ def render_document(project: Project, doc: Document) -> tuple[str, str]:
     toc_items = []
     for block, anchor in entries:
         title = block.get("title") or block.get("text")
-        if title and block.get("type") != "list":
+        if title and block.get("type") in {"prose", "heading", "diagram", "retrieval_check", "completion_gate"}:
             toc_items.append(f'<li><a href="#{e(anchor)}">{e(title)}</a></li>')
     toc = '<nav class="page-toc" aria-label="On this page"><h2>On this page</h2><ol>' + "".join(toc_items) + '<li><a href="#sources">Sources</a></li></ol></nav>'
     review = data["review"]
     metadata = [
-        ("Type", KIND_LABELS[doc.kind]),
-        ("Status", data.get("status")),
+        ("Content type", KIND_LABELS[doc.kind]),
+        ("Review stage", lifecycle_stage(project, doc.id)),
         ("Difficulty", data.get("difficulty")),
         ("Guidance", data.get("lab_type")),
         ("Estimated effort", data.get("estimated_effort") or data.get("estimated_time")),
         ("Technical review", review.get("last_technical_review")),
         ("Kubernetes scope", review.get("kubernetes_versions")),
     ]
-    header = f'<header class="page-intro"><p class="eyebrow">{e(KIND_LABELS[doc.kind])}</p><h1>{e(doc.title)}</h1><p class="lede">{e(data["summary"])}</p>{render_definition_list(metadata)}</header>'
+    header = f'<header class="page-intro"><p class="eyebrow">{e(KIND_LABELS[doc.kind])}</p><h1>{e(doc.title)}</h1><p class="lede">{e(data["summary"])}</p><details class="page-meta"><summary>Scope, effort, and review boundary</summary>{render_definition_list(metadata)}</details></header>'
     blocks = "".join(render_block(block, anchor, rel_asset_prefix(route), doc.id, index) for index, (block, anchor) in enumerate(entries))
-    body = f'<div class="page-shell"><aside class="page-rail"><p class="rail-label">{e(KIND_LABELS[doc.kind])}</p><p>{e(data.get("status", ""))}</p></aside><article class="lesson-content">{header}{blocks}{render_related(project, doc, route)}{render_sources(project, doc, route)}</article><aside class="toc-rail">{toc}</aside></div>'
+    context = render_learning_context(project, doc, route)
+    body = f'{context}<div class="page-shell"><article class="lesson-content">{header}{blocks}{render_next_action(project, doc, route)}{render_related(project, doc, route)}{render_sources(project, doc, route)}</article><aside class="toc-rail">{toc}</aside></div>'
     breadcrumbs = render_breadcrumbs(route, _document_crumbs(project, doc))
     return body, breadcrumbs
 

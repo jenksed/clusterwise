@@ -6,20 +6,30 @@
   "slug": "labels-selectors-association",
   "summary": "Design stable labels, predict selector membership, distinguish annotations and names, and diagnose empty or overbroad selection before changing live objects.",
   "status": "implemented",
-  "source_ids": ["source-kubernetes-labels", "source-kubernetes-objects", "source-linux-foundation-lfs158"],
+  "source_ids": [
+    "source-kubernetes-labels",
+    "source-kubernetes-objects",
+    "source-linux-foundation-lfs158"
+  ],
   "attribution_status": "reviewed-original",
   "review": {
     "last_technical_review": "2026-07-10",
     "reviewer": "Clusterwise maintainers",
-    "tested_environments": ["v1.36 documentation review; selector and scope lab requires a disposable cluster"],
-    "kubernetes_versions": ["v1.32–v1.36; v1.36 docs reviewed"]
+    "tested_environments": [
+      "v1.36 documentation review; selector and scope lab requires a disposable cluster"
+    ],
+    "kubernetes_versions": [
+      "v1.32–v1.36; v1.36 docs reviewed"
+    ]
   },
   "phase_id": "phase-2",
   "module_id": "module-labels-selectors",
   "lesson_type": "concept",
   "difficulty": "beginner",
   "estimated_effort": "55–75 minutes",
-  "prerequisite_lessons": ["lesson-pods-lifecycle-boundaries"],
+  "prerequisite_lessons": [
+    "lesson-pods-lifecycle-boundaries"
+  ],
   "prerequisite_capabilities": [
     "Use kubectl get with labels and -A flags.",
     "Read Pod identity, phase, conditions, and owner references."
@@ -31,38 +41,76 @@
     "Diagnose empty or overbroad selection across label and namespace context.",
     "Design a stable label contract and identify downstream consumers."
   ],
-  "concepts_introduced": ["concept-label-selection"],
-  "concepts_reinforced": ["concept-declarative-reconciliation", "concept-evidence-boundary"],
-  "vocabulary_introduced": ["term-label", "term-selector"],
-  "vocabulary_reinforced": ["term-scope", "term-evidence", "term-verification"],
-  "contrast_pairs": ["contrast-label-annotation"],
+  "concepts_introduced": [
+    "concept-label-selection"
+  ],
+  "concepts_reinforced": [
+    "concept-declarative-reconciliation",
+    "concept-evidence-boundary"
+  ],
+  "vocabulary_introduced": [
+    "term-label",
+    "term-selector"
+  ],
+  "vocabulary_reinforced": [
+    "term-scope",
+    "term-evidence",
+    "term-verification"
+  ],
+  "contrast_pairs": [
+    "contrast-label-annotation"
+  ],
   "common_misconception": "Selectors store a fixed list of object names, and labels can be changed freely without affecting behavior.",
   "guided_activity": {
     "title": "Predict selector membership",
     "description": "Given four Pods and three selectors, write the selected set before running the kubectl query.",
-    "outcome_ids": ["outcome-selector-membership"]
+    "outcome_ids": [
+      "outcome-selector-membership"
+    ]
   },
-  "external_lab_ids": ["lab-repair-selector-scope"],
+  "external_lab_ids": [
+    "lab-repair-selector-scope"
+  ],
   "failure_exercise": {
     "title": "No objects selected",
     "description": "Distinguish wrong namespace, key/value mismatch, expression mismatch, and absent objects before changing state.",
-    "outcome_ids": ["outcome-selector-recovery"]
+    "outcome_ids": [
+      "outcome-selector-recovery"
+    ]
   },
   "communication_exercise": {
     "title": "Selector incident update",
     "description": "Record intended contract, actual labels, selected set, downstream consumer, correction source, and verification.",
-    "outcome_ids": ["outcome-selector-update"]
+    "outcome_ids": [
+      "outcome-selector-update"
+    ]
   },
   "interview_connection": "Explain how selectors find replaceable Pods and why a label change can affect controllers, Services, policy, cost, and observability.",
   "production_translation": "Production label governance needs documented keys and values, ownership, compatibility, policy, cardinality awareness, and consumer inventory.",
-  "evidence_ids": ["evidence-kubernetes-foundations-record"],
+  "evidence_ids": [
+    "evidence-kubernetes-foundations-record"
+  ],
   "completion_gate": "Predict sets, diagnose a mismatch, and document a label contract with consumers and a safe change path.",
-  "required_patterns": ["brain_check", "command", "output", "wrong_turn", "retrieval_check", "production_reality", "completion_gate"],
+  "required_patterns": [
+    "brain_check",
+    "command",
+    "output",
+    "wrong_turn",
+    "retrieval_check",
+    "completion_gate"
+  ],
   "required_visual": "labels-selectors.svg",
   "cleanup_requirement": "Delete only the disposable namespaces created by the shared lab.",
   "safety_classification": "low-risk",
   "kubernetes_version_relevance": "Label and selector foundations are stable across v1.32–v1.36; individual APIs constrain selector semantics differently.",
-  "related_ids": ["lesson-kubectl-first-steps", "lesson-pods-lifecycle-boundaries", "lab-repair-selector-scope", "lesson-namespaces-scope-not-security", "interview-explain-declarative-pods-scope", "evidence-kubernetes-foundations-record"],
+  "related_ids": [
+    "lesson-kubectl-first-steps",
+    "lesson-pods-lifecycle-boundaries",
+    "lab-repair-selector-scope",
+    "lesson-namespaces-scope-not-security",
+    "interview-explain-declarative-pods-scope",
+    "evidence-kubernetes-foundations-record"
+  ],
   "blocks": [
     {
       "type": "brain_check",
@@ -171,7 +219,7 @@
       ]
     },
     {
-      "type": "production_reality",
+      "type": "prose",
       "title": "A label can have many invisible consumers",
       "paragraphs": [
         "Services, Deployments, policies, autoscalers, topology rules, monitoring, cost allocation, backups, and custom automation may consume labels. Inventory those relationships before schema changes.",
@@ -179,11 +227,11 @@
       ]
     },
     {
-      "type": "brain_check",
+      "type": "prose",
       "title": "Diagnose the empty selector",
-      "prompt": "kubectl get pods -A -l 'app=shop,track=stable' returns nothing. You know two Pods exist with app=shop. What is your first non-mutating investigation step?",
-      "answer": "List the matching Pods with --show-labels to see exact labels. The mismatch is probably track=stabel on one Pod and track=stable on the other, or the value is spelled differently.",
-      "reasoning": [
+      "paragraphs": [
+        "Question: kubectl get pods -A -l 'app=shop,track=stable' returns nothing. You know two Pods exist with app=shop. What is your first non-mutating investigation step?",
+        "Answer: List the matching Pods with --show-labels to see exact labels. The mismatch is probably track=stabel on one Pod and track=stable on the other, or the value is spelled differently.",
         "An empty set means the selector evaluated to zero matches.",
         "Looking at the actual labels on the Pods is the fastest way to confirm the mismatch.",
         "No state change is required to diagnose this."
@@ -210,7 +258,13 @@
         "Diagnose an empty result without relabeling.",
         "Propose a safe label-contract change."
       ],
-      "redact": ["internal ownership", "tenant", "customer", "environment", "topology label values"]
+      "redact": [
+        "internal ownership",
+        "tenant",
+        "customer",
+        "environment",
+        "topology label values"
+      ]
     }
   ]
 }

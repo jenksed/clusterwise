@@ -1,26 +1,247 @@
 {
-  "schema_version":1,"kind":"lesson","id":"lesson-requests-limits-pressure","title":"Requests, limits, and pressure: two numbers, five different outcomes","slug":"requests-limits-pressure","summary":"Connect resource requests to scheduling fit and QoS, limits to CPU throttling and memory OOM termination, and node pressure to eviction — so that Pending, slow, OOMKilled, and Evicted stop looking like one mysterious 'resources problem' and become four distinct mechanisms with four distinct fixes.","status":"implemented","source_ids":["source-kubernetes-resources","source-kubernetes-pod-lifecycle","source-kubernetes-scheduler"],"attribution_status":"reviewed-original",
-  "review":{"last_technical_review":"2026-07-10","reviewer":"Clusterwise maintainers","tested_environments":["Official v1.36 documentation review; associated resource lab not executed in this authoring environment"],"kubernetes_versions":["v1.32–v1.36; v1.36 docs reviewed"]},
-  "phase_id":"phase-3","module_id":"module-resource-management","lesson_type":"concept","difficulty":"intermediate","estimated_effort":"75–95 minutes","prerequisite_lessons":["lesson-scheduling-constraints"],"prerequisite_capabilities":["Explain process and cgroup foundations, scheduling filters, Pod lifecycle, and controller ownership."],
-  "learning_outcomes":["State what a request buys (scheduling fit, proportional CPU weight, QoS standing) and what a limit enforces (CPU quota, memory ceiling).","Explain why CPU over limit throttles while memory over limit terminates, from the nature of each resource.","Distinguish container OOMKilled from node-pressure eviction by mechanism, evidence, and fix.","Derive QoS classes (Guaranteed, Burstable, BestEffort) from requests and limits and state what QoS does and does not decide.","Read resource evidence — spec, status, events, restart reasons, metrics — without treating a utilization snapshot as proven need."],
-  "concepts_introduced":["concept-resource-enforcement"],"concepts_reinforced":["concept-scheduling-constraint","concept-container-isolation","concept-pod-lifecycle"],"vocabulary_introduced":["term-request","term-limit","term-throttling","term-eviction"],"vocabulary_reinforced":["term-process","term-runtime","term-verification","term-symptom"],"contrast_pairs":["contrast-request-limit","contrast-symptom-root-cause"],"common_misconception":"A request reserves a private slice of hardware, a limit guarantees performance, OOMKilled and Evicted are the same thing, and high utilization automatically proves the workload needs more resources.",
-  "required_visual":"resources-qos-eviction.svg","required_patterns":["brain_check","diagram","contrast_desk","wrong_turn","cluster_story","evidence_desk","say_it_precisely","production_reality","interview_loop","completion_gate"],
-  "guided_activity":{"title":"Predict five outcomes","description":"For five Pod specs (no requests; request 100m/limit 100m CPU; request 128Mi/limit 128Mi memory under a leak; request 64Gi memory on 16Gi nodes; requests without limits on a node under memory pressure), predict what each experiences — Pending, throttled, OOMKilled, Evicted, or fine — and name the mechanism.","outcome_ids":["outcome-resource-fit"]},"external_lab_ids":["lab-scheduling-resource-pressure"],
-  "failure_exercise":{"title":"Three red herrings","description":"A service is slow. Metrics show CPU at its limit, one replica OOMKilled overnight, and one Evicted three days ago. Decide which of the three signals explains today's slowness, which are unrelated history, and what evidence separates them.","outcome_ids":["outcome-resource-recovery"]},"communication_exercise":{"title":"Resource incident update","description":"Write an update for one resource incident naming configured requests/limits, node allocatable context, the enforcement mechanism observed (throttle, OOM, eviction, or fit), user impact, the correction with its uncertainty, and the verification plan.","outcome_ids":["outcome-resource-update"]},
-  "interview_connection":"Answer 'explain requests versus limits' with the follow-ups that actually get asked: why CPU throttles but memory kills, what OOMKilled versus Evicted means, what QoS classes do, and how you would right-size a service.","production_translation":"Production sizing works from load-test and percentile data against SLOs, uses autoscalers (HPA/VPA) with explicit headroom policy, prices QoS decisions as bin-packing versus blast-radius trades, and treats LimitRanges and ResourceQuotas as namespace guardrails — the mechanisms in this lesson are the vocabulary those systems are written in.","evidence_ids":["evidence-workloads-scheduling-record"],"completion_gate":"Trace both numbers from spec to mechanism (request → fit/weight/QoS, limit → quota/ceiling), separate OOMKilled from Evicted with their evidence, and propose an evidence-based sizing for one workload.",
-  "cleanup_requirement":"This lesson changes no cluster state; the associated lab defines namespace-scoped cleanup and never induces real memory pressure.","safety_classification":"read-only","kubernetes_version_relevance":"Request/limit semantics, QoS classes, and node-pressure eviction are stable across v1.32–v1.36; cgroup v2 is the default node configuration in this range and in-place resize of resources remains version-dependent. Reviewed at v1.36.","related_ids":["module-resource-management","lab-scheduling-resource-pressure","lesson-scheduling-constraints","lesson-containers-are-isolated-processes","troubleshooting-workloads-scheduling","interview-explain-workloads-scheduling","evidence-workloads-scheduling-record"],
-  "blocks":[
-    {"type":"brain_check","title":"Why does CPU forgive and memory kill?","prompt":"A container exceeds its CPU limit and nothing dies. Another exceeds its memory limit and is terminated immediately. Why the asymmetry?","answer":"CPU is a rate: the kernel can simply give the process fewer cycles per period — throttling — and the process runs slower but stays correct. Memory is occupancy: pages already hold data, and the kernel cannot take them back without destroying state, so the enforcement is OOM-killing the process. One resource can be rationed over time; the other can only be reclaimed by termination.","reasoning":["The asymmetry is physics, not policy — no configuration makes memory throttleable.","It drives sizing strategy: modest CPU limits degrade gracefully; tight memory limits fail abruptly, so memory needs honest headroom.","It also explains the symptom split: CPU trouble looks like latency, memory trouble looks like restarts."]},
-    {"type":"diagram","title":"Two numbers, five outcomes","src":"assets/svg/resources-qos-eviction.svg","alt":"Flow from a Pod's requests and limits: requests feed scheduler fit and QoS class; limits feed the runtime's cgroup configuration producing CPU throttling or memory OOM kill; a separate node-pressure path leads the kubelet to evict Pods, lowest QoS standing first.","long_description":["A Pod spec declares requests and limits per container; the two numbers flow to different enforcers.","Requests flow to the scheduler: they are the arithmetic of placement (fit against allocatable minus existing requests) and, with limits, derive the QoS class recorded on the Pod.","Limits flow through the kubelet into the runtime's cgroup configuration on the node: a CPU limit becomes a quota that throttles execution; a memory limit becomes a ceiling whose breach OOM-kills the offending process.","OOMKilled appears as a container termination reason; the Pod object survives and the restart policy applies — this is container-level enforcement.","A separate path starts at the node: when the whole node runs short (memory, disk, PIDs), the kubelet reclaims by evicting entire Pods — BestEffort and over-request Burstable Pods first — recording an eviction, not an OOM kill. Same word 'out of memory' in war stories; different mechanism, different evidence, different fix."]},
-    {"type":"prose","title":"What each number actually buys","paragraphs":["A request is a claim used for accounting, not a fence around hardware. It buys three things: admission to a node with that much unclaimed allocatable (scheduling fit); a proportional share of CPU when the node is contended (CPU requests set relative cgroup weight); and standing in the QoS hierarchy when the node must reclaim. A Pod requesting 1 CPU on an idle node may happily use 4 — the request never capped anything.","A limit is a fence, enforced by the kernel through the runtime. CPU limits are quotas per accounting period: exceed the quota and the process waits — visible as latency, often with completely healthy-looking average utilization, because a container can be badly throttled while averaging 60% of its limit. Memory limits are ceilings: allocation beyond the ceiling triggers the OOM killer inside that container's cgroup, recorded as termination reason OOMKilled, restart policy applies, and a leak becomes a restart loop with rising restart counts.","QoS is derived, not declared: requests equal to limits for every resource and container makes Guaranteed; any requests without that equality makes Burstable; nothing set makes BestEffort. QoS primarily orders node-pressure eviction (and OOM-kill preference under contention). It is not a performance tier — Guaranteed buys predictability and eviction resistance, not speed."]},
-    {"type":"contrast_desk","title":"Request and limit","left_label":"Request","left_text":"Scheduling and accounting claim: fit arithmetic, contention weight, QoS standing. Can be exceeded freely on an uncontended node.","right_label":"Limit","right_text":"Kernel-enforced boundary: CPU quota that throttles, memory ceiling that kills. Never influences where the Pod schedules.","test":"Which number explains a Pod that cannot schedule? Which explains a Pod that schedules fine and then restarts every four hours with reason OOMKilled?"},
-    {"type":"cluster_story","title":"The full cluster that was 30% busy","scenario":"A platform team is asked to approve a five-figure node-pool expansion because deploys are failing with Insufficient cpu. Cluster CPU utilization graphs show 28–34% for the trailing month.","timeline":["Day 1: deploys start failing; FailedScheduling shows Insufficient cpu on every node.","Day 1: on-call confirms nodes are genuinely unavailable to the scheduler — requested CPU is 96% allocated.","Day 2: requests audit — the ten largest services request 4 CPU per replica and use 300–600m at p99.","Day 3: three services adopt honest requests; allocated drops to 61%; deploys flow.","Day 10: LimitRange defaults and a request-review check added; expansion deferred."],"known_facts":["The scheduler allocates by requests, so a cluster can be full on paper and idle in silicon.","Every over-request was individually rational: someone once saw a spike and added margin.","No node, scheduler, or autoscaler setting was changed — only the claims."],"learner_role":"Explain to the service teams why the cluster was 'full', what evidence separates paper-full from physically-full, and propose the sizing process that prevents recurrence without punishing honest headroom."},
-    {"type":"wrong_turn","title":"It got OOMKilled — the node must be out of memory","claim":"A container keeps getting OOMKilled, so the node is under memory pressure; move the Pod or add nodes.","why_plausible":"Both mechanisms end with a process dead from memory shortage, both say OOM somewhere in the story, and node pressure genuinely exists as a phenomenon.","accurate_part":"Node-level memory exhaustion is real — but it manifests as kubelet eviction (Pod status Failed with an eviction reason and a node-pressure message) or, in extremes, the node's own OOM killer, not as a clean per-container OOMKilled with an intact node.","correction":"OOMKilled as a container termination reason means this container hit its own memory limit — a per-cgroup ceiling that fires identically on an otherwise empty node. The fix conversation is about this workload: is the limit dishonest (raise it toward measured need) or is the workload leaking (fix the leak; the restart loop is containment, and the rising restart count is your evidence). Eviction is the signal that points at the node; OOMKilled points at the spec.","operational_consequence":"Misreading OOMKilled as node pressure buys capacity that changes nothing, migrates a leaking workload around the fleet, and leaves the real fix — one number in one manifest or one bug in one allocator — undone for weeks."},
-    {"type":"prose","title":"When the node itself runs short","paragraphs":["Requests bound what the scheduler admits, but limits can sum far beyond allocatable — that overcommit is a feature, priced in risk. When actual usage approaches node capacity, the kubelet's pressure thresholds trip and it begins reclaiming: first images and dead containers, then live Pods — evicting BestEffort first, then Burstable Pods using most above their requests, protecting Guaranteed and under-request Pods longest. An evicted Pod is Failed with an eviction message; its controller replaces it elsewhere, which on a systemically tight cluster just moves the shortage around.","Pressure also feeds back into scheduling: the node reports conditions (MemoryPressure, DiskPressure) and gains temporary taints that repel new Pods. So one hot node produces a signature across three vocabularies at once — evictions in Pod history, conditions on the node, and taint rejections in FailedScheduling events. Recognizing that signature as one story is much of what 'senior' looks like in a capacity incident.","The honest defaults follow from the mechanisms: always set memory requests near honest need and a memory limit with real headroom; always set CPU requests; treat CPU limits as a policy choice (predictability and multi-tenant fairness versus letting idle cycles be used); and never ship BestEffort for anything you would be paged about."]},
-    {"type":"evidence_desk","title":"The resource evidence set","prompt":"For one 'resources problem', collect all six before proposing a number.","items":["Spec: requests and limits per container, and the derived QoS class","Placement: FailedScheduling census if Pending; node allocatable and allocated context","Terminations: last state and reason (OOMKilled?) with restart count trend","Node: conditions, pressure taints, and recent eviction events","Usage: a percentile window (not a snapshot) against both request and limit","User: the actual symptom — latency, errors, restarts — with timestamps to correlate"]},
-    {"type":"say_it_precisely","title":"Slow, killed, and evicted are three reports","avoid":"The service keeps running out of resources.","prefer":"checkout has CPU throttling — p95 latency doubles at traffic peaks while the container sits at its 500m CPU limit; no restarts. Separately, replica -7f9 was OOMKilled twice at its 256Mi limit with RSS climbing linearly between kills, which looks like a leak, not undersizing. There are no node-pressure evictions. Raising the CPU limit addresses today's latency; the memory fix is a heap investigation, not a bigger limit.","why":"Each mechanism gets its own evidence and its own fix, and the leak is not 'solved' by a limit raise that would only lengthen the restart period — separating them is the difference between resolving and rescheduling the incident."},
-    {"type":"production_reality","title":"Sizing is a process, not a number","paragraphs":["Mature teams size from measured percentiles under realistic load against explicit SLOs, re-measure after major releases, and encode floors and defaults in LimitRanges and quotas so a forgotten spec cannot ship BestEffort to production. Autoscalers change the question — HPA multiplies whatever per-replica sizing you chose, so a dishonest request scales dishonestly.","Cost pressure and reliability pressure meet exactly here: every over-request is rent on capacity nobody uses, every under-request is a future eviction, and the requests audit from this lesson's cluster story is among the highest-leverage work a platform or support engineer can bring to a team that is 'out of capacity'."]},
-    {"type":"interview_loop","title":"The resources answer, with follow-ups","prompt":"Start from 'explain requests versus limits' and keep answering.","items":["Request: fit, contention weight, QoS standing — not a hardware fence","Limit: CPU quota versus memory ceiling, and why the asymmetry","OOMKilled versus Evicted: mechanism, evidence, and fix for each","QoS derivation and what it actually orders","Paper-full clusters: allocation versus utilization","Sizing method: percentiles under load, not snapshots","One incident narrated end to end with the vocabulary above"]},
-    {"type":"completion_gate","title":"Lesson gate","prompt":"Use one workload you can observe or invent completely.","items":["Trace its requests to scheduler arithmetic and QoS, its limits to cgroup enforcement.","Predict its behavior in all five outcomes from the guided activity and name each mechanism.","Given OOMKilled evidence, argue leak versus undersize from restart-count and usage-trend shape.","Given a full-cluster claim, state the two numbers that decide paper-full versus physically-full.","Write the sizing proposal with its uncertainty and verification window."],"redact":["Capacity and cost figures, node inventory, workload names, metrics screenshots with internal labels, and quota policies"]}
+  "schema_version": 1,
+  "kind": "lesson",
+  "id": "lesson-requests-limits-pressure",
+  "title": "Requests, limits, and pressure: two numbers, five different outcomes",
+  "slug": "requests-limits-pressure",
+  "summary": "Connect resource requests to scheduling fit and QoS, limits to CPU throttling and memory OOM termination, and node pressure to eviction — so that Pending, slow, OOMKilled, and Evicted stop looking like one mysterious 'resources problem' and become four distinct mechanisms with four distinct fixes.",
+  "status": "implemented",
+  "source_ids": [
+    "source-kubernetes-resources",
+    "source-kubernetes-pod-lifecycle",
+    "source-kubernetes-scheduler"
+  ],
+  "attribution_status": "reviewed-original",
+  "review": {
+    "last_technical_review": "2026-07-10",
+    "reviewer": "Clusterwise maintainers",
+    "tested_environments": [
+      "Official v1.36 documentation review; associated resource lab not executed in this authoring environment"
+    ],
+    "kubernetes_versions": [
+      "v1.32–v1.36; v1.36 docs reviewed"
+    ]
+  },
+  "phase_id": "phase-3",
+  "module_id": "module-resource-management",
+  "lesson_type": "concept",
+  "difficulty": "intermediate",
+  "estimated_effort": "75–95 minutes",
+  "prerequisite_lessons": [
+    "lesson-scheduling-constraints"
+  ],
+  "prerequisite_capabilities": [
+    "Explain process and cgroup foundations, scheduling filters, Pod lifecycle, and controller ownership."
+  ],
+  "learning_outcomes": [
+    "State what a request buys (scheduling fit, proportional CPU weight, QoS standing) and what a limit enforces (CPU quota, memory ceiling).",
+    "Explain why CPU over limit throttles while memory over limit terminates, from the nature of each resource.",
+    "Distinguish container OOMKilled from node-pressure eviction by mechanism, evidence, and fix.",
+    "Derive QoS classes (Guaranteed, Burstable, BestEffort) from requests and limits and state what QoS does and does not decide.",
+    "Read resource evidence — spec, status, events, restart reasons, metrics — without treating a utilization snapshot as proven need."
+  ],
+  "concepts_introduced": [
+    "concept-resource-enforcement"
+  ],
+  "concepts_reinforced": [
+    "concept-scheduling-constraint",
+    "concept-container-isolation",
+    "concept-pod-lifecycle"
+  ],
+  "vocabulary_introduced": [
+    "term-request",
+    "term-limit",
+    "term-throttling",
+    "term-eviction"
+  ],
+  "vocabulary_reinforced": [
+    "term-process",
+    "term-runtime",
+    "term-verification",
+    "term-symptom"
+  ],
+  "contrast_pairs": [
+    "contrast-request-limit",
+    "contrast-symptom-root-cause"
+  ],
+  "common_misconception": "A request reserves a private slice of hardware, a limit guarantees performance, OOMKilled and Evicted are the same thing, and high utilization automatically proves the workload needs more resources.",
+  "required_visual": "resources-qos-eviction.svg",
+  "required_patterns": [
+    "brain_check",
+    "diagram",
+    "wrong_turn",
+    "evidence_desk",
+    "completion_gate"
+  ],
+  "guided_activity": {
+    "title": "Predict five outcomes",
+    "description": "For five Pod specs (no requests; request 100m/limit 100m CPU; request 128Mi/limit 128Mi memory under a leak; request 64Gi memory on 16Gi nodes; requests without limits on a node under memory pressure), predict what each experiences — Pending, throttled, OOMKilled, Evicted, or fine — and name the mechanism.",
+    "outcome_ids": [
+      "outcome-resource-fit"
+    ]
+  },
+  "external_lab_ids": [
+    "lab-scheduling-resource-pressure"
+  ],
+  "failure_exercise": {
+    "title": "Three red herrings",
+    "description": "A service is slow. Metrics show CPU at its limit, one replica OOMKilled overnight, and one Evicted three days ago. Decide which of the three signals explains today's slowness, which are unrelated history, and what evidence separates them.",
+    "outcome_ids": [
+      "outcome-resource-recovery"
+    ]
+  },
+  "communication_exercise": {
+    "title": "Resource incident update",
+    "description": "Write an update for one resource incident naming configured requests/limits, node allocatable context, the enforcement mechanism observed (throttle, OOM, eviction, or fit), user impact, the correction with its uncertainty, and the verification plan.",
+    "outcome_ids": [
+      "outcome-resource-update"
+    ]
+  },
+  "interview_connection": "Answer 'explain requests versus limits' with the follow-ups that actually get asked: why CPU throttles but memory kills, what OOMKilled versus Evicted means, what QoS classes do, and how you would right-size a service.",
+  "production_translation": "Production sizing works from load-test and percentile data against SLOs, uses autoscalers (HPA/VPA) with explicit headroom policy, prices QoS decisions as bin-packing versus blast-radius trades, and treats LimitRanges and ResourceQuotas as namespace guardrails — the mechanisms in this lesson are the vocabulary those systems are written in.",
+  "evidence_ids": [
+    "evidence-workloads-scheduling-record"
+  ],
+  "completion_gate": "Trace both numbers from spec to mechanism (request → fit/weight/QoS, limit → quota/ceiling), separate OOMKilled from Evicted with their evidence, and propose an evidence-based sizing for one workload.",
+  "cleanup_requirement": "This lesson changes no cluster state; the associated lab defines namespace-scoped cleanup and never induces real memory pressure.",
+  "safety_classification": "read-only",
+  "kubernetes_version_relevance": "Request/limit semantics, QoS classes, and node-pressure eviction are stable across v1.32–v1.36; cgroup v2 is the default node configuration in this range and in-place resize of resources remains version-dependent. Reviewed at v1.36.",
+  "related_ids": [
+    "module-resource-management",
+    "lab-scheduling-resource-pressure",
+    "lesson-scheduling-constraints",
+    "lesson-containers-are-isolated-processes",
+    "troubleshooting-workloads-scheduling",
+    "interview-explain-workloads-scheduling",
+    "evidence-workloads-scheduling-record"
+  ],
+  "blocks": [
+    {
+      "type": "prose",
+      "title": "After placement, a different set of owners acts",
+      "paragraphs": [
+        "The previous lesson ended when the scheduler wrote `nodeName`: the request fit a feasible node. That was only a placement decision. The kubelet and runtime now apply the Pod's requests and limits to the container processes on that node, while the kubelet also protects the node when the node itself is under pressure.",
+        "Keep the ownership boundary visible. A Pending Pod asks whether the declared request fits. A running but slow Pod may be CPU-throttled. A restarting container may be OOMKilled by its own memory limit. An Evicted Pod reports a node-level decision. They can all be described as a resource problem, but they do not belong to the same mechanism or correction."
+      ]
+    },
+    {
+      "type": "diagram",
+      "title": "Two numbers, five outcomes",
+      "src": "assets/svg/resources-qos-eviction.svg",
+      "alt": "Flow from a Pod's requests and limits: requests feed scheduler fit and QoS class; limits feed the runtime's cgroup configuration producing CPU throttling or memory OOM kill; a separate node-pressure path leads the kubelet to evict Pods, lowest QoS standing first.",
+      "long_description": [
+        "A Pod spec declares requests and limits per container; the two numbers flow to different enforcers.",
+        "Requests flow to the scheduler: they are the arithmetic of placement (fit against allocatable minus existing requests) and, with limits, derive the QoS class recorded on the Pod.",
+        "Limits flow through the kubelet into the runtime's cgroup configuration on the node: a CPU limit becomes a quota that throttles execution; a memory limit becomes a ceiling whose breach OOM-kills the offending process.",
+        "OOMKilled appears as a container termination reason; the Pod object survives and the restart policy applies — this is container-level enforcement.",
+        "A separate path starts at the node: when the whole node runs short (memory, disk, PIDs), the kubelet reclaims by evicting entire Pods — BestEffort and over-request Burstable Pods first — recording an eviction, not an OOM kill. Same word 'out of memory' in war stories; different mechanism, different evidence, different fix."
+      ]
+    },
+    {
+      "type": "prose",
+      "title": "What each number actually buys",
+      "paragraphs": [
+        "A request is a claim used for accounting, not a fence around hardware. It buys three things: admission to a node with that much unclaimed allocatable (scheduling fit); a proportional share of CPU when the node is contended (CPU requests set relative cgroup weight); and standing in the QoS hierarchy when the node must reclaim. A Pod requesting 1 CPU on an idle node may happily use 4 — the request never capped anything.",
+        "A limit is a fence, enforced by the kernel through the runtime. CPU limits are quotas per accounting period: exceed the quota and the process waits — visible as latency, often with completely healthy-looking average utilization, because a container can be badly throttled while averaging 60% of its limit. Memory limits are ceilings: allocation beyond the ceiling triggers the OOM killer inside that container's cgroup, recorded as termination reason OOMKilled, restart policy applies, and a leak becomes a restart loop with rising restart counts.",
+        "QoS is derived, not declared: requests equal to limits for every resource and container makes Guaranteed; any requests without that equality makes Burstable; nothing set makes BestEffort. QoS primarily orders node-pressure eviction (and OOM-kill preference under contention). It is not a performance tier — Guaranteed buys predictability and eviction resistance, not speed."
+      ]
+    },
+    {
+      "type": "prose",
+      "title": "Request and limit",
+      "paragraphs": [
+        "Request: Scheduling and accounting claim: fit arithmetic, contention weight, QoS standing. Can be exceeded freely on an uncontended node.",
+        "Limit: Kernel-enforced boundary: CPU quota that throttles, memory ceiling that kills. Never influences where the Pod schedules.",
+        "Check: Which number explains a Pod that cannot schedule? Which explains a Pod that schedules fine and then restarts every four hours with reason OOMKilled?"
+      ]
+    },
+    {
+      "type": "brain_check",
+      "title": "The full cluster that was 30% busy",
+      "prompt": "Deploys fail with `Insufficient cpu`, while CPU utilization graphs show 28–34%. What two measurements would you request before approving a node-pool expansion, and what result would make the expansion premature?",
+      "answer": "Compare each node's allocatable CPU with the sum of scheduled CPU requests, then compare a representative workload's percentile usage with its request. If requested CPU is near allocatable while workloads use far less than their requests, the cluster is full to the scheduler's accounting model and an honest-request review is the first correction to test.",
+      "reasoning": [
+        "The scheduler fits requests, not instantaneous utilization; low utilization does not contradict a FailedScheduling event.",
+        "Actual usage is still essential sizing evidence, but it cannot retrospectively make an impossible request fit.",
+        "After correcting a request at its workload source, verify a new assignment separately from later user-path behavior under realistic load."
+      ]
+    },
+    {
+      "type": "wrong_turn",
+      "title": "It got OOMKilled — the node must be out of memory",
+      "claim": "A container keeps getting OOMKilled, so the node is under memory pressure; move the Pod or add nodes.",
+      "why_plausible": "Both mechanisms end with a process dead from memory shortage, both say OOM somewhere in the story, and node pressure genuinely exists as a phenomenon.",
+      "accurate_part": "Node-level memory exhaustion is real — but it manifests as kubelet eviction (Pod status Failed with an eviction reason and a node-pressure message) or, in extremes, the node's own OOM killer, not as a clean per-container OOMKilled with an intact node.",
+      "correction": "OOMKilled as a container termination reason means this container hit its own memory limit — a per-cgroup ceiling that fires identically on an otherwise empty node. The fix conversation is about this workload: is the limit dishonest (raise it toward measured need) or is the workload leaking (fix the leak; the restart loop is containment, and the rising restart count is your evidence). Eviction is the signal that points at the node; OOMKilled points at the spec.",
+      "operational_consequence": "Misreading OOMKilled as node pressure buys capacity that changes nothing, migrates a leaking workload around the fleet, and leaves the real fix — one number in one manifest or one bug in one allocator — undone for weeks."
+    },
+    {
+      "type": "prose",
+      "title": "When the node itself runs short",
+      "paragraphs": [
+        "Requests bound what the scheduler admits, but limits can sum far beyond allocatable — that overcommit is a feature, priced in risk. When actual usage approaches node capacity, the kubelet's pressure thresholds trip and it begins reclaiming: first images and dead containers, then live Pods — evicting BestEffort first, then Burstable Pods using most above their requests, protecting Guaranteed and under-request Pods longest. An evicted Pod is Failed with an eviction message; its controller replaces it elsewhere, which on a systemically tight cluster just moves the shortage around.",
+        "Pressure also feeds back into scheduling: the node reports conditions (MemoryPressure, DiskPressure) and gains temporary taints that repel new Pods. So one hot node produces a signature across three vocabularies at once — evictions in Pod history, conditions on the node, and taint rejections in FailedScheduling events. Recognizing that signature as one story is much of what 'senior' looks like in a capacity incident.",
+        "The honest defaults follow from the mechanisms: always set memory requests near honest need and a memory limit with real headroom; always set CPU requests; treat CPU limits as a policy choice (predictability and multi-tenant fairness versus letting idle cycles be used); and never ship BestEffort for anything you would be paged about."
+      ]
+    },
+    {
+      "type": "evidence_desk",
+      "title": "The resource evidence set",
+      "prompt": "For one 'resources problem', collect all six before proposing a number.",
+      "items": [
+        "Spec: requests and limits per container, and the derived QoS class",
+        "Placement: FailedScheduling census if Pending; node allocatable and allocated context",
+        "Terminations: last state and reason (OOMKilled?) with restart count trend",
+        "Node: conditions, pressure taints, and recent eviction events",
+        "Usage: a percentile window (not a snapshot) against both request and limit",
+        "User: the actual symptom — latency, errors, restarts — with timestamps to correlate"
+      ]
+    },
+    {
+      "type": "prose",
+      "title": "Slow, killed, and evicted are three reports",
+      "paragraphs": [
+        "Avoid: The service keeps running out of resources.",
+        "Prefer: checkout has CPU throttling — p95 latency doubles at traffic peaks while the container sits at its 500m CPU limit; no restarts. Separately, replica -7f9 was OOMKilled twice at its 256Mi limit with RSS climbing linearly between kills, which looks like a leak, not undersizing. There are no node-pressure evictions. Raising the CPU limit addresses today's latency; the memory fix is a heap investigation, not a bigger limit.",
+        "Each mechanism gets its own evidence and its own fix, and the leak is not 'solved' by a limit raise that would only lengthen the restart period — separating them is the difference between resolving and rescheduling the incident."
+      ]
+    },
+    {
+      "type": "prose",
+      "title": "Sizing is a process, not a number",
+      "paragraphs": [
+        "Mature teams size from measured percentiles under realistic load against explicit SLOs, re-measure after major releases, and encode floors and defaults in LimitRanges and quotas so a forgotten spec cannot ship BestEffort to production. Autoscalers change the question — HPA multiplies whatever per-replica sizing you chose, so a dishonest request scales dishonestly.",
+        "Cost pressure and reliability pressure meet exactly here: every over-request is rent on capacity nobody uses, every under-request is a future eviction, and the requests audit from this lesson's cluster story is among the highest-leverage work a platform or support engineer can bring to a team that is 'out of capacity'."
+      ]
+    },
+    {
+      "type": "prose",
+      "title": "The resources answer, with follow-ups",
+      "paragraphs": [
+        "Start from 'explain requests versus limits' and keep answering.",
+        "Request: fit, contention weight, QoS standing — not a hardware fence",
+        "Limit: CPU quota versus memory ceiling, and why the asymmetry",
+        "OOMKilled versus Evicted: mechanism, evidence, and fix for each",
+        "QoS derivation and what it actually orders",
+        "Paper-full clusters: allocation versus utilization",
+        "Sizing method: percentiles under load, not snapshots",
+        "One incident narrated end to end with the vocabulary above"
+      ]
+    },
+    {
+      "type": "completion_gate",
+      "title": "Lesson gate",
+      "prompt": "Use one workload you can observe or invent completely.",
+      "items": [
+        "Trace its requests to scheduler arithmetic and QoS, its limits to cgroup enforcement.",
+        "Predict its behavior in all five outcomes from the guided activity and name each mechanism.",
+        "Given OOMKilled evidence, argue leak versus undersize from restart-count and usage-trend shape.",
+        "Given a full-cluster claim, state the two numbers that decide paper-full versus physically-full.",
+        "Write the sizing proposal with its uncertainty and verification window."
+      ],
+      "redact": [
+        "Capacity and cost figures, node inventory, workload names, metrics screenshots with internal labels, and quota policies"
+      ]
+    }
   ]
 }

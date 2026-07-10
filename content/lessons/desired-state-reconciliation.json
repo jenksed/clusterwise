@@ -6,20 +6,32 @@
   "slug": "desired-state-reconciliation",
   "summary": "Distinguish reviewed intent from API object state, see the controller loop in action, and learn why apply success is not convergence.",
   "status": "implemented",
-  "source_ids": ["source-kubernetes-objects", "source-kubernetes-declarative-config", "source-kubernetes-components", "source-linux-foundation-lfs158"],
+  "source_ids": [
+    "source-kubernetes-objects",
+    "source-kubernetes-declarative-config",
+    "source-kubernetes-components",
+    "source-linux-foundation-lfs158"
+  ],
   "attribution_status": "reviewed-original",
   "review": {
     "last_technical_review": "2026-07-10",
     "reviewer": "Clusterwise maintainers",
-    "tested_environments": ["v1.36 documentation review; live kubectl apply lab requires a disposable cluster"],
-    "kubernetes_versions": ["v1.32–v1.36; v1.36 docs reviewed"]
+    "tested_environments": [
+      "v1.36 documentation review; live kubectl apply lab requires a disposable cluster"
+    ],
+    "kubernetes_versions": [
+      "v1.32–v1.36; v1.36 docs reviewed"
+    ]
   },
   "phase_id": "phase-2",
   "module_id": "module-declarative-kubernetes",
   "lesson_type": "concept",
   "difficulty": "beginner",
   "estimated_effort": "60–80 minutes",
-  "prerequisite_lessons": ["lesson-kubectl-first-steps", "lesson-from-scheduled-to-running"],
+  "prerequisite_lessons": [
+    "lesson-kubectl-first-steps",
+    "lesson-from-scheduled-to-running"
+  ],
   "prerequisite_capabilities": [
     "Use kubectl context, get, describe, and -o wide against a disposable cluster.",
     "Explain the scheduler-to-kubelet responsibility boundary and read nodeName as assignment evidence."
@@ -32,38 +44,80 @@
     "Identify owner references and what they imply about replacement.",
     "Translate reconciliation into incident and interview language."
   ],
-  "concepts_introduced": ["concept-declarative-reconciliation"],
-  "concepts_reinforced": ["concept-observed-state", "concept-evidence-boundary", "concept-kubectl-context"],
-  "vocabulary_introduced": ["term-desired-state", "term-reconciliation", "term-controller", "term-observed-state"],
-  "vocabulary_reinforced": ["term-context", "term-evidence", "term-verification"],
-  "contrast_pairs": ["contrast-desired-observed", "contrast-observation-hypothesis"],
+  "concepts_introduced": [
+    "concept-declarative-reconciliation"
+  ],
+  "concepts_reinforced": [
+    "concept-observed-state",
+    "concept-evidence-boundary",
+    "concept-kubectl-context"
+  ],
+  "vocabulary_introduced": [
+    "term-desired-state",
+    "term-reconciliation",
+    "term-controller",
+    "term-observed-state"
+  ],
+  "vocabulary_reinforced": [
+    "term-context",
+    "term-evidence",
+    "term-verification"
+  ],
+  "contrast_pairs": [
+    "contrast-desired-observed",
+    "contrast-observation-hypothesis"
+  ],
   "common_misconception": "kubectl apply directly executes the desired containers and a successful exit proves the system converged.",
   "guided_activity": {
     "title": "Annotate one object",
     "description": "Identify source intent, metadata, spec, status, generation, owner references, and verification evidence from a fresh apply.",
-    "outcome_ids": ["outcome-reconciliation"]
+    "outcome_ids": [
+      "outcome-reconciliation"
+    ]
   },
-  "external_lab_ids": ["lab-apply-observe-pod-state"],
+  "external_lab_ids": [
+    "lab-apply-observe-pod-state"
+  ],
   "failure_exercise": {
     "title": "Applied, not converged",
     "description": "A manifest is accepted while the workload remains unavailable; identify which later evidence is required and which field should change at its source.",
-    "outcome_ids": ["outcome-drift"]
+    "outcome_ids": [
+      "outcome-drift"
+    ]
   },
   "communication_exercise": {
     "title": "Change-progress update",
     "description": "Write a short update covering source revision, intended state, accepted object, controller progress, failed boundary, rollback, and next verification.",
-    "outcome_ids": ["outcome-declarative-update"]
+    "outcome_ids": [
+      "outcome-declarative-update"
+    ]
   },
   "interview_connection": "Explain declarative management and reconciliation without saying Kubernetes continuously reruns kubectl commands.",
   "production_translation": "GitOps and delivery systems add review, promotion, policy, field managers, audit, and rollback while controllers still act on API state and report progress.",
-  "evidence_ids": ["evidence-kubernetes-foundations-record"],
+  "evidence_ids": [
+    "evidence-kubernetes-foundations-record"
+  ],
   "completion_gate": "Draw the reconciliation loop, apply a reviewed manifest in a disposable cluster, and explain why apply, reconciliation, and user verification are separate gates.",
-  "required_patterns": ["brain_check", "command", "output", "wrong_turn", "retrieval_check", "production_reality", "completion_gate"],
+  "required_patterns": [
+    "brain_check",
+    "command",
+    "output",
+    "wrong_turn",
+    "retrieval_check",
+    "completion_gate"
+  ],
   "required_visual": "reconciliation-loop.svg",
   "cleanup_requirement": "Follow the lab's namespace-scoped cleanup; this lesson changes no state.",
   "safety_classification": "read-only",
   "kubernetes_version_relevance": "Object spec/status and controller reconciliation are stable across v1.32–v1.36; apply ownership details vary by tool and workflow.",
-  "related_ids": ["lesson-kubectl-first-steps", "lesson-from-scheduled-to-running", "lab-apply-observe-pod-state", "lesson-pods-lifecycle-boundaries", "interview-explain-declarative-pods-scope", "evidence-kubernetes-foundations-record"],
+  "related_ids": [
+    "lesson-kubectl-first-steps",
+    "lesson-from-scheduled-to-running",
+    "lab-apply-observe-pod-state",
+    "lesson-pods-lifecycle-boundaries",
+    "interview-explain-declarative-pods-scope",
+    "evidence-kubernetes-foundations-record"
+  ],
   "blocks": [
     {
       "type": "brain_check",
@@ -194,7 +248,7 @@
       ]
     },
     {
-      "type": "production_reality",
+      "type": "prose",
       "title": "Multiple writers make ownership visible",
       "paragraphs": [
         "In production, expect multiple writers. A GitOps controller may own the spec while an autoscaler owns replicas. A kubectl edit may be valid mitigation but is not the source of truth. The field manager system records who last wrote what.",
@@ -202,11 +256,11 @@
       ]
     },
     {
-      "type": "brain_check",
+      "type": "prose",
       "title": "Apply versus converged",
-      "prompt": "After kubectl apply reports configured, what four pieces of evidence should you still collect before declaring the change complete?",
-      "answer": "The live object spec, the status and conditions, the controller progress (for example, observed generation matching metadata.generation), and the actual workload or user behavior.",
-      "reasoning": [
+      "paragraphs": [
+        "Question: After kubectl apply reports configured, what four pieces of evidence should you still collect before declaring the change complete?",
+        "Answer: The live object spec, the status and conditions, the controller progress (for example, observed generation matching metadata.generation), and the actual workload or user behavior.",
         "Apply only proves the API operation succeeded.",
         "Controller convergence takes time and can fail.",
         "User behavior is the verification gate that matters most."
@@ -233,7 +287,14 @@
         "State what apply proves and does not prove.",
         "Define user verification."
       ],
-      "redact": ["kubeconfig paths", "tokens", "private endpoints", "private image names", "Secret values", "proprietary manifests"]
+      "redact": [
+        "kubeconfig paths",
+        "tokens",
+        "private endpoints",
+        "private image names",
+        "Secret values",
+        "proprietary manifests"
+      ]
     }
   ]
 }

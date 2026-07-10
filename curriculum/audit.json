@@ -1,0 +1,2590 @@
+{
+  "schema_version": 1,
+  "review_date": "2026-07-10",
+  "records": [
+    {
+      "content_id": "evidence-configuration-storage-record",
+      "kind": "evidence",
+      "title": "Evidence gate: configuration and storage lifecycle",
+      "classification": "Keep",
+      "intended_job": "Turn executed work into a bounded, sanitized proof record.",
+      "primary_path": true,
+      "sequence": "Manage configuration and storage",
+      "position": "5 of 5",
+      "prerequisite_count": 0,
+      "practice": {
+        "blocks": 3,
+        "commands": 0,
+        "outputs": 0,
+        "callouts": 2
+      },
+      "gap": "The required page advances the canonical capability with bounded evidence, cumulative retrieval, and one continuation.",
+      "next_action": "Revise only from live execution evidence or target-learner findings."
+    },
+    {
+      "content_id": "evidence-controllers-workload-lifecycle-record",
+      "kind": "evidence",
+      "title": "Evidence gate: controller and workload lifecycle record",
+      "classification": "Keep",
+      "intended_job": "Turn executed work into a bounded, sanitized proof record.",
+      "primary_path": true,
+      "sequence": "Operate controllers and workload lifecycle",
+      "position": "6 of 6",
+      "prerequisite_count": 0,
+      "practice": {
+        "blocks": 5,
+        "commands": 0,
+        "outputs": 0,
+        "callouts": 4
+      },
+      "gap": "The proof gate bounds controller, endpoint, and application claims and prohibits publication without direct execution evidence.",
+      "next_action": "Test the artifact with a target learner after the Kubernetes labs are executed."
+    },
+    {
+      "content_id": "evidence-integrated-incident-record",
+      "kind": "evidence",
+      "title": "Final evidence gate: integrated Kubernetes incident",
+      "classification": "Keep",
+      "intended_job": "Turn executed work into a bounded, sanitized proof record.",
+      "primary_path": true,
+      "sequence": "Resolve and defend an integrated incident",
+      "position": "4 of 4",
+      "prerequisite_count": 0,
+      "practice": {
+        "blocks": 3,
+        "commands": 0,
+        "outputs": 0,
+        "callouts": 2
+      },
+      "gap": "The required page advances the canonical capability with bounded evidence, cumulative retrieval, and one continuation.",
+      "next_action": "Revise only from live execution evidence or target-learner findings."
+    },
+    {
+      "content_id": "evidence-kubernetes-foundations-record",
+      "kind": "evidence",
+      "title": "Portfolio evidence: Kubernetes foundations object record",
+      "classification": "Keep",
+      "intended_job": "Turn executed work into a bounded, sanitized proof record.",
+      "primary_path": true,
+      "sequence": "Reason about Pods and desired state",
+      "position": "9 of 9",
+      "prerequisite_count": 0,
+      "practice": {
+        "blocks": 6,
+        "commands": 0,
+        "outputs": 0,
+        "callouts": 4
+      },
+      "gap": "The required page advances the canonical capability with bounded evidence, cumulative retrieval, and one continuation.",
+      "next_action": "Revise only from live execution evidence or target-learner findings."
+    },
+    {
+      "content_id": "evidence-kubernetes-networking-record",
+      "kind": "evidence",
+      "title": "Portfolio evidence: networking trace record",
+      "classification": "Keep",
+      "intended_job": "Turn executed work into a bounded, sanitized proof record.",
+      "primary_path": true,
+      "sequence": "Trace service discovery and traffic",
+      "position": "11 of 11",
+      "prerequisite_count": 0,
+      "practice": {
+        "blocks": 4,
+        "commands": 0,
+        "outputs": 0,
+        "callouts": 4
+      },
+      "gap": "The required page advances the canonical capability with bounded evidence, cumulative retrieval, and one continuation.",
+      "next_action": "Revise only from live execution evidence or target-learner findings."
+    },
+    {
+      "content_id": "evidence-learning-career-plan",
+      "kind": "evidence",
+      "title": "Portfolio evidence: learning and career capability plan",
+      "classification": "Move",
+      "intended_job": "Turn executed work into a bounded, sanitized proof record.",
+      "primary_path": false,
+      "sequence": null,
+      "position": null,
+      "prerequisite_count": 0,
+      "practice": {
+        "blocks": 3,
+        "commands": 0,
+        "outputs": 0,
+        "callouts": 2
+      },
+      "gap": "Career framing arrives before the learner has enough technical work to support honest claims.",
+      "next_action": "Keep it optional until the learner completes a technical evidence record, then rewrite around that real work."
+    },
+    {
+      "content_id": "evidence-observability-record",
+      "kind": "evidence",
+      "title": "Evidence gate: observability and structured investigation",
+      "classification": "Keep",
+      "intended_job": "Turn executed work into a bounded, sanitized proof record.",
+      "primary_path": true,
+      "sequence": "Observe and troubleshoot the whole system",
+      "position": "5 of 5",
+      "prerequisite_count": 0,
+      "practice": {
+        "blocks": 3,
+        "commands": 0,
+        "outputs": 0,
+        "callouts": 2
+      },
+      "gap": "The required page advances the canonical capability with bounded evidence, cumulative retrieval, and one continuation.",
+      "next_action": "Revise only from live execution evidence or target-learner findings."
+    },
+    {
+      "content_id": "evidence-production-change-record",
+      "kind": "evidence",
+      "title": "Evidence gate: controlled production change",
+      "classification": "Keep",
+      "intended_job": "Turn executed work into a bounded, sanitized proof record.",
+      "primary_path": true,
+      "sequence": "Operate production change",
+      "position": "5 of 5",
+      "prerequisite_count": 0,
+      "practice": {
+        "blocks": 3,
+        "commands": 0,
+        "outputs": 0,
+        "callouts": 2
+      },
+      "gap": "The required page advances the canonical capability with bounded evidence, cumulative retrieval, and one continuation.",
+      "next_action": "Revise only from live execution evidence or target-learner findings."
+    },
+    {
+      "content_id": "evidence-scheduling-handoff-record",
+      "kind": "evidence",
+      "title": "Portfolio evidence: scheduling handoff investigation record",
+      "classification": "Keep",
+      "intended_job": "Turn executed work into a bounded, sanitized proof record.",
+      "primary_path": true,
+      "sequence": "Read Kubernetes objects and responsibility",
+      "position": "7 of 7",
+      "prerequisite_count": 0,
+      "practice": {
+        "blocks": 8,
+        "commands": 0,
+        "outputs": 0,
+        "callouts": 5
+      },
+      "gap": "The required page advances the canonical capability with bounded evidence, cumulative retrieval, and one continuation.",
+      "next_action": "Revise only from live execution evidence or target-learner findings."
+    },
+    {
+      "content_id": "evidence-security-access-record",
+      "kind": "evidence",
+      "title": "Evidence gate: workload identity and access",
+      "classification": "Keep",
+      "intended_job": "Turn executed work into a bounded, sanitized proof record.",
+      "primary_path": true,
+      "sequence": "Enforce security and access",
+      "position": "5 of 5",
+      "prerequisite_count": 0,
+      "practice": {
+        "blocks": 3,
+        "commands": 0,
+        "outputs": 0,
+        "callouts": 2
+      },
+      "gap": "The required page advances the canonical capability with bounded evidence, cumulative retrieval, and one continuation.",
+      "next_action": "Revise only from live execution evidence or target-learner findings."
+    },
+    {
+      "content_id": "evidence-systems-foundations-casebook",
+      "kind": "evidence",
+      "title": "Portfolio evidence: systems foundations casebook",
+      "classification": "Keep",
+      "intended_job": "Turn executed work into a bounded, sanitized proof record.",
+      "primary_path": true,
+      "sequence": "Trace networking and identity",
+      "position": "9 of 9",
+      "prerequisite_count": 0,
+      "practice": {
+        "blocks": 12,
+        "commands": 0,
+        "outputs": 0,
+        "callouts": 5
+      },
+      "gap": "The required page advances the canonical capability with bounded evidence, cumulative retrieval, and one continuation.",
+      "next_action": "Revise only from live execution evidence or target-learner findings."
+    },
+    {
+      "content_id": "evidence-workloads-scheduling-record",
+      "kind": "evidence",
+      "title": "Portfolio evidence: workload operations record",
+      "classification": "Keep",
+      "intended_job": "Turn executed work into a bounded, sanitized proof record.",
+      "primary_path": true,
+      "sequence": "Investigate scheduling and resources",
+      "position": "6 of 6",
+      "prerequisite_count": 0,
+      "practice": {
+        "blocks": 4,
+        "commands": 0,
+        "outputs": 0,
+        "callouts": 4
+      },
+      "gap": "The required page advances the canonical capability with bounded evidence, cumulative retrieval, and one continuation.",
+      "next_action": "Revise only from live execution evidence or target-learner findings."
+    },
+    {
+      "content_id": "interview-explain-declarative-pods-scope",
+      "kind": "interview",
+      "title": "Interview practice: explain declarative objects, Pods, selection, and scope",
+      "classification": "Keep",
+      "intended_job": "Retrieve and explain an already-developed capability honestly.",
+      "primary_path": true,
+      "sequence": "Reason about Pods and desired state",
+      "position": "8 of 9",
+      "prerequisite_count": 0,
+      "practice": {
+        "blocks": 4,
+        "commands": 0,
+        "outputs": 0,
+        "callouts": 3
+      },
+      "gap": "The required page advances the canonical capability with bounded evidence, cumulative retrieval, and one continuation.",
+      "next_action": "Revise only from live execution evidence or target-learner findings."
+    },
+    {
+      "content_id": "interview-explain-kubernetes-networking",
+      "kind": "interview",
+      "title": "Interview loop: explain Kubernetes networking end to end",
+      "classification": "Keep",
+      "intended_job": "Retrieve and explain an already-developed capability honestly.",
+      "primary_path": true,
+      "sequence": "Trace service discovery and traffic",
+      "position": "10 of 11",
+      "prerequisite_count": 0,
+      "practice": {
+        "blocks": 4,
+        "commands": 0,
+        "outputs": 0,
+        "callouts": 4
+      },
+      "gap": "The required page advances the canonical capability with bounded evidence, cumulative retrieval, and one continuation.",
+      "next_action": "Revise only from live execution evidence or target-learner findings."
+    },
+    {
+      "content_id": "interview-explain-learning-path",
+      "kind": "interview",
+      "title": "Interview loop: explain how you learn and prove capability",
+      "classification": "Move",
+      "intended_job": "Retrieve and explain an already-developed capability honestly.",
+      "primary_path": false,
+      "sequence": null,
+      "position": null,
+      "prerequisite_count": 0,
+      "practice": {
+        "blocks": 3,
+        "commands": 0,
+        "outputs": 0,
+        "callouts": 3
+      },
+      "gap": "Career framing arrives before the learner has enough technical work to support honest claims.",
+      "next_action": "Keep it optional until the learner completes a technical evidence record, then rewrite around that real work."
+    },
+    {
+      "content_id": "interview-explain-scheduling-handoff",
+      "kind": "interview",
+      "title": "Interview practice: explain the scheduling handoff",
+      "classification": "Tighten",
+      "intended_job": "Retrieve and explain an already-developed capability honestly.",
+      "primary_path": false,
+      "sequence": null,
+      "position": null,
+      "prerequisite_count": 0,
+      "practice": {
+        "blocks": 6,
+        "commands": 0,
+        "outputs": 0,
+        "callouts": 5
+      },
+      "gap": "The activity belongs after capability development but must stay subordinate to executed technical work.",
+      "next_action": "Keep one model, one weak pattern, explicit limits, and direct links to the evidence produced in the sequence."
+    },
+    {
+      "content_id": "interview-explain-systems-foundations",
+      "kind": "interview",
+      "title": "Interview practice: explain a request from process to trusted endpoint",
+      "classification": "Keep",
+      "intended_job": "Retrieve and explain an already-developed capability honestly.",
+      "primary_path": true,
+      "sequence": "Trace networking and identity",
+      "position": "8 of 9",
+      "prerequisite_count": 0,
+      "practice": {
+        "blocks": 4,
+        "commands": 0,
+        "outputs": 0,
+        "callouts": 3
+      },
+      "gap": "The required page advances the canonical capability with bounded evidence, cumulative retrieval, and one continuation.",
+      "next_action": "Revise only from live execution evidence or target-learner findings."
+    },
+    {
+      "content_id": "interview-explain-workloads-scheduling",
+      "kind": "interview",
+      "title": "Interview loop: explain workloads, health, placement, and resources",
+      "classification": "Keep",
+      "intended_job": "Retrieve and explain an already-developed capability honestly.",
+      "primary_path": true,
+      "sequence": "Investigate scheduling and resources",
+      "position": "5 of 6",
+      "prerequisite_count": 0,
+      "practice": {
+        "blocks": 4,
+        "commands": 0,
+        "outputs": 0,
+        "callouts": 4
+      },
+      "gap": "The required page advances the canonical capability with bounded evidence, cumulative retrieval, and one continuation.",
+      "next_action": "Revise only from live execution evidence or target-learner findings."
+    },
+    {
+      "content_id": "kth-worker-responsibility-boundary",
+      "kind": "kth",
+      "title": "Hard Way companion: see the worker responsibility boundary",
+      "classification": "Make optional",
+      "intended_job": "Transfer a responsibility model into a pinned upstream build.",
+      "primary_path": false,
+      "sequence": null,
+      "position": null,
+      "prerequisite_count": 0,
+      "practice": {
+        "blocks": 9,
+        "commands": 2,
+        "outputs": 0,
+        "callouts": 4
+      },
+      "gap": "The pinned companion is useful transfer work but is not a prerequisite for the canonical apprenticeship.",
+      "next_action": "Keep it reachable from the relevant responsibility sequence and validate the full upstream procedure separately."
+    },
+    {
+      "content_id": "lab-apply-observe-pod-state",
+      "kind": "lab",
+      "title": "Guided lab: apply intent and observe Pod state",
+      "classification": "Keep",
+      "intended_job": "Apply or investigate the model in a resettable environment.",
+      "primary_path": true,
+      "sequence": "Reason about Pods and desired state",
+      "position": "2 of 9",
+      "prerequisite_count": 0,
+      "practice": {
+        "blocks": 11,
+        "commands": 7,
+        "outputs": 0,
+        "callouts": 4
+      },
+      "gap": "The required lab has complete manifests, commands, interpretation, recovery, and cleanup; its exact live-execution blocker is recorded separately from content quality.",
+      "next_action": "Run the named lab when approval capacity returns and promote lifecycle state only from observed evidence."
+    },
+    {
+      "content_id": "lab-build-learning-evidence-plan",
+      "kind": "lab",
+      "title": "Set up your learning journal and evidence workflow",
+      "classification": "Keep",
+      "intended_job": "Apply or investigate the model in a resettable environment.",
+      "primary_path": true,
+      "sequence": "Learn through evidence",
+      "position": "2 of 2",
+      "prerequisite_count": 0,
+      "practice": {
+        "blocks": 6,
+        "commands": 0,
+        "outputs": 0,
+        "callouts": 5
+      },
+      "gap": "The required lab has complete manifests, commands, interpretation, recovery, and cleanup; its exact live-execution blocker is recorded separately from content quality.",
+      "next_action": "Run the named lab when approval capacity returns and promote lifecycle state only from observed evidence."
+    },
+    {
+      "content_id": "lab-controller-transfer-challenge",
+      "kind": "lab",
+      "title": "Transfer challenge: a different candidate remains unavailable",
+      "classification": "Keep",
+      "intended_job": "Apply or investigate the model in a resettable environment.",
+      "primary_path": true,
+      "sequence": "Operate controllers and workload lifecycle",
+      "position": "5 of 6",
+      "prerequisite_count": 0,
+      "practice": {
+        "blocks": 10,
+        "commands": 4,
+        "outputs": 0,
+        "callouts": 6
+      },
+      "gap": "The required lab has complete instructional structure and recorded successful execution in a named supported environment.",
+      "next_action": "Re-run on version changes and revise from target-learner evidence."
+    },
+    {
+      "content_id": "lab-expose-and-restrict",
+      "kind": "lab",
+      "title": "Guided lab: expose a workload, then draw its boundary",
+      "classification": "Keep",
+      "intended_job": "Apply or investigate the model in a resettable environment.",
+      "primary_path": true,
+      "sequence": "Trace service discovery and traffic",
+      "position": "8 of 11",
+      "prerequisite_count": 0,
+      "practice": {
+        "blocks": 13,
+        "commands": 7,
+        "outputs": 1,
+        "callouts": 5
+      },
+      "gap": "The required lab has complete manifests, commands, interpretation, recovery, and cleanup; its exact live-execution blocker is recorded separately from content quality.",
+      "next_action": "Run the named lab when approval capacity returns and promote lifecycle state only from observed evidence."
+    },
+    {
+      "content_id": "lab-field-notes-access-boundaries",
+      "kind": "lab",
+      "title": "Lab: prove Field Notes identity and access boundaries",
+      "classification": "Keep",
+      "intended_job": "Apply or investigate the model in a resettable environment.",
+      "primary_path": true,
+      "sequence": "Enforce security and access",
+      "position": "3 of 5",
+      "prerequisite_count": 0,
+      "practice": {
+        "blocks": 10,
+        "commands": 5,
+        "outputs": 0,
+        "callouts": 4
+      },
+      "gap": "The required lab has complete manifests, commands, interpretation, recovery, and cleanup; its exact live-execution blocker is recorded separately from content quality.",
+      "next_action": "Run the named lab when approval capacity returns and promote lifecycle state only from observed evidence."
+    },
+    {
+      "content_id": "lab-field-notes-config-persistence",
+      "kind": "lab",
+      "title": "Lab: change configuration and prove persistent state",
+      "classification": "Keep",
+      "intended_job": "Apply or investigate the model in a resettable environment.",
+      "primary_path": true,
+      "sequence": "Manage configuration and storage",
+      "position": "3 of 5",
+      "prerequisite_count": 0,
+      "practice": {
+        "blocks": 12,
+        "commands": 7,
+        "outputs": 0,
+        "callouts": 4
+      },
+      "gap": "The required lab has complete manifests, commands, interpretation, recovery, and cleanup; its exact live-execution blocker is recorded separately from content quality.",
+      "next_action": "Run the named lab when approval capacity returns and promote lifecycle state only from observed evidence."
+    },
+    {
+      "content_id": "lab-field-notes-controlled-change",
+      "kind": "lab",
+      "title": "Lab: operate and defend a controlled Field Notes release",
+      "classification": "Keep",
+      "intended_job": "Apply or investigate the model in a resettable environment.",
+      "primary_path": true,
+      "sequence": "Operate production change",
+      "position": "3 of 5",
+      "prerequisite_count": 0,
+      "practice": {
+        "blocks": 10,
+        "commands": 5,
+        "outputs": 0,
+        "callouts": 4
+      },
+      "gap": "The required lab has complete manifests, commands, interpretation, recovery, and cleanup; its exact live-execution blocker is recorded separately from content quality.",
+      "next_action": "Run the named lab when approval capacity returns and promote lifecycle state only from observed evidence."
+    },
+    {
+      "content_id": "lab-field-notes-integrated-incident",
+      "kind": "lab",
+      "title": "Capstone: resolve an unfamiliar Field Notes incident",
+      "classification": "Keep",
+      "intended_job": "Apply or investigate the model in a resettable environment.",
+      "primary_path": true,
+      "sequence": "Resolve and defend an integrated incident",
+      "position": "2 of 4",
+      "prerequisite_count": 0,
+      "practice": {
+        "blocks": 11,
+        "commands": 6,
+        "outputs": 0,
+        "callouts": 4
+      },
+      "gap": "The required lab has complete manifests, commands, interpretation, recovery, and cleanup; its exact live-execution blocker is recorded separately from content quality.",
+      "next_action": "Run the named lab when approval capacity returns and promote lifecycle state only from observed evidence."
+    },
+    {
+      "content_id": "lab-field-notes-observability-incident",
+      "kind": "lab",
+      "title": "Lab: investigate a readiness and dependency incident",
+      "classification": "Keep",
+      "intended_job": "Apply or investigate the model in a resettable environment.",
+      "primary_path": true,
+      "sequence": "Observe and troubleshoot the whole system",
+      "position": "3 of 5",
+      "prerequisite_count": 0,
+      "practice": {
+        "blocks": 11,
+        "commands": 6,
+        "outputs": 0,
+        "callouts": 4
+      },
+      "gap": "The required lab has complete manifests, commands, interpretation, recovery, and cleanup; its exact live-execution blocker is recorded separately from content quality.",
+      "next_action": "Run the named lab when approval capacity returns and promote lifecycle state only from observed evidence."
+    },
+    {
+      "content_id": "lab-inspect-process-service-boundary",
+      "kind": "lab",
+      "title": "Guided lab: trace a service unit to its process and listener",
+      "classification": "Keep",
+      "intended_job": "Apply or investigate the model in a resettable environment.",
+      "primary_path": true,
+      "sequence": "Inspect processes and services",
+      "position": "3 of 3",
+      "prerequisite_count": 0,
+      "practice": {
+        "blocks": 13,
+        "commands": 8,
+        "outputs": 1,
+        "callouts": 4
+      },
+      "gap": "The required lab has complete manifests, commands, interpretation, recovery, and cleanup; its exact live-execution blocker is recorded separately from content quality.",
+      "next_action": "Run the named lab when approval capacity returns and promote lifecycle state only from observed evidence."
+    },
+    {
+      "content_id": "lab-inspect-tls-identity",
+      "kind": "lab",
+      "title": "Guided lab: inspect a TLS identity and explain a mismatch",
+      "classification": "Keep",
+      "intended_job": "Apply or investigate the model in a resettable environment.",
+      "primary_path": true,
+      "sequence": "Trace networking and identity",
+      "position": "6 of 9",
+      "prerequisite_count": 0,
+      "practice": {
+        "blocks": 8,
+        "commands": 3,
+        "outputs": 0,
+        "callouts": 5
+      },
+      "gap": "The required lab has complete manifests, commands, interpretation, recovery, and cleanup; its exact live-execution blocker is recorded separately from content quality.",
+      "next_action": "Run the named lab when approval capacity returns and promote lifecycle state only from observed evidence."
+    },
+    {
+      "content_id": "lab-kubectl-first-steps",
+      "kind": "lab",
+      "title": "Guided lab: meet kubectl on a disposable cluster",
+      "classification": "Keep",
+      "intended_job": "Apply or investigate the model in a resettable environment.",
+      "primary_path": true,
+      "sequence": "Read Kubernetes objects and responsibility",
+      "position": "2 of 7",
+      "prerequisite_count": 0,
+      "practice": {
+        "blocks": 20,
+        "commands": 15,
+        "outputs": 0,
+        "callouts": 5
+      },
+      "gap": "The required lab has complete manifests, commands, interpretation, recovery, and cleanup; its exact live-execution blocker is recorded separately from content quality.",
+      "next_action": "Run the named lab when approval capacity returns and promote lifecycle state only from observed evidence."
+    },
+    {
+      "content_id": "lab-meet-your-machine",
+      "kind": "lab",
+      "title": "Guided lab: meet your machine",
+      "classification": "Keep",
+      "intended_job": "Apply or investigate the model in a resettable environment.",
+      "primary_path": true,
+      "sequence": "Read a computer system",
+      "position": "2 of 2",
+      "prerequisite_count": 0,
+      "practice": {
+        "blocks": 10,
+        "commands": 6,
+        "outputs": 0,
+        "callouts": 4
+      },
+      "gap": "The required lab has complete manifests, commands, interpretation, recovery, and cleanup; its exact live-execution blocker is recorded separately from content quality.",
+      "next_action": "Run the named lab when approval capacity returns and promote lifecycle state only from observed evidence."
+    },
+    {
+      "content_id": "lab-observe-container-process-boundary",
+      "kind": "lab",
+      "title": "Guided lab: observe a container as a host process",
+      "classification": "Keep",
+      "intended_job": "Apply or investigate the model in a resettable environment.",
+      "primary_path": true,
+      "sequence": "Explain containers from the host",
+      "position": "2 of 2",
+      "prerequisite_count": 0,
+      "practice": {
+        "blocks": 11,
+        "commands": 6,
+        "outputs": 1,
+        "callouts": 4
+      },
+      "gap": "The required lab has complete manifests, commands, interpretation, recovery, and cleanup; its exact live-execution blocker is recorded separately from content quality.",
+      "next_action": "Run the named lab when approval capacity returns and promote lifecycle state only from observed evidence."
+    },
+    {
+      "content_id": "lab-observe-field-notes-reconciliation",
+      "kind": "lab",
+      "title": "Guided lab: establish Field Notes and observe reconciliation",
+      "classification": "Keep",
+      "intended_job": "Apply or investigate the model in a resettable environment.",
+      "primary_path": true,
+      "sequence": "Operate controllers and workload lifecycle",
+      "position": "2 of 6",
+      "prerequisite_count": 0,
+      "practice": {
+        "blocks": 10,
+        "commands": 6,
+        "outputs": 0,
+        "callouts": 4
+      },
+      "gap": "The required lab has complete instructional structure and recorded successful execution in a named supported environment.",
+      "next_action": "Re-run on version changes and revise from target-learner evidence."
+    },
+    {
+      "content_id": "lab-observe-scheduling-handoff",
+      "kind": "lab",
+      "title": "Guided lab: observe the scheduling handoff",
+      "classification": "Keep",
+      "intended_job": "Apply or investigate the model in a resettable environment.",
+      "primary_path": true,
+      "sequence": "Read Kubernetes objects and responsibility",
+      "position": "4 of 7",
+      "prerequisite_count": 0,
+      "practice": {
+        "blocks": 13,
+        "commands": 9,
+        "outputs": 0,
+        "callouts": 4
+      },
+      "gap": "The required lab has complete manifests, commands, interpretation, recovery, and cleanup; its exact live-execution blocker is recorded separately from content quality.",
+      "next_action": "Run the named lab when approval capacity returns and promote lifecycle state only from observed evidence."
+    },
+    {
+      "content_id": "lab-observe-workload-patterns",
+      "kind": "lab",
+      "title": "Guided lab: four controllers, four objectives",
+      "classification": "Make optional",
+      "intended_job": "Apply or investigate the model in a resettable environment.",
+      "primary_path": false,
+      "sequence": null,
+      "position": null,
+      "prerequisite_count": 0,
+      "practice": {
+        "blocks": 14,
+        "commands": 7,
+        "outputs": 1,
+        "callouts": 6
+      },
+      "gap": "This unexecuted controller-comparison exercise is outside the required path and does not gate the 15-sequence apprenticeship.",
+      "next_action": "Execute and promote separately if the optional controller-selection branch is restored."
+    },
+    {
+      "content_id": "lab-recover-missing-listener",
+      "kind": "lab",
+      "title": "Failure lab: a local endpoint stopped responding",
+      "classification": "Keep",
+      "intended_job": "Apply or investigate the model in a resettable environment.",
+      "primary_path": true,
+      "sequence": "Trace networking and identity",
+      "position": "3 of 9",
+      "prerequisite_count": 0,
+      "practice": {
+        "blocks": 11,
+        "commands": 6,
+        "outputs": 0,
+        "callouts": 5
+      },
+      "gap": "The required lab has complete manifests, commands, interpretation, recovery, and cleanup; its exact live-execution blocker is recorded separately from content quality.",
+      "next_action": "Run the named lab when approval capacity returns and promote lifecycle state only from observed evidence."
+    },
+    {
+      "content_id": "lab-repair-selector-scope",
+      "kind": "lab",
+      "title": "Failure lab: where did the Pods go?",
+      "classification": "Keep",
+      "intended_job": "Apply or investigate the model in a resettable environment.",
+      "primary_path": true,
+      "sequence": "Reason about Pods and desired state",
+      "position": "6 of 9",
+      "prerequisite_count": 0,
+      "practice": {
+        "blocks": 12,
+        "commands": 7,
+        "outputs": 0,
+        "callouts": 5
+      },
+      "gap": "The required lab has complete instructional structure and recorded successful execution in a named supported environment.",
+      "next_action": "Re-run on version changes and revise from target-learner evidence."
+    },
+    {
+      "content_id": "lab-resolve-service-names",
+      "kind": "lab",
+      "title": "Guided lab: predict, then resolve",
+      "classification": "Keep",
+      "intended_job": "Apply or investigate the model in a resettable environment.",
+      "primary_path": true,
+      "sequence": "Trace service discovery and traffic",
+      "position": "5 of 11",
+      "prerequisite_count": 0,
+      "practice": {
+        "blocks": 12,
+        "commands": 6,
+        "outputs": 1,
+        "callouts": 5
+      },
+      "gap": "The required lab has complete manifests, commands, interpretation, recovery, and cleanup; its exact live-execution blocker is recorded separately from content quality.",
+      "next_action": "Run the named lab when approval capacity returns and promote lifecycle state only from observed evidence."
+    },
+    {
+      "content_id": "lab-rollout-probe-recovery",
+      "kind": "lab",
+      "title": "Failure lab: the candidate revision never becomes available",
+      "classification": "Keep",
+      "intended_job": "Apply or investigate the model in a resettable environment.",
+      "primary_path": true,
+      "sequence": "Operate controllers and workload lifecycle",
+      "position": "4 of 6",
+      "prerequisite_count": 0,
+      "practice": {
+        "blocks": 15,
+        "commands": 8,
+        "outputs": 1,
+        "callouts": 6
+      },
+      "gap": "The required lab has complete instructional structure and recorded successful execution in a named supported environment.",
+      "next_action": "Re-run on version changes and revise from target-learner evidence."
+    },
+    {
+      "content_id": "lab-scheduled-not-running",
+      "kind": "lab",
+      "title": "Failure lab: where did the Pod stop?",
+      "classification": "Keep",
+      "intended_job": "Apply or investigate the model in a resettable environment.",
+      "primary_path": true,
+      "sequence": "Read Kubernetes objects and responsibility",
+      "position": "5 of 7",
+      "prerequisite_count": 0,
+      "practice": {
+        "blocks": 15,
+        "commands": 10,
+        "outputs": 0,
+        "callouts": 5
+      },
+      "gap": "The required lab has complete instructional structure and recorded successful execution in a named supported environment.",
+      "next_action": "Re-run on version changes and revise from target-learner evidence."
+    },
+    {
+      "content_id": "lab-scheduling-resource-pressure",
+      "kind": "lab",
+      "title": "Investigation lab: two Pods that will never schedule",
+      "classification": "Keep",
+      "intended_job": "Apply or investigate the model in a resettable environment.",
+      "primary_path": true,
+      "sequence": "Investigate scheduling and resources",
+      "position": "3 of 6",
+      "prerequisite_count": 0,
+      "practice": {
+        "blocks": 15,
+        "commands": 9,
+        "outputs": 1,
+        "callouts": 5
+      },
+      "gap": "The required lab has complete manifests, commands, interpretation, recovery, and cleanup; its exact live-execution blocker is recorded separately from content quality.",
+      "next_action": "Run the named lab when approval capacity returns and promote lifecycle state only from observed evidence."
+    },
+    {
+      "content_id": "lab-trace-local-network-request",
+      "kind": "lab",
+      "title": "Guided lab: trace a loopback request, layer by layer",
+      "classification": "Keep",
+      "intended_job": "Apply or investigate the model in a resettable environment.",
+      "primary_path": true,
+      "sequence": "Trace networking and identity",
+      "position": "2 of 9",
+      "prerequisite_count": 0,
+      "practice": {
+        "blocks": 14,
+        "commands": 9,
+        "outputs": 1,
+        "callouts": 4
+      },
+      "gap": "The required lab has complete manifests, commands, interpretation, recovery, and cleanup; its exact live-execution blocker is recorded separately from content quality.",
+      "next_action": "Run the named lab when approval capacity returns and promote lifecycle state only from observed evidence."
+    },
+    {
+      "content_id": "lab-trace-service-request",
+      "kind": "lab",
+      "title": "Guided lab: trace one request through a Service",
+      "classification": "Keep",
+      "intended_job": "Apply or investigate the model in a resettable environment.",
+      "primary_path": true,
+      "sequence": "Trace service discovery and traffic",
+      "position": "3 of 11",
+      "prerequisite_count": 0,
+      "practice": {
+        "blocks": 15,
+        "commands": 9,
+        "outputs": 1,
+        "callouts": 5
+      },
+      "gap": "The required lab has complete instructional structure and recorded successful execution in a named supported environment.",
+      "next_action": "Re-run on version changes and revise from target-learner evidence."
+    },
+    {
+      "content_id": "lesson-address-route-port-path",
+      "kind": "lesson",
+      "title": "From address to listener: trace the request path",
+      "classification": "Keep",
+      "intended_job": "Build and refine a mental model through concrete evidence.",
+      "primary_path": true,
+      "sequence": "Trace networking and identity",
+      "position": "1 of 9",
+      "prerequisite_count": 3,
+      "practice": {
+        "blocks": 22,
+        "commands": 8,
+        "outputs": 2,
+        "callouts": 3
+      },
+      "gap": "The required page advances the canonical capability with bounded evidence, cumulative retrieval, and one continuation.",
+      "next_action": "Revise only from live execution evidence or target-learner findings."
+    },
+    {
+      "content_id": "lesson-admission-workload-security",
+      "kind": "lesson",
+      "title": "Admission and workload security: allowed request, constrained object",
+      "classification": "Keep",
+      "intended_job": "Build and refine a mental model through concrete evidence.",
+      "primary_path": true,
+      "sequence": "Enforce security and access",
+      "position": "2 of 5",
+      "prerequisite_count": 2,
+      "practice": {
+        "blocks": 7,
+        "commands": 0,
+        "outputs": 0,
+        "callouts": 3
+      },
+      "gap": "The required page advances the canonical capability with bounded evidence, cumulative retrieval, and one continuation.",
+      "next_action": "Revise only from live execution evidence or target-learner findings."
+    },
+    {
+      "content_id": "lesson-config-delivery-boundaries",
+      "kind": "lesson",
+      "title": "Configuration delivery: value, consumer, and refresh boundary",
+      "classification": "Keep",
+      "intended_job": "Build and refine a mental model through concrete evidence.",
+      "primary_path": true,
+      "sequence": "Manage configuration and storage",
+      "position": "1 of 5",
+      "prerequisite_count": 2,
+      "practice": {
+        "blocks": 7,
+        "commands": 0,
+        "outputs": 0,
+        "callouts": 3
+      },
+      "gap": "The required page advances the canonical capability with bounded evidence, cumulative retrieval, and one continuation.",
+      "next_action": "Revise only from live execution evidence or target-learner findings."
+    },
+    {
+      "content_id": "lesson-containers-are-isolated-processes",
+      "kind": "lesson",
+      "title": "Containers are processes with a configured view",
+      "classification": "Keep",
+      "intended_job": "Build and refine a mental model through concrete evidence.",
+      "primary_path": true,
+      "sequence": "Explain containers from the host",
+      "position": "1 of 2",
+      "prerequisite_count": 5,
+      "practice": {
+        "blocks": 16,
+        "commands": 6,
+        "outputs": 1,
+        "callouts": 4
+      },
+      "gap": "The required page advances the canonical capability with bounded evidence, cumulative retrieval, and one continuation.",
+      "next_action": "Revise only from live execution evidence or target-learner findings."
+    },
+    {
+      "content_id": "lesson-controlled-production-change",
+      "kind": "lesson",
+      "title": "Controlled change: preconditions, rollout, rollback, and proof",
+      "classification": "Keep",
+      "intended_job": "Build and refine a mental model through concrete evidence.",
+      "primary_path": true,
+      "sequence": "Operate production change",
+      "position": "1 of 5",
+      "prerequisite_count": 2,
+      "practice": {
+        "blocks": 7,
+        "commands": 0,
+        "outputs": 0,
+        "callouts": 3
+      },
+      "gap": "The required page advances the canonical capability with bounded evidence, cumulative retrieval, and one continuation.",
+      "next_action": "Revise only from live execution evidence or target-learner findings."
+    },
+    {
+      "content_id": "lesson-controllers-rollouts",
+      "kind": "lesson",
+      "title": "A Deployment is a controller, not the application",
+      "classification": "Keep",
+      "intended_job": "Build and refine a mental model through concrete evidence.",
+      "primary_path": true,
+      "sequence": "Operate controllers and workload lifecycle",
+      "position": "1 of 6",
+      "prerequisite_count": 2,
+      "practice": {
+        "blocks": 14,
+        "commands": 2,
+        "outputs": 2,
+        "callouts": 3
+      },
+      "gap": "The lesson now advances the Field Notes controller sequence with current sources, bounded evidence, and one proof gate.",
+      "next_action": "Revise only after disposable-cluster execution or learner testing exposes a concrete misconception."
+    },
+    {
+      "content_id": "lesson-desired-state-reconciliation",
+      "kind": "lesson",
+      "title": "Desired state and reconciliation: the API is not a remote shell",
+      "classification": "Keep",
+      "intended_job": "Build and refine a mental model through concrete evidence.",
+      "primary_path": true,
+      "sequence": "Reason about Pods and desired state",
+      "position": "1 of 9",
+      "prerequisite_count": 4,
+      "practice": {
+        "blocks": 16,
+        "commands": 3,
+        "outputs": 1,
+        "callouts": 4
+      },
+      "gap": "The required page advances the canonical capability with bounded evidence, cumulative retrieval, and one continuation.",
+      "next_action": "Revise only from live execution evidence or target-learner findings."
+    },
+    {
+      "content_id": "lesson-from-scheduled-to-running",
+      "kind": "lesson",
+      "title": "From a Pod object to a running container",
+      "classification": "Keep",
+      "intended_job": "Build and refine a mental model through concrete evidence.",
+      "primary_path": true,
+      "sequence": "Read Kubernetes objects and responsibility",
+      "position": "3 of 7",
+      "prerequisite_count": 3,
+      "practice": {
+        "blocks": 19,
+        "commands": 4,
+        "outputs": 2,
+        "callouts": 4
+      },
+      "gap": "The required page advances the canonical capability with bounded evidence, cumulative retrieval, and one continuation.",
+      "next_action": "Revise only from live execution evidence or target-learner findings."
+    },
+    {
+      "content_id": "lesson-how-to-read-a-machine",
+      "kind": "lesson",
+      "title": "How to read a Linux machine",
+      "classification": "Keep",
+      "intended_job": "Build and refine a mental model through concrete evidence.",
+      "primary_path": true,
+      "sequence": "Read a computer system",
+      "position": "1 of 2",
+      "prerequisite_count": 1,
+      "practice": {
+        "blocks": 14,
+        "commands": 3,
+        "outputs": 2,
+        "callouts": 3
+      },
+      "gap": "The required page advances the canonical capability with bounded evidence, cumulative retrieval, and one continuation.",
+      "next_action": "Revise only from live execution evidence or target-learner findings."
+    },
+    {
+      "content_id": "lesson-identities-trust-chains",
+      "kind": "lesson",
+      "title": "Trusting the other end: TLS identities",
+      "classification": "Keep",
+      "intended_job": "Build and refine a mental model through concrete evidence.",
+      "primary_path": true,
+      "sequence": "Trace networking and identity",
+      "position": "5 of 9",
+      "prerequisite_count": 3,
+      "practice": {
+        "blocks": 12,
+        "commands": 2,
+        "outputs": 1,
+        "callouts": 3
+      },
+      "gap": "The required page advances the canonical capability with bounded evidence, cumulative retrieval, and one continuation.",
+      "next_action": "Revise only from live execution evidence or target-learner findings."
+    },
+    {
+      "content_id": "lesson-integrated-kubernetes-operations",
+      "kind": "lesson",
+      "title": "Integrated Kubernetes operations: one system, many bounded claims",
+      "classification": "Keep",
+      "intended_job": "Build and refine a mental model through concrete evidence.",
+      "primary_path": true,
+      "sequence": "Resolve and defend an integrated incident",
+      "position": "1 of 4",
+      "prerequisite_count": 2,
+      "practice": {
+        "blocks": 7,
+        "commands": 0,
+        "outputs": 0,
+        "callouts": 3
+      },
+      "gap": "The required page advances the canonical capability with bounded evidence, cumulative retrieval, and one continuation.",
+      "next_action": "Revise only from live execution evidence or target-learner findings."
+    },
+    {
+      "content_id": "lesson-jobs-completion-semantics",
+      "kind": "lesson",
+      "title": "Jobs and scheduled work: completion is a different promise",
+      "classification": "Tighten",
+      "intended_job": "Build and refine a mental model through concrete evidence.",
+      "primary_path": false,
+      "sequence": null,
+      "position": null,
+      "prerequisite_count": 2,
+      "practice": {
+        "blocks": 12,
+        "commands": 0,
+        "outputs": 0,
+        "callouts": 4
+      },
+      "gap": "The technical core is useful, but orientation, component scarcity, and proof boundaries need the new sequence contract.",
+      "next_action": "Keep the strongest explanation and evidence while reducing repeated panels and adding one dominant continuation."
+    },
+    {
+      "content_id": "lesson-kubectl-first-steps",
+      "kind": "lesson",
+      "title": "kubectl first steps: context, get, describe",
+      "classification": "Keep",
+      "intended_job": "Build and refine a mental model through concrete evidence.",
+      "primary_path": true,
+      "sequence": "Read Kubernetes objects and responsibility",
+      "position": "1 of 7",
+      "prerequisite_count": 4,
+      "practice": {
+        "blocks": 17,
+        "commands": 4,
+        "outputs": 3,
+        "callouts": 3
+      },
+      "gap": "The required page advances the canonical capability with bounded evidence, cumulative retrieval, and one continuation.",
+      "next_action": "Revise only from live execution evidence or target-learner findings."
+    },
+    {
+      "content_id": "lesson-kubernetes-dns-resolution",
+      "kind": "lesson",
+      "title": "DNS in Kubernetes: how names find Services",
+      "classification": "Keep",
+      "intended_job": "Build and refine a mental model through concrete evidence.",
+      "primary_path": true,
+      "sequence": "Trace service discovery and traffic",
+      "position": "4 of 11",
+      "prerequisite_count": 2,
+      "practice": {
+        "blocks": 11,
+        "commands": 0,
+        "outputs": 0,
+        "callouts": 4
+      },
+      "gap": "The required page advances the canonical capability with bounded evidence, cumulative retrieval, and one continuation.",
+      "next_action": "Revise only from live execution evidence or target-learner findings."
+    },
+    {
+      "content_id": "lesson-labels-selectors-association",
+      "kind": "lesson",
+      "title": "Labels and selectors: dynamic association",
+      "classification": "Keep",
+      "intended_job": "Build and refine a mental model through concrete evidence.",
+      "primary_path": true,
+      "sequence": "Reason about Pods and desired state",
+      "position": "4 of 9",
+      "prerequisite_count": 3,
+      "practice": {
+        "blocks": 13,
+        "commands": 3,
+        "outputs": 1,
+        "callouts": 4
+      },
+      "gap": "The required page advances the canonical capability with bounded evidence, cumulative retrieval, and one continuation.",
+      "next_action": "Revise only from live execution evidence or target-learner findings."
+    },
+    {
+      "content_id": "lesson-learning-from-evidence",
+      "kind": "lesson",
+      "title": "Learn from evidence, not from finishing the page",
+      "classification": "Keep",
+      "intended_job": "Build and refine a mental model through concrete evidence.",
+      "primary_path": true,
+      "sequence": "Learn through evidence",
+      "position": "1 of 2",
+      "prerequisite_count": 1,
+      "practice": {
+        "blocks": 6,
+        "commands": 0,
+        "outputs": 0,
+        "callouts": 3
+      },
+      "gap": "The required page advances the canonical capability with bounded evidence, cumulative retrieval, and one continuation.",
+      "next_action": "Revise only from live execution evidence or target-learner findings."
+    },
+    {
+      "content_id": "lesson-map-career-capabilities",
+      "kind": "lesson",
+      "title": "Roles, responsibilities, and the evidence you can point to",
+      "classification": "Move",
+      "intended_job": "Build and refine a mental model through concrete evidence.",
+      "primary_path": false,
+      "sequence": null,
+      "position": null,
+      "prerequisite_count": 2,
+      "practice": {
+        "blocks": 5,
+        "commands": 0,
+        "outputs": 0,
+        "callouts": 2
+      },
+      "gap": "Career framing arrives before the learner has enough technical work to support honest claims.",
+      "next_action": "Keep it optional until the learner completes a technical evidence record, then rewrite around that real work."
+    },
+    {
+      "content_id": "lesson-namespaces-scope-not-security",
+      "kind": "lesson",
+      "title": "Namespaces: scope is not a security wall",
+      "classification": "Keep",
+      "intended_job": "Build and refine a mental model through concrete evidence.",
+      "primary_path": true,
+      "sequence": "Reason about Pods and desired state",
+      "position": "5 of 9",
+      "prerequisite_count": 3,
+      "practice": {
+        "blocks": 12,
+        "commands": 2,
+        "outputs": 1,
+        "callouts": 4
+      },
+      "gap": "The required page advances the canonical capability with bounded evidence, cumulative retrieval, and one continuation.",
+      "next_action": "Revise only from live execution evidence or target-learner findings."
+    },
+    {
+      "content_id": "lesson-network-policy-boundaries",
+      "kind": "lesson",
+      "title": "NetworkPolicy: drawing boundaries in a network born open",
+      "classification": "Keep",
+      "intended_job": "Build and refine a mental model through concrete evidence.",
+      "primary_path": true,
+      "sequence": "Trace service discovery and traffic",
+      "position": "7 of 11",
+      "prerequisite_count": 2,
+      "practice": {
+        "blocks": 11,
+        "commands": 0,
+        "outputs": 0,
+        "callouts": 4
+      },
+      "gap": "The required page advances the canonical capability with bounded evidence, cumulative retrieval, and one continuation.",
+      "next_action": "Revise only from live execution evidence or target-learner findings."
+    },
+    {
+      "content_id": "lesson-north-south-path",
+      "kind": "lesson",
+      "title": "North-south access: how the outside world reaches a Pod",
+      "classification": "Keep",
+      "intended_job": "Build and refine a mental model through concrete evidence.",
+      "primary_path": true,
+      "sequence": "Trace service discovery and traffic",
+      "position": "6 of 11",
+      "prerequisite_count": 2,
+      "practice": {
+        "blocks": 11,
+        "commands": 0,
+        "outputs": 0,
+        "callouts": 4
+      },
+      "gap": "The required page advances the canonical capability with bounded evidence, cumulative retrieval, and one continuation.",
+      "next_action": "Revise only from live execution evidence or target-learner findings."
+    },
+    {
+      "content_id": "lesson-observability-evidence-model",
+      "kind": "lesson",
+      "title": "Observability: signals are witnesses, not verdicts",
+      "classification": "Keep",
+      "intended_job": "Build and refine a mental model through concrete evidence.",
+      "primary_path": true,
+      "sequence": "Observe and troubleshoot the whole system",
+      "position": "1 of 5",
+      "prerequisite_count": 2,
+      "practice": {
+        "blocks": 7,
+        "commands": 0,
+        "outputs": 0,
+        "callouts": 3
+      },
+      "gap": "The required page advances the canonical capability with bounded evidence, cumulative retrieval, and one continuation.",
+      "next_action": "Revise only from live execution evidence or target-learner findings."
+    },
+    {
+      "content_id": "lesson-persistent-data-lifecycle",
+      "kind": "lesson",
+      "title": "Persistent data: Pod replacement without data replacement",
+      "classification": "Keep",
+      "intended_job": "Build and refine a mental model through concrete evidence.",
+      "primary_path": true,
+      "sequence": "Manage configuration and storage",
+      "position": "2 of 5",
+      "prerequisite_count": 2,
+      "practice": {
+        "blocks": 7,
+        "commands": 0,
+        "outputs": 0,
+        "callouts": 3
+      },
+      "gap": "The required page advances the canonical capability with bounded evidence, cumulative retrieval, and one continuation.",
+      "next_action": "Revise only from live execution evidence or target-learner findings."
+    },
+    {
+      "content_id": "lesson-pod-network-model",
+      "kind": "lesson",
+      "title": "The Pod network model: every Pod gets a real address",
+      "classification": "Keep",
+      "intended_job": "Build and refine a mental model through concrete evidence.",
+      "primary_path": true,
+      "sequence": "Trace service discovery and traffic",
+      "position": "1 of 11",
+      "prerequisite_count": 2,
+      "practice": {
+        "blocks": 11,
+        "commands": 0,
+        "outputs": 0,
+        "callouts": 4
+      },
+      "gap": "The required page advances the canonical capability with bounded evidence, cumulative retrieval, and one continuation.",
+      "next_action": "Revise only from live execution evidence or target-learner findings."
+    },
+    {
+      "content_id": "lesson-pods-lifecycle-boundaries",
+      "kind": "lesson",
+      "title": "Pods: lifecycle signals without false certainty",
+      "classification": "Keep",
+      "intended_job": "Build and refine a mental model through concrete evidence.",
+      "primary_path": true,
+      "sequence": "Reason about Pods and desired state",
+      "position": "3 of 9",
+      "prerequisite_count": 3,
+      "practice": {
+        "blocks": 14,
+        "commands": 2,
+        "outputs": 1,
+        "callouts": 4
+      },
+      "gap": "The required page advances the canonical capability with bounded evidence, cumulative retrieval, and one continuation.",
+      "next_action": "Revise only from live execution evidence or target-learner findings."
+    },
+    {
+      "content_id": "lesson-processes-execution-context",
+      "kind": "lesson",
+      "title": "A process is what a command becomes",
+      "classification": "Keep",
+      "intended_job": "Build and refine a mental model through concrete evidence.",
+      "primary_path": true,
+      "sequence": "Inspect processes and services",
+      "position": "1 of 3",
+      "prerequisite_count": 3,
+      "practice": {
+        "blocks": 19,
+        "commands": 6,
+        "outputs": 1,
+        "callouts": 3
+      },
+      "gap": "The required page advances the canonical capability with bounded evidence, cumulative retrieval, and one continuation.",
+      "next_action": "Revise only from live execution evidence or target-learner findings."
+    },
+    {
+      "content_id": "lesson-production-responsibility-boundaries",
+      "kind": "lesson",
+      "title": "Production responsibility: platform, workload, provider, and evidence",
+      "classification": "Keep",
+      "intended_job": "Build and refine a mental model through concrete evidence.",
+      "primary_path": true,
+      "sequence": "Operate production change",
+      "position": "2 of 5",
+      "prerequisite_count": 2,
+      "practice": {
+        "blocks": 7,
+        "commands": 0,
+        "outputs": 0,
+        "callouts": 3
+      },
+      "gap": "The required page advances the canonical capability with bounded evidence, cumulative retrieval, and one continuation.",
+      "next_action": "Revise only from live execution evidence or target-learner findings."
+    },
+    {
+      "content_id": "lesson-requests-limits-pressure",
+      "kind": "lesson",
+      "title": "Requests, limits, and pressure: two numbers, five different outcomes",
+      "classification": "Keep",
+      "intended_job": "Build and refine a mental model through concrete evidence.",
+      "primary_path": true,
+      "sequence": "Investigate scheduling and resources",
+      "position": "2 of 6",
+      "prerequisite_count": 2,
+      "practice": {
+        "blocks": 12,
+        "commands": 0,
+        "outputs": 0,
+        "callouts": 4
+      },
+      "gap": "The required page advances the canonical capability with bounded evidence, cumulative retrieval, and one continuation.",
+      "next_action": "Revise only from live execution evidence or target-learner findings."
+    },
+    {
+      "content_id": "lesson-resolution-before-reachability",
+      "kind": "lesson",
+      "title": "Names come before addresses",
+      "classification": "Keep",
+      "intended_job": "Build and refine a mental model through concrete evidence.",
+      "primary_path": true,
+      "sequence": "Trace networking and identity",
+      "position": "4 of 9",
+      "prerequisite_count": 3,
+      "practice": {
+        "blocks": 16,
+        "commands": 4,
+        "outputs": 2,
+        "callouts": 3
+      },
+      "gap": "The required page advances the canonical capability with bounded evidence, cumulative retrieval, and one continuation.",
+      "next_action": "Revise only from live execution evidence or target-learner findings."
+    },
+    {
+      "content_id": "lesson-scheduling-constraints",
+      "kind": "lesson",
+      "title": "Scheduling constraints: how one node gets chosen, and why sometimes none can be",
+      "classification": "Keep",
+      "intended_job": "Build and refine a mental model through concrete evidence.",
+      "primary_path": true,
+      "sequence": "Investigate scheduling and resources",
+      "position": "1 of 6",
+      "prerequisite_count": 2,
+      "practice": {
+        "blocks": 12,
+        "commands": 0,
+        "outputs": 0,
+        "callouts": 4
+      },
+      "gap": "The required page advances the canonical capability with bounded evidence, cumulative retrieval, and one continuation.",
+      "next_action": "Revise only from live execution evidence or target-learner findings."
+    },
+    {
+      "content_id": "lesson-services-endpointslices",
+      "kind": "lesson",
+      "title": "Services and EndpointSlices: a stable name for a moving target",
+      "classification": "Keep",
+      "intended_job": "Build and refine a mental model through concrete evidence.",
+      "primary_path": true,
+      "sequence": "Trace service discovery and traffic",
+      "position": "2 of 11",
+      "prerequisite_count": 2,
+      "practice": {
+        "blocks": 12,
+        "commands": 0,
+        "outputs": 0,
+        "callouts": 4
+      },
+      "gap": "The required page advances the canonical capability with bounded evidence, cumulative retrieval, and one continuation.",
+      "next_action": "Revise only from live execution evidence or target-learner findings."
+    },
+    {
+      "content_id": "lesson-services-lifecycle-evidence",
+      "kind": "lesson",
+      "title": "A service is a promise the operating system keeps",
+      "classification": "Keep",
+      "intended_job": "Build and refine a mental model through concrete evidence.",
+      "primary_path": true,
+      "sequence": "Inspect processes and services",
+      "position": "2 of 3",
+      "prerequisite_count": 3,
+      "practice": {
+        "blocks": 15,
+        "commands": 4,
+        "outputs": 1,
+        "callouts": 3
+      },
+      "gap": "The required page advances the canonical capability with bounded evidence, cumulative retrieval, and one continuation.",
+      "next_action": "Revise only from live execution evidence or target-learner findings."
+    },
+    {
+      "content_id": "lesson-stateful-daemon-workloads",
+      "kind": "lesson",
+      "title": "StatefulSets and DaemonSets: identity for some, coverage for others",
+      "classification": "Tighten",
+      "intended_job": "Build and refine a mental model through concrete evidence.",
+      "primary_path": false,
+      "sequence": null,
+      "position": null,
+      "prerequisite_count": 2,
+      "practice": {
+        "blocks": 12,
+        "commands": 0,
+        "outputs": 0,
+        "callouts": 4
+      },
+      "gap": "The technical core is useful, but orientation, component scarcity, and proof boundaries need the new sequence contract.",
+      "next_action": "Keep the strongest explanation and evidence while reducing repeated panels and adding one dominant continuation."
+    },
+    {
+      "content_id": "lesson-structured-incident-method",
+      "kind": "lesson",
+      "title": "Structured troubleshooting: reduce uncertainty safely",
+      "classification": "Keep",
+      "intended_job": "Build and refine a mental model through concrete evidence.",
+      "primary_path": true,
+      "sequence": "Observe and troubleshoot the whole system",
+      "position": "2 of 5",
+      "prerequisite_count": 2,
+      "practice": {
+        "blocks": 7,
+        "commands": 0,
+        "outputs": 0,
+        "callouts": 3
+      },
+      "gap": "The required page advances the canonical capability with bounded evidence, cumulative retrieval, and one continuation.",
+      "next_action": "Revise only from live execution evidence or target-learner findings."
+    },
+    {
+      "content_id": "lesson-workload-health-signals",
+      "kind": "lesson",
+      "title": "Readiness controls traffic eligibility, not application truth",
+      "classification": "Keep",
+      "intended_job": "Build and refine a mental model through concrete evidence.",
+      "primary_path": true,
+      "sequence": "Operate controllers and workload lifecycle",
+      "position": "3 of 6",
+      "prerequisite_count": 2,
+      "practice": {
+        "blocks": 13,
+        "commands": 2,
+        "outputs": 2,
+        "callouts": 3
+      },
+      "gap": "The lesson now advances the Field Notes controller sequence with current sources, bounded evidence, and one proof gate.",
+      "next_action": "Revise only after disposable-cluster execution or learner testing exposes a concrete misconception."
+    },
+    {
+      "content_id": "lesson-workload-identity-rbac",
+      "kind": "lesson",
+      "title": "Workload identity and RBAC: who is asking for what?",
+      "classification": "Keep",
+      "intended_job": "Build and refine a mental model through concrete evidence.",
+      "primary_path": true,
+      "sequence": "Enforce security and access",
+      "position": "1 of 5",
+      "prerequisite_count": 2,
+      "practice": {
+        "blocks": 7,
+        "commands": 0,
+        "outputs": 0,
+        "callouts": 3
+      },
+      "gap": "The required page advances the canonical capability with bounded evidence, cumulative retrieval, and one continuation.",
+      "next_action": "Revise only from live execution evidence or target-learner findings."
+    },
+    {
+      "content_id": "module-career-orientation",
+      "kind": "module",
+      "title": "Roles, capabilities, and honest proof",
+      "classification": "Tighten",
+      "intended_job": "Explain why a set of topics forms one learning arc.",
+      "primary_path": false,
+      "sequence": null,
+      "position": null,
+      "prerequisite_count": 2,
+      "practice": {
+        "blocks": 3,
+        "commands": 0,
+        "outputs": 0,
+        "callouts": 2
+      },
+      "gap": "The overview identifies territory but needs to function as a sequence map with prerequisites, proof, and one continuation.",
+      "next_action": "Drive it from the canonical path and capability registries instead of repeating page metadata."
+    },
+    {
+      "content_id": "module-computer-systems",
+      "kind": "module",
+      "title": "Computer systems foundations",
+      "classification": "Tighten",
+      "intended_job": "Explain why a set of topics forms one learning arc.",
+      "primary_path": false,
+      "sequence": null,
+      "position": null,
+      "prerequisite_count": 3,
+      "practice": {
+        "blocks": 3,
+        "commands": 0,
+        "outputs": 0,
+        "callouts": 2
+      },
+      "gap": "The overview identifies territory but needs to function as a sequence map with prerequisites, proof, and one continuation.",
+      "next_action": "Drive it from the canonical path and capability registries instead of repeating page metadata."
+    },
+    {
+      "content_id": "module-containers-beneath-kubernetes",
+      "kind": "module",
+      "title": "Containers beneath Kubernetes",
+      "classification": "Tighten",
+      "intended_job": "Explain why a set of topics forms one learning arc.",
+      "primary_path": false,
+      "sequence": null,
+      "position": null,
+      "prerequisite_count": 5,
+      "practice": {
+        "blocks": 3,
+        "commands": 0,
+        "outputs": 0,
+        "callouts": 2
+      },
+      "gap": "The overview identifies territory but needs to function as a sequence map with prerequisites, proof, and one continuation.",
+      "next_action": "Drive it from the canonical path and capability registries instead of repeating page metadata."
+    },
+    {
+      "content_id": "module-declarative-kubernetes",
+      "kind": "module",
+      "title": "Declarative Kubernetes",
+      "classification": "Tighten",
+      "intended_job": "Explain why a set of topics forms one learning arc.",
+      "primary_path": false,
+      "sequence": null,
+      "position": null,
+      "prerequisite_count": 4,
+      "practice": {
+        "blocks": 3,
+        "commands": 0,
+        "outputs": 0,
+        "callouts": 2
+      },
+      "gap": "The overview identifies territory but needs to function as a sequence map with prerequisites, proof, and one continuation.",
+      "next_action": "Drive it from the canonical path and capability registries instead of repeating page metadata."
+    },
+    {
+      "content_id": "module-dns-service-discovery",
+      "kind": "module",
+      "title": "DNS and service discovery",
+      "classification": "Tighten",
+      "intended_job": "Explain why a set of topics forms one learning arc.",
+      "primary_path": false,
+      "sequence": null,
+      "position": null,
+      "prerequisite_count": 2,
+      "practice": {
+        "blocks": 3,
+        "commands": 0,
+        "outputs": 0,
+        "callouts": 2
+      },
+      "gap": "The overview identifies territory but needs to function as a sequence map with prerequisites, proof, and one continuation.",
+      "next_action": "Drive it from the canonical path and capability registries instead of repeating page metadata."
+    },
+    {
+      "content_id": "module-first-cluster",
+      "kind": "module",
+      "title": "First cluster: who runs what",
+      "classification": "Tighten",
+      "intended_job": "Explain why a set of topics forms one learning arc.",
+      "primary_path": false,
+      "sequence": null,
+      "position": null,
+      "prerequisite_count": 3,
+      "practice": {
+        "blocks": 3,
+        "commands": 0,
+        "outputs": 0,
+        "callouts": 2
+      },
+      "gap": "The overview identifies territory but needs to function as a sequence map with prerequisites, proof, and one continuation.",
+      "next_action": "Drive it from the canonical path and capability registries instead of repeating page metadata."
+    },
+    {
+      "content_id": "module-jobs-scheduled-work",
+      "kind": "module",
+      "title": "Jobs and scheduled work",
+      "classification": "Tighten",
+      "intended_job": "Explain why a set of topics forms one learning arc.",
+      "primary_path": false,
+      "sequence": null,
+      "position": null,
+      "prerequisite_count": 2,
+      "practice": {
+        "blocks": 3,
+        "commands": 0,
+        "outputs": 0,
+        "callouts": 2
+      },
+      "gap": "The overview identifies territory but needs to function as a sequence map with prerequisites, proof, and one continuation.",
+      "next_action": "Drive it from the canonical path and capability registries instead of repeating page metadata."
+    },
+    {
+      "content_id": "module-kubernetes-dns",
+      "kind": "module",
+      "title": "DNS in Kubernetes",
+      "classification": "Tighten",
+      "intended_job": "Explain why a set of topics forms one learning arc.",
+      "primary_path": false,
+      "sequence": null,
+      "position": null,
+      "prerequisite_count": 2,
+      "practice": {
+        "blocks": 3,
+        "commands": 0,
+        "outputs": 0,
+        "callouts": 2
+      },
+      "gap": "The overview identifies territory but needs to function as a sequence map with prerequisites, proof, and one continuation.",
+      "next_action": "Drive it from the canonical path and capability registries instead of repeating page metadata."
+    },
+    {
+      "content_id": "module-labels-selectors",
+      "kind": "module",
+      "title": "Labels and selectors",
+      "classification": "Tighten",
+      "intended_job": "Explain why a set of topics forms one learning arc.",
+      "primary_path": false,
+      "sequence": null,
+      "position": null,
+      "prerequisite_count": 3,
+      "practice": {
+        "blocks": 3,
+        "commands": 0,
+        "outputs": 0,
+        "callouts": 2
+      },
+      "gap": "The overview identifies territory but needs to function as a sequence map with prerequisites, proof, and one continuation.",
+      "next_action": "Drive it from the canonical path and capability registries instead of repeating page metadata."
+    },
+    {
+      "content_id": "module-learning-clusterwise",
+      "kind": "module",
+      "title": "Learning practice",
+      "classification": "Tighten",
+      "intended_job": "Explain why a set of topics forms one learning arc.",
+      "primary_path": false,
+      "sequence": null,
+      "position": null,
+      "prerequisite_count": 1,
+      "practice": {
+        "blocks": 3,
+        "commands": 0,
+        "outputs": 0,
+        "callouts": 2
+      },
+      "gap": "The overview identifies territory but needs to function as a sequence map with prerequisites, proof, and one continuation.",
+      "next_action": "Drive it from the canonical path and capability registries instead of repeating page metadata."
+    },
+    {
+      "content_id": "module-linux-services",
+      "kind": "module",
+      "title": "Linux services",
+      "classification": "Tighten",
+      "intended_job": "Explain why a set of topics forms one learning arc.",
+      "primary_path": false,
+      "sequence": null,
+      "position": null,
+      "prerequisite_count": 2,
+      "practice": {
+        "blocks": 3,
+        "commands": 0,
+        "outputs": 0,
+        "callouts": 2
+      },
+      "gap": "The overview identifies territory but needs to function as a sequence map with prerequisites, proof, and one continuation.",
+      "next_action": "Drive it from the canonical path and capability registries instead of repeating page metadata."
+    },
+    {
+      "content_id": "module-namespaces-boundaries",
+      "kind": "module",
+      "title": "Namespaces and boundaries",
+      "classification": "Tighten",
+      "intended_job": "Explain why a set of topics forms one learning arc.",
+      "primary_path": false,
+      "sequence": null,
+      "position": null,
+      "prerequisite_count": 3,
+      "practice": {
+        "blocks": 3,
+        "commands": 0,
+        "outputs": 0,
+        "callouts": 2
+      },
+      "gap": "The overview identifies territory but needs to function as a sequence map with prerequisites, proof, and one continuation.",
+      "next_action": "Drive it from the canonical path and capability registries instead of repeating page metadata."
+    },
+    {
+      "content_id": "module-network-policy",
+      "kind": "module",
+      "title": "Network policy",
+      "classification": "Tighten",
+      "intended_job": "Explain why a set of topics forms one learning arc.",
+      "primary_path": false,
+      "sequence": null,
+      "position": null,
+      "prerequisite_count": 2,
+      "practice": {
+        "blocks": 3,
+        "commands": 0,
+        "outputs": 0,
+        "callouts": 2
+      },
+      "gap": "The overview identifies territory but needs to function as a sequence map with prerequisites, proof, and one continuation.",
+      "next_action": "Drive it from the canonical path and capability registries instead of repeating page metadata."
+    },
+    {
+      "content_id": "module-networking-foundations",
+      "kind": "module",
+      "title": "Networking foundations",
+      "classification": "Tighten",
+      "intended_job": "Explain why a set of topics forms one learning arc.",
+      "primary_path": false,
+      "sequence": null,
+      "position": null,
+      "prerequisite_count": 2,
+      "practice": {
+        "blocks": 3,
+        "commands": 0,
+        "outputs": 0,
+        "callouts": 2
+      },
+      "gap": "The overview identifies territory but needs to function as a sequence map with prerequisites, proof, and one continuation.",
+      "next_action": "Drive it from the canonical path and capability registries instead of repeating page metadata."
+    },
+    {
+      "content_id": "module-north-south-access",
+      "kind": "module",
+      "title": "North-south access",
+      "classification": "Tighten",
+      "intended_job": "Explain why a set of topics forms one learning arc.",
+      "primary_path": false,
+      "sequence": null,
+      "position": null,
+      "prerequisite_count": 2,
+      "practice": {
+        "blocks": 3,
+        "commands": 0,
+        "outputs": 0,
+        "callouts": 2
+      },
+      "gap": "The overview identifies territory but needs to function as a sequence map with prerequisites, proof, and one continuation.",
+      "next_action": "Drive it from the canonical path and capability registries instead of repeating page metadata."
+    },
+    {
+      "content_id": "module-pod-networking",
+      "kind": "module",
+      "title": "Pod networking",
+      "classification": "Tighten",
+      "intended_job": "Explain why a set of topics forms one learning arc.",
+      "primary_path": false,
+      "sequence": null,
+      "position": null,
+      "prerequisite_count": 2,
+      "practice": {
+        "blocks": 3,
+        "commands": 0,
+        "outputs": 0,
+        "callouts": 2
+      },
+      "gap": "The overview identifies territory but needs to function as a sequence map with prerequisites, proof, and one continuation.",
+      "next_action": "Drive it from the canonical path and capability registries instead of repeating page metadata."
+    },
+    {
+      "content_id": "module-pods",
+      "kind": "module",
+      "title": "Pods",
+      "classification": "Tighten",
+      "intended_job": "Explain why a set of topics forms one learning arc.",
+      "primary_path": false,
+      "sequence": null,
+      "position": null,
+      "prerequisite_count": 3,
+      "practice": {
+        "blocks": 3,
+        "commands": 0,
+        "outputs": 0,
+        "callouts": 2
+      },
+      "gap": "The overview identifies territory but needs to function as a sequence map with prerequisites, proof, and one continuation.",
+      "next_action": "Drive it from the canonical path and capability registries instead of repeating page metadata."
+    },
+    {
+      "content_id": "module-replicasets-deployments",
+      "kind": "module",
+      "title": "ReplicaSets and Deployments",
+      "classification": "Tighten",
+      "intended_job": "Explain why a set of topics forms one learning arc.",
+      "primary_path": false,
+      "sequence": null,
+      "position": null,
+      "prerequisite_count": 2,
+      "practice": {
+        "blocks": 3,
+        "commands": 0,
+        "outputs": 0,
+        "callouts": 2
+      },
+      "gap": "The module accurately maps the rebuilt Field Notes slice but remains a concise orientation layer.",
+      "next_action": "Keep it synchronized with the canonical sequence and lifecycle record."
+    },
+    {
+      "content_id": "module-resource-management",
+      "kind": "module",
+      "title": "Resource management",
+      "classification": "Tighten",
+      "intended_job": "Explain why a set of topics forms one learning arc.",
+      "primary_path": false,
+      "sequence": null,
+      "position": null,
+      "prerequisite_count": 2,
+      "practice": {
+        "blocks": 3,
+        "commands": 0,
+        "outputs": 0,
+        "callouts": 2
+      },
+      "gap": "The overview identifies territory but needs to function as a sequence map with prerequisites, proof, and one continuation.",
+      "next_action": "Drive it from the canonical path and capability registries instead of repeating page metadata."
+    },
+    {
+      "content_id": "module-scheduling",
+      "kind": "module",
+      "title": "Scheduling",
+      "classification": "Tighten",
+      "intended_job": "Explain why a set of topics forms one learning arc.",
+      "primary_path": false,
+      "sequence": null,
+      "position": null,
+      "prerequisite_count": 2,
+      "practice": {
+        "blocks": 3,
+        "commands": 0,
+        "outputs": 0,
+        "callouts": 2
+      },
+      "gap": "The overview identifies territory but needs to function as a sequence map with prerequisites, proof, and one continuation.",
+      "next_action": "Drive it from the canonical path and capability registries instead of repeating page metadata."
+    },
+    {
+      "content_id": "module-services",
+      "kind": "module",
+      "title": "Services",
+      "classification": "Tighten",
+      "intended_job": "Explain why a set of topics forms one learning arc.",
+      "primary_path": false,
+      "sequence": null,
+      "position": null,
+      "prerequisite_count": 2,
+      "practice": {
+        "blocks": 3,
+        "commands": 0,
+        "outputs": 0,
+        "callouts": 2
+      },
+      "gap": "The overview identifies territory but needs to function as a sequence map with prerequisites, proof, and one continuation.",
+      "next_action": "Drive it from the canonical path and capability registries instead of repeating page metadata."
+    },
+    {
+      "content_id": "module-stateful-node-scoped-workloads",
+      "kind": "module",
+      "title": "StatefulSets and DaemonSets",
+      "classification": "Tighten",
+      "intended_job": "Explain why a set of topics forms one learning arc.",
+      "primary_path": false,
+      "sequence": null,
+      "position": null,
+      "prerequisite_count": 2,
+      "practice": {
+        "blocks": 3,
+        "commands": 0,
+        "outputs": 0,
+        "callouts": 2
+      },
+      "gap": "The overview identifies territory but needs to function as a sequence map with prerequisites, proof, and one continuation.",
+      "next_action": "Drive it from the canonical path and capability registries instead of repeating page metadata."
+    },
+    {
+      "content_id": "module-tls-pki",
+      "kind": "module",
+      "title": "TLS and PKI",
+      "classification": "Tighten",
+      "intended_job": "Explain why a set of topics forms one learning arc.",
+      "primary_path": false,
+      "sequence": null,
+      "position": null,
+      "prerequisite_count": 2,
+      "practice": {
+        "blocks": 3,
+        "commands": 0,
+        "outputs": 0,
+        "callouts": 2
+      },
+      "gap": "The overview identifies territory but needs to function as a sequence map with prerequisites, proof, and one continuation.",
+      "next_action": "Drive it from the canonical path and capability registries instead of repeating page metadata."
+    },
+    {
+      "content_id": "module-workload-health",
+      "kind": "module",
+      "title": "Workload health",
+      "classification": "Tighten",
+      "intended_job": "Explain why a set of topics forms one learning arc.",
+      "primary_path": false,
+      "sequence": null,
+      "position": null,
+      "prerequisite_count": 2,
+      "practice": {
+        "blocks": 3,
+        "commands": 0,
+        "outputs": 0,
+        "callouts": 2
+      },
+      "gap": "The module accurately maps the rebuilt Field Notes slice but remains a concise orientation layer.",
+      "next_action": "Keep it synchronized with the canonical sequence and lifecycle record."
+    },
+    {
+      "content_id": "phase-0",
+      "kind": "phase",
+      "title": "Phase 0 — Learning practice",
+      "classification": "Tighten",
+      "intended_job": "Map the broad territory and its exit capability.",
+      "primary_path": false,
+      "sequence": null,
+      "position": null,
+      "prerequisite_count": 0,
+      "practice": {
+        "blocks": 4,
+        "commands": 0,
+        "outputs": 0,
+        "callouts": 1
+      },
+      "gap": "The overview identifies territory but needs to function as a sequence map with prerequisites, proof, and one continuation.",
+      "next_action": "Drive it from the canonical path and capability registries instead of repeating page metadata."
+    },
+    {
+      "content_id": "phase-1",
+      "kind": "phase",
+      "title": "Phase 1 — Systems foundations",
+      "classification": "Tighten",
+      "intended_job": "Map the broad territory and its exit capability.",
+      "primary_path": false,
+      "sequence": null,
+      "position": null,
+      "prerequisite_count": 0,
+      "practice": {
+        "blocks": 5,
+        "commands": 0,
+        "outputs": 0,
+        "callouts": 2
+      },
+      "gap": "The overview identifies territory but needs to function as a sequence map with prerequisites, proof, and one continuation.",
+      "next_action": "Drive it from the canonical path and capability registries instead of repeating page metadata."
+    },
+    {
+      "content_id": "phase-2",
+      "kind": "phase",
+      "title": "Kubernetes foundations",
+      "classification": "Tighten",
+      "intended_job": "Map the broad territory and its exit capability.",
+      "primary_path": false,
+      "sequence": null,
+      "position": null,
+      "prerequisite_count": 0,
+      "practice": {
+        "blocks": 5,
+        "commands": 0,
+        "outputs": 0,
+        "callouts": 2
+      },
+      "gap": "The overview identifies territory but needs to function as a sequence map with prerequisites, proof, and one continuation.",
+      "next_action": "Drive it from the canonical path and capability registries instead of repeating page metadata."
+    },
+    {
+      "content_id": "phase-3",
+      "kind": "phase",
+      "title": "Workloads and scheduling",
+      "classification": "Tighten",
+      "intended_job": "Map the broad territory and its exit capability.",
+      "primary_path": false,
+      "sequence": null,
+      "position": null,
+      "prerequisite_count": 0,
+      "practice": {
+        "blocks": 3,
+        "commands": 0,
+        "outputs": 0,
+        "callouts": 2
+      },
+      "gap": "The overview identifies territory but needs to function as a sequence map with prerequisites, proof, and one continuation.",
+      "next_action": "Drive it from the canonical path and capability registries instead of repeating page metadata."
+    },
+    {
+      "content_id": "phase-4",
+      "kind": "phase",
+      "title": "Kubernetes networking",
+      "classification": "Tighten",
+      "intended_job": "Map the broad territory and its exit capability.",
+      "primary_path": false,
+      "sequence": null,
+      "position": null,
+      "prerequisite_count": 0,
+      "practice": {
+        "blocks": 3,
+        "commands": 0,
+        "outputs": 0,
+        "callouts": 2
+      },
+      "gap": "The overview identifies territory but needs to function as a sequence map with prerequisites, proof, and one continuation.",
+      "next_action": "Drive it from the canonical path and capability registries instead of repeating page metadata."
+    },
+    {
+      "content_id": "troubleshooting-access-denied",
+      "kind": "troubleshooting",
+      "title": "Identity and access first response",
+      "classification": "Keep",
+      "intended_job": "Model a realistic evidence-led incident investigation.",
+      "primary_path": true,
+      "sequence": "Enforce security and access",
+      "position": "4 of 5",
+      "prerequisite_count": 0,
+      "practice": {
+        "blocks": 5,
+        "commands": 0,
+        "outputs": 0,
+        "callouts": 4
+      },
+      "gap": "The required page advances the canonical capability with bounded evidence, cumulative retrieval, and one continuation.",
+      "next_action": "Revise only from live execution evidence or target-learner findings."
+    },
+    {
+      "content_id": "troubleshooting-change-recovery",
+      "kind": "troubleshooting",
+      "title": "Change failure, rollback, and recovery",
+      "classification": "Keep",
+      "intended_job": "Model a realistic evidence-led incident investigation.",
+      "primary_path": true,
+      "sequence": "Operate production change",
+      "position": "4 of 5",
+      "prerequisite_count": 0,
+      "practice": {
+        "blocks": 5,
+        "commands": 0,
+        "outputs": 0,
+        "callouts": 4
+      },
+      "gap": "The required page advances the canonical capability with bounded evidence, cumulative retrieval, and one continuation.",
+      "next_action": "Revise only from live execution evidence or target-learner findings."
+    },
+    {
+      "content_id": "troubleshooting-configuration-storage",
+      "kind": "troubleshooting",
+      "title": "Configuration and storage first response",
+      "classification": "Keep",
+      "intended_job": "Model a realistic evidence-led incident investigation.",
+      "primary_path": true,
+      "sequence": "Manage configuration and storage",
+      "position": "4 of 5",
+      "prerequisite_count": 0,
+      "practice": {
+        "blocks": 5,
+        "commands": 0,
+        "outputs": 0,
+        "callouts": 4
+      },
+      "gap": "The required page advances the canonical capability with bounded evidence, cumulative retrieval, and one continuation.",
+      "next_action": "Revise only from live execution evidence or target-learner findings."
+    },
+    {
+      "content_id": "troubleshooting-integrated-evidence",
+      "kind": "troubleshooting",
+      "title": "Cross-layer Kubernetes first response",
+      "classification": "Keep",
+      "intended_job": "Model a realistic evidence-led incident investigation.",
+      "primary_path": true,
+      "sequence": "Observe and troubleshoot the whole system",
+      "position": "4 of 5",
+      "prerequisite_count": 0,
+      "practice": {
+        "blocks": 5,
+        "commands": 0,
+        "outputs": 0,
+        "callouts": 4
+      },
+      "gap": "The required page advances the canonical capability with bounded evidence, cumulative retrieval, and one continuation.",
+      "next_action": "Revise only from live execution evidence or target-learner findings."
+    },
+    {
+      "content_id": "troubleshooting-integrated-incident",
+      "kind": "troubleshooting",
+      "title": "Integrated incident defense",
+      "classification": "Keep",
+      "intended_job": "Model a realistic evidence-led incident investigation.",
+      "primary_path": true,
+      "sequence": "Resolve and defend an integrated incident",
+      "position": "3 of 4",
+      "prerequisite_count": 0,
+      "practice": {
+        "blocks": 5,
+        "commands": 0,
+        "outputs": 0,
+        "callouts": 4
+      },
+      "gap": "The required page advances the canonical capability with bounded evidence, cumulative retrieval, and one continuation.",
+      "next_action": "Revise only from live execution evidence or target-learner findings."
+    },
+    {
+      "content_id": "troubleshooting-kubernetes-foundations",
+      "kind": "troubleshooting",
+      "title": "Kubernetes foundations first response: a walk-through",
+      "classification": "Keep",
+      "intended_job": "Model a realistic evidence-led incident investigation.",
+      "primary_path": true,
+      "sequence": "Reason about Pods and desired state",
+      "position": "7 of 9",
+      "prerequisite_count": 0,
+      "practice": {
+        "blocks": 13,
+        "commands": 4,
+        "outputs": 0,
+        "callouts": 3
+      },
+      "gap": "The required page advances the canonical capability with bounded evidence, cumulative retrieval, and one continuation.",
+      "next_action": "Revise only from live execution evidence or target-learner findings."
+    },
+    {
+      "content_id": "troubleshooting-kubernetes-networking",
+      "kind": "troubleshooting",
+      "title": "Kubernetes networking first response",
+      "classification": "Keep",
+      "intended_job": "Model a realistic evidence-led incident investigation.",
+      "primary_path": true,
+      "sequence": "Trace service discovery and traffic",
+      "position": "9 of 11",
+      "prerequisite_count": 0,
+      "practice": {
+        "blocks": 4,
+        "commands": 0,
+        "outputs": 0,
+        "callouts": 4
+      },
+      "gap": "The required page advances the canonical capability with bounded evidence, cumulative retrieval, and one continuation.",
+      "next_action": "Revise only from live execution evidence or target-learner findings."
+    },
+    {
+      "content_id": "troubleshooting-scheduled-not-running",
+      "kind": "troubleshooting",
+      "title": "Troubleshooting: where did the Pod stop?",
+      "classification": "Keep",
+      "intended_job": "Model a realistic evidence-led incident investigation.",
+      "primary_path": true,
+      "sequence": "Read Kubernetes objects and responsibility",
+      "position": "6 of 7",
+      "prerequisite_count": 0,
+      "practice": {
+        "blocks": 14,
+        "commands": 5,
+        "outputs": 0,
+        "callouts": 3
+      },
+      "gap": "The required page advances the canonical capability with bounded evidence, cumulative retrieval, and one continuation.",
+      "next_action": "Revise only from live execution evidence or target-learner findings."
+    },
+    {
+      "content_id": "troubleshooting-systems-first-response",
+      "kind": "troubleshooting",
+      "title": "Systems first response: a walk-through",
+      "classification": "Keep",
+      "intended_job": "Model a realistic evidence-led incident investigation.",
+      "primary_path": true,
+      "sequence": "Trace networking and identity",
+      "position": "7 of 9",
+      "prerequisite_count": 0,
+      "practice": {
+        "blocks": 18,
+        "commands": 6,
+        "outputs": 0,
+        "callouts": 3
+      },
+      "gap": "The required page advances the canonical capability with bounded evidence, cumulative retrieval, and one continuation.",
+      "next_action": "Revise only from live execution evidence or target-learner findings."
+    },
+    {
+      "content_id": "troubleshooting-workloads-scheduling",
+      "kind": "troubleshooting",
+      "title": "Workloads and scheduling first response",
+      "classification": "Keep",
+      "intended_job": "Model a realistic evidence-led incident investigation.",
+      "primary_path": true,
+      "sequence": "Investigate scheduling and resources",
+      "position": "4 of 6",
+      "prerequisite_count": 0,
+      "practice": {
+        "blocks": 5,
+        "commands": 0,
+        "outputs": 0,
+        "callouts": 5
+      },
+      "gap": "The required page advances the canonical capability with bounded evidence, cumulative retrieval, and one continuation.",
+      "next_action": "Revise only from live execution evidence or target-learner findings."
+    },
+    {
+      "content_id": "term-assignment",
+      "kind": "vocabulary",
+      "title": "Assignment",
+      "classification": "Keep",
+      "intended_job": "Provide concise re-entry into a term and its common confusion.",
+      "primary_path": false,
+      "sequence": null,
+      "position": null,
+      "prerequisite_count": 0,
+      "practice": {
+        "blocks": 5,
+        "commands": 0,
+        "outputs": 0,
+        "callouts": 3
+      },
+      "gap": "The concise entry supports search re-entry and links terminology back to instruction.",
+      "next_action": "Add a confused-term comparison only when learner testing shows a real ambiguity."
+    },
+    {
+      "content_id": "term-context",
+      "kind": "vocabulary",
+      "title": "Kubectl context",
+      "classification": "Keep",
+      "intended_job": "Provide concise re-entry into a term and its common confusion.",
+      "primary_path": false,
+      "sequence": null,
+      "position": null,
+      "prerequisite_count": 0,
+      "practice": {
+        "blocks": 2,
+        "commands": 0,
+        "outputs": 0,
+        "callouts": 1
+      },
+      "gap": "The concise entry supports search re-entry and links terminology back to instruction.",
+      "next_action": "Add a confused-term comparison only when learner testing shows a real ambiguity."
+    },
+    {
+      "content_id": "term-environment",
+      "kind": "vocabulary",
+      "title": "Environment",
+      "classification": "Keep",
+      "intended_job": "Provide concise re-entry into a term and its common confusion.",
+      "primary_path": false,
+      "sequence": null,
+      "position": null,
+      "prerequisite_count": 0,
+      "practice": {
+        "blocks": 2,
+        "commands": 0,
+        "outputs": 0,
+        "callouts": 1
+      },
+      "gap": "The concise entry supports search re-entry and links terminology back to instruction.",
+      "next_action": "Add a confused-term comparison only when learner testing shows a real ambiguity."
+    },
+    {
+      "content_id": "term-exit-status",
+      "kind": "vocabulary",
+      "title": "Exit status",
+      "classification": "Keep",
+      "intended_job": "Provide concise re-entry into a term and its common confusion.",
+      "primary_path": false,
+      "sequence": null,
+      "position": null,
+      "prerequisite_count": 0,
+      "practice": {
+        "blocks": 2,
+        "commands": 0,
+        "outputs": 0,
+        "callouts": 1
+      },
+      "gap": "The concise entry supports search re-entry and links terminology back to instruction.",
+      "next_action": "Add a confused-term comparison only when learner testing shows a real ambiguity."
+    },
+    {
+      "content_id": "term-filesystem",
+      "kind": "vocabulary",
+      "title": "Filesystem",
+      "classification": "Keep",
+      "intended_job": "Provide concise re-entry into a term and its common confusion.",
+      "primary_path": false,
+      "sequence": null,
+      "position": null,
+      "prerequisite_count": 0,
+      "practice": {
+        "blocks": 2,
+        "commands": 0,
+        "outputs": 0,
+        "callouts": 1
+      },
+      "gap": "The concise entry supports search re-entry and links terminology back to instruction.",
+      "next_action": "Add a confused-term comparison only when learner testing shows a real ambiguity."
+    },
+    {
+      "content_id": "term-hostname",
+      "kind": "vocabulary",
+      "title": "Hostname",
+      "classification": "Keep",
+      "intended_job": "Provide concise re-entry into a term and its common confusion.",
+      "primary_path": false,
+      "sequence": null,
+      "position": null,
+      "prerequisite_count": 0,
+      "practice": {
+        "blocks": 2,
+        "commands": 0,
+        "outputs": 0,
+        "callouts": 1
+      },
+      "gap": "The concise entry supports search re-entry and links terminology back to instruction.",
+      "next_action": "Add a confused-term comparison only when learner testing shows a real ambiguity."
+    },
+    {
+      "content_id": "term-image",
+      "kind": "vocabulary",
+      "title": "Image",
+      "classification": "Keep",
+      "intended_job": "Provide concise re-entry into a term and its common confusion.",
+      "primary_path": false,
+      "sequence": null,
+      "position": null,
+      "prerequisite_count": 0,
+      "practice": {
+        "blocks": 2,
+        "commands": 0,
+        "outputs": 0,
+        "callouts": 1
+      },
+      "gap": "The concise entry supports search re-entry and links terminology back to instruction.",
+      "next_action": "Add a confused-term comparison only when learner testing shows a real ambiguity."
+    },
+    {
+      "content_id": "term-journal",
+      "kind": "vocabulary",
+      "title": "Journal",
+      "classification": "Keep",
+      "intended_job": "Provide concise re-entry into a term and its common confusion.",
+      "primary_path": false,
+      "sequence": null,
+      "position": null,
+      "prerequisite_count": 0,
+      "practice": {
+        "blocks": 2,
+        "commands": 0,
+        "outputs": 0,
+        "callouts": 1
+      },
+      "gap": "The concise entry supports search re-entry and links terminology back to instruction.",
+      "next_action": "Add a confused-term comparison only when learner testing shows a real ambiguity."
+    },
+    {
+      "content_id": "term-kernel",
+      "kind": "vocabulary",
+      "title": "Kernel",
+      "classification": "Keep",
+      "intended_job": "Provide concise re-entry into a term and its common confusion.",
+      "primary_path": false,
+      "sequence": null,
+      "position": null,
+      "prerequisite_count": 0,
+      "practice": {
+        "blocks": 3,
+        "commands": 0,
+        "outputs": 0,
+        "callouts": 2
+      },
+      "gap": "The concise entry supports search re-entry and links terminology back to instruction.",
+      "next_action": "Add a confused-term comparison only when learner testing shows a real ambiguity."
+    },
+    {
+      "content_id": "term-namespace",
+      "kind": "vocabulary",
+      "title": "Namespace (operating system)",
+      "classification": "Keep",
+      "intended_job": "Provide concise re-entry into a term and its common confusion.",
+      "primary_path": false,
+      "sequence": null,
+      "position": null,
+      "prerequisite_count": 0,
+      "practice": {
+        "blocks": 2,
+        "commands": 0,
+        "outputs": 0,
+        "callouts": 1
+      },
+      "gap": "The concise entry supports search re-entry and links terminology back to instruction.",
+      "next_action": "Add a confused-term comparison only when learner testing shows a real ambiguity."
+    },
+    {
+      "content_id": "term-pid",
+      "kind": "vocabulary",
+      "title": "PID (process ID)",
+      "classification": "Keep",
+      "intended_job": "Provide concise re-entry into a term and its common confusion.",
+      "primary_path": false,
+      "sequence": null,
+      "position": null,
+      "prerequisite_count": 0,
+      "practice": {
+        "blocks": 2,
+        "commands": 0,
+        "outputs": 0,
+        "callouts": 1
+      },
+      "gap": "The concise entry supports search re-entry and links terminology back to instruction.",
+      "next_action": "Add a confused-term comparison only when learner testing shows a real ambiguity."
+    },
+    {
+      "content_id": "term-san",
+      "kind": "vocabulary",
+      "title": "SAN (subject alternative name)",
+      "classification": "Keep",
+      "intended_job": "Provide concise re-entry into a term and its common confusion.",
+      "primary_path": false,
+      "sequence": null,
+      "position": null,
+      "prerequisite_count": 0,
+      "practice": {
+        "blocks": 2,
+        "commands": 0,
+        "outputs": 0,
+        "callouts": 1
+      },
+      "gap": "The concise entry supports search re-entry and links terminology back to instruction.",
+      "next_action": "Add a confused-term comparison only when learner testing shows a real ambiguity."
+    },
+    {
+      "content_id": "term-search-domain",
+      "kind": "vocabulary",
+      "title": "Search domain",
+      "classification": "Keep",
+      "intended_job": "Provide concise re-entry into a term and its common confusion.",
+      "primary_path": false,
+      "sequence": null,
+      "position": null,
+      "prerequisite_count": 0,
+      "practice": {
+        "blocks": 2,
+        "commands": 0,
+        "outputs": 0,
+        "callouts": 1
+      },
+      "gap": "The concise entry supports search re-entry and links terminology back to instruction.",
+      "next_action": "Add a confused-term comparison only when learner testing shows a real ambiguity."
+    },
+    {
+      "content_id": "term-shell",
+      "kind": "vocabulary",
+      "title": "Shell",
+      "classification": "Keep",
+      "intended_job": "Provide concise re-entry into a term and its common confusion.",
+      "primary_path": false,
+      "sequence": null,
+      "position": null,
+      "prerequisite_count": 0,
+      "practice": {
+        "blocks": 2,
+        "commands": 0,
+        "outputs": 0,
+        "callouts": 1
+      },
+      "gap": "The concise entry supports search re-entry and links terminology back to instruction.",
+      "next_action": "Add a confused-term comparison only when learner testing shows a real ambiguity."
+    },
+    {
+      "content_id": "term-signal",
+      "kind": "vocabulary",
+      "title": "Signal",
+      "classification": "Keep",
+      "intended_job": "Provide concise re-entry into a term and its common confusion.",
+      "primary_path": false,
+      "sequence": null,
+      "position": null,
+      "prerequisite_count": 0,
+      "practice": {
+        "blocks": 2,
+        "commands": 0,
+        "outputs": 0,
+        "callouts": 1
+      },
+      "gap": "The concise entry supports search re-entry and links terminology back to instruction.",
+      "next_action": "Add a confused-term comparison only when learner testing shows a real ambiguity."
+    },
+    {
+      "content_id": "term-ttl",
+      "kind": "vocabulary",
+      "title": "TTL (time to live)",
+      "classification": "Keep",
+      "intended_job": "Provide concise re-entry into a term and its common confusion.",
+      "primary_path": false,
+      "sequence": null,
+      "position": null,
+      "prerequisite_count": 0,
+      "practice": {
+        "blocks": 2,
+        "commands": 0,
+        "outputs": 0,
+        "callouts": 1
+      },
+      "gap": "The concise entry supports search re-entry and links terminology back to instruction.",
+      "next_action": "Add a confused-term comparison only when learner testing shows a real ambiguity."
+    },
+    {
+      "content_id": "term-unit",
+      "kind": "vocabulary",
+      "title": "Unit",
+      "classification": "Keep",
+      "intended_job": "Provide concise re-entry into a term and its common confusion.",
+      "primary_path": false,
+      "sequence": null,
+      "position": null,
+      "prerequisite_count": 0,
+      "practice": {
+        "blocks": 2,
+        "commands": 0,
+        "outputs": 0,
+        "callouts": 1
+      },
+      "gap": "The concise entry supports search re-entry and links terminology back to instruction.",
+      "next_action": "Add a confused-term comparison only when learner testing shows a real ambiguity."
+    },
+    {
+      "content_id": "term-user",
+      "kind": "vocabulary",
+      "title": "User",
+      "classification": "Keep",
+      "intended_job": "Provide concise re-entry into a term and its common confusion.",
+      "primary_path": false,
+      "sequence": null,
+      "position": null,
+      "prerequisite_count": 0,
+      "practice": {
+        "blocks": 2,
+        "commands": 0,
+        "outputs": 0,
+        "callouts": 1
+      },
+      "gap": "The concise entry supports search re-entry and links terminology back to instruction.",
+      "next_action": "Add a confused-term comparison only when learner testing shows a real ambiguity."
+    }
+  ]
+}

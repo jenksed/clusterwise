@@ -60,6 +60,59 @@ class OutputTests(unittest.TestCase):
         self.assertIn("Read the diagram description", text)
         self.assertIn("The scheduler observes unscheduled Pods and chooses a feasible node", text)
 
+    def test_primary_page_has_sequence_orientation_and_one_continuation(self):
+        text = (self.site / "lessons/address-route-port-path/index.html").read_text(encoding="utf-8")
+        self.assertIn('aria-label="Learning location"', text)
+        self.assertIn("Trace networking and identity", text)
+        self.assertIn("Step 1 of 9", text)
+        self.assertIn("Primary continuation", text)
+        self.assertIn("Next: Guided lab: trace a loopback request, layer by layer", text)
+        self.assertIn("Explore nearby resources", text)
+
+    def test_controller_sequence_pages_have_orientation_and_dominant_continuation(self):
+        pages = (
+            "lessons/controllers-rollouts/index.html",
+            "labs/observe-field-notes-reconciliation/index.html",
+            "lessons/workload-health-signals/index.html",
+            "labs/rollout-probe-recovery/index.html",
+            "labs/controller-transfer-challenge/index.html",
+            "portfolio/controllers-workload-lifecycle-record/index.html",
+        )
+        for relative in pages:
+            with self.subTest(page=relative):
+                text = (self.site / relative).read_text(encoding="utf-8")
+                self.assertIn('aria-label="Learning location"', text)
+                self.assertIn("Operate controllers and workload lifecycle", text)
+                self.assertEqual(text.count("Primary continuation"), 1)
+
+    def test_path_publishes_all_fifteen_required_sequences(self):
+        text = (self.site / "path/index.html").read_text(encoding="utf-8")
+        self.assertIn("Sequence 1 · available", text)
+        self.assertIn("Sequence 15 · available", text)
+        self.assertNotIn("Sequence 15 · planned", text)
+
+    def test_advanced_sequences_have_orientation_and_one_continuation(self):
+        pages = (
+            ("lessons/config-delivery-boundaries/index.html", "Manage configuration and storage"),
+            ("lessons/workload-identity-rbac/index.html", "Enforce security and access"),
+            ("lessons/observability-evidence-model/index.html", "Observe and troubleshoot the whole system"),
+            ("lessons/controlled-production-change/index.html", "Operate production change"),
+            ("lessons/integrated-kubernetes-operations/index.html", "Resolve and defend an integrated incident"),
+            ("portfolio/integrated-incident-record/index.html", "Resolve and defend an integrated incident"),
+        )
+        for relative, sequence in pages:
+            with self.subTest(page=relative):
+                text = (self.site / relative).read_text(encoding="utf-8")
+                self.assertIn('aria-label="Learning location"', text)
+                self.assertIn(sequence, text)
+                self.assertEqual(text.count("Primary continuation"), 1)
+
+    def test_progress_script_records_resume_and_path_completion(self):
+        text = (self.site / "assets/js/progress.js").read_text(encoding="utf-8")
+        self.assertIn("lastVisited", text)
+        self.assertIn("data-path-map-id", text)
+        self.assertIn("data-resume-panel", text)
+
     def test_lab_command_context_and_safety_are_visible(self):
         text = (self.site / "labs/scheduled-not-running/index.html").read_text(encoding="utf-8")
         for label in ("Machine", "User", "Directory", "Purpose", "Changes state", "Safe to rerun", "Risk:", "Recovery:", "Verification:"):

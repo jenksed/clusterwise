@@ -1,0 +1,175 @@
+{
+  "schema_version": 1,
+  "kind": "lesson",
+  "id": "lesson-observability-evidence-model",
+  "title": "Observability: signals are witnesses, not verdicts",
+  "slug": "observability-evidence-model",
+  "summary": "Combine events, conditions, logs, status, EndpointSlices, and user requests into a timeline without asking one signal to prove the whole incident.",
+  "status": "implemented",
+  "source_ids": [
+    "source-kubernetes-observability",
+    "source-kubernetes-logging",
+    "source-kubernetes-debug-pods"
+  ],
+  "attribution_status": "reviewed-original",
+  "review": {
+    "last_technical_review": "2026-07-10",
+    "reviewer": "Clusterwise maintainers",
+    "tested_environments": [
+      "Kustomize render and command review; live Kind execution blocked after the approval service reached its usage limit on 2026-07-10"
+    ],
+    "kubernetes_versions": [
+      "v1.32–v1.36; v1.36 docs reviewed"
+    ]
+  },
+  "phase_id": "phase-8",
+  "module_id": "module-events-first-response",
+  "lesson_type": "concept",
+  "difficulty": "intermediate",
+  "estimated_effort": "55–75 minutes",
+  "prerequisite_lessons": [
+    "lesson-admission-workload-security"
+  ],
+  "prerequisite_capabilities": [
+    "Trace workload, traffic, configuration, storage, identity, and policy boundaries."
+  ],
+  "learning_outcomes": [
+    "State what events, conditions, logs, metrics, traces, and user-path checks can and cannot prove.",
+    "Build a timestamped incident timeline from multiple Kubernetes and application sources.",
+    "Choose evidence that discriminates between dependency, readiness, routing, and application hypotheses."
+  ],
+  "concepts_introduced": [],
+  "concepts_reinforced": [
+    "concept-evidence-boundary",
+    "concept-workload-health",
+    "concept-service-abstraction"
+  ],
+  "vocabulary_introduced": [],
+  "vocabulary_reinforced": [
+    "term-evidence",
+    "term-hypothesis",
+    "term-symptom",
+    "term-verification"
+  ],
+  "contrast_pairs": [
+    "contrast-observation-hypothesis",
+    "contrast-symptom-root-cause"
+  ],
+  "common_misconception": "A dashboard, log line, or Ready condition is a complete health verdict.",
+  "required_visual": "No additional visual required; the evidence table is the primary representation.",
+  "required_patterns": [
+    "brain_check",
+    "evidence_desk",
+    "completion_gate"
+  ],
+  "guided_activity": {
+    "title": "Build a five-source timeline",
+    "description": "Correlate Deployment conditions, Pod readiness, EndpointSlice membership, application logs, and one Field Notes request.",
+    "outcome_ids": [
+      "outcome-observability-evidence-model"
+    ]
+  },
+  "external_lab_ids": [
+    "lab-field-notes-observability-incident"
+  ],
+  "failure_exercise": {
+    "title": "Ready endpoints disappear during dependency failure",
+    "description": "Rank application, probe, Service, DNS, and dependency hypotheses, then choose the endpoint/readiness/log sequence that separates them.",
+    "outcome_ids": [
+      "outcome-observability-evidence-model-failure"
+    ]
+  },
+  "communication_exercise": {
+    "title": "Bounded operational update",
+    "description": "Report user impact, timeline, strongest evidence, uncertainty, mitigation, correction, and independent verification.",
+    "outcome_ids": [
+      "outcome-observability-evidence-model-update"
+    ]
+  },
+  "interview_connection": "Explain which Kubernetes evidence you inspect first and why logs, metrics, and events answer different questions.",
+  "production_translation": "Production adds durable telemetry backends, retention, correlation IDs, SLOs, and alerts; Kubernetes itself does not provide a complete cluster-level logging store.",
+  "evidence_ids": [
+    "evidence-observability-record"
+  ],
+  "completion_gate": "Build a bounded timeline and defend why each signal was selected.",
+  "cleanup_requirement": "This lesson changes no state; the related lab owns namespace-scoped reset and cleanup.",
+  "safety_classification": "read-only",
+  "kubernetes_version_relevance": "Core behavior is stable across v1.32–v1.36; implementation-specific details are identified in the lesson.",
+  "related_ids": [
+    "lab-field-notes-observability-incident",
+    "evidence-observability-record"
+  ],
+  "blocks": [
+    {
+      "type": "prose",
+      "title": "More layers create more plausible stories",
+      "paragraphs": [
+        "The learner can now name every major boundary around Field Notes. That makes guessing easier, not safer: many layers can produce the same timeout or unavailable symptom.",
+        "Observability is the discipline of choosing witnesses. Each signal saw a different boundary, over a different time window, with different retention."
+      ]
+    },
+    {
+      "type": "prose",
+      "title": "Question, witness, boundary, timestamp",
+      "paragraphs": [
+        "Events report discrete Kubernetes observations and may expire. Conditions summarize current controller or object judgments. Logs record process output. Metrics aggregate numeric behavior. Traces follow instrumented requests. A user-path check observes an outcome.",
+        "A strong investigation begins with impact and a time window, ranks hypotheses, then selects the cheapest signal that makes those hypotheses predict different results."
+      ]
+    },
+    {
+      "type": "brain_check",
+      "title": "Readiness falls; what disappears next?",
+      "prompt": "Field Notes readiness checks an unreachable dependency. The process remains alive. Predict liveness, Pod Ready, EndpointSlice ready membership, and direct /healthz.",
+      "answer": "Liveness remains healthy, Pod Ready becomes false, the endpoint becomes ineligible for ordinary Service traffic, and direct /healthz still returns success.",
+      "reasoning": [
+        "The process and handler are alive.",
+        "Readiness owns traffic eligibility, not process restart.",
+        "The dependency evidence should appear in /readyz and application status/log context."
+      ]
+    },
+    {
+      "type": "prose",
+      "title": "Apply the model to Field Notes",
+      "paragraphs": [
+        "The observability lab applies a dependency-outage overlay, captures the five-source timeline, then restores the base and verifies endpoint and user-path recovery.",
+        "No metrics server or external log backend is assumed. The lesson explicitly states that native evidence is sufficient for this bounded incident but not a production observability platform."
+      ]
+    },
+    {
+      "type": "evidence_desk",
+      "title": "Signal selection matrix",
+      "prompt": "For each question, choose the witness.",
+      "items": [
+        "User impact: original request",
+        "Controller progress: Deployment conditions",
+        "Eligibility: Pod Ready and EndpointSlice conditions",
+        "Mechanism: readiness response and application logs",
+        "Cluster action: events",
+        "Recovery: conditions plus original request"
+      ]
+    },
+    {
+      "type": "prose",
+      "title": "Operational boundary and transfer",
+      "paragraphs": [
+        "The same method applies to storage, access, and node incidents: change the witnesses, keep the hypothesis discipline.",
+        "The next lesson turns the method into a repeatable incident loop that reduces guidance."
+      ]
+    },
+    {
+      "type": "completion_gate",
+      "title": "Lesson gate",
+      "prompt": "Build a bounded timeline and defend why each signal was selected.",
+      "items": [
+        "Bound six signal types.",
+        "Predict the readiness cascade.",
+        "Build a timeline.",
+        "Name missing telemetry honestly.",
+        "Bridge to independent troubleshooting."
+      ],
+      "redact": [
+        "Credentials, tokens, private endpoints, internal names, and unnecessary infrastructure identifiers"
+      ]
+    }
+  ]
+}

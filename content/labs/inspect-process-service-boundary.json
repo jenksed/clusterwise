@@ -6,35 +6,81 @@
   "slug": "inspect-process-service-boundary",
   "summary": "Read a systemd unit, find the main process, inspect its identity and journal, verify the application's HTTP behavior, and remove only what you created.",
   "status": "implemented",
-  "source_ids": ["source-systemd-manual", "source-linux-man-pages"],
+  "source_ids": [
+    "source-systemd-manual",
+    "source-linux-man-pages"
+  ],
   "attribution_status": "reviewed-original",
   "review": {
     "last_technical_review": "2026-07-10",
     "reviewer": "Clusterwise maintainers",
-    "tested_environments": ["Linux commands and outputs documented for a Debian 12 systemd baseline; not executed on the macOS authoring host"],
-    "kubernetes_versions": ["Not applicable; prepares for kubelet and containerd service inspection"]
+    "tested_environments": [
+      "Linux commands and outputs documented for a Debian 12 systemd baseline; not executed on the macOS authoring host; remaining exact learner-path execution blocked when the approval service reached its usage limit on 2026-07-10"
+    ],
+    "kubernetes_versions": [
+      "Not applicable; prepares for kubelet and containerd service inspection"
+    ]
   },
   "lab_type": "guided",
   "objective": "Connect a systemd unit's policy and state to a concrete process, a listening socket, journal entries, and the HTTP response of the application it manages.",
   "environment": "Disposable Debian 12 or Ubuntu 24.04 VM running systemd as PID 1. Never a production host or Kubernetes node.",
-  "supported_architectures": ["amd64 expected", "arm64 expected"],
-  "supported_operating_systems": ["Debian 12 with systemd", "Ubuntu 24.04 with systemd"],
-  "kubernetes_version_assumptions": ["None"],
-  "required_tools": ["sudo access in the disposable VM", "systemctl", "journalctl", "python3", "curl", "ss"],
-  "required_resources": ["Disposable VM", "TCP loopback port 18766 available"],
-  "prerequisites": ["Complete the processes and services lessons.", "Confirm the VM can be reset.", "Confirm systemd is PID 1 and port 18766 is unused."],
+  "supported_architectures": [
+    "amd64 expected",
+    "arm64 expected"
+  ],
+  "supported_operating_systems": [
+    "Debian 12 with systemd",
+    "Ubuntu 24.04 with systemd"
+  ],
+  "kubernetes_version_assumptions": [
+    "None"
+  ],
+  "required_tools": [
+    "sudo access in the disposable VM",
+    "systemctl",
+    "journalctl",
+    "python3",
+    "curl",
+    "ss"
+  ],
+  "required_resources": [
+    "Disposable VM",
+    "TCP loopback port 18766 available"
+  ],
+  "prerequisites": [
+    "Complete the processes and services lessons.",
+    "Confirm the VM can be reset.",
+    "Confirm systemd is PID 1 and port 18766 is unused."
+  ],
   "estimated_time": "40–60 minutes",
   "difficulty": "foundation",
   "scenario": "You need to explain how a service manager starts and supervises a real process, and how manager state differs from the HTTP behavior the application provides. The unit will be a transient Python HTTP service you create on demand.",
   "initial_state": "No clusterwise-demo transient unit or loopback listener on port 18766 exists.",
   "desired_end_state": "You have observed the transient unit across manager, process, journal, listener, and application layers, and you have stopped and removed the unit.",
   "concepts_introduced": [],
-  "concepts_reinforced": ["concept-process-execution", "concept-service-lifecycle", "concept-evidence-boundary"],
-  "vocabulary": ["term-process", "term-service", "term-daemon", "term-unit", "term-listener", "term-journal"],
+  "concepts_reinforced": [
+    "concept-process-execution",
+    "concept-service-lifecycle",
+    "concept-evidence-boundary"
+  ],
+  "vocabulary": [
+    "term-process",
+    "term-service",
+    "term-daemon",
+    "term-unit",
+    "term-listener",
+    "term-journal"
+  ],
   "safety_warning": "Run only in a disposable VM. The lab uses sudo to create a transient unit. Never substitute a real service name, production node, kubelet, containerd, SSH, or networking service.",
-  "credential_risks": ["Journal and process output can expose paths, users, arguments, and environment details."],
-  "cost_risks": ["Local VM resources only unless the learner chooses a cloud VM; stop billable resources immediately if used."],
-  "destructive_action_risks": ["Stopping the named transient unit intentionally terminates only its disposable Python process."],
+  "credential_risks": [
+    "Journal and process output can expose paths, users, arguments, and environment details."
+  ],
+  "cost_risks": [
+    "Local VM resources only unless the learner chooses a cloud VM; stop billable resources immediately if used."
+  ],
+  "destructive_action_risks": [
+    "Stopping the named transient unit intentionally terminates only its disposable Python process."
+  ],
   "checkpoints": [
     "systemd is PID 1.",
     "clusterwise-demo becomes active with a MainPID.",
@@ -73,11 +119,23 @@
     "Confirm no listener on 18766 with ss.",
     "Confirm the transient unit is inactive or not found."
   ],
-  "reset_procedure": ["Reset the disposable VM if unit state is uncertain. Never repair an unsupported container environment by changing host init configuration."],
-  "sensitive_information": ["Unrelated journal entries", "host or user identifiers", "service arguments from other units", "cloud metadata"],
+  "reset_procedure": [
+    "Reset the disposable VM if unit state is uncertain. Never repair an unsupported container environment by changing host init configuration."
+  ],
+  "sensitive_information": [
+    "Unrelated journal entries",
+    "host or user identifiers",
+    "service arguments from other units",
+    "cloud metadata"
+  ],
   "production_connection": "The same evidence categories apply to kubelet and containerd, but production action requires ownership, impact assessment, approved change, and recovery criteria.",
   "interview_connection": "Explain why active unit state, process existence, listener state, and HTTP behavior are four different claims.",
-  "related_ids": ["lesson-processes-execution-context", "lesson-services-lifecycle-evidence", "interview-explain-systems-foundations", "evidence-systems-foundations-casebook"],
+  "related_ids": [
+    "lesson-processes-execution-context",
+    "lesson-services-lifecycle-evidence",
+    "interview-explain-systems-foundations",
+    "evidence-systems-foundations-casebook"
+  ],
   "blocks": [
     {
       "type": "warning",
@@ -253,7 +311,12 @@
         "Verify cleanup.",
         "Record that this pass did not execute the lab if that is the case."
       ],
-      "redact": ["Unrelated logs", "hostnames", "usernames", "cloud metadata"]
+      "redact": [
+        "Unrelated logs",
+        "hostnames",
+        "usernames",
+        "cloud metadata"
+      ]
     }
   ]
 }

@@ -6,35 +6,72 @@
   "slug": "build-learning-evidence-plan",
   "summary": "Create the private journal, retrieval prompts, and evidence workflow you will use throughout the course.",
   "status": "implemented",
-  "source_ids": ["source-engineering-contract", "source-curriculum-overview"],
+  "source_ids": [
+    "source-engineering-contract",
+    "source-curriculum-overview"
+  ],
   "attribution_status": "original",
   "review": {
     "last_technical_review": "2026-07-10",
     "reviewer": "Clusterwise maintainers",
-    "tested_environments": ["Design-lab walkthrough and template review"],
-    "kubernetes_versions": ["Version-independent"]
+    "tested_environments": [
+      "Design-lab walkthrough and template review; remaining exact learner-path execution blocked when the approval service reached its usage limit on 2026-07-10"
+    ],
+    "kubernetes_versions": [
+      "Version-independent"
+    ]
   },
   "lab_type": "design",
   "objective": "Produce a practical, sanitized system for converting course work into retrievable capability and honest evidence.",
   "environment": "A private notes directory or local text repository controlled by you. No cluster required.",
-  "supported_architectures": ["Any"],
-  "supported_operating_systems": ["Any system with a text editor"],
-  "kubernetes_version_assumptions": ["None"],
-  "required_tools": ["Text editor", "Optional local Git repository"],
-  "required_resources": ["A private directory for raw notes", "A separate location for sanitized public artifacts"],
-  "prerequisites": ["Complete the Phase 0 lessons.", "Choose a private location for raw notes and a separate sanitized public workflow."],
+  "supported_architectures": [
+    "Any"
+  ],
+  "supported_operating_systems": [
+    "Any system with a text editor"
+  ],
+  "kubernetes_version_assumptions": [
+    "None"
+  ],
+  "required_tools": [
+    "Text editor",
+    "Optional local Git repository"
+  ],
+  "required_resources": [
+    "A private directory for raw notes",
+    "A separate location for sanitized public artifacts"
+  ],
+  "prerequisites": [
+    "Complete the Phase 0 lessons.",
+    "Choose a private location for raw notes and a separate sanitized public workflow."
+  ],
   "estimated_time": "30–45 minutes",
   "difficulty": "foundation",
   "scenario": "You need a course plan that survives interruptions and produces credible evidence without turning every note into public content.",
   "initial_state": "You have broad career interest and course access but no explicit capability, retrieval, evidence, or redaction ledger.",
   "desired_end_state": "A private plan identifies role responsibilities, capability dependencies, retrieval prompts, evidence targets, redaction rules, and the next module gate.",
   "concepts_introduced": [],
-  "concepts_reinforced": ["concept-learning-evidence", "concept-career-capability", "concept-evidence-boundary"],
-  "vocabulary": ["term-evidence", "term-verification", "term-scope", "term-hypothesis"],
+  "concepts_reinforced": [
+    "concept-learning-evidence",
+    "concept-career-capability",
+    "concept-evidence-boundary"
+  ],
+  "vocabulary": [
+    "term-evidence",
+    "term-verification",
+    "term-scope",
+    "term-hypothesis"
+  ],
   "safety_warning": "Keep the working ledger private until every artifact passes a separate redaction review. Do not paste credentials, employer or customer material, private endpoints, or unreviewed terminal dumps.",
-  "credential_risks": ["Future command output may contain tokens, usernames, paths, endpoints, certificates, or account identifiers."],
-  "cost_risks": ["None; no cloud resource is required."],
-  "destructive_action_risks": ["None; this is a document-design exercise."],
+  "credential_risks": [
+    "Future command output may contain tokens, usernames, paths, endpoints, certificates, or account identifiers."
+  ],
+  "cost_risks": [
+    "None; no cloud resource is required."
+  ],
+  "destructive_action_risks": [
+    "None; this is a document-design exercise."
+  ],
   "checkpoints": [
     "Two role profiles are decomposed into recurring responsibilities.",
     "Each priority capability has a dependency and an evidence target.",
@@ -65,12 +102,28 @@
     "A 60-second professional introduction is grounded in completed work.",
     "The plan contains no private or inflated claims."
   ],
-  "cleanup": ["Delete copied role material that contains personal or private information.", "Keep raw notes private. Publish only separately sanitized artifacts."],
-  "reset_procedure": ["Return to the supplied template and rebuild from responsibilities if the plan becomes a tool checklist.", "Archive outdated goals rather than silently rewriting what was completed."],
-  "sensitive_information": ["Personal identifiers", "employer or customer information", "credentials and private infrastructure", "unpublished application material"],
+  "cleanup": [
+    "Delete copied role material that contains personal or private information.",
+    "Keep raw notes private. Publish only separately sanitized artifacts."
+  ],
+  "reset_procedure": [
+    "Return to the supplied template and rebuild from responsibilities if the plan becomes a tool checklist.",
+    "Archive outdated goals rather than silently rewriting what was completed."
+  ],
+  "sensitive_information": [
+    "Personal identifiers",
+    "employer or customer information",
+    "credentials and private infrastructure",
+    "unpublished application material"
+  ],
   "production_connection": "Production learning records often become runbooks, incident notes, change evidence, and development plans. Access control and retention become organizational responsibilities.",
   "interview_connection": "Use the ledger to explain how you learn, which capability you practiced, what evidence exists, and what remains outside your experience.",
-  "related_ids": ["lesson-learning-from-evidence", "lesson-map-career-capabilities", "interview-explain-learning-path", "evidence-learning-career-plan"],
+  "related_ids": [
+    "lesson-learning-from-evidence",
+    "lesson-map-career-capabilities",
+    "interview-explain-learning-path",
+    "evidence-learning-career-plan"
+  ],
   "blocks": [
     {
       "type": "warning",
@@ -133,7 +186,9 @@
         "Private and public workflow is explicit.",
         "Next module begins with a clear gate."
       ],
-      "redact": ["All private job-search and environment material"]
+      "redact": [
+        "All private job-search and environment material"
+      ]
     }
   ]
 }

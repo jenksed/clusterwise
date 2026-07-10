@@ -35,6 +35,10 @@ ROUTE_ROOTS = {
 
 REGISTRY_FILES = (
     "curriculum",
+    "capabilities",
+    "path",
+    "audit",
+    "lifecycle",
     "phases",
     "modules",
     "concepts",
@@ -98,10 +102,17 @@ class Project:
 
     def known_ids(self) -> set[str]:
         values = set(self.documents_by_id)
-        for name in ("phases", "modules", "concepts", "vocabulary", "contrast-pairs", "sources"):
+        for name in ("phases", "modules", "concepts", "vocabulary", "contrast-pairs", "sources", "capabilities"):
             for record in self.registries.get(name, []):
                 if isinstance(record, dict) and isinstance(record.get("id"), str):
                     values.add(record["id"])
+        path = self.registries.get("path", {})
+        if isinstance(path, dict):
+            if isinstance(path.get("id"), str):
+                values.add(path["id"])
+            for sequence in path.get("sequences", []):
+                if isinstance(sequence, dict) and isinstance(sequence.get("id"), str):
+                    values.add(sequence["id"])
         for record in self.registries.get("coverage", {}).get("outcomes", []):
             if isinstance(record, dict) and isinstance(record.get("id"), str):
                 values.add(record["id"])

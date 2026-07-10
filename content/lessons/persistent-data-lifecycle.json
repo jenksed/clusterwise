@@ -1,0 +1,175 @@
+{
+  "schema_version": 1,
+  "kind": "lesson",
+  "id": "lesson-persistent-data-lifecycle",
+  "title": "Persistent data: Pod replacement without data replacement",
+  "slug": "persistent-data-lifecycle",
+  "summary": "Connect Field Notes Pod replacement to PVC, PV, StorageClass, mount, and reclaim lifecycles so data survival is predicted from ownership rather than hope.",
+  "status": "implemented",
+  "source_ids": [
+    "source-kubernetes-persistent-volumes",
+    "source-kubernetes-pods",
+    "source-kubernetes-deployments"
+  ],
+  "attribution_status": "reviewed-original",
+  "review": {
+    "last_technical_review": "2026-07-10",
+    "reviewer": "Clusterwise maintainers",
+    "tested_environments": [
+      "Kustomize render and command review; live Kind execution blocked after the approval service reached its usage limit on 2026-07-10"
+    ],
+    "kubernetes_versions": [
+      "v1.32–v1.36; v1.36 docs reviewed"
+    ]
+  },
+  "phase_id": "phase-6",
+  "module_id": "module-persistent-volumes",
+  "lesson_type": "concept",
+  "difficulty": "intermediate",
+  "estimated_effort": "55–75 minutes",
+  "prerequisite_lessons": [
+    "lesson-config-delivery-boundaries"
+  ],
+  "prerequisite_capabilities": [
+    "Explain Pod replacement, configuration refresh boundaries, and controller ownership."
+  ],
+  "learning_outcomes": [
+    "Distinguish container filesystem, emptyDir, PVC, PV, and external storage lifecycles.",
+    "Read Pending claim, mount, and application evidence in the correct order.",
+    "Verify persistence through Pod UID replacement without confusing it with backup or disaster recovery."
+  ],
+  "concepts_introduced": [],
+  "concepts_reinforced": [
+    "concept-controller-ownership",
+    "concept-pod-lifecycle",
+    "concept-evidence-boundary"
+  ],
+  "vocabulary_introduced": [],
+  "vocabulary_reinforced": [
+    "term-pod-phase",
+    "term-container-state",
+    "term-observed-state",
+    "term-verification"
+  ],
+  "contrast_pairs": [
+    "contrast-desired-observed",
+    "contrast-symptom-root-cause"
+  ],
+  "common_misconception": "A PVC is the storage device, a Running Pod proves data is durable, or surviving one Pod replacement proves backup and disaster recovery.",
+  "required_visual": "No additional visual required; the evidence table is the primary representation.",
+  "required_patterns": [
+    "brain_check",
+    "evidence_desk",
+    "completion_gate"
+  ],
+  "guided_activity": {
+    "title": "Follow one task across replacement",
+    "description": "Create a Field Notes task, record claim binding and Pod UID, delete the Pod, then verify the replacement reads the same task count.",
+    "outcome_ids": [
+      "outcome-persistent-data-lifecycle"
+    ]
+  },
+  "external_lab_ids": [
+    "lab-field-notes-config-persistence"
+  ],
+  "failure_exercise": {
+    "title": "The Pod is Pending at the mount boundary",
+    "description": "Use claim phase, events, StorageClass, access mode, and node assignment to distinguish binding from mount and application failures.",
+    "outcome_ids": [
+      "outcome-persistent-data-lifecycle-failure"
+    ]
+  },
+  "communication_exercise": {
+    "title": "Bounded operational update",
+    "description": "Report data impact, claim and volume state, Pod assignment, mount evidence, recovery action, and remaining durability limits.",
+    "outcome_ids": [
+      "outcome-persistent-data-lifecycle-update"
+    ]
+  },
+  "interview_connection": "Explain what survives Pod deletion and how a PVC relates to a PV and StorageClass.",
+  "production_translation": "Production storage adds CSI drivers, topology, snapshots, backup consistency, restore testing, performance, encryption, and provider failure domains.",
+  "evidence_ids": [
+    "evidence-configuration-storage-record"
+  ],
+  "completion_gate": "Predict data survival from the declared volume chain, prove one Pod replacement, and state why that is not a backup test.",
+  "cleanup_requirement": "This lesson changes no state; the related lab owns namespace-scoped reset and cleanup.",
+  "safety_classification": "read-only",
+  "kubernetes_version_relevance": "Core behavior is stable across v1.32–v1.36; implementation-specific details are identified in the lesson.",
+  "related_ids": [
+    "lab-field-notes-config-persistence",
+    "evidence-configuration-storage-record"
+  ],
+  "blocks": [
+    {
+      "type": "prose",
+      "title": "A replacement process should not erase the notebook",
+      "paragraphs": [
+        "Controllers deliberately replace Pods. That is safe for compute only when important data has a lifecycle outside the Pod instance.",
+        "Field Notes now keeps tasks on a PVC. The controller may create a different Pod UID, while the claim remains the workload's request for storage and the bound volume remains the data-bearing resource."
+      ]
+    },
+    {
+      "type": "prose",
+      "title": "Four lifecycles meet at one mount",
+      "paragraphs": [
+        "The container writable layer belongs to a container. emptyDir belongs to a Pod. A PVC is a namespaced claim. A PV represents provisioned capacity with its own reclaim policy. The kubelet mounts the bound volume after scheduling.",
+        "A claim can be Pending before a Pod runs; a volume can be bound while a node-side mount still fails; a successful mount says nothing about application-level consistency. Read each boundary separately."
+      ]
+    },
+    {
+      "type": "brain_check",
+      "title": "Delete the Pod, keep the task?",
+      "prompt": "A Deployment Pod writes one task to /data on a bound PVC. You delete the Pod but not the claim. What should the replacement report?",
+      "answer": "The replacement should have a different Pod UID and report the same task count after the same claim is mounted.",
+      "reasoning": [
+        "The controller replaces the Pod, not the PVC.",
+        "The volume data lifecycle is independent of the Pod UID.",
+        "This proves one replacement path only, not backup, restore, or multi-zone durability."
+      ]
+    },
+    {
+      "type": "prose",
+      "title": "Apply the model to Field Notes",
+      "paragraphs": [
+        "The operations checkpoint uses one replica and ReadWriteOnce storage to keep the first persistence model bounded. The lab records PVC phase, Pod UID, task creation, replacement UID, and task count.",
+        "The next sequence asks who may read configuration or change these resources; persistence without access control is an incomplete operational model."
+      ]
+    },
+    {
+      "type": "evidence_desk",
+      "title": "Storage evidence chain",
+      "prompt": "Fork binding, mounting, and application behavior.",
+      "items": [
+        "PVC phase, StorageClass, requested capacity, and access mode",
+        "PV name and reclaim policy",
+        "Pod nodeName and volume reference",
+        "Pod events for attach or mount",
+        "Application task count before and after replacement",
+        "Backup and restore evidence still absent"
+      ]
+    },
+    {
+      "type": "prose",
+      "title": "Operational boundary and transfer",
+      "paragraphs": [
+        "A StatefulSet can create one claim per ordinal, but controller type does not make storage durable. A database also needs application-consistent backup and restore validation.",
+        "Security now becomes concrete: a ServiceAccount and RBAC rule can change or expose the objects that carry configuration and storage intent."
+      ]
+    },
+    {
+      "type": "completion_gate",
+      "title": "Lesson gate",
+      "prompt": "Predict data survival from the declared volume chain, prove one Pod replacement, and state why that is not a backup test.",
+      "items": [
+        "Distinguish five storage lifecycles.",
+        "Prove replacement UID and preserved task count.",
+        "Diagnose claim Pending versus mount failure.",
+        "State the reclaim-policy and backup boundary.",
+        "Explain why access control follows."
+      ],
+      "redact": [
+        "Credentials, tokens, private endpoints, internal names, and unnecessary infrastructure identifiers"
+      ]
+    }
+  ]
+}

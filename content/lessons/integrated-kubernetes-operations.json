@@ -1,0 +1,182 @@
+{
+  "schema_version": 1,
+  "kind": "lesson",
+  "id": "lesson-integrated-kubernetes-operations",
+  "title": "Integrated Kubernetes operations: one system, many bounded claims",
+  "slug": "integrated-kubernetes-operations",
+  "summary": "Retrieve workload, scheduling, health, traffic, configuration, storage, identity, security, observability, and change models for one independent incident.",
+  "status": "implemented",
+  "source_ids": [
+    "source-kubernetes-components",
+    "source-kubernetes-debug-pods",
+    "source-kubernetes-services",
+    "source-kubernetes-observability"
+  ],
+  "attribution_status": "reviewed-original",
+  "review": {
+    "last_technical_review": "2026-07-10",
+    "reviewer": "Clusterwise maintainers",
+    "tested_environments": [
+      "Kustomize render and command review; live Kind execution blocked after the approval service reached its usage limit on 2026-07-10"
+    ],
+    "kubernetes_versions": [
+      "v1.32–v1.36; v1.36 docs reviewed"
+    ]
+  },
+  "phase_id": "phase-12",
+  "module_id": "module-capstone-incidents",
+  "lesson_type": "concept",
+  "difficulty": "intermediate",
+  "estimated_effort": "55–75 minutes",
+  "prerequisite_lessons": [
+    "lesson-production-responsibility-boundaries"
+  ],
+  "prerequisite_capabilities": [
+    "Plan production change, map responsibility, and investigate with bounded evidence."
+  ],
+  "learning_outcomes": [
+    "Build a complete Field Notes system map from API intent to user behavior.",
+    "Resolve an unfamiliar multi-layer incident without revealed cause or prescribed commands.",
+    "Defend impact, evidence, mitigation, correction, verification, uncertainty, and handoff."
+  ],
+  "concepts_introduced": [],
+  "concepts_reinforced": [
+    "concept-evidence-boundary",
+    "concept-controller-ownership",
+    "concept-service-abstraction"
+  ],
+  "vocabulary_introduced": [],
+  "vocabulary_reinforced": [
+    "term-hypothesis",
+    "term-mitigation",
+    "term-remediation",
+    "term-verification"
+  ],
+  "contrast_pairs": [
+    "contrast-observation-hypothesis",
+    "contrast-mitigation-remediation"
+  ],
+  "common_misconception": "An integrated incident has one root-cause command, and fixing the first visible defect completes the investigation.",
+  "required_visual": "No additional visual required; the evidence table is the primary representation.",
+  "required_patterns": [
+    "brain_check",
+    "evidence_desk",
+    "completion_gate"
+  ],
+  "guided_activity": {
+    "title": "Draw the operational graph",
+    "description": "Connect source, API objects, controllers, scheduler, kubelet/runtime, storage, identity, endpoints, DNS, Service ports, and user request.",
+    "outcome_ids": [
+      "outcome-integrated-kubernetes-operations"
+    ]
+  },
+  "external_lab_ids": [
+    "lab-field-notes-integrated-incident"
+  ],
+  "failure_exercise": {
+    "title": "Ready backends, failed Service request",
+    "description": "Use DNS, EndpointSlice, direct Pod request, and Service port evidence to isolate a targetPort defect without being told the cause.",
+    "outcome_ids": [
+      "outcome-integrated-kubernetes-operations-failure"
+    ]
+  },
+  "communication_exercise": {
+    "title": "Bounded operational update",
+    "description": "Deliver an incident packet another engineer can continue and a concise architecture defense.",
+    "outcome_ids": [
+      "outcome-integrated-kubernetes-operations-update"
+    ]
+  },
+  "interview_connection": "Defend the Field Notes architecture and walk through the integrated incident from symptom to verified correction.",
+  "production_translation": "The capstone is intentionally local but uses production-quality reasoning: bounded authority, source repair, layered verification, security preservation, and handoff.",
+  "evidence_ids": [
+    "evidence-integrated-incident-record"
+  ],
+  "completion_gate": "Resolve and defend the integrated incident independently, including what the evidence does not prove.",
+  "cleanup_requirement": "This lesson changes no state; the related lab owns namespace-scoped reset and cleanup.",
+  "safety_classification": "read-only",
+  "kubernetes_version_relevance": "Core behavior is stable across v1.32–v1.36; implementation-specific details are identified in the lesson.",
+  "related_ids": [
+    "lab-field-notes-integrated-incident",
+    "evidence-integrated-incident-record"
+  ],
+  "blocks": [
+    {
+      "type": "prose",
+      "title": "The final capability is combination",
+      "paragraphs": [
+        "No new Kubernetes object is the center of this sequence. The work is retrieval: choose the right earlier model when several are plausible and guidance is minimal.",
+        "Field Notes now carries configuration, a Secret presence signal, persistent data, a ServiceAccount, RBAC, security context, PVC, readiness, EndpointSlices, Service routing, and a controlled release history."
+      ]
+    },
+    {
+      "type": "prose",
+      "title": "Operational graph, not object checklist",
+      "paragraphs": [
+        "Start at the reported user path. Walk upstream and downstream through name, Service, endpoint, Pod, listener, process, dependency, config, storage, identity, and owner. At every edge ask what evidence proves the connection.",
+        "Fix source, observe reconciliation, verify the original path, preserve intended denials and data, then communicate remaining uncertainty."
+      ]
+    },
+    {
+      "type": "brain_check",
+      "title": "Ready endpoint, direct success, Service refusal",
+      "prompt": "DNS resolves, EndpointSlice lists a ready Pod, and direct Pod-IP:18765 succeeds, but Service port 80 is refused. Which declaration becomes the leading hypothesis?",
+      "answer": "The Service port-to-targetPort mapping. Inspect Service and EndpointSlice ports before changing Pods or shared networking.",
+      "reasoning": [
+        "DNS, selection, readiness, listener, and basic Pod reachability have positive evidence.",
+        "The failing edge is virtual Service port to backend port.",
+        "A source correction must restore targetPort and preserve the other boundaries."
+      ]
+    },
+    {
+      "type": "prose",
+      "title": "Apply the model to Field Notes",
+      "paragraphs": [
+        "The capstone overlay changes only the Service targetPort to 18799. The learner is not told that in the lab path. Targets, safety boundaries, and success criteria are supplied; command order is not.",
+        "After recovery, the learner rechecks release, PVC, credential-presence signal, RBAC denial, endpoints, and original request so one fix does not hide collateral damage."
+      ]
+    },
+    {
+      "type": "evidence_desk",
+      "title": "Capstone proof matrix",
+      "prompt": "Every claim needs a witness and a limit.",
+      "items": [
+        "Impact and client position",
+        "Name resolution",
+        "Service and EndpointSlice ports",
+        "Ready membership",
+        "Direct Pod listener test",
+        "Configuration/release status",
+        "PVC/task state",
+        "Identity and preserved denial",
+        "Source diff",
+        "Convergence and original request",
+        "Remaining production limits"
+      ]
+    },
+    {
+      "type": "prose",
+      "title": "Operational boundary and transfer",
+      "paragraphs": [
+        "The final record should be usable as a support case, platform handoff, interview story, and portfolio artifact after redaction and actual execution.",
+        "Completion means the method transfers—not that every Kubernetes topic has been exhausted."
+      ]
+    },
+    {
+      "type": "completion_gate",
+      "title": "Lesson gate",
+      "prompt": "Resolve and defend the integrated incident independently, including what the evidence does not prove.",
+      "items": [
+        "Draw the graph.",
+        "Rank hypotheses.",
+        "Choose discriminating tests.",
+        "Correct source.",
+        "Verify all preserved boundaries.",
+        "Write handoff and architecture defense."
+      ],
+      "redact": [
+        "Credentials, tokens, private endpoints, internal names, and unnecessary infrastructure identifiers"
+      ]
+    }
+  ]
+}

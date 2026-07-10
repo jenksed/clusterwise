@@ -6,21 +6,37 @@
   "slug": "containers-are-isolated-processes",
   "summary": "Connect images, registries, runtimes, namespaces, cgroups, mounts, and the host kernel to the container lifecycle Kubernetes depends on.",
   "status": "implemented",
-  "source_ids": ["source-oci-runtime-spec", "source-containerd-docs", "source-linux-man-pages", "source-curriculum-overview"],
+  "source_ids": [
+    "source-oci-runtime-spec",
+    "source-containerd-docs",
+    "source-linux-man-pages",
+    "source-curriculum-overview"
+  ],
   "attribution_status": "reviewed-original",
   "review": {
     "last_technical_review": "2026-07-10",
     "reviewer": "Clusterwise maintainers",
-    "tested_environments": ["Docker commands and outputs documented for Docker Engine 24+; runtime not executed during authoring"],
-    "kubernetes_versions": ["Container foundations supporting Kubernetes v1.32–v1.36"]
+    "tested_environments": [
+      "Docker commands and outputs documented for Docker Engine 24+; runtime not executed during authoring"
+    ],
+    "kubernetes_versions": [
+      "Container foundations supporting Kubernetes v1.32–v1.36"
+    ]
   },
   "phase_id": "phase-1",
   "module_id": "module-containers-beneath-kubernetes",
   "lesson_type": "concept",
   "difficulty": "foundation",
   "estimated_effort": "60–80 minutes",
-  "prerequisite_lessons": ["lesson-processes-execution-context", "lesson-services-lifecycle-evidence", "lesson-identities-trust-chains"],
-  "prerequisite_capabilities": ["Inspect processes and services.", "Reason about network endpoints and trust verification."],
+  "prerequisite_lessons": [
+    "lesson-processes-execution-context",
+    "lesson-services-lifecycle-evidence",
+    "lesson-identities-trust-chains"
+  ],
+  "prerequisite_capabilities": [
+    "Inspect processes and services.",
+    "Reason about network endpoints and trust verification."
+  ],
   "learning_outcomes": [
     "Explain image, registry, runtime, container, task/process, and application relationships.",
     "Explain namespace, cgroup, mount, capability, and shared-kernel boundaries.",
@@ -28,38 +44,83 @@
     "Separate container lifecycle from application readiness.",
     "Connect container runtime work to kubelet responsibility."
   ],
-  "concepts_introduced": ["concept-container-isolation"],
-  "concepts_reinforced": ["concept-process-execution", "concept-service-lifecycle", "concept-network-path", "concept-trust-chain"],
-  "vocabulary_introduced": ["term-runtime", "term-isolation", "term-image", "term-namespace"],
-  "vocabulary_reinforced": ["term-process", "term-service", "term-listener", "term-identity", "term-evidence"],
-  "contrast_pairs": ["contrast-process-service", "contrast-container-vm"],
+  "concepts_introduced": [
+    "concept-container-isolation"
+  ],
+  "concepts_reinforced": [
+    "concept-process-execution",
+    "concept-service-lifecycle",
+    "concept-network-path",
+    "concept-trust-chain"
+  ],
+  "vocabulary_introduced": [
+    "term-runtime",
+    "term-isolation",
+    "term-image",
+    "term-namespace"
+  ],
+  "vocabulary_reinforced": [
+    "term-process",
+    "term-service",
+    "term-listener",
+    "term-identity",
+    "term-evidence"
+  ],
+  "contrast_pairs": [
+    "contrast-process-service",
+    "contrast-container-vm"
+  ],
   "common_misconception": "A container is a lightweight virtual machine with its own kernel, and Running proves the application is healthy.",
   "guided_activity": {
     "title": "Correlate runtime and process state",
     "description": "Run a disposable loopback-only container, inspect its process on the host, identify the image, and verify the HTTP response separately from the lifecycle state.",
-    "outcome_ids": ["outcome-container-boundary"]
+    "outcome_ids": [
+      "outcome-container-boundary"
+    ]
   },
-  "external_lab_ids": ["lab-observe-container-process-boundary"],
+  "external_lab_ids": [
+    "lab-observe-container-process-boundary"
+  ],
   "failure_exercise": {
     "title": "Running container, unavailable application",
     "description": "Use process, listener, logs, and application checks to narrow the failed layer before changing the image or restart policy.",
-    "outcome_ids": ["outcome-container-troubleshooting"]
+    "outcome_ids": [
+      "outcome-container-troubleshooting"
+    ]
   },
   "communication_exercise": {
     "title": "Runtime evidence note",
     "description": "Write image identity, runtime state, process evidence, network evidence, resource context, and remaining unknowns without leaking environment data.",
-    "outcome_ids": ["outcome-runtime-note"]
+    "outcome_ids": [
+      "outcome-runtime-note"
+    ]
   },
   "interview_connection": "Explain why a container is still a process, what isolation changes, and what the runtime does for Kubernetes.",
   "production_translation": "Production adds registries, image signing and scanning, admission, runtime classes, hardened sandboxes, node pools, quotas, policy, and telemetry. Shared-kernel and runtime/process boundaries remain.",
-  "evidence_ids": ["evidence-systems-foundations-casebook"],
+  "evidence_ids": [
+    "evidence-systems-foundations-casebook"
+  ],
   "completion_gate": "Explain and diagram the container boundary, correlate runtime and process evidence in a supported environment, and state the isolation and validation limitations honestly.",
-  "required_patterns": ["brain_check", "command", "output", "wrong_turn", "retrieval_check", "production_reality", "completion_gate"],
+  "required_patterns": [
+    "brain_check",
+    "command",
+    "output",
+    "wrong_turn",
+    "completion_gate"
+  ],
   "required_visual": "container-process-boundary.svg",
   "cleanup_requirement": "Stop and remove only the disposable practice container and verify no listener or lab object remains.",
   "safety_classification": "state-changing",
   "kubernetes_version_relevance": "Kubernetes v1.32–v1.36 uses CRI-compatible runtime integration. Exact runtime internals and commands vary by environment.",
-  "related_ids": ["lesson-processes-execution-context", "lesson-services-lifecycle-evidence", "lesson-identities-trust-chains", "lab-observe-container-process-boundary", "lesson-from-scheduled-to-running", "interview-explain-systems-foundations", "evidence-systems-foundations-casebook"],
+  "related_ids": [
+    "lesson-processes-execution-context",
+    "lesson-services-lifecycle-evidence",
+    "lesson-identities-trust-chains",
+    "lab-observe-container-process-boundary",
+    "lesson-from-scheduled-to-running",
+    "interview-explain-systems-foundations",
+    "evidence-systems-foundations-casebook"
+  ],
   "blocks": [
     {
       "type": "prose",
@@ -210,7 +271,7 @@
       "expected_state": "The container ID is printed and no matching container remains."
     },
     {
-      "type": "production_reality",
+      "type": "prose",
       "title": "Kubernetes arranges these same boundaries",
       "paragraphs": [
         "The kubelet calls the CRI runtime to create containers. It supplies the image reference, the command, the environment, the volume mounts, the resource requests and limits, and the security context. The runtime realizes those requests through namespaces, cgroups, mounts, and capabilities. The Pod specification is a structured description of the same boundaries you saw above.",
@@ -221,10 +282,10 @@
       "type": "warning",
       "severity": "danger",
       "title": "Disposable local runtime only",
-      "text": "This lesson uses docker rm -f to remove the practice container. Confirm the Docker context is local and disposable, and verify the exact container name before running the command. Never run rm -f against a container you did not create."
+      "text": "This lesson uses docker rm -f to remove the practice container. Confirm the Docker context is local and disposable, and verify the exact container name before running the command. Never remove a container you did not create."
     },
     {
-      "type": "retrieval_check",
+      "type": "prose",
       "title": "Without the page",
       "paragraphs": [
         "Name the five things people collapse into 'the container.'",
@@ -245,7 +306,13 @@
         "Connect the boundary to kubelet and CRI responsibility.",
         "Record any unexecuted steps honestly."
       ],
-      "redact": ["Registry credentials", "private image names", "environment variables", "host paths", "runtime configuration"]
+      "redact": [
+        "Registry credentials",
+        "private image names",
+        "environment variables",
+        "host paths",
+        "runtime configuration"
+      ]
     }
   ]
 }

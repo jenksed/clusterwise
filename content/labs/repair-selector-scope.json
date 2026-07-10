@@ -6,35 +6,81 @@
   "slug": "repair-selector-scope",
   "summary": "Investigate an empty selector result across two same-name Pods, distinguish wrong namespace from label mismatch, and correct the query before any live change.",
   "status": "implemented",
-  "source_ids": ["source-kubernetes-labels", "source-kubernetes-namespaces", "source-kubernetes-pods"],
+  "source_ids": [
+    "source-kubernetes-labels",
+    "source-kubernetes-namespaces",
+    "source-kubernetes-pods"
+  ],
   "attribution_status": "reviewed-original",
   "review": {
     "last_technical_review": "2026-07-10",
     "reviewer": "Clusterwise maintainers",
-    "tested_environments": ["Manifest and command-safety review; live cluster execution requires a disposable cluster"],
-    "kubernetes_versions": ["v1.32–v1.36 intended; v1.36 docs reviewed"]
+    "tested_environments": [
+      "Executed on Kind v1.32.2: corrected client dry-run, two namespaces and Pods created, typo prevented the team-b selector match, expected selected sets observed, and both namespaces deleted."
+    ],
+    "kubernetes_versions": [
+      "v1.32–v1.36 intended; v1.36 docs reviewed"
+    ]
   },
   "lab_type": "assisted-investigation",
   "objective": "Use explicit namespace and label evidence to explain an empty selector without recreating or broadly relabeling healthy objects.",
   "environment": "Disposable Kubernetes cluster with kubectl.",
-  "supported_architectures": ["amd64 expected", "arm64 expected"],
-  "supported_operating_systems": ["Any system with a kubectl client compatible with the disposable cluster"],
-  "kubernetes_version_assumptions": ["v1.32–v1.36", "registry.k8s.io/pause:3.10 reachable or preloaded"],
-  "required_tools": ["kubectl", "A learning journal"],
-  "required_resources": ["Disposable cluster", "Permission to create and delete clusterwise-team-a and clusterwise-team-b namespaces"],
-  "prerequisites": ["Complete labels/selectors and namespace lessons.", "Confirm both namespace names are absent and context is disposable."],
+  "supported_architectures": [
+    "amd64 expected",
+    "arm64 expected"
+  ],
+  "supported_operating_systems": [
+    "Any system with a kubectl client compatible with the disposable cluster"
+  ],
+  "kubernetes_version_assumptions": [
+    "v1.32–v1.36",
+    "registry.k8s.io/pause:3.10 reachable or preloaded"
+  ],
+  "required_tools": [
+    "kubectl",
+    "A learning journal"
+  ],
+  "required_resources": [
+    "Disposable cluster",
+    "Permission to create and delete clusterwise-team-a and clusterwise-team-b namespaces"
+  ],
+  "prerequisites": [
+    "Complete labels/selectors and namespace lessons.",
+    "Confirm both namespace names are absent and context is disposable."
+  ],
   "estimated_time": "45–65 minutes",
   "difficulty": "beginner",
   "scenario": "A support ticket says api Pods disappeared because `kubectl get pods -l app=shop,track=stable` returns nothing. Two teams report their Pods still running.",
   "initial_state": "The lab creates same-name api Pods in team-a and team-b; team-b intentionally uses misspelled track=stabel.",
   "desired_end_state": "The learner identifies command namespace context and exact label membership, writes a bounded resolution, and removes both lab namespaces.",
   "concepts_introduced": [],
-  "concepts_reinforced": ["concept-label-selection", "concept-namespace-scope", "concept-pod-lifecycle", "concept-evidence-boundary", "concept-kubectl-context"],
-  "vocabulary": ["term-label", "term-selector", "term-namespace", "term-scope", "term-symptom", "term-evidence", "term-hypothesis", "term-verification"],
+  "concepts_reinforced": [
+    "concept-label-selection",
+    "concept-namespace-scope",
+    "concept-pod-lifecycle",
+    "concept-evidence-boundary",
+    "concept-kubectl-context"
+  ],
+  "vocabulary": [
+    "term-label",
+    "term-selector",
+    "term-namespace",
+    "term-scope",
+    "term-symptom",
+    "term-evidence",
+    "term-hypothesis",
+    "term-verification"
+  ],
   "safety_warning": "Use only disposable namespaces. Do not relabel Pods until the intended contract and owning source are confirmed. This exercise is solved by correct scope and evidence, not by a live patch.",
-  "credential_risks": ["Do not capture kubeconfig, cluster endpoint, node names, or unrelated labels."],
-  "cost_risks": ["Local disposable cluster expected."],
-  "destructive_action_risks": ["Deleting the two lab namespaces removes everything inside each; inventory first."],
+  "credential_risks": [
+    "Do not capture kubeconfig, cluster endpoint, node names, or unrelated labels."
+  ],
+  "cost_risks": [
+    "Local disposable cluster expected."
+  ],
+  "destructive_action_risks": [
+    "Deleting the two lab namespaces removes everything inside each; inventory first."
+  ],
   "checkpoints": [
     "Same-name Pods are shown in separate namespaces.",
     "Default or wrong namespace query is distinguished from empty set.",
@@ -79,10 +125,23 @@
     "Delete only the named namespaces if a prior run owns them.",
     "Use a fresh disposable cluster if ownership is uncertain."
   ],
-  "sensitive_information": ["cluster identity", "internal labels and namespaces", "node data", "unrelated workloads", "credentials"],
+  "sensitive_information": [
+    "cluster identity",
+    "internal labels and namespaces",
+    "node data",
+    "unrelated workloads",
+    "credentials"
+  ],
   "production_connection": "A Service, controller, or policy may consume selectors. Production remediation updates reviewed sources compatibly and verifies every consumer set before removing old labels.",
   "interview_connection": "Explain dynamic selection, namespace-qualified names, empty-set investigation, and why relabeling everything is unsafe.",
-  "related_ids": ["lesson-kubectl-first-steps", "lesson-labels-selectors-association", "lesson-namespaces-scope-not-security", "troubleshooting-kubernetes-foundations", "interview-explain-declarative-pods-scope", "evidence-kubernetes-foundations-record"],
+  "related_ids": [
+    "lesson-kubectl-first-steps",
+    "lesson-labels-selectors-association",
+    "lesson-namespaces-scope-not-security",
+    "troubleshooting-kubernetes-foundations",
+    "interview-explain-declarative-pods-scope",
+    "evidence-kubernetes-foundations-record"
+  ],
   "blocks": [
     {
       "type": "warning",
@@ -125,7 +184,7 @@
     },
     {
       "type": "command",
-      "title": "Server-side validation",
+      "title": "Validate the complete file before persistence",
       "context": {
         "machine": "workstation with kubectl",
         "user": "your normal unprivileged user",
@@ -134,9 +193,9 @@
         "changes_state": false,
         "safe_to_rerun": true
       },
-      "command": "kubectl apply --server-side --dry-run=server -f foundations-scope.yaml",
-      "explanation": "Server dry-run catches validation and admission errors before persistence.",
-      "expected_state": "Two namespaces and two Pods are reported as server-side dry-run results."
+      "command": "kubectl apply --dry-run=client -f foundations-scope.yaml",
+      "explanation": "Client dry-run validates the complete file without trying to resolve Pods into Namespaces that exist only in the same non-persisted request. The following real apply supplies API-server validation.",
+      "expected_state": "Two namespaces and two Pods are reported with '(dry run)' and no cluster state changes."
     },
     {
       "type": "command",
@@ -254,7 +313,12 @@
         "Write the update.",
         "Verify cleanup."
       ],
-      "redact": ["unrelated all-namespace resources", "cluster or node identity", "private labels", "credentials"]
+      "redact": [
+        "unrelated all-namespace resources",
+        "cluster or node identity",
+        "private labels",
+        "credentials"
+      ]
     }
   ]
 }

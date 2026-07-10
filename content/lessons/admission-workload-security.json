@@ -1,0 +1,175 @@
+{
+  "schema_version": 1,
+  "kind": "lesson",
+  "id": "lesson-admission-workload-security",
+  "title": "Admission and workload security: allowed request, constrained object",
+  "slug": "admission-workload-security",
+  "summary": "Place admission after authorization, then read the Field Notes security context as enforceable process constraints rather than decorative YAML.",
+  "status": "implemented",
+  "source_ids": [
+    "source-kubernetes-admission",
+    "source-kubernetes-service-accounts",
+    "source-kubernetes-pods"
+  ],
+  "attribution_status": "reviewed-original",
+  "review": {
+    "last_technical_review": "2026-07-10",
+    "reviewer": "Clusterwise maintainers",
+    "tested_environments": [
+      "Kustomize render and command review; live Kind execution blocked after the approval service reached its usage limit on 2026-07-10"
+    ],
+    "kubernetes_versions": [
+      "v1.32–v1.36; v1.36 docs reviewed"
+    ]
+  },
+  "phase_id": "phase-5",
+  "module_id": "module-admission-workload-security",
+  "lesson_type": "concept",
+  "difficulty": "intermediate",
+  "estimated_effort": "55–75 minutes",
+  "prerequisite_lessons": [
+    "lesson-workload-identity-rbac"
+  ],
+  "prerequisite_capabilities": [
+    "Explain an authenticated principal, an RBAC request tuple, and namespaced authorization."
+  ],
+  "learning_outcomes": [
+    "Place authentication, authorization, mutation, validation, persistence, and reconciliation in request order.",
+    "Explain what a Pod securityContext changes at runtime.",
+    "Distinguish API admission from NetworkPolicy and runtime behavior."
+  ],
+  "concepts_introduced": [],
+  "concepts_reinforced": [
+    "concept-container-isolation",
+    "concept-process-execution",
+    "concept-evidence-boundary"
+  ],
+  "vocabulary_introduced": [],
+  "vocabulary_reinforced": [
+    "term-authentication",
+    "term-identity",
+    "term-isolation",
+    "term-runtime"
+  ],
+  "contrast_pairs": [
+    "contrast-authentication-authorization",
+    "contrast-container-vm"
+  ],
+  "common_misconception": "RBAC approval means a workload is safe, or securityContext is a permission grant to the Kubernetes API.",
+  "required_visual": "No additional visual required; the evidence table is the primary representation.",
+  "required_patterns": [
+    "brain_check",
+    "evidence_desk",
+    "completion_gate"
+  ],
+  "guided_activity": {
+    "title": "Read the request pipeline",
+    "description": "Trace Field Notes Pod creation through identity, authorization, admission, persistence, scheduling, and runtime enforcement.",
+    "outcome_ids": [
+      "outcome-admission-workload-security"
+    ]
+  },
+  "external_lab_ids": [
+    "lab-field-notes-access-boundaries"
+  ],
+  "failure_exercise": {
+    "title": "Authorized create, rejected object",
+    "description": "Distinguish a Forbidden authorization response from an admission rejection that names an invalid or disallowed field.",
+    "outcome_ids": [
+      "outcome-admission-workload-security-failure"
+    ]
+  },
+  "communication_exercise": {
+    "title": "Bounded operational update",
+    "description": "Report which request stage rejected the object, the exact policy evidence, the source correction, and runtime verification.",
+    "outcome_ids": [
+      "outcome-admission-workload-security-update"
+    ]
+  },
+  "interview_connection": "Explain how RBAC, admission, securityContext, and NetworkPolicy constrain different boundaries.",
+  "production_translation": "Production policy uses Pod Security Admission, ValidatingAdmissionPolicy, or webhooks with exception ownership and audit evidence.",
+  "evidence_ids": [
+    "evidence-security-access-record"
+  ],
+  "completion_gate": "Trace one Pod create request end to end and connect each securityContext field to a runtime constraint.",
+  "cleanup_requirement": "This lesson changes no state; the related lab owns namespace-scoped reset and cleanup.",
+  "safety_classification": "read-only",
+  "kubernetes_version_relevance": "Core behavior is stable across v1.32–v1.36; implementation-specific details are identified in the lesson.",
+  "related_ids": [
+    "lab-field-notes-access-boundaries",
+    "evidence-security-access-record"
+  ],
+  "blocks": [
+    {
+      "type": "prose",
+      "title": "Authorization is necessary, not sufficient",
+      "paragraphs": [
+        "RBAC can allow a controller to create a Pod whose specification is still invalid or violates policy. Admission evaluates the object after authorization and before persistence.",
+        "After persistence, scheduler, kubelet, runtime, and network implementation enforce different parts. Keep those owners separate."
+      ]
+    },
+    {
+      "type": "prose",
+      "title": "Request-time policy versus runtime constraint",
+      "paragraphs": [
+        "Admission may default, mutate, validate, or reject an object. It does not continuously police a running process. The kubelet and runtime apply runAsNonRoot, seccomp, dropped capabilities, and privilege-escalation settings when creating containers.",
+        "NetworkPolicy governs selected traffic where a supporting CNI enforces it. It does not replace API authorization or process isolation."
+      ]
+    },
+    {
+      "type": "brain_check",
+      "title": "What does runAsNonRoot prove?",
+      "prompt": "The Pod spec sets runAsNonRoot and the container starts. Can you conclude the ServiceAccount cannot read Secrets?",
+      "answer": "No. Process user constraints and API authorization are different boundaries. Inspect RBAC for Secret access.",
+      "reasoning": [
+        "SecurityContext affects runtime process creation.",
+        "ServiceAccount and RBAC affect API requests.",
+        "One successful control cannot stand in for the other."
+      ]
+    },
+    {
+      "type": "prose",
+      "title": "Apply the model to Field Notes",
+      "paragraphs": [
+        "Field Notes runs as UID 10001, drops all capabilities, disables privilege escalation, and uses RuntimeDefault seccomp. The lab inspects those declared constraints and verifies the process UID without exposing credentials.",
+        "The next sequence needs evidence from several layers to decide whether a failure is identity, policy, runtime, application, or dependency."
+      ]
+    },
+    {
+      "type": "evidence_desk",
+      "title": "Security boundary map",
+      "prompt": "Assign each claim to its owner.",
+      "items": [
+        "Authentication: principal",
+        "Authorization: RBAC tuple",
+        "Admission: allowed or rejected object",
+        "Runtime: UID, capabilities, seccomp, privilege escalation",
+        "Network: selected traffic policy and implementation",
+        "Application: credential use and user-path behavior"
+      ]
+    },
+    {
+      "type": "prose",
+      "title": "Operational boundary and transfer",
+      "paragraphs": [
+        "A managed platform may add provider admission and workload identity. The diagnostic method still asks which component made the decision and what artifact records it.",
+        "Observability becomes the method for combining these bounded signals without treating any one as the whole truth."
+      ]
+    },
+    {
+      "type": "completion_gate",
+      "title": "Lesson gate",
+      "prompt": "Trace one Pod create request end to end and connect each securityContext field to a runtime constraint.",
+      "items": [
+        "Order the API request stages.",
+        "Explain three securityContext controls.",
+        "Separate RBAC, admission, runtime, and network policy.",
+        "Name evidence for each.",
+        "Bridge to multi-signal investigation."
+      ],
+      "redact": [
+        "Credentials, tokens, private endpoints, internal names, and unnecessary infrastructure identifiers"
+      ]
+    }
+  ]
+}

@@ -6,13 +6,20 @@
   "slug": "how-to-read-a-machine",
   "summary": "Open a terminal, look inside your own computer, and learn what a kernel, a shell, a process, a file, and a user actually are before you study Kubernetes.",
   "status": "implemented",
-  "source_ids": ["source-linux-man-pages", "source-curriculum-overview"],
+  "source_ids": [
+    "source-linux-man-pages",
+    "source-curriculum-overview"
+  ],
   "attribution_status": "reviewed-original",
   "review": {
     "last_technical_review": "2026-07-10",
     "reviewer": "Clusterwise maintainers",
-    "tested_environments": ["macOS 26.5.2 arm64 with Apple bash 5.2.37 and BSD userland; Linux commands and outputs documented for a Debian 12 baseline"],
-    "kubernetes_versions": ["Foundational to Kubernetes v1.32–v1.36"]
+    "tested_environments": [
+      "macOS 26.5.2 arm64 with Apple bash 5.2.37 and BSD userland; Linux commands and outputs documented for a Debian 12 baseline"
+    ],
+    "kubernetes_versions": [
+      "Foundational to Kubernetes v1.32–v1.36"
+    ]
   },
   "phase_id": "phase-1",
   "module_id": "module-computer-systems",
@@ -20,7 +27,9 @@
   "difficulty": "foundation",
   "estimated_effort": "60–75 minutes",
   "prerequisite_lessons": [],
-  "prerequisite_capabilities": ["Type a command at a shell prompt and read its output."],
+  "prerequisite_capabilities": [
+    "Type a command at a shell prompt and read its output."
+  ],
   "learning_outcomes": [
     "Describe the kernel, the shell, the filesystem, and a user account in plain language.",
     "Predict what a command is about to do before you press enter.",
@@ -28,38 +37,74 @@
     "Use a small set of inspection commands without confusion.",
     "Explain why every later Kubernetes idea depends on these same concepts."
   ],
-  "concepts_introduced": ["concept-machine-anatomy"],
-  "concepts_reinforced": ["concept-learning-evidence"],
-  "vocabulary_introduced": ["term-kernel", "term-shell", "term-filesystem", "term-user", "term-hostname"],
-  "vocabulary_reinforced": ["term-evidence", "term-verification"],
-  "contrast_pairs": ["contrast-shell-kernel"],
+  "concepts_introduced": [
+    "concept-machine-anatomy"
+  ],
+  "concepts_reinforced": [
+    "concept-learning-evidence"
+  ],
+  "vocabulary_introduced": [
+    "term-kernel",
+    "term-shell",
+    "term-filesystem",
+    "term-user",
+    "term-hostname"
+  ],
+  "vocabulary_reinforced": [
+    "term-evidence",
+    "term-verification"
+  ],
+  "contrast_pairs": [
+    "contrast-shell-kernel"
+  ],
   "common_misconception": "The terminal is the computer and the commands you type are the work itself.",
   "guided_activity": {
     "title": "Look inside your own machine",
     "description": "Use uname, whoami, pwd, ls, and ps to name the kernel, your user, your directory, and the running processes on the host you are sitting in front of.",
-    "outcome_ids": ["outcome-machine-anatomy"]
+    "outcome_ids": [
+      "outcome-machine-anatomy"
+    ]
   },
-  "external_lab_ids": ["lab-meet-your-machine"],
+  "external_lab_ids": [
+    "lab-meet-your-machine"
+  ],
   "failure_exercise": {
     "title": "A command that does not exist",
     "description": "A command fails with 'command not found'. Identify which boundary broke: the path lookup, the executable permission, or the package being absent.",
-    "outcome_ids": ["outcome-command-not-found"]
+    "outcome_ids": [
+      "outcome-command-not-found"
+    ]
   },
   "communication_exercise": {
     "title": "Describe your host in three sentences",
     "description": "Write the host identity, the user identity, and the directory you are in without exposing private values.",
-    "outcome_ids": ["outcome-host-summary"]
+    "outcome_ids": [
+      "outcome-host-summary"
+    ]
   },
   "interview_connection": "When you are told 'the server is acting up,' the first thing you say back is what kind of machine it is, who you are on it, and where you are standing in its filesystem.",
   "production_translation": "Production hosts usually do not give you a desktop. You arrive at a shell prompt over SSH with a username and a hostname. The same five concepts describe them.",
-  "evidence_ids": ["evidence-systems-foundations-casebook"],
+  "evidence_ids": [
+    "evidence-systems-foundations-casebook"
+  ],
   "completion_gate": "Identify the kernel, the shell, your user, your home directory, and the running processes on your own machine. Predict one output before running each command.",
-  "required_patterns": ["brain_check", "command", "output", "wrong_turn", "retrieval_check", "completion_gate"],
+  "required_patterns": [
+    "brain_check",
+    "command",
+    "output",
+    "wrong_turn",
+    "retrieval_check",
+    "completion_gate"
+  ],
   "required_visual": "machine-anatomy.svg",
   "cleanup_requirement": "This lesson reads state and does not change it.",
   "safety_classification": "read-only",
   "kubernetes_version_relevance": "Kubernetes runs on Linux hosts. Every worker node is one of these machines. The kubelet, the container runtime, and the application processes are all entries in the same ps output.",
-  "related_ids": ["lab-meet-your-machine", "lesson-processes-execution-context", "evidence-systems-foundations-casebook"],
+  "related_ids": [
+    "lab-meet-your-machine",
+    "lesson-processes-execution-context",
+    "evidence-systems-foundations-casebook"
+  ],
   "blocks": [
     {
       "type": "prose",
@@ -209,7 +254,9 @@
         "State the boundary the shell checks before the kernel acts.",
         "Record everything in your learning journal."
       ],
-      "redact": ["Usernames, home directory paths, and any hostnames that identify you personally"]
+      "redact": [
+        "Usernames, home directory paths, and any hostnames that identify you personally"
+      ]
     }
   ]
 }

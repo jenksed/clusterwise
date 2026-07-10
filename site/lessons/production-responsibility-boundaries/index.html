@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en" class="no-js">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Translate the local cluster into managed and highly available environments without pretending that Kubernetes removes ownership, failure domains, or recovery work.">
+  <meta name="generator" content="Clusterwise standard-library static generator">
+  <meta name="clusterwise-route" content="lessons/production-responsibility-boundaries/index.html">
+  <title>Production responsibility: platform, workload, provider, and evidence · Clusterwise</title>
+  <meta property="og:title" content="Production responsibility: platform, workload, provider, and evidence · Clusterwise">
+  <meta property="og:description" content="Translate the local cluster into managed and highly available environments without pretending that Kubernetes removes ownership, failure domains, or recovery work.">
+  <meta property="og:type" content="article">
+  <meta property="og:image" content="../../assets/brand/social-card-1200x630.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="../../assets/brand/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="icon" href="../../assets/brand/favicon-64.png" sizes="64x64" type="image/png">
+  <link rel="apple-touch-icon" href="../../assets/brand/app-icon-512.png">
+  <link rel="stylesheet" href="../../assets/css/fonts.css">
+  <link rel="stylesheet" href="../../assets/css/tokens.css">
+  <link rel="stylesheet" href="../../assets/css/base.css">
+  <link rel="stylesheet" href="../../assets/css/layout.css">
+  <link rel="stylesheet" href="../../assets/css/typography.css">
+  <link rel="stylesheet" href="../../assets/css/patterns.css">
+  <link rel="stylesheet" href="../../assets/css/code.css">
+  <link rel="stylesheet" href="../../assets/css/navigation.css">
+  <link rel="stylesheet" href="../../assets/css/diagrams.css">
+  <link rel="stylesheet" href="../../assets/css/utilities.css">
+  <link rel="stylesheet" href="../../assets/css/print.css" media="print">
+  <script defer src="../../assets/js/navigation.js"></script>
+  <script defer src="../../assets/js/copy.js"></script>
+  <script defer src="../../assets/js/progress.js"></script>
+
+</head>
+<body class="page-lesson">
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+  <header class="site-header">
+    <div class="site-header__inner">
+      <a class="brand" href="../../index.html" aria-label="Clusterwise home">
+        <img class="brand__mark" src="../../assets/brand/otto-icon.svg" alt="" width="46" height="40">
+        <span><strong>clusterwise</strong><small>Kubernetes, understood.</small></span>
+      </a>
+      <button class="nav-toggle js-only" type="button" aria-expanded="false" aria-controls="primary-navigation">Menu</button>
+      <nav id="primary-navigation" class="primary-nav" aria-label="Primary navigation">
+        <ul class="primary-nav__list"><li><a href="../../start-here/index.html">Start here</a></li><li><a href="../../path/index.html">Learning path</a></li><li><a href="../../curriculum/index.html">Curriculum</a></li><li><a href="../../labs/index.html">Labs</a></li><li><a href="../../vocabulary/index.html">Vocabulary</a></li><li><a href="../../troubleshooting/index.html">Troubleshooting</a></li><li><a href="../../search/index.html">Search</a></li></ul>
+      </nav>
+    </div>
+  </header>
+  <nav class="breadcrumbs" aria-label="Breadcrumb"><ol><li><a href="../../index.html">Home</a></li><li><a href="../../path/index.html">Learning path</a></li><li><a href="../../path/index.html">Operate production change</a></li><li aria-current="page">Production responsibility: platform, workload, provider, and evidence</li></ol></nav>
+  <main id="main-content" tabindex="-1">
+    <aside class="learning-context" aria-label="Learning location" data-path-step="lesson-production-responsibility-boundaries" data-path-title="Full Kubernetes apprenticeship" data-sequence-title="Operate production change" data-step-position="2" data-step-total="5"><div class="learning-context__location"><p class="learning-context__path">Operate production change <span>Step 2 of 5</span></p><p>Production decisions require the accumulated workload, traffic, state, security, and observability models.</p></div><dl><div><dt>Bring</dt><dd>Observe a distributed system; Communicate a bounded operational update</dd></div><div><dt>Building</dt><dd>Operate production change</dd></div></dl><a href="../../path/index.html#sequence-production-operations">View this sequence</a></aside><div class="page-shell"><article class="lesson-content"><header class="page-intro"><p class="eyebrow">Concept lesson</p><h1>Production responsibility: platform, workload, provider, and evidence</h1><p class="lede">Translate the local cluster into managed and highly available environments without pretending that Kubernetes removes ownership, failure domains, or recovery work.</p><details class="page-meta"><summary>Scope, effort, and review boundary</summary><dl class="meta-list"><div><dt>Content type</dt><dd>Concept lesson</dd></div><div><dt>Review stage</dt><dd>editorially-reviewed</dd></div><div><dt>Difficulty</dt><dd>intermediate</dd></div><div><dt>Estimated effort</dt><dd>55–75 minutes</dd></div><div><dt>Technical review</dt><dd>2026-07-10</dd></div><div><dt>Kubernetes scope</dt><dd>v1.32–v1.36; v1.36 docs reviewed</dd></div></dl></details></header><section id="a-local-cluster-compresses-ownership" class="content-section"><h2>A local cluster compresses ownership</h2><p>Kind puts control plane, node, network, storage, and workload close together. Production separates them across provider, platform, security, application, and data owners.</p><p>The mental models remain useful precisely because visibility and authority are split. A handoff must name the boundary and attach evidence the next owner can act on.</p></section><section id="managed-changes-visibility-not-causality" class="content-section"><h2>Managed changes visibility, not causality</h2><p>A provider may operate control-plane availability and node infrastructure. Customers still own workload specs, requests, probes, RBAC, data protection, and application verification unless a specific service contract says otherwise.</p><p>High availability reduces some component failures; it does not create backups or prove application consistency. Recovery objectives require tested restore paths.</p></section><section id="provider-control-plane-healthy-service-fails" class="pattern pattern--brain_check"><p class="pattern__label">Brain Check</p><h2>Provider control plane healthy; Service fails</h2><p class="pattern__prompt">The managed-cluster status is green, but Field Notes Service requests fail while direct Pod requests work. Which owner investigates first?</p><details><summary>Compare your prediction</summary><p><strong>Answer:</strong> The workload/platform boundary that owns the Service, EndpointSlices, ports, and dataplane evidence—not the control-plane provider by default.</p><ul><li>Control-plane health is compatible with a wrong targetPort.</li><li>Direct Pod success narrows the failing path.</li><li>Escalate provider-side only when evidence reaches a provider-owned boundary.</li></ul></details></section><section id="apply-the-model-to-field-notes" class="content-section"><h2>Apply the model to Field Notes</h2><p>The controlled-change lab remains local, but its record now includes an ownership column. The learner labels each evidence surface with the team likely to act in a larger environment.</p><p>The capstone requires an escalation-ready record, not just a fixed cluster.</p></section><section id="responsibility-matrix" class="pattern pattern--evidence_desk"><p class="pattern__label">Evidence Desk</p><h2>Responsibility matrix</h2><p class="pattern__prompt">For each boundary, record operator, authority, evidence, and escalation.</p><ul><li>Control plane</li><li>Nodes/runtime</li><li>CNI/Service dataplane</li><li>CSI/storage backend</li><li>Workload and configuration</li><li>Identity/RBAC/admission</li><li>Telemetry retention</li><li>Application/user path</li><li>Backup and restore</li></ul></section><section id="operational-boundary-and-transfer" class="content-section"><h2>Operational boundary and transfer</h2><p>The final incident is solved locally but defended as if responsibility were distributed. The learner must say which evidence would accompany each escalation.</p><p>That is the bridge from laboratory competence to junior platform or support work.</p></section><section id="lesson-gate" class="pattern pattern--completion_gate"><p class="pattern__label">Completion Gate</p><h2>Lesson gate</h2><p class="pattern__prompt">Defend a responsibility matrix and a recovery claim without outsourcing application evidence to the provider.</p><ul><li>Map nine boundaries.</li><li>Separate HA from backup.</li><li>Choose the right first owner.</li><li>Attach actionable evidence.</li><li>State shared responsibility honestly.</li></ul><h3>Redact or protect</h3><ul><li>Credentials, tokens, private endpoints, internal names, and unnecessary infrastructure identifiers</li></ul><div class="progress-control"><label><input type="checkbox" data-progress-id="lesson-production-responsibility-boundaries:completion"> Mark locally after you can prove this gate</label><p class="progress-note">Stored only in this browser when local storage is available. This check does not grade or verify your work.</p></div></section><section class="next-action"><p class="pattern__label">Primary continuation</p><h2>Next: Lab: operate and defend a controlled Field Notes release</h2><p>Use competing hypotheses to investigate a realistic failure.</p><a class="button" href="../../labs/field-notes-controlled-change/index.html">Continue in Operate production change</a></section><details class="related"><summary>Explore nearby resources</summary><ul><li><a href="../../labs/field-notes-controlled-change/index.html">Lab: operate and defend a controlled Field Notes release</a></li><li><a href="../../portfolio/production-change-record/index.html">Evidence gate: controlled production change</a></li></ul></details><section id="sources" class="source-notes"><h2>Sources and review boundary</h2><p>Sources support technical traceability. Clusterwise explanations and examples are original unless stated otherwise.</p><ul><li><a href="https://kubernetes.io/docs/concepts/overview/components/">Kubernetes Components</a><span>v1.36 documentation served 2026-07-09 · reviewed 2026-07-09</span></li><li><a href="https://kubernetes.io/docs/tasks/administer-cluster/cluster-upgrade/">Cluster Upgrade</a><span>v1.36 documentation served 2026-07-10 · reviewed 2026-07-10</span></li><li><a href="https://kubernetes.io/docs/concepts/storage/persistent-volumes/">Persistent Volumes</a><span>v1.36 documentation served 2026-07-10 · reviewed 2026-07-10</span></li><li><a href="https://kubernetes.io/docs/concepts/cluster-administration/observability/">Observability</a><span>v1.36 documentation served 2026-07-10 · reviewed 2026-07-10</span></li></ul></section></article><aside class="toc-rail"><nav class="page-toc" aria-label="On this page"><h2>On this page</h2><ol><li><a href="#a-local-cluster-compresses-ownership">A local cluster compresses ownership</a></li><li><a href="#managed-changes-visibility-not-causality">Managed changes visibility, not causality</a></li><li><a href="#apply-the-model-to-field-notes">Apply the model to Field Notes</a></li><li><a href="#operational-boundary-and-transfer">Operational boundary and transfer</a></li><li><a href="#lesson-gate">Lesson gate</a></li><li><a href="#sources">Sources</a></li></ol></nav></aside></div>
+  </main>
+  <footer class="site-footer">
+    <div class="site-footer__inner">
+      <p><strong>Clusterwise</strong> is an original, offline-capable Kubernetes apprenticeship.</p>
+      <p>Foundation release 0.1.0 · No analytics · Progress stays in your browser.</p>
+      <nav aria-label="Project links">
+        <a href="../../path/index.html">Learning path</a>
+        <a href="../../curriculum/index.html">Curriculum</a>
+        <a href="../../portfolio/index.html">Evidence</a>
+        <a href="../../search/index.html">Search</a>
+      </nav>
+    </div>
+  </footer>
+  <div id="global-status" class="visually-hidden" aria-live="polite"></div>
+</body>
+</html>

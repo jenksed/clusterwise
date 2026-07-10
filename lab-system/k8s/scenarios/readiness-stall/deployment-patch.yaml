@@ -1,0 +1,17 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: field-notes-api
+  namespace: clusterwise-field-notes
+spec:
+  template:
+    metadata:
+      annotations:
+        clusterwise.io/revision: candidate-a
+    spec:
+      containers:
+        - name: api
+          readinessProbe:
+            httpGet:
+              path: /readyz-candidate
+              port: http

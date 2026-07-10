@@ -1,0 +1,212 @@
+[
+  {
+    "id": "cap-evidence-boundary",
+    "title": "Bound an evidence claim",
+    "definition": "State what an observation proves, what it suggests, and what remains unproven.",
+    "status": "available"
+  },
+  {
+    "id": "cap-predict-observe-explain",
+    "title": "Predict, observe, and explain",
+    "definition": "Make a falsifiable prediction, collect relevant evidence, and explain the mechanism behind the result.",
+    "status": "available"
+  },
+  {
+    "id": "cap-read-machine",
+    "title": "Read a computer system",
+    "definition": "Identify the kernel, shell, user, filesystem location, host, and a running process in the system in front of you.",
+    "status": "available"
+  },
+  {
+    "id": "cap-inspect-process",
+    "title": "Inspect process execution",
+    "definition": "Use identity, environment, files, exit state, and signals to explain a process's execution context.",
+    "status": "available"
+  },
+  {
+    "id": "cap-inspect-service",
+    "title": "Separate service evidence",
+    "definition": "Distinguish manager state, process existence, listener state, logs, and application behavior.",
+    "status": "available"
+  },
+  {
+    "id": "cap-trace-local-request",
+    "title": "Trace a local request path",
+    "definition": "Trace address, route, transport, listening socket, owning process, protocol, and application response.",
+    "status": "available"
+  },
+  {
+    "id": "cap-recover-listener",
+    "title": "Recover a refused local request",
+    "definition": "Investigate an ambiguous request failure, discriminate refusal from timeout, correct the supported source cause, and verify the user path.",
+    "status": "available"
+  },
+  {
+    "id": "cap-separate-resolution",
+    "title": "Separate resolution from reachability",
+    "definition": "Explain name resolution independently from route, transport, and application evidence.",
+    "status": "available"
+  },
+  {
+    "id": "cap-inspect-peer-identity",
+    "title": "Inspect peer identity and trust",
+    "definition": "Relate a requested name to certificate identities, issuer chain, trust anchor, and authorization boundaries.",
+    "status": "available"
+  },
+  {
+    "id": "cap-explain-container-boundary",
+    "title": "Explain the container boundary",
+    "definition": "Connect an image and runtime to host-kernel processes, namespaces, cgroups, mounts, listeners, and application behavior.",
+    "status": "available"
+  },
+  {
+    "id": "cap-use-kubectl-context",
+    "title": "Use kubectl in a bounded context",
+    "definition": "Confirm context and namespace, read common output, and avoid changing an unintended cluster.",
+    "status": "available"
+  },
+  {
+    "id": "cap-trace-component-responsibility",
+    "title": "Trace component responsibility",
+    "definition": "Use API state, assignment, conditions, and events to separate scheduler, kubelet, runtime, and application responsibility.",
+    "status": "available"
+  },
+  {
+    "id": "cap-read-desired-observed",
+    "title": "Compare desired and observed state",
+    "definition": "Distinguish stored intent, observed state, controller action, and convergence without treating API acceptance as completion.",
+    "status": "available"
+  },
+  {
+    "id": "cap-read-pod-lifecycle",
+    "title": "Read Pod lifecycle evidence",
+    "definition": "Interpret phase, conditions, container states, restart behavior, and events as distinct evidence.",
+    "status": "available"
+  },
+  {
+    "id": "cap-reason-selectors-scope",
+    "title": "Reason about selectors and scope",
+    "definition": "Trace label selection and namespace scope without treating either as a security boundary.",
+    "status": "available"
+  },
+  {
+    "id": "cap-trace-controller-ownership",
+    "title": "Trace controller ownership",
+    "definition": "Follow owner references and explain why correcting source intent is safer than repairing a generated child.",
+    "status": "available"
+  },
+  {
+    "id": "cap-observe-controller-reconciliation",
+    "title": "Observe controller reconciliation",
+    "definition": "Predict a bounded state disturbance, identify the responsible controller, and compare the observed replacement with unchanged source intent.",
+    "status": "available"
+  },
+  {
+    "id": "cap-investigate-rollout",
+    "title": "Investigate a rollout",
+    "definition": "Trace Deployment, ReplicaSet, and Pod revisions; interpret readiness gating; correct source intent; and verify convergence and user behavior separately.",
+    "status": "available"
+  },
+  {
+    "id": "cap-contain-bad-rollout",
+    "title": "Contain a bad rollout",
+    "definition": "Preserve evidence, distinguish impact from incomplete convergence, choose bounded containment, and keep containment separate from durable source correction.",
+    "status": "available"
+  },
+  {
+    "id": "cap-verify-controller-convergence",
+    "title": "Verify controller convergence",
+    "definition": "Verify current source, observed generation, replica and condition state, ownership, endpoint eligibility, and application behavior as separate evidence boundaries.",
+    "status": "available"
+  },
+  {
+    "id": "cap-interpret-workload-health",
+    "title": "Interpret workload health signals",
+    "definition": "Explain the different consumers and consequences of startup, readiness, liveness, termination, and external checks.",
+    "status": "available"
+  },
+  {
+    "id": "cap-choose-workload-controller",
+    "title": "Choose a workload controller",
+    "definition": "Relate completion, stable identity, node coverage, restart semantics, and idempotency to the controller objective.",
+    "status": "planned"
+  },
+  {
+    "id": "cap-investigate-scheduling",
+    "title": "Investigate scheduling",
+    "definition": "Use requests, constraints, events, and node evidence to explain why a workload is or is not placeable.",
+    "status": "available"
+  },
+  {
+    "id": "cap-reason-resource-pressure",
+    "title": "Reason about resource pressure",
+    "definition": "Connect requests, limits, QoS, throttling, OOM termination, and eviction to their distinct mechanisms.",
+    "status": "available"
+  },
+  {
+    "id": "cap-trace-pod-network",
+    "title": "Trace Pod network identity",
+    "definition": "Relate network namespaces, veth pairs, Pod IPs, CNI responsibility, routes, and cross-node reachability.",
+    "status": "available"
+  },
+  {
+    "id": "cap-trace-service-path",
+    "title": "Trace a Service request",
+    "definition": "Trace DNS, ClusterIP, dataplane behavior, EndpointSlices, readiness, target ports, and application response as separate boundaries.",
+    "status": "available"
+  },
+  {
+    "id": "cap-reason-network-policy",
+    "title": "Reason about network policy",
+    "definition": "Predict selection, isolation, additive allow rules, DNS egress, and enforcement boundaries before testing traffic.",
+    "status": "available"
+  },
+  {
+    "id": "cap-investigate-incident",
+    "title": "Investigate with competing hypotheses",
+    "definition": "Establish impact, capture initial evidence, compare plausible hypotheses, choose a discriminating test, correct the source, and verify the reported path.",
+    "status": "available"
+  },
+  {
+    "id": "cap-communicate-bounded-update",
+    "title": "Communicate a bounded operational update",
+    "definition": "State impact, evidence, action, verification, uncertainty, and next step without inflating the conclusion.",
+    "status": "available"
+  },
+  {
+    "id": "cap-produce-evidence-record",
+    "title": "Produce a defensible evidence record",
+    "definition": "Preserve sanitized prediction, selected evidence, interpretation, correction, verification, limitations, and redaction decisions.",
+    "status": "available"
+  },
+  {
+    "id": "cap-manage-configuration-storage",
+    "title": "Manage configuration and storage",
+    "definition": "Reason about configuration delivery, secret exposure, volume lifecycle, persistence, and recovery boundaries.",
+    "status": "available"
+  },
+  {
+    "id": "cap-enforce-identity-access",
+    "title": "Enforce identity and access",
+    "definition": "Trace authentication, authorization, admission, workload identity, and audit evidence.",
+    "status": "available"
+  },
+  {
+    "id": "cap-observe-distributed-system",
+    "title": "Observe a distributed system",
+    "definition": "Use events, logs, metrics, traces, and service-level signals without overstating any one source.",
+    "status": "available"
+  },
+  {
+    "id": "cap-operate-production-change",
+    "title": "Operate production change",
+    "definition": "Plan, observe, verify, roll back, and communicate a controlled production change.",
+    "status": "available"
+  },
+  {
+    "id": "cap-resolve-integrated-incident",
+    "title": "Resolve an integrated incident",
+    "definition": "Transfer earlier models into an unfamiliar multi-boundary failure and defend the investigation record.",
+    "status": "available"
+  }
+]

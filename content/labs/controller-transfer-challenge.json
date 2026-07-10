@@ -1,0 +1,292 @@
+{
+  "schema_version": 1,
+  "kind": "lab",
+  "id": "lab-controller-transfer-challenge",
+  "title": "Transfer challenge: a different candidate remains unavailable",
+  "slug": "controller-transfer-challenge",
+  "summary": "Apply the controller investigation method to a second Field Notes release whose observed failure shape differs from the guided lab, then recover from declared source and meet fixed validation targets.",
+  "status": "implemented",
+  "source_ids": [
+    "source-kubernetes-deployments",
+    "source-kubernetes-deployment-api",
+    "source-kubectl-rollout"
+  ],
+  "attribution_status": "original",
+  "review": {
+    "last_technical_review": "2026-07-10",
+    "reviewer": "Clusterwise maintainers",
+    "tested_environments": [
+      "Executed on Kind v1.32.2: unavailable local image produced ErrImageNeverPull while the previous two Ready replicas remained; event evidence captured and healthy source restored."
+    ],
+    "kubernetes_versions": [
+      "Designed for kind v1.32.2; official behavior reviewed against v1.36 documentation"
+    ]
+  },
+  "lab_type": "challenge",
+  "objective": "Independently localize a different controller-lifecycle fault, choose containment, correct source, and verify convergence without replaying the readiness diagnosis.",
+  "environment": "The named disposable kind cluster with the local Field Notes image loaded.",
+  "supported_architectures": [
+    "amd64",
+    "arm64"
+  ],
+  "supported_operating_systems": [
+    "macOS with Podman or Docker",
+    "Linux with Podman or Docker"
+  ],
+  "kubernetes_version_assumptions": [
+    "Kubernetes v1.32 apps/v1 Deployment behavior",
+    "kubectl within supported version skew"
+  ],
+  "required_tools": [
+    "kubectl",
+    "kind",
+    "Podman or Docker",
+    "curl",
+    "POSIX shell",
+    "awk"
+  ],
+  "required_resources": [
+    "One Ready kind node",
+    "Local Field Notes image and repository assets"
+  ],
+  "prerequisites": [
+    "Pass the source-based rollout recovery gate.",
+    "Reset clusterwise-field-notes to absent."
+  ],
+  "estimated_time": "30–45 minutes",
+  "difficulty": "intermediate",
+  "scenario": "A second Field Notes release is accepted, but its candidate never joins service. Use the same evidence boundaries without assuming the previous cause, and produce an actionable release update.",
+  "initial_state": "The named cluster exists, the local image is loaded, and clusterwise-field-notes is absent.",
+  "desired_end_state": "The learner establishes baseline, identifies the new fault class from evidence, corrects declared source, passes the convergence validator, writes a bounded update, and cleans up.",
+  "concepts_introduced": [],
+  "concepts_reinforced": [
+    "concept-controller-ownership",
+    "concept-declarative-reconciliation",
+    "concept-workload-health",
+    "concept-pod-lifecycle"
+  ],
+  "vocabulary": [
+    "term-rollout",
+    "term-controller",
+    "term-replica",
+    "term-verification",
+    "term-observed-state"
+  ],
+  "safety_warning": "Do not open the transfer overlay or maintainer answer before recording a bounded hypothesis. Use only the named disposable context.",
+  "credential_risks": [
+    "Do not capture kubeconfig data, tokens, certificates, or private registry details."
+  ],
+  "cost_risks": [
+    "The local cluster uses workstation resources and no cloud infrastructure."
+  ],
+  "destructive_action_risks": [
+    "The failure overlay changes the Deployment template.",
+    "Cleanup deletes clusterwise-field-notes."
+  ],
+  "checkpoints": [
+    "The healthy validator passes before arming the transfer.",
+    "The learner captures Deployment, ReplicaSet, Pod, event, endpoint, and HTTP evidence without assuming a probe fault.",
+    "The hypothesis identifies a source field and predicts replacement behavior.",
+    "Recovery changes authoritative repository source, not a generated child.",
+    "The convergence validator passes and cleanup verifies absence."
+  ],
+  "common_failure_signals": [
+    "A baseline failure invalidates the challenge; reset before continuing.",
+    "A candidate that is Running but not Ready suggests the previous scenario was applied instead of the transfer overlay.",
+    "A live Pod or ReplicaSet edit does not satisfy the source-correction target."
+  ],
+  "investigation_guidance": [
+    "Begin from impact, generation, counts, and conditions.",
+    "Compare the candidate's phase and container state with the previous lab before selecting deeper evidence.",
+    "Use events to test scheduling, image, runtime, and probe hypotheses.",
+    "Predict what replacement from unchanged source would do before choosing an action."
+  ],
+  "evidence_requirements": [
+    "Healthy baseline validator output.",
+    "Initial support update with known and unknown facts.",
+    "Controller and ReplicaSet handover state.",
+    "Candidate Pod condition, container state, and decisive event evidence.",
+    "Endpoint eligibility and supported-path behavior.",
+    "Source-field diagnosis and predicted replacement result.",
+    "Containment and source-correction record.",
+    "Final convergence and cleanup output."
+  ],
+  "completion_criteria": [
+    "The learner does not assume the guided-lab diagnosis.",
+    "The learner chooses evidence based on the observed state.",
+    "The learner predicts why deleting the candidate would or would not help.",
+    "The learner corrects authoritative source and passes all validation targets.",
+    "The learner produces a concise, bounded release update and cleans up."
+  ],
+  "cleanup": [
+    "Capture final evidence, then run cleanup.sh.",
+    "Optionally delete the named kind cluster after completing the sequence."
+  ],
+  "reset_procedure": [
+    "Run cleanup.sh, then apply-healthy.sh and verify-convergence.sh before rearming the challenge."
+  ],
+  "sensitive_information": [
+    "kubeconfig content",
+    "credentials",
+    "private registry data",
+    "private endpoints",
+    "unrelated workloads"
+  ],
+  "production_connection": "The exercise models a common support distinction: a candidate that runs but is ineligible is different from one that cannot start, even when both appear as an incomplete Deployment rollout.",
+  "interview_connection": "Explain how you avoided anchoring on the previous incident and used Pod state plus events to select a different source correction.",
+  "related_ids": [
+    "lab-rollout-probe-recovery",
+    "lesson-controllers-rollouts",
+    "lesson-workload-health-signals",
+    "evidence-controllers-workload-lifecycle-record"
+  ],
+  "blocks": [
+    {
+      "type": "warning",
+      "severity": "danger",
+      "title": "Protect the transfer",
+      "text": "Do not read the scenario overlay or maintainer answer until you have captured the decisive live evidence and a hypothesis."
+    },
+    {
+      "type": "command",
+      "title": "Prove a clean baseline",
+      "context": {
+        "machine": "workstation",
+        "user": "normal user",
+        "directory": "The site directory in your cloned Clusterwise repository",
+        "purpose": "Remove environmental ambiguity before the independent challenge",
+        "changes_state": true,
+        "safe_to_rerun": true,
+        "risk": "Creates or updates only clusterwise-field-notes.",
+        "recovery": "Run cleanup.sh.",
+        "verification": "verify-convergence.sh passes."
+      },
+      "command": "assets/lab-system/k8s/scripts/apply-healthy.sh && assets/lab-system/k8s/scripts/verify-convergence.sh",
+      "explanation": "A challenge is only meaningful after source, controller, endpoint, and HTTP checks all pass.",
+      "expected_state": "The full healthy convergence validator succeeds."
+    },
+    {
+      "type": "brain_check",
+      "title": "Reset your prior",
+      "prompt": "List at least four causes that could produce 'new revision unavailable.' Which observation would most quickly separate a running-but-ineligible candidate from a candidate that never starts?",
+      "answer": "Pod phase, container state/reason, and events separate those branches quickly. Possible causes include an unavailable image, bad command, scheduling rejection, failing readiness declaration, or application startup failure.",
+      "reasoning": [
+        "Deployment-level counts show the handover but not every cause.",
+        "Container state and events distinguish waiting, crash, and running branches.",
+        "The previous lab increases anchoring risk, so alternatives must be explicit."
+      ]
+    },
+    {
+      "type": "command",
+      "title": "Arm the second release",
+      "context": {
+        "machine": "workstation",
+        "user": "normal user",
+        "directory": "The site directory in your cloned Clusterwise repository",
+        "purpose": "Apply the transfer scenario without exposing its changed field",
+        "changes_state": true,
+        "safe_to_rerun": true,
+        "risk": "Starts an intentionally incomplete candidate rollout.",
+        "recovery": "Contain the rollout and restore corrected repository source; cleanup remains available.",
+        "verification": "A new ReplicaSet appears and the candidate does not become available."
+      },
+      "command": "assets/lab-system/k8s/scripts/arm-transfer-a.sh",
+      "explanation": "Work from Kubernetes state. The changed detail is intentionally different from the guided failure.",
+      "expected_state": "The Deployment accepts a new template and begins an incomplete handover."
+    },
+    {
+      "type": "evidence_desk",
+      "title": "Run your own evidence fork",
+      "prompt": "Choose and justify inspections that answer these questions; the page does not prescribe their order.",
+      "items": [
+        "Did the controller observe the new generation?",
+        "Did a new ReplicaSet create a Pod?",
+        "Is the candidate Pending, Waiting, Running, or terminated—and why?",
+        "Does replacement from unchanged source predict a different result?",
+        "Which endpoints remain eligible?",
+        "What does the supported Field Notes path do?",
+        "What source field must change for durable recovery?"
+      ]
+    },
+    {
+      "type": "command",
+      "title": "Available evidence surface",
+      "context": {
+        "machine": "workstation",
+        "user": "normal user",
+        "directory": "The site directory in your cloned Clusterwise repository",
+        "purpose": "Provide bounded commands for the learner-selected investigation branches",
+        "changes_state": false,
+        "safe_to_rerun": true
+      },
+      "command": "kubectl rollout status deployment/field-notes-api -n clusterwise-field-notes --timeout=30s; kubectl get deployment,replicaset,pod -n clusterwise-field-notes -l app=field-notes-api -o wide; kubectl describe deployment field-notes-api -n clusterwise-field-notes; kubectl describe pods -n clusterwise-field-notes -l app=field-notes-api; kubectl get endpointslice -n clusterwise-field-notes -l kubernetes.io/service-name=field-notes-api -o yaml; assets/lab-system/k8s/scripts/smoke-test.sh",
+      "explanation": "Run only the branches your current observation justifies and annotate what each proves. Do not treat the command list as a required order.",
+      "expected_state": "Your record contains a decisive controller-to-container evidence chain plus endpoint and user-path impact."
+    },
+    {
+      "type": "prove_it",
+      "title": "Recovery validation targets",
+      "prompt": "Choose containment, correct repository source, and demonstrate every target without consulting the answer until your evidence record is complete.",
+      "items": [
+        "Latest Deployment generation observed",
+        "Corrected source field shown in a diff",
+        "Two desired, updated, Ready, and Available replicas",
+        "Available=True and Progressing reason NewReplicaSetAvailable",
+        "Two ready Field Notes endpoints",
+        "Deployment-to-ReplicaSet-to-Pod owner chain",
+        "Successful /api/status Service request",
+        "Faulty ReplicaSet desired count zero",
+        "Namespace absent after cleanup"
+      ]
+    },
+    {
+      "type": "incident_desk",
+      "title": "Transfer release update",
+      "prompt": "Write five bounded sentences.",
+      "items": [
+        "Release state and impact",
+        "Decisive evidence and diagnosis",
+        "Why replacement alone would or would not help",
+        "Containment and corrected source",
+        "Controller, endpoint, HTTP, and cleanup verification"
+      ]
+    },
+    {
+      "type": "command",
+      "title": "Clean reset after proof",
+      "context": {
+        "machine": "workstation",
+        "user": "normal user",
+        "directory": "The site directory in your cloned Clusterwise repository",
+        "purpose": "Remove the transfer resources after all validation evidence is captured",
+        "changes_state": true,
+        "safe_to_rerun": true,
+        "risk": "Deletes all resources in clusterwise-field-notes.",
+        "recovery": "Deletion is not undo; recreate from repository source.",
+        "verification": "The cleanup script confirms namespace absence."
+      },
+      "command": "assets/lab-system/k8s/scripts/cleanup.sh",
+      "explanation": "Keep the kind cluster only if you intend to repeat the sequence; no course workload should remain.",
+      "expected_state": "clusterwise-field-notes is absent."
+    },
+    {
+      "type": "completion_gate",
+      "title": "Independent transfer gate",
+      "prompt": "Pass only when the evidence demonstrates transfer rather than replay.",
+      "items": [
+        "Alternative causes stated before investigation",
+        "Evidence branch chosen from observed state",
+        "Decisive event or container-state evidence",
+        "Replacement prediction",
+        "Authoritative source correction",
+        "All nine validation targets",
+        "Bounded update and cleanup"
+      ],
+      "redact": [
+        "credentials",
+        "private endpoints",
+        "unrelated cluster state"
+      ]
+    }
+  ]
+}

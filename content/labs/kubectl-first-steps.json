@@ -6,35 +6,75 @@
   "slug": "kubectl-first-steps",
   "summary": "Confirm context, explore one namespace, read a Pod summary and a describe report, and practice the kubectl habits you will use in every later Phase 2 lab.",
   "status": "implemented",
-  "source_ids": ["source-kubernetes-components", "source-kubernetes-objects", "source-kubernetes-debug-pods"],
+  "source_ids": [
+    "source-kubernetes-components",
+    "source-kubernetes-objects",
+    "source-kubernetes-debug-pods"
+  ],
   "attribution_status": "reviewed-original",
   "review": {
     "last_technical_review": "2026-07-10",
     "reviewer": "Clusterwise maintainers",
-    "tested_environments": ["Command and safety review; live cluster execution remains environment-dependent"],
-    "kubernetes_versions": ["Designed for v1.32–v1.36; kubectl client should be within one minor version of the cluster"]
+    "tested_environments": [
+      "Command and safety review; live cluster execution remains environment-dependent; remaining exact learner-path execution blocked when the approval service reached its usage limit on 2026-07-10"
+    ],
+    "kubernetes_versions": [
+      "Designed for v1.32–v1.36; kubectl client should be within one minor version of the cluster"
+    ]
   },
   "lab_type": "guided",
   "objective": "Establish kubectl habits: context confirmation, summary reads, detailed reads, and predictable cleanup. Confirm what each command proves and what it does not prove.",
   "environment": "A disposable Kubernetes cluster reachable from your workstation via kubectl. Do not use a shared or production cluster.",
-  "supported_architectures": ["amd64", "arm64"],
-  "supported_operating_systems": ["Any system that can run a kubectl client compatible with the disposable cluster"],
-  "kubernetes_version_assumptions": ["Kubernetes v1.32–v1.36", "kubectl client within supported version-skew"],
-  "required_tools": ["kubectl"],
-  "required_resources": ["Disposable cluster with at least one schedulable node", "Permission to create and delete namespaces clusterwise-kubectl and clusterwise-kubectl-empty"],
-  "prerequisites": ["Complete the kubectl-first-steps lesson.", "Verify the cluster context before any state change."],
+  "supported_architectures": [
+    "amd64",
+    "arm64"
+  ],
+  "supported_operating_systems": [
+    "Any system that can run a kubectl client compatible with the disposable cluster"
+  ],
+  "kubernetes_version_assumptions": [
+    "Kubernetes v1.32–v1.36",
+    "kubectl client within supported version-skew"
+  ],
+  "required_tools": [
+    "kubectl"
+  ],
+  "required_resources": [
+    "Disposable cluster with at least one schedulable node",
+    "Permission to create and delete namespaces clusterwise-kubectl and clusterwise-kubectl-empty"
+  ],
+  "prerequisites": [
+    "Complete the kubectl-first-steps lesson.",
+    "Verify the cluster context before any state change."
+  ],
   "estimated_time": "30–45 minutes",
   "difficulty": "beginner",
   "scenario": "A teammate hands you a disposable cluster and asks you to confirm you can read what it actually contains before any later investigation begins.",
   "initial_state": "The disposable cluster is reachable. Both lab namespaces are absent.",
   "desired_end_state": "You have inspected the cluster at the context level, the namespace level, and the Pod level. The two lab namespaces are removed.",
   "concepts_introduced": [],
-  "concepts_reinforced": ["concept-kubectl-context", "concept-observed-state", "concept-evidence-boundary"],
-  "vocabulary": ["term-context", "term-namespace", "term-evidence", "term-verification", "term-observed-state"],
+  "concepts_reinforced": [
+    "concept-kubectl-context",
+    "concept-observed-state",
+    "concept-evidence-boundary"
+  ],
+  "vocabulary": [
+    "term-context",
+    "term-namespace",
+    "term-evidence",
+    "term-verification",
+    "term-observed-state"
+  ],
   "safety_warning": "Confirm the active context before creating or deleting anything. Cleanup deletes every resource in the named lab namespaces.",
-  "credential_risks": ["Do not capture kubeconfig content, tokens, certificates, or unrelated cluster inventory."],
-  "cost_risks": ["Use only a local disposable cluster. Cloud-backed clusters incur provider charges independently of this lab."],
-  "destructive_action_risks": ["Cleanup deletes every resource in clusterwise-kubectl and clusterwise-kubectl-empty. Inventory first."],
+  "credential_risks": [
+    "Do not capture kubeconfig content, tokens, certificates, or unrelated cluster inventory."
+  ],
+  "cost_risks": [
+    "Use only a local disposable cluster. Cloud-backed clusters incur provider charges independently of this lab."
+  ],
+  "destructive_action_risks": [
+    "Cleanup deletes every resource in clusterwise-kubectl and clusterwise-kubectl-empty. Inventory first."
+  ],
   "checkpoints": [
     "Current context is the intended disposable cluster.",
     "kubectl version reports a client and a server.",
@@ -76,10 +116,21 @@
     "Inventory the two namespaces; delete them if they exist.",
     "Reapply the documented kubectl manifest for the seeded Pod only after confirming the namespaces are absent."
   ],
-  "sensitive_information": ["kubeconfig content", "tokens", "private cluster endpoints", "cloud account identifiers", "internal node names"],
+  "sensitive_information": [
+    "kubeconfig content",
+    "tokens",
+    "private cluster endpoints",
+    "cloud account identifiers",
+    "internal node names"
+  ],
   "production_connection": "kubectl habits are the same in production. Access scope, namespace policy, and evidence retention change with environment ownership.",
   "interview_connection": "Confirming context and namespace before any kubectl command is a habit interviewers recognize as disciplined.",
-  "related_ids": ["lesson-kubectl-first-steps", "lab-observe-scheduling-handoff", "lab-apply-observe-pod-state", "lab-repair-selector-scope"],
+  "related_ids": [
+    "lesson-kubectl-first-steps",
+    "lab-observe-scheduling-handoff",
+    "lab-apply-observe-pod-state",
+    "lab-repair-selector-scope"
+  ],
   "blocks": [
     {
       "type": "warning",
@@ -308,7 +359,12 @@
         "Empty namespace comparison",
         "What each item proves and does not prove"
       ],
-      "redact": ["kubeconfig paths", "tokens", "private endpoints", "internal node names"]
+      "redact": [
+        "kubeconfig paths",
+        "tokens",
+        "private endpoints",
+        "internal node names"
+      ]
     },
     {
       "type": "command",
@@ -372,7 +428,12 @@
         "Show cleanup verification.",
         "State one thing kubectl habits carry into every later lab."
       ],
-      "redact": ["kubeconfig content", "tokens", "private endpoints", "internal node names"]
+      "redact": [
+        "kubeconfig content",
+        "tokens",
+        "private endpoints",
+        "internal node names"
+      ]
     }
   ]
 }

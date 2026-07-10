@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en" class="no-js">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Trace a Pod&#x27;s ServiceAccount identity through authentication and an RBAC authorization decision using verb, resource, name, and namespace.">
+  <meta name="generator" content="Clusterwise standard-library static generator">
+  <meta name="clusterwise-route" content="lessons/workload-identity-rbac/index.html">
+  <title>Workload identity and RBAC: who is asking for what? · Clusterwise</title>
+  <meta property="og:title" content="Workload identity and RBAC: who is asking for what? · Clusterwise">
+  <meta property="og:description" content="Trace a Pod&#x27;s ServiceAccount identity through authentication and an RBAC authorization decision using verb, resource, name, and namespace.">
+  <meta property="og:type" content="article">
+  <meta property="og:image" content="../../assets/brand/social-card-1200x630.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="../../assets/brand/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="icon" href="../../assets/brand/favicon-64.png" sizes="64x64" type="image/png">
+  <link rel="apple-touch-icon" href="../../assets/brand/app-icon-512.png">
+  <link rel="stylesheet" href="../../assets/css/fonts.css">
+  <link rel="stylesheet" href="../../assets/css/tokens.css">
+  <link rel="stylesheet" href="../../assets/css/base.css">
+  <link rel="stylesheet" href="../../assets/css/layout.css">
+  <link rel="stylesheet" href="../../assets/css/typography.css">
+  <link rel="stylesheet" href="../../assets/css/patterns.css">
+  <link rel="stylesheet" href="../../assets/css/code.css">
+  <link rel="stylesheet" href="../../assets/css/navigation.css">
+  <link rel="stylesheet" href="../../assets/css/diagrams.css">
+  <link rel="stylesheet" href="../../assets/css/utilities.css">
+  <link rel="stylesheet" href="../../assets/css/print.css" media="print">
+  <script defer src="../../assets/js/navigation.js"></script>
+  <script defer src="../../assets/js/copy.js"></script>
+  <script defer src="../../assets/js/progress.js"></script>
+
+</head>
+<body class="page-lesson">
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+  <header class="site-header">
+    <div class="site-header__inner">
+      <a class="brand" href="../../index.html" aria-label="Clusterwise home">
+        <img class="brand__mark" src="../../assets/brand/otto-icon.svg" alt="" width="46" height="40">
+        <span><strong>clusterwise</strong><small>Kubernetes, understood.</small></span>
+      </a>
+      <button class="nav-toggle js-only" type="button" aria-expanded="false" aria-controls="primary-navigation">Menu</button>
+      <nav id="primary-navigation" class="primary-nav" aria-label="Primary navigation">
+        <ul class="primary-nav__list"><li><a href="../../start-here/index.html">Start here</a></li><li><a href="../../path/index.html">Learning path</a></li><li><a href="../../curriculum/index.html">Curriculum</a></li><li><a href="../../labs/index.html">Labs</a></li><li><a href="../../vocabulary/index.html">Vocabulary</a></li><li><a href="../../troubleshooting/index.html">Troubleshooting</a></li><li><a href="../../search/index.html">Search</a></li></ul>
+      </nav>
+    </div>
+  </header>
+  <nav class="breadcrumbs" aria-label="Breadcrumb"><ol><li><a href="../../index.html">Home</a></li><li><a href="../../path/index.html">Learning path</a></li><li><a href="../../path/index.html">Enforce security and access</a></li><li aria-current="page">Workload identity and RBAC: who is asking for what?</li></ol></nav>
+  <main id="main-content" tabindex="-1">
+    <aside class="learning-context" aria-label="Learning location" data-path-step="lesson-workload-identity-rbac" data-path-title="Full Kubernetes apprenticeship" data-sequence-title="Enforce security and access" data-step-position="1" data-step-total="5"><div class="learning-context__location"><p class="learning-context__path">Enforce security and access <span>Step 1 of 5</span></p><p>Identity and policy become meaningful after learners can trace the objects, workloads, traffic, configuration, and data they protect.</p></div><dl><div><dt>Bring</dt><dd>Inspect peer identity and trust; Reason about selectors and scope; Manage configuration and storage</dd></div><div><dt>Building</dt><dd>Enforce identity and access</dd></div></dl><a href="../../path/index.html#sequence-security-access">View this sequence</a></aside><div class="page-shell"><article class="lesson-content"><header class="page-intro"><p class="eyebrow">Concept lesson</p><h1>Workload identity and RBAC: who is asking for what?</h1><p class="lede">Trace a Pod&#x27;s ServiceAccount identity through authentication and an RBAC authorization decision using verb, resource, name, and namespace.</p><details class="page-meta"><summary>Scope, effort, and review boundary</summary><dl class="meta-list"><div><dt>Content type</dt><dd>Concept lesson</dd></div><div><dt>Review stage</dt><dd>editorially-reviewed</dd></div><div><dt>Difficulty</dt><dd>intermediate</dd></div><div><dt>Estimated effort</dt><dd>55–75 minutes</dd></div><div><dt>Technical review</dt><dd>2026-07-10</dd></div><div><dt>Kubernetes scope</dt><dd>v1.32–v1.36; v1.36 docs reviewed</dd></div></dl></details></header><section id="persistent-objects-create-an-access-question" class="content-section"><h2>Persistent objects create an access question</h2><p>Field Notes can now retain data and consume configuration. The next question is not whether those objects exist, but which process is allowed to read or change them.</p><p>A Pod uses a namespaced ServiceAccount identity. Authentication establishes that principal; authorization evaluates a particular request. Neither step says the request is safe to persist.</p></section><section id="principal-plus-request-tuple-plus-grant" class="content-section"><h2>Principal plus request tuple plus grant</h2><p>Read authorization as principal, verb, API group, resource, optional name, and namespace. A Role contains allowed tuples; a RoleBinding connects subjects to that Role in a namespace.</p><p>RBAC grants are additive. There is no deny rule to cancel a broader grant. A 401 points toward authentication; a 403 means the request reached authorization and was not allowed.</p></section><section id="configmap-yes-secret-no" class="pattern pattern--brain_check"><p class="pattern__label">Brain Check</p><h2>ConfigMap yes, Secret no</h2><p class="pattern__prompt">The Role grants get on only ConfigMap field-notes-settings. What should the same ServiceAccount receive for get Secret field-notes-credentials?</p><details><summary>Compare your prediction</summary><p><strong>Answer:</strong> Forbidden. The principal is authenticated, but no RBAC rule allows get on Secrets.</p><ul><li>Resource type and resourceName are part of the tuple.</li><li>A RoleBinding does not expand the Role&#x27;s rules.</li><li>The denial is useful least-privilege evidence.</li></ul></details></section><section id="apply-the-model-to-field-notes" class="content-section"><h2>Apply the model to Field Notes</h2><p>The operations manifest names the ServiceAccount and grants one read action on one ConfigMap. The lab uses impersonation through kubectl auth can-i to ask the API authorization layer directly.</p><p>The Secret is consumed by the Pod but not readable through the API by that ServiceAccount. Mount permission and API read permission are related design decisions, not the same mechanism.</p></section><section id="authorization-evidence" class="pattern pattern--evidence_desk"><p class="pattern__label">Evidence Desk</p><h2>Authorization evidence</h2><p class="pattern__prompt">Record the tuple before the verdict.</p><ul><li>Pod serviceAccountName</li><li>Canonical principal system:serviceaccount:namespace:name</li><li>Role rules</li><li>RoleBinding subject and roleRef</li><li>Allowed ConfigMap check</li><li>Denied Secret check</li><li>No Secret value printed</li></ul></section><section id="operational-boundary-and-transfer" class="content-section"><h2>Operational boundary and transfer</h2><p>Admission control runs after a request is authenticated and authorized. It can still reject or mutate an allowed create/update based on the object.</p><p>That sequence prevents the common model that RBAC is the final word on workload safety.</p></section><section id="lesson-gate" class="pattern pattern--completion_gate"><p class="pattern__label">Completion Gate</p><h2>Lesson gate</h2><p class="pattern__prompt">Predict and verify one allowed and one denied request, naming the exact principal and request tuple.</p><ul><li>Name principal and tuple.</li><li>Explain 401 versus 403.</li><li>Trace Role plus RoleBinding.</li><li>Prove least privilege with one allow and one deny.</li><li>Bridge to admission.</li></ul><h3>Redact or protect</h3><ul><li>Credentials, tokens, private endpoints, internal names, and unnecessary infrastructure identifiers</li></ul><div class="progress-control"><label><input type="checkbox" data-progress-id="lesson-workload-identity-rbac:completion"> Mark locally after you can prove this gate</label><p class="progress-note">Stored only in this browser when local storage is available. This check does not grade or verify your work.</p></div></section><section class="next-action"><p class="pattern__label">Primary continuation</p><h2>Next: Admission and workload security: allowed request, constrained object</h2><p>Build the next part of the model.</p><a class="button" href="../admission-workload-security/index.html">Continue in Enforce security and access</a></section><details class="related"><summary>Explore nearby resources</summary><ul><li><a href="../../labs/field-notes-access-boundaries/index.html">Lab: prove Field Notes identity and access boundaries</a></li><li><a href="../../portfolio/security-access-record/index.html">Evidence gate: workload identity and access</a></li></ul></details><section id="sources" class="source-notes"><h2>Sources and review boundary</h2><p>Sources support technical traceability. Clusterwise explanations and examples are original unless stated otherwise.</p><ul><li><a href="https://kubernetes.io/docs/concepts/security/service-accounts/">Service Accounts</a><span>v1.36 documentation served 2026-07-10 · reviewed 2026-07-10</span></li><li><a href="https://kubernetes.io/docs/reference/access-authn-authz/rbac/">Using RBAC Authorization</a><span>v1.36 documentation served 2026-07-10 · reviewed 2026-07-10</span></li></ul></section></article><aside class="toc-rail"><nav class="page-toc" aria-label="On this page"><h2>On this page</h2><ol><li><a href="#persistent-objects-create-an-access-question">Persistent objects create an access question</a></li><li><a href="#principal-plus-request-tuple-plus-grant">Principal plus request tuple plus grant</a></li><li><a href="#apply-the-model-to-field-notes">Apply the model to Field Notes</a></li><li><a href="#operational-boundary-and-transfer">Operational boundary and transfer</a></li><li><a href="#lesson-gate">Lesson gate</a></li><li><a href="#sources">Sources</a></li></ol></nav></aside></div>
+  </main>
+  <footer class="site-footer">
+    <div class="site-footer__inner">
+      <p><strong>Clusterwise</strong> is an original, offline-capable Kubernetes apprenticeship.</p>
+      <p>Foundation release 0.1.0 · No analytics · Progress stays in your browser.</p>
+      <nav aria-label="Project links">
+        <a href="../../path/index.html">Learning path</a>
+        <a href="../../curriculum/index.html">Curriculum</a>
+        <a href="../../portfolio/index.html">Evidence</a>
+        <a href="../../search/index.html">Search</a>
+      </nav>
+    </div>
+  </footer>
+  <div id="global-status" class="visually-hidden" aria-live="polite"></div>
+</body>
+</html>

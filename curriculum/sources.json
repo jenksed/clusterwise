@@ -113,6 +113,18 @@
     "schema_version":1,"kind":"source","id":"source-kubernetes-deployments","title":"Deployments","slug":"kubernetes-deployments","summary":"Official Deployment/ReplicaSet rollout, revision, status, and strategy documentation.","status":"accepted","source_ids":[],"attribution_status":"reviewed-original","review":{"last_technical_review":"2026-07-10","reviewer":"Clusterwise maintainers","tested_environments":["Official v1.36 docs reviewed"],"kubernetes_versions":["v1.36"]},"source_type":"primary-documentation","publisher":"Kubernetes project","url":"https://kubernetes.io/docs/concepts/workloads/controllers/deployment/","revision":"v1.36 documentation served 2026-07-10","license":"Kubernetes documentation license applies at source","usage":"Verify Deployment/ReplicaSet ownership, rollout strategy, status, pause/rollback concepts.","accessed":"2026-07-10","version_sensitive":true
   },
   {
+    "schema_version":1,"kind":"source","id":"source-kubernetes-replicasets","title":"ReplicaSet","slug":"kubernetes-replicasets","summary":"Official ReplicaSet purpose, selector, Pod-template, adoption, and owner-reference documentation.","status":"accepted","source_ids":[],"attribution_status":"reviewed-original","review":{"last_technical_review":"2026-07-10","reviewer":"Clusterwise maintainers","tested_environments":["Official v1.36 docs reviewed"],"kubernetes_versions":["v1.36"]},"source_type":"primary-documentation","publisher":"Kubernetes project","url":"https://kubernetes.io/docs/concepts/workloads/controllers/replicaset/","revision":"v1.36 documentation served 2026-07-10","license":"Kubernetes documentation license applies at source","usage":"Verify ReplicaSet selection, Pod ownership, replacement, and the recommendation to manage ReplicaSets through Deployments.","accessed":"2026-07-10","version_sensitive":true
+  },
+  {
+    "schema_version":1,"kind":"source","id":"source-kubernetes-garbage-collection","title":"Garbage Collection","slug":"kubernetes-garbage-collection","summary":"Official owner/dependent, ownerReference, cascading-deletion, and invalid-owner documentation.","status":"accepted","source_ids":[],"attribution_status":"reviewed-original","review":{"last_technical_review":"2026-07-10","reviewer":"Clusterwise maintainers","tested_environments":["Official v1.36 docs reviewed"],"kubernetes_versions":["v1.36"]},"source_type":"primary-documentation","publisher":"Kubernetes project","url":"https://kubernetes.io/docs/concepts/architecture/garbage-collection/","revision":"v1.36 documentation served 2026-07-10","license":"Kubernetes documentation license applies at source","usage":"Verify owner references as dependency metadata and distinguish ownership from label selection.","accessed":"2026-07-10","version_sensitive":true
+  },
+  {
+    "schema_version":1,"kind":"source","id":"source-kubernetes-deployment-api","title":"Deployment API reference","slug":"kubernetes-deployment-api","summary":"Official apps/v1 Deployment specification and status field definitions.","status":"accepted","source_ids":[],"attribution_status":"reviewed-original","review":{"last_technical_review":"2026-07-10","reviewer":"Clusterwise maintainers","tested_environments":["Official v1.36 API reference reviewed"],"kubernetes_versions":["v1.36"]},"source_type":"primary-documentation","publisher":"Kubernetes project","url":"https://kubernetes.io/docs/reference/kubernetes-api/workload-resources/deployment-v1/","revision":"v1.36 API reference served 2026-07-10","license":"Kubernetes documentation license applies at source","usage":"Verify observedGeneration, replicas, updatedReplicas, readyReplicas, availableReplicas, unavailableReplicas, and Deployment condition definitions.","accessed":"2026-07-10","version_sensitive":true
+  },
+  {
+    "schema_version":1,"kind":"source","id":"source-kubectl-rollout","title":"kubectl rollout reference","slug":"kubectl-rollout","summary":"Official kubectl rollout status, history, pause, resume, restart, and undo command reference.","status":"accepted","source_ids":[],"attribution_status":"reviewed-original","review":{"last_technical_review":"2026-07-10","reviewer":"Clusterwise maintainers","tested_environments":["Official v1.36 kubectl reference reviewed"],"kubernetes_versions":["v1.36"]},"source_type":"primary-documentation","publisher":"Kubernetes project","url":"https://kubernetes.io/docs/reference/kubectl/generated/kubectl_rollout/","revision":"v1.36 kubectl reference served 2026-07-10","license":"Kubernetes documentation license applies at source","usage":"Verify rollout status, history, pause/resume, and undo command behavior and boundaries.","accessed":"2026-07-10","version_sensitive":true
+  },
+  {
     "schema_version":1,"kind":"source","id":"source-kubernetes-probes","title":"Configure Liveness, Readiness and Startup Probes","slug":"kubernetes-probes","summary":"Official probe purpose, behavior, and configuration documentation.","status":"accepted","source_ids":[],"attribution_status":"reviewed-original","review":{"last_technical_review":"2026-07-10","reviewer":"Clusterwise maintainers","tested_environments":["Official v1.36 docs reviewed"],"kubernetes_versions":["v1.36"]},"source_type":"primary-documentation","publisher":"Kubernetes project","url":"https://kubernetes.io/docs/tasks/configure-pod-container/configure-liveness-readiness-startup-probes/","revision":"v1.36 documentation served 2026-07-10","license":"Kubernetes documentation license applies at source","usage":"Verify readiness traffic gating, liveness restart, startup gating, and probe cautions.","accessed":"2026-07-10","version_sensitive":true
   },
   {
@@ -159,5 +171,304 @@
   },
   {
     "schema_version":1,"kind":"source","id":"source-linux-foundation-lfs158","title":"Introduction to Kubernetes (LFS158)","slug":"linux-foundation-lfs158","summary":"Linux Foundation free introductory course covering Kubernetes origin, architecture, primary components, building blocks, services, and standalone application deployment.","status":"accepted","source_ids":[],"attribution_status":"reviewed-original","review":{"last_technical_review":"2026-07-10","reviewer":"Clusterwise maintainers","tested_environments":["Course outline and reviews reviewed; pedagogical approach informed phase pacing and module ordering"],"kubernetes_versions":["Version-independent pedagogical reference; aligns with v1.32–v1.36"]},"source_type":"original-contract","publisher":"Linux Foundation","url":"https://training.linuxfoundation.org/training/introduction-to-kubernetes/","revision":"Course catalog entry served 2026-07-10","license":"Linux Foundation Training terms apply at source","usage":"Reference for pacing, why-before-how motivation, and the building-blocks framing used across Phase 2 modules.","accessed":"2026-07-10","version_sensitive":false
+  },
+  {
+    "schema_version": 1,
+    "kind": "source",
+    "id": "source-kubernetes-configmaps",
+    "title": "ConfigMaps",
+    "slug": "kubernetes-configmaps",
+    "summary": "Official configuration data injection and update behavior for ConfigMaps.",
+    "url": "https://kubernetes.io/docs/concepts/configuration/configmap/",
+    "usage": "Verify ConfigMap data delivery, environment-variable restart boundaries, mounted update behavior, and immutability.",
+    "status": "accepted",
+    "source_ids": [],
+    "attribution_status": "reviewed-original",
+    "review": {
+      "last_technical_review": "2026-07-10",
+      "reviewer": "Clusterwise maintainers",
+      "tested_environments": [
+        "Official Kubernetes documentation review"
+      ],
+      "kubernetes_versions": [
+        "v1.32–v1.36; v1.36 docs reviewed"
+      ]
+    },
+    "source_type": "primary-documentation",
+    "publisher": "Kubernetes project",
+    "revision": "v1.36 documentation served 2026-07-10",
+    "license": "Kubernetes documentation license applies at source",
+    "accessed": "2026-07-10",
+    "version_sensitive": true
+  }
+  ,
+  {
+    "schema_version": 1,
+    "kind": "source",
+    "id": "source-kubernetes-secrets",
+    "title": "Secrets",
+    "slug": "kubernetes-secrets",
+    "summary": "Official Secret object handling, exposure cautions, and consumption patterns.",
+    "url": "https://kubernetes.io/docs/concepts/configuration/secret/",
+    "usage": "Verify Secret data handling, mounting, environment exposure, and protection boundaries.",
+    "status": "accepted",
+    "source_ids": [],
+    "attribution_status": "reviewed-original",
+    "review": {
+      "last_technical_review": "2026-07-10",
+      "reviewer": "Clusterwise maintainers",
+      "tested_environments": [
+        "Official Kubernetes documentation review"
+      ],
+      "kubernetes_versions": [
+        "v1.32–v1.36; v1.36 docs reviewed"
+      ]
+    },
+    "source_type": "primary-documentation",
+    "publisher": "Kubernetes project",
+    "revision": "v1.36 documentation served 2026-07-10",
+    "license": "Kubernetes documentation license applies at source",
+    "accessed": "2026-07-10",
+    "version_sensitive": true
+  }
+  ,
+  {
+    "schema_version": 1,
+    "kind": "source",
+    "id": "source-kubernetes-persistent-volumes",
+    "title": "Persistent Volumes",
+    "slug": "kubernetes-persistent-volumes",
+    "summary": "Official PV, PVC, StorageClass, binding, lifecycle, and reclaim behavior.",
+    "url": "https://kubernetes.io/docs/concepts/storage/persistent-volumes/",
+    "usage": "Verify claim binding, Pod-independent volume lifecycle, access modes, and reclaim policy boundaries.",
+    "status": "accepted",
+    "source_ids": [],
+    "attribution_status": "reviewed-original",
+    "review": {
+      "last_technical_review": "2026-07-10",
+      "reviewer": "Clusterwise maintainers",
+      "tested_environments": [
+        "Official Kubernetes documentation review"
+      ],
+      "kubernetes_versions": [
+        "v1.32–v1.36; v1.36 docs reviewed"
+      ]
+    },
+    "source_type": "primary-documentation",
+    "publisher": "Kubernetes project",
+    "revision": "v1.36 documentation served 2026-07-10",
+    "license": "Kubernetes documentation license applies at source",
+    "accessed": "2026-07-10",
+    "version_sensitive": true
+  }
+  ,
+  {
+    "schema_version": 1,
+    "kind": "source",
+    "id": "source-kubernetes-service-accounts",
+    "title": "Service Accounts",
+    "slug": "kubernetes-service-accounts",
+    "summary": "Official workload identity and projected token behavior for ServiceAccounts.",
+    "url": "https://kubernetes.io/docs/concepts/security/service-accounts/",
+    "usage": "Verify namespaced workload identity, projected tokens, and default-permission boundaries.",
+    "status": "accepted",
+    "source_ids": [],
+    "attribution_status": "reviewed-original",
+    "review": {
+      "last_technical_review": "2026-07-10",
+      "reviewer": "Clusterwise maintainers",
+      "tested_environments": [
+        "Official Kubernetes documentation review"
+      ],
+      "kubernetes_versions": [
+        "v1.32–v1.36; v1.36 docs reviewed"
+      ]
+    },
+    "source_type": "primary-documentation",
+    "publisher": "Kubernetes project",
+    "revision": "v1.36 documentation served 2026-07-10",
+    "license": "Kubernetes documentation license applies at source",
+    "accessed": "2026-07-10",
+    "version_sensitive": true
+  }
+  ,
+  {
+    "schema_version": 1,
+    "kind": "source",
+    "id": "source-kubernetes-rbac",
+    "title": "Using RBAC Authorization",
+    "slug": "kubernetes-rbac",
+    "summary": "Official Role, ClusterRole, binding, verb, resource, and least-privilege behavior.",
+    "url": "https://kubernetes.io/docs/reference/access-authn-authz/rbac/",
+    "usage": "Verify RBAC subjects, rules, scope, additive grants, and authorization checks.",
+    "status": "accepted",
+    "source_ids": [],
+    "attribution_status": "reviewed-original",
+    "review": {
+      "last_technical_review": "2026-07-10",
+      "reviewer": "Clusterwise maintainers",
+      "tested_environments": [
+        "Official Kubernetes documentation review"
+      ],
+      "kubernetes_versions": [
+        "v1.32–v1.36; v1.36 docs reviewed"
+      ]
+    },
+    "source_type": "primary-documentation",
+    "publisher": "Kubernetes project",
+    "revision": "v1.36 documentation served 2026-07-10",
+    "license": "Kubernetes documentation license applies at source",
+    "accessed": "2026-07-10",
+    "version_sensitive": true
+  }
+  ,
+  {
+    "schema_version": 1,
+    "kind": "source",
+    "id": "source-kubernetes-admission",
+    "title": "Admission Control",
+    "slug": "kubernetes-admission",
+    "summary": "Official request ordering and built-in admission-controller behavior.",
+    "url": "https://kubernetes.io/docs/reference/access-authn-authz/admission-controllers/",
+    "usage": "Verify that admission follows authentication and authorization and may mutate or reject persisted requests.",
+    "status": "accepted",
+    "source_ids": [],
+    "attribution_status": "reviewed-original",
+    "review": {
+      "last_technical_review": "2026-07-10",
+      "reviewer": "Clusterwise maintainers",
+      "tested_environments": [
+        "Official Kubernetes documentation review"
+      ],
+      "kubernetes_versions": [
+        "v1.32–v1.36; v1.36 docs reviewed"
+      ]
+    },
+    "source_type": "primary-documentation",
+    "publisher": "Kubernetes project",
+    "revision": "v1.36 documentation served 2026-07-10",
+    "license": "Kubernetes documentation license applies at source",
+    "accessed": "2026-07-10",
+    "version_sensitive": true
+  }
+  ,
+  {
+    "schema_version": 1,
+    "kind": "source",
+    "id": "source-kubernetes-observability",
+    "title": "Observability",
+    "slug": "kubernetes-observability",
+    "summary": "Official overview of metrics, logs, traces, and evidence boundaries.",
+    "url": "https://kubernetes.io/docs/concepts/cluster-administration/observability/",
+    "usage": "Verify observability signal roles and the limits of Kubernetes-native telemetry.",
+    "status": "accepted",
+    "source_ids": [],
+    "attribution_status": "reviewed-original",
+    "review": {
+      "last_technical_review": "2026-07-10",
+      "reviewer": "Clusterwise maintainers",
+      "tested_environments": [
+        "Official Kubernetes documentation review"
+      ],
+      "kubernetes_versions": [
+        "v1.32–v1.36; v1.36 docs reviewed"
+      ]
+    },
+    "source_type": "primary-documentation",
+    "publisher": "Kubernetes project",
+    "revision": "v1.36 documentation served 2026-07-10",
+    "license": "Kubernetes documentation license applies at source",
+    "accessed": "2026-07-10",
+    "version_sensitive": true
+  }
+  ,
+  {
+    "schema_version": 1,
+    "kind": "source",
+    "id": "source-kubernetes-logging",
+    "title": "Logging Architecture",
+    "slug": "kubernetes-logging",
+    "summary": "Official container, node, component, and cluster-level logging architecture.",
+    "url": "https://kubernetes.io/docs/concepts/cluster-administration/logging/",
+    "usage": "Verify stdout and stderr capture, kubelet log access, rotation, and external retention responsibilities.",
+    "status": "accepted",
+    "source_ids": [],
+    "attribution_status": "reviewed-original",
+    "review": {
+      "last_technical_review": "2026-07-10",
+      "reviewer": "Clusterwise maintainers",
+      "tested_environments": [
+        "Official Kubernetes documentation review"
+      ],
+      "kubernetes_versions": [
+        "v1.32–v1.36; v1.36 docs reviewed"
+      ]
+    },
+    "source_type": "primary-documentation",
+    "publisher": "Kubernetes project",
+    "revision": "v1.36 documentation served 2026-07-10",
+    "license": "Kubernetes documentation license applies at source",
+    "accessed": "2026-07-10",
+    "version_sensitive": true
+  }
+  ,
+  {
+    "schema_version": 1,
+    "kind": "source",
+    "id": "source-kubernetes-drain",
+    "title": "Safely Drain a Node",
+    "slug": "kubernetes-drain",
+    "summary": "Official controlled node-drain, disruption, and DaemonSet behavior.",
+    "url": "https://kubernetes.io/docs/tasks/administer-cluster/safely-drain-node/",
+    "usage": "Verify change-safety boundaries for cordon, drain, disruption budgets, and node maintenance.",
+    "status": "accepted",
+    "source_ids": [],
+    "attribution_status": "reviewed-original",
+    "review": {
+      "last_technical_review": "2026-07-10",
+      "reviewer": "Clusterwise maintainers",
+      "tested_environments": [
+        "Official Kubernetes documentation review"
+      ],
+      "kubernetes_versions": [
+        "v1.32–v1.36; v1.36 docs reviewed"
+      ]
+    },
+    "source_type": "primary-documentation",
+    "publisher": "Kubernetes project",
+    "revision": "v1.36 documentation served 2026-07-10",
+    "license": "Kubernetes documentation license applies at source",
+    "accessed": "2026-07-10",
+    "version_sensitive": true
+  }
+  ,
+  {
+    "schema_version": 1,
+    "kind": "source",
+    "id": "source-kubernetes-upgrades",
+    "title": "Cluster Upgrade",
+    "slug": "kubernetes-upgrades",
+    "summary": "Official upgrade planning and version-skew guidance entrypoint.",
+    "url": "https://kubernetes.io/docs/tasks/administer-cluster/cluster-upgrade/",
+    "usage": "Verify controlled upgrade planning, component order, and rollback preparation boundaries.",
+    "status": "accepted",
+    "source_ids": [],
+    "attribution_status": "reviewed-original",
+    "review": {
+      "last_technical_review": "2026-07-10",
+      "reviewer": "Clusterwise maintainers",
+      "tested_environments": [
+        "Official Kubernetes documentation review"
+      ],
+      "kubernetes_versions": [
+        "v1.32–v1.36; v1.36 docs reviewed"
+      ]
+    },
+    "source_type": "primary-documentation",
+    "publisher": "Kubernetes project",
+    "revision": "v1.36 documentation served 2026-07-10",
+    "license": "Kubernetes documentation license applies at source",
+    "accessed": "2026-07-10",
+    "version_sensitive": true
   }
 ]

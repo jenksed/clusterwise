@@ -42,9 +42,17 @@
 .warning__mark { display: grid; place-items: center; width: 2.25rem; height: 2.25rem; color: #fff; background: var(--caution); border-radius: 50%; font-weight: 900; }
 .warning--danger .warning__mark { background: var(--danger); }
 .source-notes { padding-top: var(--space-5); border-top: 2px solid var(--line-strong); font-size: .9rem; }
-.source-notes li { display: grid; gap: var(--space-1); }
+.source-notes li { min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-1); }
 .source-notes span { color: var(--ink-muted); }
+.source-notes a, .source-notes span { min-width: 0; overflow-wrap: anywhere; word-break: break-word; }
 .related { padding: var(--space-5); border: 1px solid var(--line-strong); background: var(--surface); }
+.related summary { cursor: pointer; font-weight: 800; }
+.next-action { margin: var(--space-8) 0 var(--space-6); padding: var(--space-6); color: #fff; background: var(--terminal); border-radius: var(--radius); }
+.next-action h2, .next-action .pattern__label { color: #fff; }
+.next-action h2 { margin-top: 0; }
+.next-action .button { color: var(--ink); background: var(--progress-bright); }
+.next-action--planned { color: var(--ink); background: var(--surface-inset); border: 2px dashed var(--line-strong); }
+.next-action--planned h2, .next-action--planned .pattern__label { color: var(--ink); }
 @media (max-width: 38rem) {
   .precision-grid, .contrast-grid { grid-template-columns: 1fr; }
   .pattern, .warning { padding: var(--space-4); }

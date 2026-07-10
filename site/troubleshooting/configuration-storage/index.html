@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en" class="no-js">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Localize stale configuration, Secret exposure, Pending claims, mount failures, and lost application state without collapsing them into a Pod restart.">
+  <meta name="generator" content="Clusterwise standard-library static generator">
+  <meta name="clusterwise-route" content="troubleshooting/configuration-storage/index.html">
+  <title>Configuration and storage first response · Clusterwise</title>
+  <meta property="og:title" content="Configuration and storage first response · Clusterwise">
+  <meta property="og:description" content="Localize stale configuration, Secret exposure, Pending claims, mount failures, and lost application state without collapsing them into a Pod restart.">
+  <meta property="og:type" content="article">
+  <meta property="og:image" content="../../assets/brand/social-card-1200x630.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="../../assets/brand/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="icon" href="../../assets/brand/favicon-64.png" sizes="64x64" type="image/png">
+  <link rel="apple-touch-icon" href="../../assets/brand/app-icon-512.png">
+  <link rel="stylesheet" href="../../assets/css/fonts.css">
+  <link rel="stylesheet" href="../../assets/css/tokens.css">
+  <link rel="stylesheet" href="../../assets/css/base.css">
+  <link rel="stylesheet" href="../../assets/css/layout.css">
+  <link rel="stylesheet" href="../../assets/css/typography.css">
+  <link rel="stylesheet" href="../../assets/css/patterns.css">
+  <link rel="stylesheet" href="../../assets/css/code.css">
+  <link rel="stylesheet" href="../../assets/css/navigation.css">
+  <link rel="stylesheet" href="../../assets/css/diagrams.css">
+  <link rel="stylesheet" href="../../assets/css/utilities.css">
+  <link rel="stylesheet" href="../../assets/css/print.css" media="print">
+  <script defer src="../../assets/js/navigation.js"></script>
+  <script defer src="../../assets/js/copy.js"></script>
+  <script defer src="../../assets/js/progress.js"></script>
+
+</head>
+<body class="page-troubleshooting">
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+  <header class="site-header">
+    <div class="site-header__inner">
+      <a class="brand" href="../../index.html" aria-label="Clusterwise home">
+        <img class="brand__mark" src="../../assets/brand/otto-icon.svg" alt="" width="46" height="40">
+        <span><strong>clusterwise</strong><small>Kubernetes, understood.</small></span>
+      </a>
+      <button class="nav-toggle js-only" type="button" aria-expanded="false" aria-controls="primary-navigation">Menu</button>
+      <nav id="primary-navigation" class="primary-nav" aria-label="Primary navigation">
+        <ul class="primary-nav__list"><li><a href="../../start-here/index.html">Start here</a></li><li><a href="../../path/index.html">Learning path</a></li><li><a href="../../curriculum/index.html">Curriculum</a></li><li><a href="../../labs/index.html">Labs</a></li><li><a href="../../vocabulary/index.html">Vocabulary</a></li><li><a href="../index.html" aria-current="page">Troubleshooting</a></li><li><a href="../../search/index.html">Search</a></li></ul>
+      </nav>
+    </div>
+  </header>
+  <nav class="breadcrumbs" aria-label="Breadcrumb"><ol><li><a href="../../index.html">Home</a></li><li><a href="../../path/index.html">Learning path</a></li><li><a href="../../path/index.html">Manage configuration and storage</a></li><li aria-current="page">Configuration and storage first response</li></ol></nav>
+  <main id="main-content" tabindex="-1">
+    <aside class="learning-context" aria-label="Learning location" data-path-step="troubleshooting-configuration-storage" data-path-title="Full Kubernetes apprenticeship" data-sequence-title="Manage configuration and storage" data-step-position="4" data-step-total="5"><div class="learning-context__location"><p class="learning-context__path">Manage configuration and storage <span>Step 4 of 5</span></p><p>Workloads and request paths are established; persistent configuration and data can now be reasoned about as lifecycle dependencies.</p></div><dl><div><dt>Bring</dt><dd>Trace controller ownership; Trace a Service request</dd></div><div><dt>Building</dt><dd>Manage configuration and storage</dd></div></dl><a href="../../path/index.html#sequence-configuration-storage">View this sequence</a></aside><div class="page-shell"><article class="lesson-content"><header class="page-intro"><p class="eyebrow">Troubleshooting</p><h1>Configuration and storage first response</h1><p class="lede">Localize stale configuration, Secret exposure, Pending claims, mount failures, and lost application state without collapsing them into a Pod restart.</p><details class="page-meta"><summary>Scope, effort, and review boundary</summary><dl class="meta-list"><div><dt>Content type</dt><dd>Troubleshooting</dd></div><div><dt>Review stage</dt><dd>editorially-reviewed</dd></div><div><dt>Technical review</dt><dd>2026-07-10</dd></div><div><dt>Kubernetes scope</dt><dd>v1.32–v1.36; v1.36 docs reviewed</dd></div></dl></details></header><section id="the-object-is-current-the-process-is-not" class="content-section"><h2>The object is current; the process is not</h2><p>Field Notes reports blue while the ConfigMap says green. Restarting blindly may work, but it would skip the mechanism: environment capture happened at process start.</p><p>A second alert says the task count reset. Before attributing both symptoms to configuration, inspect whether /data is the PVC mount and whether the same claim remained bound.</p></section><section id="choose-the-discriminating-test" class="pattern pattern--brain_check"><p class="pattern__label">Brain Check</p><h2>Choose the discriminating test</h2><p class="pattern__prompt">Which single observation separates stale environment from failed ConfigMap update?</p><details><summary>Compare your prediction</summary><p><strong>Answer:</strong> Compare the ConfigMap value with the value reported by the existing process and record the Pod UID/start time.</p><ul><li>Different values prove delivery/refresh lag after object update.</li><li>The same values redirect the investigation to application logic.</li><li>A restart is then a tested correction, not exploration.</li></ul></details></section><section id="evidence-order" class="pattern pattern--evidence_desk"><p class="pattern__label">Evidence Desk</p><h2>Evidence order</h2><p class="pattern__prompt">Collect the smallest set that separates the plausible mechanisms.</p><ul><li>Repository source and object resourceVersion</li><li>Pod template references and UID</li><li>Application-reported non-sensitive value</li><li>PVC/PV phase, StorageClass, access mode, and events</li><li>Mount events and application-level data check</li></ul></section><section id="first-operational-update" class="pattern pattern--incident_desk"><p class="pattern__label">Incident Desk</p><h2>First operational update</h2><p class="pattern__prompt">Communicate before certainty becomes perfect.</p><ul><li>Impact and scope</li><li>Confirmed evidence and its boundary</li><li>Ranked hypotheses</li><li>Safe action taken or proposed</li><li>Verification still owed</li><li>Next owner and update point</li></ul></section><section id="troubleshooting-gate" class="pattern pattern--completion_gate"><p class="pattern__label">Completion Gate</p><h2>Troubleshooting gate</h2><p class="pattern__prompt">Resolve a changed-object/unchanged-process case and a storage-lifecycle case without deleting the claim.</p><ul><li>Object and process agree.</li><li>Claim is Bound and mount events are clean.</li><li>Replacement reads expected application data.</li><li>User path succeeds.</li><li>Backup/restore limitations are recorded.</li></ul><h3>Redact or protect</h3><ul><li>Credentials, private addresses, internal names, and customer data</li></ul><div class="progress-control"><label><input type="checkbox" data-progress-id="troubleshooting-configuration-storage:completion"> Mark locally after you can prove this gate</label><p class="progress-note">Stored only in this browser when local storage is available. This check does not grade or verify your work.</p></div></section><section class="next-action"><p class="pattern__label">Primary continuation</p><h2>Next: Evidence gate: configuration and storage lifecycle</h2><p>Turn executed work into a bounded evidence record.</p><a class="button" href="../../portfolio/configuration-storage-record/index.html">Continue in Manage configuration and storage</a></section><details class="related"><summary>Explore nearby resources</summary><ul><li><a href="../../lessons/config-delivery-boundaries/index.html">Configuration delivery: value, consumer, and refresh boundary</a></li><li><a href="../../lessons/persistent-data-lifecycle/index.html">Persistent data: Pod replacement without data replacement</a></li><li><a href="../../labs/field-notes-config-persistence/index.html">Lab: change configuration and prove persistent state</a></li><li><a href="../../portfolio/configuration-storage-record/index.html">Evidence gate: configuration and storage lifecycle</a></li></ul></details><section id="sources" class="source-notes"><h2>Sources and review boundary</h2><p>Sources support technical traceability. Clusterwise explanations and examples are original unless stated otherwise.</p><ul><li><a href="https://kubernetes.io/docs/concepts/configuration/configmap/">ConfigMaps</a><span>v1.36 documentation served 2026-07-10 · reviewed 2026-07-10</span></li><li><a href="https://kubernetes.io/docs/concepts/configuration/secret/">Secrets</a><span>v1.36 documentation served 2026-07-10 · reviewed 2026-07-10</span></li><li><a href="https://kubernetes.io/docs/concepts/storage/persistent-volumes/">Persistent Volumes</a><span>v1.36 documentation served 2026-07-10 · reviewed 2026-07-10</span></li></ul></section></article><aside class="toc-rail"><nav class="page-toc" aria-label="On this page"><h2>On this page</h2><ol><li><a href="#the-object-is-current-the-process-is-not">The object is current; the process is not</a></li><li><a href="#troubleshooting-gate">Troubleshooting gate</a></li><li><a href="#sources">Sources</a></li></ol></nav></aside></div>
+  </main>
+  <footer class="site-footer">
+    <div class="site-footer__inner">
+      <p><strong>Clusterwise</strong> is an original, offline-capable Kubernetes apprenticeship.</p>
+      <p>Foundation release 0.1.0 · No analytics · Progress stays in your browser.</p>
+      <nav aria-label="Project links">
+        <a href="../../path/index.html">Learning path</a>
+        <a href="../../curriculum/index.html">Curriculum</a>
+        <a href="../../portfolio/index.html">Evidence</a>
+        <a href="../../search/index.html">Search</a>
+      </nav>
+    </div>
+  </footer>
+  <div id="global-status" class="visually-hidden" aria-live="polite"></div>
+</body>
+</html>

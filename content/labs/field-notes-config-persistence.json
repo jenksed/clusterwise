@@ -1,0 +1,308 @@
+{
+  "schema_version": 1,
+  "kind": "lab",
+  "id": "lab-field-notes-config-persistence",
+  "title": "Lab: change configuration and prove persistent state",
+  "slug": "field-notes-config-persistence",
+  "summary": "Use the operations Field Notes checkpoint to observe environment capture, controlled restart, PVC binding, and task survival across Pod replacement.",
+  "status": "implemented",
+  "source_ids": [
+    "source-kubernetes-configmaps",
+    "source-kubernetes-secrets",
+    "source-kubernetes-persistent-volumes"
+  ],
+  "attribution_status": "reviewed-original",
+  "review": {
+    "last_technical_review": "2026-07-10",
+    "reviewer": "Clusterwise maintainers",
+    "tested_environments": [
+      "Kustomize render and command review; live Kind execution blocked after the approval service reached its usage limit on 2026-07-10"
+    ],
+    "kubernetes_versions": [
+      "v1.32–v1.36; v1.36 docs reviewed"
+    ]
+  },
+  "lab_type": "assisted-investigation",
+  "objective": "Prove configuration refresh and storage lifecycle as two independent chains.",
+  "environment": "Disposable Kind cluster using Kubernetes v1.32.2 and the local Field Notes image",
+  "supported_architectures": [
+    "arm64",
+    "amd64"
+  ],
+  "supported_operating_systems": [
+    "macOS or Linux with a supported local container runtime, Kind, and kubectl"
+  ],
+  "kubernetes_version_assumptions": [
+    "Validated manifests target Kubernetes v1.32–v1.36 APIs",
+    "kubectl is within the supported version-skew range"
+  ],
+  "required_tools": [
+    "kubectl",
+    "Kustomize support built into kubectl",
+    "The local Field Notes image loaded by lab-system/k8s/scripts/build-load-image.sh"
+  ],
+  "required_resources": [
+    "One Ready schedulable node",
+    "A default dynamic StorageClass for the persistence exercise",
+    "Permission to create and delete clusterwise-operations"
+  ],
+  "prerequisites": [
+    "Complete both configuration and persistence lessons.",
+    "Load the local Field Notes image into the named disposable cluster.",
+    "Confirm clusterwise-operations is absent."
+  ],
+  "estimated_time": "55–75 minutes",
+  "difficulty": "intermediate",
+  "scenario": "A reviewed ConfigMap change is visible in the API, but Field Notes still reports the old theme; the team also needs proof that a replacement will not erase recorded tasks.",
+  "initial_state": "The disposable cluster is reachable; clusterwise-operations is absent; the local Field Notes image is loaded.",
+  "desired_end_state": "Field Notes reports the green theme from a replacement Pod, the task count survives another Pod replacement, and the namespace is removed.",
+  "concepts_introduced": [],
+  "concepts_reinforced": [
+    "concept-pod-lifecycle",
+    "concept-controller-ownership",
+    "concept-evidence-boundary"
+  ],
+  "vocabulary": [
+    "term-desired-state",
+    "term-observed-state",
+    "term-verification"
+  ],
+  "safety_warning": "This lab creates and deletes clusterwise-operations. Confirm the disposable context and namespace ownership before every state-changing command.",
+  "credential_risks": [
+    "The included Secret contains only a disposable demonstration value; never substitute a workplace credential.",
+    "Do not publish kubeconfig data, tokens, or decoded Secret values."
+  ],
+  "cost_risks": [
+    "The lab creates only small local resources and no cloud load balancer."
+  ],
+  "destructive_action_risks": [
+    "Cleanup deletes every resource in clusterwise-operations after an explicit scope check."
+  ],
+  "checkpoints": [
+    "PVC is Bound and baseline status reports operations, blue, release 1.0, and credential_present true.",
+    "ConfigMap changes to green while the existing Pod continues to report blue.",
+    "A controlled restart produces a new Pod UID reporting green.",
+    "A task is created and survives deletion and replacement of the API Pod.",
+    "Cleanup removes the namespace."
+  ],
+  "common_failure_signals": [
+    "PVC Pending: inspect StorageClass and events before the Pod.",
+    "ImageNeverPull: rebuild and load the local image.",
+    "Status remains blue after restart: compare ConfigMap data, Pod start time, and envFrom reference."
+  ],
+  "investigation_guidance": [
+    "Record Pod UID before every replacement.",
+    "Never print the Secret value; credential_present is the safe application boundary.",
+    "Verify controller convergence and the application status separately."
+  ],
+  "evidence_requirements": [
+    "ConfigMap value and resourceVersion before/after",
+    "PVC Bound evidence",
+    "Old and new Pod UIDs",
+    "Application status before and after restart",
+    "Task creation and post-replacement task_count",
+    "Cleanup verification"
+  ],
+  "completion_criteria": [
+    "Explain why the object changed before the process.",
+    "Show a new Pod UID with green status.",
+    "Show a second replacement preserving task_count.",
+    "State what remains unproven about backup and rotation.",
+    "Verify cleanup."
+  ],
+  "cleanup": [
+    "Delete clusterwise-operations after capturing evidence.",
+    "Verify the namespace returns NotFound."
+  ],
+  "reset_procedure": [
+    "Delete clusterwise-operations, verify absence, then reapply the operations base."
+  ],
+  "sensitive_information": [
+    "Kubeconfig content, tokens, private addresses, real Secret values, and internal infrastructure names."
+  ],
+  "production_connection": "The same chain applies to GitOps-driven configuration and CSI-backed storage; production adds change review, backup, restore, and credential rotation.",
+  "interview_connection": "Use the two independent chains to answer ConfigMap refresh and Pod-persistence questions.",
+  "related_ids": [
+    "lesson-config-delivery-boundaries",
+    "lesson-persistent-data-lifecycle",
+    "evidence-configuration-storage-record"
+  ],
+  "blocks": [
+    {
+      "type": "warning",
+      "severity": "danger",
+      "title": "Disposable namespace only",
+      "text": "Confirm the active context is the named disposable cluster and that clusterwise-operations contains no work to preserve."
+    },
+    {
+      "type": "prose",
+      "title": "Question before command",
+      "paragraphs": [
+        "You are changing two lifecycles at once only so you can compare them: configuration should require a deliberate process replacement, while persistent task data should survive that replacement.",
+        "Capture source, object, Pod UID, and application behavior. Do not call the ConfigMap update complete when only kubectl reports configured."
+      ]
+    },
+    {
+      "type": "brain_check",
+      "title": "One object changes; which observations move?",
+      "prompt": "After applying config-green without replacing the Pod, predict ConfigMap data, Pod UID, application theme, and endpoint readiness.",
+      "answer": "ConfigMap data becomes green; Pod UID and application theme stay unchanged; readiness remains true.",
+      "reasoning": [
+        "The environment is captured at process start.",
+        "No Pod-template change occurred.",
+        "Readiness answers serving eligibility, not configuration freshness."
+      ]
+    },
+    {
+      "type": "command",
+      "title": "Apply the known operations baseline",
+      "context": {
+        "machine": "workstation with kubectl",
+        "user": "your normal user",
+        "directory": "Clusterwise repository root",
+        "purpose": "Create the ConfigMap, Secret, PVC, ServiceAccount, RBAC, Deployment, Service, and client Pod",
+        "changes_state": true,
+        "safe_to_rerun": true,
+        "risk": "Creates small namespace-scoped workloads and storage.",
+        "recovery": "Delete clusterwise-operations.",
+        "verification": "The PVC is Bound and the API and client Pods become Ready."
+      },
+      "command": "kubectl apply -k lab-system/k8s/operations/base && kubectl wait --for=condition=Ready pod --all -n clusterwise-operations --timeout=180s",
+      "explanation": "The common baseline makes every later observation comparable. Wait for readiness before attributing a later change to the scenario.",
+      "expected_state": "The PVC is Bound; field-notes-api and operations-client are Ready."
+    },
+    {
+      "type": "command",
+      "title": "Capture the baseline chain",
+      "context": {
+        "machine": "workstation with kubectl",
+        "user": "your normal user",
+        "directory": "Clusterwise repository root",
+        "purpose": "Record claim binding, Pod UID, and non-sensitive application status",
+        "changes_state": false,
+        "safe_to_rerun": true
+      },
+      "command": "kubectl get pvc,pod -n clusterwise-operations -o wide && kubectl exec operations-client -n clusterwise-operations -- wget -q -O- http://field-notes-api/api/status",
+      "explanation": "The claim and Pod identify storage and process instances; /api/status reports consumed configuration without exposing the token.",
+      "expected_state": "PVC is Bound; status reports theme blue and credential_present true."
+    },
+    {
+      "type": "command",
+      "title": "Change source without replacing the process",
+      "context": {
+        "machine": "workstation with kubectl",
+        "user": "your normal user",
+        "directory": "Clusterwise repository root",
+        "purpose": "Update only the ConfigMap and compare API state with process state",
+        "changes_state": true,
+        "safe_to_rerun": true,
+        "risk": "Changes only the disposable Field Notes checkpoint.",
+        "recovery": "Reapply lab-system/k8s/operations/base or delete the namespace.",
+        "verification": "Object and process values are captured separately."
+      },
+      "command": "kubectl apply -k lab-system/k8s/operations/scenarios/config-green && kubectl get configmap field-notes-settings -n clusterwise-operations -o jsonpath='{.data.FIELD_NOTES_THEME}{\"\\n\"}' && kubectl exec operations-client -n clusterwise-operations -- wget -q -O- http://field-notes-api/api/status",
+      "explanation": "The side-by-side output demonstrates that API state can be newer than a running process environment.",
+      "expected_state": "ConfigMap prints green; application status still reports blue."
+    },
+    {
+      "type": "command",
+      "title": "Roll out the new environment deliberately",
+      "context": {
+        "machine": "workstation with kubectl",
+        "user": "your normal user",
+        "directory": "Clusterwise repository root",
+        "purpose": "Replace the Pod and verify it consumes green",
+        "changes_state": true,
+        "safe_to_rerun": true,
+        "risk": "Changes only the disposable Field Notes checkpoint.",
+        "recovery": "Reapply lab-system/k8s/operations/base or delete the namespace.",
+        "verification": "New UID, Ready state, and green application output are recorded."
+      },
+      "command": "kubectl rollout restart deployment/field-notes-api -n clusterwise-operations && kubectl rollout status deployment/field-notes-api -n clusterwise-operations --timeout=120s && kubectl get pod -n clusterwise-operations -l app=field-notes-api -o custom-columns='NAME:.metadata.name,UID:.metadata.uid' && kubectl exec operations-client -n clusterwise-operations -- wget -q -O- http://field-notes-api/api/status",
+      "explanation": "Restart changes the Pod template annotation, so the controller creates a new process with the current ConfigMap environment.",
+      "expected_state": "A new Pod UID is Ready and status reports green."
+    },
+    {
+      "type": "command",
+      "title": "Write a task through the API",
+      "context": {
+        "machine": "workstation with kubectl",
+        "user": "your normal user",
+        "directory": "Clusterwise repository root",
+        "purpose": "Create application data on the mounted PVC",
+        "changes_state": true,
+        "safe_to_rerun": true,
+        "risk": "Changes only the disposable Field Notes checkpoint.",
+        "recovery": "Reapply lab-system/k8s/operations/base or delete the namespace.",
+        "verification": "A task ID is captured and status reports task_count 1."
+      },
+      "command": "kubectl exec deployment/field-notes-api -n clusterwise-operations -- python3 -c 'import urllib.request; r=urllib.request.Request(\"http://127.0.0.1:18765/api/tasks\",data=b\"{\\\"task\\\":\\\"prove persistence\\\"}\",headers={\"Content-Type\":\"application/json\"},method=\"POST\"); print(urllib.request.urlopen(r).read().decode())'",
+      "explanation": "The API—not a direct file edit—creates the task on /data, so the evidence covers the application path and storage mount.",
+      "expected_state": "The API returns HTTP-created JSON with a task ID."
+    },
+    {
+      "type": "command",
+      "title": "Replace the Pod but retain the claim",
+      "context": {
+        "machine": "workstation with kubectl",
+        "user": "your normal user",
+        "directory": "Clusterwise repository root",
+        "purpose": "Test Pod-independent data lifecycle",
+        "changes_state": true,
+        "safe_to_rerun": true,
+        "risk": "Changes only the disposable Field Notes checkpoint.",
+        "recovery": "Reapply lab-system/k8s/operations/base or delete the namespace.",
+        "verification": "Replacement UID differs and task_count remains 1."
+      },
+      "command": "POD=$(kubectl get pod -n clusterwise-operations -l app=field-notes-api -o jsonpath='{.items[0].metadata.name}'); kubectl delete pod \"$POD\" -n clusterwise-operations --wait=true; kubectl rollout status deployment/field-notes-api -n clusterwise-operations --timeout=120s; kubectl exec operations-client -n clusterwise-operations -- wget -q -O- http://field-notes-api/api/status",
+      "explanation": "The controller replaces the Pod while the PVC remains. The final status is the application-level persistence check.",
+      "expected_state": "A replacement becomes Ready and reports task_count 1."
+    },
+    {
+      "type": "evidence_desk",
+      "title": "Build the argument",
+      "prompt": "Make two arguments, one about refresh and one about persistence.",
+      "items": [
+        "Object green while old process blue",
+        "New UID and green process value after restart",
+        "Bound claim before and after replacement",
+        "Created task ID",
+        "Different replacement UID with task_count 1",
+        "Limits: no backup, restore, or Secret rotation tested"
+      ]
+    },
+    {
+      "type": "command",
+      "title": "Cleanup and verify absence",
+      "context": {
+        "machine": "workstation with kubectl",
+        "user": "your normal user",
+        "directory": "Clusterwise repository root",
+        "purpose": "Remove every object created by this lab",
+        "changes_state": true,
+        "safe_to_rerun": true,
+        "risk": "Deletes every resource in clusterwise-operations.",
+        "recovery": "Deletion is not undo; reapply the base to begin again.",
+        "verification": "A namespace lookup returns NotFound."
+      },
+      "command": "kubectl delete namespace clusterwise-operations --wait=true && ! kubectl get namespace clusterwise-operations",
+      "explanation": "Cleanup is part of the proof that the lab is repeatable and bounded.",
+      "expected_state": "The namespace is deleted and the final lookup reports NotFound."
+    },
+    {
+      "type": "completion_gate",
+      "title": "Lab gate",
+      "prompt": "Present both lifecycle chains and their proof limits.",
+      "items": [
+        "Explain why the object changed before the process.",
+        "Show a new Pod UID with green status.",
+        "Show a second replacement preserving task_count.",
+        "State what remains unproven about backup and rotation.",
+        "Verify cleanup."
+      ],
+      "redact": [
+        "Tokens, Secret values, kubeconfig data, node addresses, and real internal names"
+      ]
+    }
+  ]
+}

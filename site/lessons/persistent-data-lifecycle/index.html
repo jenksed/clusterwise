@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en" class="no-js">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Connect Field Notes Pod replacement to PVC, PV, StorageClass, mount, and reclaim lifecycles so data survival is predicted from ownership rather than hope.">
+  <meta name="generator" content="Clusterwise standard-library static generator">
+  <meta name="clusterwise-route" content="lessons/persistent-data-lifecycle/index.html">
+  <title>Persistent data: Pod replacement without data replacement · Clusterwise</title>
+  <meta property="og:title" content="Persistent data: Pod replacement without data replacement · Clusterwise">
+  <meta property="og:description" content="Connect Field Notes Pod replacement to PVC, PV, StorageClass, mount, and reclaim lifecycles so data survival is predicted from ownership rather than hope.">
+  <meta property="og:type" content="article">
+  <meta property="og:image" content="../../assets/brand/social-card-1200x630.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="../../assets/brand/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="icon" href="../../assets/brand/favicon-64.png" sizes="64x64" type="image/png">
+  <link rel="apple-touch-icon" href="../../assets/brand/app-icon-512.png">
+  <link rel="stylesheet" href="../../assets/css/fonts.css">
+  <link rel="stylesheet" href="../../assets/css/tokens.css">
+  <link rel="stylesheet" href="../../assets/css/base.css">
+  <link rel="stylesheet" href="../../assets/css/layout.css">
+  <link rel="stylesheet" href="../../assets/css/typography.css">
+  <link rel="stylesheet" href="../../assets/css/patterns.css">
+  <link rel="stylesheet" href="../../assets/css/code.css">
+  <link rel="stylesheet" href="../../assets/css/navigation.css">
+  <link rel="stylesheet" href="../../assets/css/diagrams.css">
+  <link rel="stylesheet" href="../../assets/css/utilities.css">
+  <link rel="stylesheet" href="../../assets/css/print.css" media="print">
+  <script defer src="../../assets/js/navigation.js"></script>
+  <script defer src="../../assets/js/copy.js"></script>
+  <script defer src="../../assets/js/progress.js"></script>
+
+</head>
+<body class="page-lesson">
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+  <header class="site-header">
+    <div class="site-header__inner">
+      <a class="brand" href="../../index.html" aria-label="Clusterwise home">
+        <img class="brand__mark" src="../../assets/brand/otto-icon.svg" alt="" width="46" height="40">
+        <span><strong>clusterwise</strong><small>Kubernetes, understood.</small></span>
+      </a>
+      <button class="nav-toggle js-only" type="button" aria-expanded="false" aria-controls="primary-navigation">Menu</button>
+      <nav id="primary-navigation" class="primary-nav" aria-label="Primary navigation">
+        <ul class="primary-nav__list"><li><a href="../../start-here/index.html">Start here</a></li><li><a href="../../path/index.html">Learning path</a></li><li><a href="../../curriculum/index.html">Curriculum</a></li><li><a href="../../labs/index.html">Labs</a></li><li><a href="../../vocabulary/index.html">Vocabulary</a></li><li><a href="../../troubleshooting/index.html">Troubleshooting</a></li><li><a href="../../search/index.html">Search</a></li></ul>
+      </nav>
+    </div>
+  </header>
+  <nav class="breadcrumbs" aria-label="Breadcrumb"><ol><li><a href="../../index.html">Home</a></li><li><a href="../../path/index.html">Learning path</a></li><li><a href="../../path/index.html">Manage configuration and storage</a></li><li aria-current="page">Persistent data: Pod replacement without data replacement</li></ol></nav>
+  <main id="main-content" tabindex="-1">
+    <aside class="learning-context" aria-label="Learning location" data-path-step="lesson-persistent-data-lifecycle" data-path-title="Full Kubernetes apprenticeship" data-sequence-title="Manage configuration and storage" data-step-position="2" data-step-total="5"><div class="learning-context__location"><p class="learning-context__path">Manage configuration and storage <span>Step 2 of 5</span></p><p>Workloads and request paths are established; persistent configuration and data can now be reasoned about as lifecycle dependencies.</p></div><dl><div><dt>Bring</dt><dd>Trace controller ownership; Trace a Service request</dd></div><div><dt>Building</dt><dd>Manage configuration and storage</dd></div></dl><a href="../../path/index.html#sequence-configuration-storage">View this sequence</a></aside><div class="page-shell"><article class="lesson-content"><header class="page-intro"><p class="eyebrow">Concept lesson</p><h1>Persistent data: Pod replacement without data replacement</h1><p class="lede">Connect Field Notes Pod replacement to PVC, PV, StorageClass, mount, and reclaim lifecycles so data survival is predicted from ownership rather than hope.</p><details class="page-meta"><summary>Scope, effort, and review boundary</summary><dl class="meta-list"><div><dt>Content type</dt><dd>Concept lesson</dd></div><div><dt>Review stage</dt><dd>editorially-reviewed</dd></div><div><dt>Difficulty</dt><dd>intermediate</dd></div><div><dt>Estimated effort</dt><dd>55–75 minutes</dd></div><div><dt>Technical review</dt><dd>2026-07-10</dd></div><div><dt>Kubernetes scope</dt><dd>v1.32–v1.36; v1.36 docs reviewed</dd></div></dl></details></header><section id="a-replacement-process-should-not-erase-the-notebook" class="content-section"><h2>A replacement process should not erase the notebook</h2><p>Controllers deliberately replace Pods. That is safe for compute only when important data has a lifecycle outside the Pod instance.</p><p>Field Notes now keeps tasks on a PVC. The controller may create a different Pod UID, while the claim remains the workload&#x27;s request for storage and the bound volume remains the data-bearing resource.</p></section><section id="four-lifecycles-meet-at-one-mount" class="content-section"><h2>Four lifecycles meet at one mount</h2><p>The container writable layer belongs to a container. emptyDir belongs to a Pod. A PVC is a namespaced claim. A PV represents provisioned capacity with its own reclaim policy. The kubelet mounts the bound volume after scheduling.</p><p>A claim can be Pending before a Pod runs; a volume can be bound while a node-side mount still fails; a successful mount says nothing about application-level consistency. Read each boundary separately.</p></section><section id="delete-the-pod-keep-the-task" class="pattern pattern--brain_check"><p class="pattern__label">Brain Check</p><h2>Delete the Pod, keep the task?</h2><p class="pattern__prompt">A Deployment Pod writes one task to /data on a bound PVC. You delete the Pod but not the claim. What should the replacement report?</p><details><summary>Compare your prediction</summary><p><strong>Answer:</strong> The replacement should have a different Pod UID and report the same task count after the same claim is mounted.</p><ul><li>The controller replaces the Pod, not the PVC.</li><li>The volume data lifecycle is independent of the Pod UID.</li><li>This proves one replacement path only, not backup, restore, or multi-zone durability.</li></ul></details></section><section id="apply-the-model-to-field-notes" class="content-section"><h2>Apply the model to Field Notes</h2><p>The operations checkpoint uses one replica and ReadWriteOnce storage to keep the first persistence model bounded. The lab records PVC phase, Pod UID, task creation, replacement UID, and task count.</p><p>The next sequence asks who may read configuration or change these resources; persistence without access control is an incomplete operational model.</p></section><section id="storage-evidence-chain" class="pattern pattern--evidence_desk"><p class="pattern__label">Evidence Desk</p><h2>Storage evidence chain</h2><p class="pattern__prompt">Fork binding, mounting, and application behavior.</p><ul><li>PVC phase, StorageClass, requested capacity, and access mode</li><li>PV name and reclaim policy</li><li>Pod nodeName and volume reference</li><li>Pod events for attach or mount</li><li>Application task count before and after replacement</li><li>Backup and restore evidence still absent</li></ul></section><section id="operational-boundary-and-transfer" class="content-section"><h2>Operational boundary and transfer</h2><p>A StatefulSet can create one claim per ordinal, but controller type does not make storage durable. A database also needs application-consistent backup and restore validation.</p><p>Security now becomes concrete: a ServiceAccount and RBAC rule can change or expose the objects that carry configuration and storage intent.</p></section><section id="lesson-gate" class="pattern pattern--completion_gate"><p class="pattern__label">Completion Gate</p><h2>Lesson gate</h2><p class="pattern__prompt">Predict data survival from the declared volume chain, prove one Pod replacement, and state why that is not a backup test.</p><ul><li>Distinguish five storage lifecycles.</li><li>Prove replacement UID and preserved task count.</li><li>Diagnose claim Pending versus mount failure.</li><li>State the reclaim-policy and backup boundary.</li><li>Explain why access control follows.</li></ul><h3>Redact or protect</h3><ul><li>Credentials, tokens, private endpoints, internal names, and unnecessary infrastructure identifiers</li></ul><div class="progress-control"><label><input type="checkbox" data-progress-id="lesson-persistent-data-lifecycle:completion"> Mark locally after you can prove this gate</label><p class="progress-note">Stored only in this browser when local storage is available. This check does not grade or verify your work.</p></div></section><section class="next-action"><p class="pattern__label">Primary continuation</p><h2>Next: Lab: change configuration and prove persistent state</h2><p>Use competing hypotheses to investigate a realistic failure.</p><a class="button" href="../../labs/field-notes-config-persistence/index.html">Continue in Manage configuration and storage</a></section><details class="related"><summary>Explore nearby resources</summary><ul><li><a href="../../labs/field-notes-config-persistence/index.html">Lab: change configuration and prove persistent state</a></li><li><a href="../../portfolio/configuration-storage-record/index.html">Evidence gate: configuration and storage lifecycle</a></li></ul></details><section id="sources" class="source-notes"><h2>Sources and review boundary</h2><p>Sources support technical traceability. Clusterwise explanations and examples are original unless stated otherwise.</p><ul><li><a href="https://kubernetes.io/docs/concepts/storage/persistent-volumes/">Persistent Volumes</a><span>v1.36 documentation served 2026-07-10 · reviewed 2026-07-10</span></li><li><a href="https://kubernetes.io/docs/concepts/workloads/pods/">Pods</a><span>v1.36 documentation served 2026-07-10 · reviewed 2026-07-10</span></li><li><a href="https://kubernetes.io/docs/concepts/workloads/controllers/deployment/">Deployments</a><span>v1.36 documentation served 2026-07-10 · reviewed 2026-07-10</span></li></ul></section></article><aside class="toc-rail"><nav class="page-toc" aria-label="On this page"><h2>On this page</h2><ol><li><a href="#a-replacement-process-should-not-erase-the-notebook">A replacement process should not erase the notebook</a></li><li><a href="#four-lifecycles-meet-at-one-mount">Four lifecycles meet at one mount</a></li><li><a href="#apply-the-model-to-field-notes">Apply the model to Field Notes</a></li><li><a href="#operational-boundary-and-transfer">Operational boundary and transfer</a></li><li><a href="#lesson-gate">Lesson gate</a></li><li><a href="#sources">Sources</a></li></ol></nav></aside></div>
+  </main>
+  <footer class="site-footer">
+    <div class="site-footer__inner">
+      <p><strong>Clusterwise</strong> is an original, offline-capable Kubernetes apprenticeship.</p>
+      <p>Foundation release 0.1.0 · No analytics · Progress stays in your browser.</p>
+      <nav aria-label="Project links">
+        <a href="../../path/index.html">Learning path</a>
+        <a href="../../curriculum/index.html">Curriculum</a>
+        <a href="../../portfolio/index.html">Evidence</a>
+        <a href="../../search/index.html">Search</a>
+      </nav>
+    </div>
+  </footer>
+  <div id="global-status" class="visually-hidden" aria-live="polite"></div>
+</body>
+</html>

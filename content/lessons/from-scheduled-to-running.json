@@ -6,20 +6,31 @@
   "slug": "from-scheduled-to-running",
   "summary": "Trace one Pod through API server acceptance, scheduler selection, recorded assignment, kubelet reconciliation, and container runtime action — using the kubectl commands you learned in the prerequisite lesson.",
   "status": "implemented",
-  "source_ids": ["source-kubernetes-components", "source-kubernetes-scheduler", "source-kubernetes-pod-lifecycle", "source-kubernetes-assign-node"],
+  "source_ids": [
+    "source-kubernetes-components",
+    "source-kubernetes-scheduler",
+    "source-kubernetes-pod-lifecycle",
+    "source-kubernetes-assign-node"
+  ],
   "attribution_status": "reviewed-original",
   "review": {
     "last_technical_review": "2026-07-10",
     "reviewer": "Clusterwise maintainers",
-    "tested_environments": ["kubectl output review against v1.36 documentation; lab validation requires a disposable cluster"],
-    "kubernetes_versions": ["v1.32–v1.36; v1.36 docs reviewed"]
+    "tested_environments": [
+      "kubectl output review against v1.36 documentation; lab validation requires a disposable cluster"
+    ],
+    "kubernetes_versions": [
+      "v1.32–v1.36; v1.36 docs reviewed"
+    ]
   },
   "phase_id": "phase-2",
   "module_id": "module-first-cluster",
   "lesson_type": "concept",
   "difficulty": "beginner",
   "estimated_effort": "60–80 minutes",
-  "prerequisite_lessons": ["lesson-kubectl-first-steps"],
+  "prerequisite_lessons": [
+    "lesson-kubectl-first-steps"
+  ],
   "prerequisite_capabilities": [
     "Use kubectl context, get, describe, and -o wide against a disposable cluster.",
     "Explain process, service, runtime, and TLS identity from Phase 1."
@@ -31,38 +42,94 @@
     "Distinguish assignment from container state when investigating a stuck Pod.",
     "Explain the boundary in support and interview language without saying the scheduler starts containers."
   ],
-  "concepts_introduced": ["concept-cluster-component", "concept-node-assignment", "concept-binding", "concept-kubelet-reconciliation", "concept-container-runtime", "concept-container-state", "concept-evidence-boundary"],
-  "concepts_reinforced": ["concept-kubectl-context", "concept-observed-state"],
-  "vocabulary_introduced": ["term-api-server", "term-scheduler", "term-feasible-node", "term-binding", "term-assignment", "term-kubelet", "term-container-runtime", "term-waiting", "term-observed-state"],
-  "vocabulary_reinforced": ["term-context", "term-namespace", "term-evidence"],
-  "contrast_pairs": ["contrast-selection-execution", "contrast-assignment-startup"],
+  "concepts_introduced": [
+    "concept-cluster-component",
+    "concept-node-assignment",
+    "concept-binding",
+    "concept-kubelet-reconciliation",
+    "concept-container-runtime",
+    "concept-container-state",
+    "concept-evidence-boundary"
+  ],
+  "concepts_reinforced": [
+    "concept-kubectl-context",
+    "concept-observed-state"
+  ],
+  "vocabulary_introduced": [
+    "term-api-server",
+    "term-scheduler",
+    "term-feasible-node",
+    "term-binding",
+    "term-assignment",
+    "term-kubelet",
+    "term-container-runtime",
+    "term-waiting",
+    "term-observed-state"
+  ],
+  "vocabulary_reinforced": [
+    "term-context",
+    "term-namespace",
+    "term-evidence"
+  ],
+  "contrast_pairs": [
+    "contrast-selection-execution",
+    "contrast-assignment-startup"
+  ],
   "common_misconception": "The scheduler starts a Pod's containers after it picks a node.",
   "guided_activity": {
     "title": "Trace one Pod with kubectl",
     "description": "Create a disposable Pod, then read assignment and container state with kubectl get and describe.",
-    "outcome_ids": ["outcome-trace-handoff", "outcome-bound-claims"]
+    "outcome_ids": [
+      "outcome-trace-handoff",
+      "outcome-bound-claims"
+    ]
   },
-  "external_lab_ids": ["lab-observe-scheduling-handoff", "lab-scheduled-not-running"],
+  "external_lab_ids": [
+    "lab-observe-scheduling-handoff",
+    "lab-scheduled-not-running"
+  ],
   "failure_exercise": {
     "title": "nodeName exists but the container is Waiting",
     "description": "Read describe output and explain which stage has evidence of completion and which stage still needs investigation.",
-    "outcome_ids": ["outcome-investigate-startup", "outcome-bound-claims"]
+    "outcome_ids": [
+      "outcome-investigate-startup",
+      "outcome-bound-claims"
+    ]
   },
   "communication_exercise": {
     "title": "Replace a vague diagnosis",
     "description": "Write a short update naming confirmed assignment, failed stage, evidence, remaining unknowns, and the next safe evidence.",
-    "outcome_ids": ["outcome-communicate-handoff"]
+    "outcome_ids": [
+      "outcome-communicate-handoff"
+    ]
   },
   "interview_connection": "Explain what happens after a Pod is submitted, point to the field that shows assignment, and explain how you would tell whether scheduling or node-local startup is the failing stage.",
   "production_translation": "Managed services move the scheduler and API server behind a provider boundary. The kubectl output looks the same. The provider owns the control plane; you own the workload requests.",
-  "evidence_ids": ["evidence-scheduling-handoff-record"],
+  "evidence_ids": [
+    "evidence-scheduling-handoff-record"
+  ],
   "completion_gate": "Explain the handoff aloud or in writing, then use kubectl to show one assignment observation and one container-state observation on a disposable cluster, with one limitation for each.",
-  "required_patterns": ["brain_check", "command", "output", "wrong_turn", "contrast_desk", "retrieval_check", "production_reality", "completion_gate"],
+  "required_patterns": [
+    "brain_check",
+    "command",
+    "output",
+    "wrong_turn",
+    "retrieval_check",
+    "completion_gate"
+  ],
   "required_visual": "scheduler-kubelet-runtime-flow.svg",
   "cleanup_requirement": "The lesson reads state only. Follow the lab's namespace-scoped cleanup before leaving the lab environment.",
   "safety_classification": "read-only",
   "kubernetes_version_relevance": "The core scheduler, API assignment, kubelet, runtime, and container-state responsibility model is stable across v1.32–v1.36.",
-  "related_ids": ["lesson-kubectl-first-steps", "lab-observe-scheduling-handoff", "lab-scheduled-not-running", "term-assignment", "troubleshooting-scheduled-not-running", "interview-explain-scheduling-handoff", "evidence-scheduling-handoff-record"],
+  "related_ids": [
+    "lesson-kubectl-first-steps",
+    "lab-observe-scheduling-handoff",
+    "lab-scheduled-not-running",
+    "term-assignment",
+    "troubleshooting-scheduled-not-running",
+    "interview-explain-scheduling-handoff",
+    "evidence-scheduling-handoff-record"
+  ],
   "blocks": [
     {
       "type": "brain_check",
@@ -116,11 +183,11 @@
       "expected_state": "kubectl reports pod/handoff-observer created. Initial container state is ContainerCreating while the image is pulled."
     },
     {
-      "type": "brain_check",
+      "type": "prose",
       "title": "Predict the first useful field",
-      "prompt": "Before inspecting the Pod, which field tells you the scheduler has finished its work?",
-      "answer": "spec.nodeName. A non-empty nodeName means the Pod is associated with a specific node. It does not prove the container is running.",
-      "reasoning": [
+      "paragraphs": [
+        "Question: Before inspecting the Pod, which field tells you the scheduler has finished its work?",
+        "Answer: spec.nodeName. A non-empty nodeName means the Pod is associated with a specific node. It does not prove the container is running.",
         "Assignment is persisted API state.",
         "Container startup and readiness are later, node-local observations.",
         "describe prints both the nodeName and the container state in the same report."
@@ -211,13 +278,13 @@
       ]
     },
     {
-      "type": "contrast_desk",
+      "type": "prose",
       "title": "Selection answers which node; execution answers whether the node can run it",
-      "left_label": "Selection",
-      "left_text": "Which currently feasible node should receive this Pod, given its requirements and cluster state?",
-      "right_label": "Execution",
-      "right_text": "Can the selected node pull images, create the sandbox, start containers, and report state for this workload?",
-      "test": "A Pod has a nodeName and a Waiting container with reason ImagePullBackOff. Which side of the distinction has evidence, and which side still needs investigation?"
+      "paragraphs": [
+        "Selection: Which currently feasible node should receive this Pod, given its requirements and cluster state?",
+        "Execution: Can the selected node pull images, create the sandbox, start containers, and report state for this workload?",
+        "Check: A Pod has a nodeName and a Waiting container with reason ImagePullBackOff. Which side of the distinction has evidence, and which side still needs investigation?"
+      ]
     },
     {
       "type": "evidence_desk",
@@ -232,7 +299,7 @@
       ]
     },
     {
-      "type": "production_reality",
+      "type": "prose",
       "title": "Managed does not mean responsibility-free",
       "paragraphs": [
         "A managed Kubernetes provider may operate the API server, scheduler, and controller manager. The kubectl output looks the same. What changes is your access: you may not be able to read control-plane logs, you may rely on provider dashboards for some evidence, and your escalation path moves toward the provider.",
@@ -240,11 +307,11 @@
       ]
     },
     {
-      "type": "brain_check",
+      "type": "prose",
       "title": "Pick the right kubectl command",
-      "prompt": "A Pod reports STATUS=Pending and READY=0/1. Which single kubectl command most directly tells you why it is Pending?",
-      "answer": "kubectl describe pod <name> -n <namespace>. describe prints events and conditions that explain Pending, including FailedScheduling or unschedulable reasons.",
-      "reasoning": [
+      "paragraphs": [
+        "Question: A Pod reports STATUS=Pending and READY=0/1. Which single kubectl command most directly tells you why it is Pending?",
+        "Answer: kubectl describe pod <name> -n <namespace>. describe prints events and conditions that explain Pending, including FailedScheduling or unschedulable reasons.",
         "kubectl get prints the high-level state but not why.",
         "describe prints events, conditions, and detailed container state."
       ]
@@ -271,7 +338,13 @@
         "State what nodeName proves and does not prove.",
         "Predict the next safe evidence if the container is Waiting."
       ],
-      "redact": ["kubeconfig content", "tokens", "private endpoints", "internal node names", "private image references"]
+      "redact": [
+        "kubeconfig content",
+        "tokens",
+        "private endpoints",
+        "internal node names",
+        "private image references"
+      ]
     }
   ]
 }

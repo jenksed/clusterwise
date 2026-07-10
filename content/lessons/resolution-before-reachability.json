@@ -6,21 +6,34 @@
   "slug": "resolution-before-reachability",
   "summary": "Trace a name through local resolver policy, caches, and authoritative data, then prove the connection and application stages with separate evidence.",
   "status": "implemented",
-  "source_ids": ["source-rfc-1034", "source-rfc-6761", "source-curriculum-overview"],
+  "source_ids": [
+    "source-rfc-1034",
+    "source-rfc-6761",
+    "source-curriculum-overview"
+  ],
   "attribution_status": "reviewed-original",
   "review": {
     "last_technical_review": "2026-07-10",
     "reviewer": "Clusterwise maintainers",
-    "tested_environments": ["Commands and outputs validated on macOS 26.5.2 arm64 with BIND 9-style dig; Linux variations documented per step"],
-    "kubernetes_versions": ["Foundational to Kubernetes DNS v1.32–v1.36"]
+    "tested_environments": [
+      "Commands and outputs validated on macOS 26.5.2 arm64 with BIND 9-style dig; Linux variations documented per step"
+    ],
+    "kubernetes_versions": [
+      "Foundational to Kubernetes DNS v1.32–v1.36"
+    ]
   },
   "phase_id": "phase-1",
   "module_id": "module-dns-service-discovery",
   "lesson_type": "concept",
   "difficulty": "foundation",
   "estimated_effort": "50–65 minutes",
-  "prerequisite_lessons": ["lesson-address-route-port-path"],
-  "prerequisite_capabilities": ["Trace destination address, route, transport connection, listener, and application behavior.", "Run dig or a similar resolver query and read the answer section."],
+  "prerequisite_lessons": [
+    "lesson-address-route-port-path"
+  ],
+  "prerequisite_capabilities": [
+    "Trace destination address, route, transport connection, listener, and application behavior.",
+    "Run dig or a similar resolver query and read the answer section."
+  ],
   "learning_outcomes": [
     "Explain application resolver, stub resolver, recursive resolver, authoritative server, and cache roles.",
     "Interpret A, AAAA, CNAME records, TTL, and NXDOMAIN in their resolver context.",
@@ -28,38 +41,81 @@
     "Use direct-address and name-based tests without conflating them.",
     "Translate the model to Kubernetes service discovery."
   ],
-  "concepts_introduced": ["concept-name-resolution"],
-  "concepts_reinforced": ["concept-network-path", "concept-evidence-boundary"],
-  "vocabulary_introduced": ["term-resolution", "term-ttl", "term-search-domain"],
-  "vocabulary_reinforced": ["term-reachability", "term-route", "term-timeout", "term-scope", "term-evidence"],
-  "contrast_pairs": ["contrast-reachability-resolution", "contrast-timeout-refusal"],
+  "concepts_introduced": [
+    "concept-name-resolution"
+  ],
+  "concepts_reinforced": [
+    "concept-network-path",
+    "concept-evidence-boundary"
+  ],
+  "vocabulary_introduced": [
+    "term-resolution",
+    "term-ttl",
+    "term-search-domain"
+  ],
+  "vocabulary_reinforced": [
+    "term-reachability",
+    "term-route",
+    "term-timeout",
+    "term-scope",
+    "term-evidence"
+  ],
+  "contrast_pairs": [
+    "contrast-reachability-resolution",
+    "contrast-timeout-refusal"
+  ],
   "common_misconception": "DNS is one server that turns names into reachable services; a successful lookup proves the application path works.",
   "guided_activity": {
     "title": "Test name and address separately",
     "description": "Compare localhost resolution, direct-address connection, and name-based requests to the same listener. Confirm resolution and reachability are independent.",
-    "outcome_ids": ["outcome-dns-boundary"]
+    "outcome_ids": [
+      "outcome-dns-boundary"
+    ]
   },
-  "external_lab_ids": ["lab-trace-local-network-request", "lab-recover-missing-listener"],
+  "external_lab_ids": [
+    "lab-trace-local-network-request",
+    "lab-recover-missing-listener"
+  ],
   "failure_exercise": {
     "title": "Resolved, refused",
     "description": "Explain why localhost can resolve correctly while TCP connection to the selected port is refused.",
-    "outcome_ids": ["outcome-dns-not-reachability"]
+    "outcome_ids": [
+      "outcome-dns-not-reachability"
+    ]
   },
   "communication_exercise": {
     "title": "DNS evidence note",
     "description": "Record query, type, result, resolver context, TTL/cache caveat, connection evidence, and next check.",
-    "outcome_ids": ["outcome-dns-note"]
+    "outcome_ids": [
+      "outcome-dns-note"
+    ]
   },
   "interview_connection": "Walk through DNS resolution and troubleshoot NXDOMAIN, resolver timeout, wrong answer, and resolved-but-unreachable outcomes.",
   "production_translation": "Split-horizon DNS, multiple resolvers, caching layers, search domains, service discovery controllers, and stale records make source context and timestamp essential. Kubernetes adds cluster search paths and CoreDNS but retains the resolution/reachability boundary.",
-  "evidence_ids": ["evidence-systems-foundations-casebook"],
+  "evidence_ids": [
+    "evidence-systems-foundations-casebook"
+  ],
   "completion_gate": "Draw the resolver path, interpret common results, and use separate evidence for name, connection, and application behavior.",
-  "required_patterns": ["brain_check", "command", "output", "wrong_turn", "retrieval_check", "production_reality", "completion_gate"],
+  "required_patterns": [
+    "brain_check",
+    "command",
+    "output",
+    "wrong_turn",
+    "retrieval_check",
+    "completion_gate"
+  ],
   "required_visual": "dns-lookup-path.svg",
   "cleanup_requirement": "This lesson uses the loopback lab's cleanup. It changes no resolver or cache configuration.",
   "safety_classification": "read-only",
   "kubernetes_version_relevance": "DNS fundamentals are stable. Kubernetes DNS modules apply them to CoreDNS, Service records, and Pod resolv.conf.",
-  "related_ids": ["lesson-address-route-port-path", "lab-trace-local-network-request", "lab-recover-missing-listener", "lesson-identities-trust-chains", "interview-explain-systems-foundations", "evidence-systems-foundations-casebook"],
+  "related_ids": [
+    "lesson-address-route-port-path",
+    "lab-trace-local-network-request",
+    "lab-recover-missing-listener",
+    "lesson-identities-trust-chains",
+    "interview-explain-systems-foundations",
+    "evidence-systems-foundations-casebook"
+  ],
   "blocks": [
     {
       "type": "prose",
@@ -195,7 +251,7 @@
       "expected_state": "Two short lines. 'Resolution: 127.0.0.1' (or similar) and 'HTTP 200 from 127.0.0.1:18765'. If HTTP says it cannot connect, the listener is not running."
     },
     {
-      "type": "production_reality",
+      "type": "prose",
       "title": "Source context can change the answer",
       "paragraphs": [
         "Corporate split-horizon DNS returns different records inside and outside the corporate network. Containers and Pods receive different resolver configuration and search suffixes than the host they run on. Service meshes or application libraries may cache independently of the operating system.",
@@ -223,7 +279,13 @@
         "Explain why 'resolved' and 'reachable' are independent claims.",
         "Write a DNS evidence note that records resolver context and timestamp."
       ],
-      "redact": ["Internal domains", "resolver addresses", "search paths", "private answers", "customer identifiers"]
+      "redact": [
+        "Internal domains",
+        "resolver addresses",
+        "search paths",
+        "private answers",
+        "customer identifiers"
+      ]
     }
   ]
 }

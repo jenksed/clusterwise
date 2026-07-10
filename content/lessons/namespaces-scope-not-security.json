@@ -6,20 +6,30 @@
   "slug": "namespaces-scope-not-security",
   "summary": "Use explicit API scope safely, distinguish namespaced from cluster-scoped resources, and design the controls a namespace does and does not provide.",
   "status": "implemented",
-  "source_ids": ["source-kubernetes-namespaces", "source-kubernetes-objects", "source-linux-foundation-lfs158"],
+  "source_ids": [
+    "source-kubernetes-namespaces",
+    "source-kubernetes-objects",
+    "source-linux-foundation-lfs158"
+  ],
   "attribution_status": "reviewed-original",
   "review": {
     "last_technical_review": "2026-07-10",
     "reviewer": "Clusterwise maintainers",
-    "tested_environments": ["v1.36 documentation review; namespace and selector lab requires a disposable cluster"],
-    "kubernetes_versions": ["v1.32–v1.36; v1.36 docs reviewed"]
+    "tested_environments": [
+      "v1.36 documentation review; namespace and selector lab requires a disposable cluster"
+    ],
+    "kubernetes_versions": [
+      "v1.32–v1.36; v1.36 docs reviewed"
+    ]
   },
   "phase_id": "phase-2",
   "module_id": "module-namespaces-boundaries",
   "lesson_type": "contrast",
   "difficulty": "beginner",
   "estimated_effort": "55–75 minutes",
-  "prerequisite_lessons": ["lesson-labels-selectors-association"],
+  "prerequisite_lessons": [
+    "lesson-labels-selectors-association"
+  ],
   "prerequisite_capabilities": [
     "Use kubectl get with namespace flags and labels.",
     "Read Pod identity, lifecycle, and owner references."
@@ -31,38 +41,77 @@
     "Explain why namespaces do not automatically isolate network, nodes, API access, or privileged workloads.",
     "Design a namespace control set for a real support scenario."
   ],
-  "concepts_introduced": ["concept-namespace-scope"],
-  "concepts_reinforced": ["concept-label-selection", "concept-evidence-boundary"],
-  "vocabulary_introduced": ["term-namespace"],
-  "vocabulary_reinforced": ["term-scope", "term-selector", "term-isolation", "term-authentication", "term-verification"],
-  "contrast_pairs": ["contrast-namespace-isolation", "contrast-authentication-authorization"],
+  "concepts_introduced": [
+    "concept-namespace-scope"
+  ],
+  "concepts_reinforced": [
+    "concept-label-selection",
+    "concept-evidence-boundary"
+  ],
+  "vocabulary_introduced": [
+    "term-namespace"
+  ],
+  "vocabulary_reinforced": [
+    "term-scope",
+    "term-selector",
+    "term-isolation",
+    "term-authentication",
+    "term-verification"
+  ],
+  "contrast_pairs": [
+    "contrast-namespace-isolation",
+    "contrast-authentication-authorization"
+  ],
   "common_misconception": "A namespace is an isolated mini-cluster, so objects cannot communicate with or affect resources outside it.",
   "guided_activity": {
     "title": "Qualify the object",
     "description": "Given same-name objects and cluster-scoped resources, identify complete references and command scope.",
-    "outcome_ids": ["outcome-namespace-scope"]
+    "outcome_ids": [
+      "outcome-namespace-scope"
+    ]
   },
-  "external_lab_ids": ["lab-repair-selector-scope"],
+  "external_lab_ids": [
+    "lab-repair-selector-scope"
+  ],
   "failure_exercise": {
     "title": "Not found in default",
     "description": "Investigate object-not-found caused by namespace context before recreating anything.",
-    "outcome_ids": ["outcome-scope-recovery"]
+    "outcome_ids": [
+      "outcome-scope-recovery"
+    ]
   },
   "communication_exercise": {
     "title": "Scope-first support note",
     "description": "Record context, namespace, kind and name, selector, authorization, impact, and next check.",
-    "outcome_ids": ["outcome-namespace-update"]
+    "outcome_ids": [
+      "outcome-namespace-update"
+    ]
   },
   "interview_connection": "Explain namespace scope and the RBAC, quota, NetworkPolicy, admission, runtime, and cluster controls needed for tenancy.",
   "production_translation": "Namespace design integrates ownership and lifecycle, RBAC, quotas, policy, admission, secrets, DNS names, observability, cost, and cluster-scoped dependencies.",
-  "evidence_ids": ["evidence-kubernetes-foundations-record"],
+  "evidence_ids": [
+    "evidence-kubernetes-foundations-record"
+  ],
   "completion_gate": "Diagnose wrong scope and design a multi-control namespace boundary without claiming virtual-cluster isolation.",
-  "required_patterns": ["brain_check", "command", "output", "wrong_turn", "retrieval_check", "production_reality", "completion_gate"],
+  "required_patterns": [
+    "brain_check",
+    "command",
+    "output",
+    "wrong_turn",
+    "retrieval_check",
+    "completion_gate"
+  ],
   "required_visual": "namespace-scope.svg",
   "cleanup_requirement": "Inventory and delete only the two disposable lab namespaces; verify their absence.",
   "safety_classification": "low-risk",
   "kubernetes_version_relevance": "Namespace scope is stable across v1.32–v1.36; resource scope and policy APIs remain kind and version specific.",
-  "related_ids": ["lesson-kubectl-first-steps", "lesson-labels-selectors-association", "lab-repair-selector-scope", "interview-explain-declarative-pods-scope", "evidence-kubernetes-foundations-record"],
+  "related_ids": [
+    "lesson-kubectl-first-steps",
+    "lesson-labels-selectors-association",
+    "lab-repair-selector-scope",
+    "interview-explain-declarative-pods-scope",
+    "evidence-kubernetes-foundations-record"
+  ],
   "blocks": [
     {
       "type": "brain_check",
@@ -156,7 +205,7 @@
       ]
     },
     {
-      "type": "production_reality",
+      "type": "prose",
       "title": "Use separate clusters when the boundary requires it",
       "paragraphs": [
         "Namespaces can be appropriate for teams and environments with compatible trust and lifecycle. Hard multi-tenancy, regulatory boundaries, blast-radius reduction, incompatible cluster lifecycle, or privileged workloads may justify separate clusters or stronger sandboxing.",
@@ -164,11 +213,11 @@
       ]
     },
     {
-      "type": "brain_check",
+      "type": "prose",
       "title": "Which control prevents cross-namespace traffic?",
-      "prompt": "Two namespaces share a node. Without additional controls, can a Pod in namespace-a send traffic to a Pod in namespace-b?",
-      "answer": "By default, yes. NetworkPolicy is the most common control that restricts Pod-to-Pod traffic by selector. Namespace alone does not stop the traffic.",
-      "reasoning": [
+      "paragraphs": [
+        "Question: Two namespaces share a node. Without additional controls, can a Pod in namespace-a send traffic to a Pod in namespace-b?",
+        "Answer: By default, yes. NetworkPolicy is the most common control that restricts Pod-to-Pod traffic by selector. Namespace alone does not stop the traffic.",
         "Default networking in Kubernetes allows Pod-to-Pod communication cluster-wide.",
         "NetworkPolicy is additive and applies to selected Pods.",
         "Namespace scope does not by itself create a network boundary."
@@ -195,7 +244,13 @@
         "Name controls required for isolation.",
         "State residual risks and the separate-cluster trigger."
       ],
-      "redact": ["tenant names", "RBAC subjects", "internal namespaces", "cluster identifiers", "Secret data"]
+      "redact": [
+        "tenant names",
+        "RBAC subjects",
+        "internal namespaces",
+        "cluster identifiers",
+        "Secret data"
+      ]
     }
   ]
 }

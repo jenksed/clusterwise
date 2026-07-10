@@ -6,35 +6,83 @@
   "slug": "observe-scheduling-handoff",
   "summary": "Create one disposable Pod and connect recorded node assignment to later container state without treating them as the same event.",
   "status": "implemented",
-  "source_ids": ["source-kubernetes-scheduler", "source-kubernetes-pod-lifecycle", "source-kubernetes-debug-pods"],
+  "source_ids": [
+    "source-kubernetes-scheduler",
+    "source-kubernetes-pod-lifecycle",
+    "source-kubernetes-debug-pods"
+  ],
   "attribution_status": "reviewed-original",
   "review": {
     "last_technical_review": "2026-07-10",
     "reviewer": "Clusterwise maintainers",
-    "tested_environments": ["Command and safety review; live cluster execution remains dependent on a disposable cluster (minikube, kind, or equivalent)"],
-    "kubernetes_versions": ["Designed for v1.32–v1.36; v1.36 docs reviewed"]
+    "tested_environments": [
+      "Command and safety review; live cluster execution remains dependent on a disposable cluster (minikube, kind, or equivalent); remaining exact learner-path execution blocked when the approval service reached its usage limit on 2026-07-10"
+    ],
+    "kubernetes_versions": [
+      "Designed for v1.32–v1.36; v1.36 docs reviewed"
+    ]
   },
   "lab_type": "guided",
   "objective": "Collect separate evidence for Pod assignment and container startup, then state the limit of each observation.",
   "environment": "A disposable local or personal Kubernetes cluster with at least one Ready, schedulable node. Do not use a shared or production cluster.",
-  "supported_architectures": ["amd64", "arm64"],
-  "supported_operating_systems": ["Any system with a kubectl client compatible with the disposable cluster"],
-  "kubernetes_version_assumptions": ["Kubernetes v1.32–v1.36", "kubectl within supported version-skew"],
-  "required_tools": ["kubectl", "A learning journal"],
-  "required_resources": ["One Ready, schedulable node", "Network access from the node to registry.k8s.io if the pause image is not cached", "Permission to create and delete the clusterwise-handoff namespace"],
-  "prerequisites": ["Complete the kubectl-first-steps and from-scheduled-to-running lessons.", "Confirm the kubectl context is disposable and authorized for this lab.", "Confirm clusterwise-handoff is absent."],
+  "supported_architectures": [
+    "amd64",
+    "arm64"
+  ],
+  "supported_operating_systems": [
+    "Any system with a kubectl client compatible with the disposable cluster"
+  ],
+  "kubernetes_version_assumptions": [
+    "Kubernetes v1.32–v1.36",
+    "kubectl within supported version-skew"
+  ],
+  "required_tools": [
+    "kubectl",
+    "A learning journal"
+  ],
+  "required_resources": [
+    "One Ready, schedulable node",
+    "Network access from the node to registry.k8s.io if the pause image is not cached",
+    "Permission to create and delete the clusterwise-handoff namespace"
+  ],
+  "prerequisites": [
+    "Complete the kubectl-first-steps and from-scheduled-to-running lessons.",
+    "Confirm the kubectl context is disposable and authorized for this lab.",
+    "Confirm clusterwise-handoff is absent."
+  ],
   "estimated_time": "30–45 minutes",
   "difficulty": "beginner",
   "scenario": "A teammate asks for evidence that scheduling completed and for separate evidence that node-local startup succeeded.",
   "initial_state": "The intended disposable cluster is reachable and clusterwise-handoff is absent.",
   "desired_end_state": "A disposable Pod reaches Ready, the learner records assignment and container-state evidence, and the namespace is removed.",
   "concepts_introduced": [],
-  "concepts_reinforced": ["concept-node-assignment", "concept-binding", "concept-kubelet-reconciliation", "concept-container-state", "concept-evidence-boundary", "concept-observed-state", "concept-kubectl-context"],
-  "vocabulary": ["term-scheduler", "term-binding", "term-assignment", "term-kubelet", "term-container-runtime", "term-observed-state"],
+  "concepts_reinforced": [
+    "concept-node-assignment",
+    "concept-binding",
+    "concept-kubelet-reconciliation",
+    "concept-container-state",
+    "concept-evidence-boundary",
+    "concept-observed-state",
+    "concept-kubectl-context"
+  ],
+  "vocabulary": [
+    "term-scheduler",
+    "term-binding",
+    "term-assignment",
+    "term-kubelet",
+    "term-container-runtime",
+    "term-observed-state"
+  ],
   "safety_warning": "Stop if the current context is not the disposable cluster you intended. The cleanup command deletes the entire clusterwise-handoff namespace.",
-  "credential_risks": ["Do not capture or publish kubeconfig content, bearer tokens, client certificates, registry credentials, or complete environment dumps."],
-  "cost_risks": ["The procedure creates only one Pod and namespace. A cloud-backed cluster may already incur provider charges; this lab does not create the cluster."],
-  "destructive_action_risks": ["Cleanup deletes every resource in clusterwise-handoff. Confirm ownership before deletion."],
+  "credential_risks": [
+    "Do not capture or publish kubeconfig content, bearer tokens, client certificates, registry credentials, or complete environment dumps."
+  ],
+  "cost_risks": [
+    "The procedure creates only one Pod and namespace. A cloud-backed cluster may already incur provider charges; this lab does not create the cluster."
+  ],
+  "destructive_action_risks": [
+    "Cleanup deletes every resource in clusterwise-handoff. Confirm ownership before deletion."
+  ],
   "checkpoints": [
     "The current context is the intended disposable cluster.",
     "clusterwise-handoff contains only the lab Pod.",
@@ -72,11 +120,23 @@
     "Run cleanup, verify the namespace is absent, then repeat from the preflight context check."
   ],
   "sensitive_information": [
-    "Tokens", "certificates", "kubeconfig content", "private control-plane endpoints", "cloud account or project identifiers", "registry credentials", "unrelated internal node addresses"
+    "Tokens",
+    "certificates",
+    "kubeconfig content",
+    "private control-plane endpoints",
+    "cloud account or project identifiers",
+    "registry credentials",
+    "unrelated internal node addresses"
   ],
   "production_connection": "In a shared environment, use approved namespaces, change records, workload owners, image policy, and observation windows. Never create or delete a training namespace without explicit authorization.",
   "interview_connection": "Use the two observations — recorded node assignment and container state — to support an explanation of what happens after scheduling.",
-  "related_ids": ["lesson-kubectl-first-steps", "lesson-from-scheduled-to-running", "lab-scheduled-not-running", "term-assignment", "evidence-scheduling-handoff-record"],
+  "related_ids": [
+    "lesson-kubectl-first-steps",
+    "lesson-from-scheduled-to-running",
+    "lab-scheduled-not-running",
+    "term-assignment",
+    "evidence-scheduling-handoff-record"
+  ],
   "blocks": [
     {
       "type": "warning",
@@ -226,7 +286,9 @@
         "Explain the component responsibility boundary.",
         "Verify the namespace is absent."
       ],
-      "redact": ["credentials and environment identifiers not necessary for the learning claim"]
+      "redact": [
+        "credentials and environment identifiers not necessary for the learning claim"
+      ]
     },
     {
       "type": "command",

@@ -1,26 +1,245 @@
 {
-  "schema_version":1,"kind":"lesson","id":"lesson-jobs-completion-semantics","title":"Jobs and scheduled work: completion is a different promise","slug":"jobs-completion-semantics","summary":"Reason about Jobs and CronJobs as completion-seeking controllers: success counting, retries and backoff, parallelism, deadlines, schedule and concurrency semantics, missed runs, history — and why idempotency, not Kubernetes, decides whether a retry is safe.","status":"implemented","source_ids":["source-kubernetes-jobs","source-kubernetes-cronjobs","source-kubernetes-pod-lifecycle"],"attribution_status":"reviewed-original",
-  "review":{"last_technical_review":"2026-07-10","reviewer":"Clusterwise maintainers","tested_environments":["Official v1.36 documentation review; associated workload-pattern lab not executed in this authoring environment"],"kubernetes_versions":["v1.32–v1.36; v1.36 docs reviewed"]},
-  "phase_id":"phase-3","module_id":"module-jobs-scheduled-work","lesson_type":"concept","difficulty":"intermediate","estimated_effort":"70–90 minutes","prerequisite_lessons":["lesson-workload-health-signals"],"prerequisite_capabilities":["Explain controller ownership, Pod lifecycle, restart policies, and process exit semantics."],
-  "learning_outcomes":["Contrast a completion objective with an availability objective and choose the right controller for bounded work.","Explain completions, parallelism, backoffLimit, activeDeadlineSeconds, and restartPolicy interaction for Jobs.","Read Job status: active, succeeded, failed counts and Complete/Failed conditions as separate evidence.","Explain CronJob schedule evaluation, concurrencyPolicy, startingDeadlineSeconds, missed runs, and history retention.","Make a defensible rerun decision for failed batch work by reasoning about side effects and idempotency first."],
-  "concepts_introduced":["concept-completion-workload"],"concepts_reinforced":["concept-controller-ownership","concept-pod-lifecycle"],"vocabulary_introduced":["term-retry"],"vocabulary_reinforced":["term-controller","term-verification","term-mitigation"],"contrast_pairs":["contrast-continuous-completion","contrast-mitigation-remediation"],"common_misconception":"A Job is just a Deployment that stops when done, a CronJob is an exact distributed cron, and retrying failed work is always safe because Kubernetes handles it.",
-  "required_visual":"job-cronjob-timeline.svg","required_patterns":["brain_check","diagram","contrast_desk","wrong_turn","component_conversation","evidence_desk","say_it_precisely","production_reality","interview_loop","completion_gate"],
-  "guided_activity":{"title":"Read one Job's ledger","description":"Given a Job manifest and its status (completions 5, parallelism 2, backoffLimit 3, status showing succeeded 4, failed 2, active 1), narrate exactly what has happened, what the controller will do next, and which numbers can still change.","outcome_ids":["outcome-job"]},"external_lab_ids":["lab-observe-workload-patterns"],
-  "failure_exercise":{"title":"The half-finished export","description":"A nightly billing export Job failed after processing an unknown fraction of records, and the CronJob will schedule the next run at midnight. Decide what you must establish about side effects before allowing any rerun, and what you change if the task cannot be made idempotent tonight.","outcome_ids":["outcome-job-safety"]},"communication_exercise":{"title":"Batch status update","description":"Write an update for a failed scheduled Job naming the intended work unit, attempts so far, completion evidence, side-effect risk assessment, the rerun decision with its justification, and verification.","outcome_ids":["outcome-job-update"]},
-  "interview_connection":"Compare Deployment, Job, and CronJob by controller objective, then handle the follow-up: 'a scheduled job failed halfway — do you rerun it?' The expected answer is about idempotency and evidence, not kubectl syntax.","production_translation":"Production batch systems wrap Jobs with durable queues, workflow engines, deduplication keys, distributed locks, explicit time-zone policy, dead-letter handling, retention budgets, and data reconciliation — because the platform retries execution, while only application design makes retried execution safe.","evidence_ids":["evidence-workloads-scheduling-record"],"completion_gate":"Choose the right controller for three scenarios, narrate one Job's retry arithmetic from its status, and write a rerun decision that names side effects, idempotency, and verification explicitly.",
-  "cleanup_requirement":"This lesson changes no cluster state; the associated lab defines namespace-scoped cleanup including finished Job history.","safety_classification":"read-only","kubernetes_version_relevance":"Job completion/retry and CronJob schedule/concurrency semantics are stable across v1.32–v1.36; indexed Jobs, podFailurePolicy, and timeZone are available throughout this range and were reviewed at v1.36.","related_ids":["module-jobs-scheduled-work","lab-observe-workload-patterns","lesson-workload-health-signals","lesson-stateful-daemon-workloads","troubleshooting-workloads-scheduling","interview-explain-workloads-scheduling","evidence-workloads-scheduling-record"],
-  "blocks":[
-    {"type":"brain_check","title":"What does this controller want?","prompt":"A Deployment with replicas: 3 and a Job with completions: 3 both create three Pods. What different condition makes each controller stop acting?","answer":"The Deployment never stops: it maintains three available replicas indefinitely, replacing any that end. The Job stops when it has counted three successful Pod completions; success is its terminal state, and finished Pods are kept (until cleanup) as the record of that success.","reasoning":["For a Deployment, a Pod exiting is a failure to repair; for a Job, a Pod exiting zero is the goal being achieved.","This is why restartPolicy Always is required for one and forbidden for the other.","Reading any workload starts with naming the controller's objective."]},
-    {"type":"diagram","title":"From schedule to completion","src":"assets/svg/job-cronjob-timeline.svg","alt":"Timeline showing a CronJob creating a Job at a scheduled tick, the Job creating Pods with a failed attempt retried under backoff, success counting toward completions, concurrency policy at the next tick, and history retention.","long_description":["A CronJob evaluates its cron schedule; at each due tick it decides whether to create a new Job based on its concurrency policy and starting deadline.","The created Job owns Pods. One Pod fails and exits nonzero; the Job counts the failure against backoffLimit and creates a replacement after a growing backoff delay.","A succeeding Pod exits zero and increments the succeeded count; when succeeded reaches completions, the Job records the Complete condition and stops.","At the next schedule tick the previous Job is still running: Allow starts a second Job in parallel, Forbid skips this tick, Replace cancels the running Job and starts fresh.","Finished Jobs remain visible according to history limits and ttlSecondsAfterFinished, forming the evidence trail an investigator reads."]},
-    {"type":"prose","title":"The Job contract: count successes, budget failures","paragraphs":["A Job drives toward completions successful Pod terminations, running up to parallelism Pods at once. Each Pod must run to completion, so restartPolicy must be Never or OnFailure — Always would contradict the objective. With completionMode: Indexed each completion index (0..N-1) must succeed once, which gives every work unit a stable identity — the building block for static input sharding.","Failure handling is a budget, not a promise: backoffLimit caps recreated failures (default 6) with exponentially increasing delay, and activeDeadlineSeconds caps the whole Job's wall-clock lifetime regardless of retries. When the budget is spent the Job records the Failed condition and stops creating Pods — it does not roll anything back. podFailurePolicy can refine the budget, for example ignoring failures caused by node disruption while failing fast on a specific exit code.","Job status is a ledger: active, succeeded, and failed counts plus Complete/Failed conditions. The ledger records Pod exit codes, which are process evidence — whether the business effect (rows exported, emails sent) actually happened is application evidence the ledger cannot see."]},
-    {"type":"contrast_desk","title":"Availability and completion","left_label":"Deployment","left_text":"Keep N replicas of a continuous service available; Pod exit is a fault to repair; success is steady state.","right_label":"Job","right_text":"Accumulate N successful completions of bounded work; Pod exit zero is progress; success is termination.","test":"A worker drains a queue and should always be running. A migration must run exactly once to completion. A report renders nightly. Which controller fits each, and which one is a trick?"},
-    {"type":"component_conversation","title":"A tick with a job still running","conceptual_notice":"This dialogue compresses schedule evaluation and controller reconciliation into single lines.","lines":[{"speaker":"CronJob controller","line":"02:00 tick is due for report-render. The 01:00 Job is still active."},{"speaker":"CronJob spec","line":"concurrencyPolicy is Forbid: skip this tick rather than overlap."},{"speaker":"CronJob controller","line":"Skipped. If I miss ticks for too long past startingDeadlineSeconds, I record the miss rather than firing a burst later."},{"speaker":"Investigator","line":"So a gap in the report is not necessarily a failed Job — it can be a skipped tick, and the evidence is in events and the absence of a Job object for 02:00."}],"precise_model":"A CronJob is a controller that creates Job objects from schedule evaluation under concurrency and deadline rules — not a precise executor of your command at an exact instant. Scheduling guarantees are approximately-once per tick, and overlap, skips, and (rarely) duplicate creation are all designed-for possibilities."},
-    {"type":"wrong_turn","title":"It failed, just run it again","claim":"The nightly job failed at 40%, so kick off a rerun — Kubernetes retries things all the time.","why_plausible":"Kubernetes does retry Pods routinely, retry buttons are everywhere in delivery tooling, and rerunning genuinely is the right action for idempotent work.","accurate_part":"For work that is idempotent — where repeating it converges to the same correct result — immediate rerun is exactly right, and the platform's retry machinery embodies that assumption.","correction":"First establish what the failed run already did. If the task has external side effects — charges, emails, row inserts, third-party API calls — a rerun repeats the completed 40% unless the task is idempotent by design (deduplication keys, upserts, checkpoints, transactional outbox). If idempotency cannot be established, the safe path is to reconcile completed side effects first or run a remainder-only correction, and to say so in the update.","operational_consequence":"Blind reruns of non-idempotent work create double charges, duplicate messages, and corrupted datasets — incidents that are far more expensive than the original failure and that no kubectl command can undo."},
-    {"type":"prose","title":"Time is part of the spec","paragraphs":["Cron expressions are evaluated in a specific time zone: the timeZone field if set, otherwise the kube-controller-manager's zone — which is precisely why an unset timeZone plus a daylight-saving transition produces jobs that fire an hour off, twice a year, at exactly the moments nobody is watching. startingDeadlineSeconds bounds how late a missed tick may still start; suspend: true pauses new Job creation during maintenance without deleting the schedule.","History is evidence with a retention policy: successfulJobsHistoryLimit and failedJobsHistoryLimit control how many finished Jobs remain, and ttlSecondsAfterFinished deletes finished Jobs (and their Pods, and thus their logs) after a delay. Cleanup that is too aggressive deletes the crime scene; investigation plans must assume history can already be gone."]},
-    {"type":"evidence_desk","title":"Before any rerun decision","prompt":"For one failed Job, collect each item and mark it fact or unknown.","items":["The Job's objective: completions, parallelism, indexed or not","The ledger: active, succeeded, failed counts and conditions with timestamps","Exit evidence: exit codes and last log lines from failed Pods, if retained","Side-effect inventory: what external state each completed attempt changed","Idempotency status: designed-in, verifiable, or unknown","Next schedule tick and concurrency policy — how long before this decision is made for you"]},
-    {"type":"say_it_precisely","title":"Failed at 40% is three claims, not one","avoid":"The export job failed, rerunning it now.","prefer":"Job billing-export-1420 recorded Failed after 4 retries; exit code 1 in the last attempt's logs points at a timeout against the reporting database. Checkpoint rows show 412,000 of approximately 1,000,000 records were written. The export upserts by record ID, so rerun converges without duplicates; I am rerunning and will verify the final count against the source.","why":"The precise version separates platform evidence (Job ledger), process evidence (exit code, logs), business evidence (checkpoint counts), and the idempotency argument that makes the rerun safe — which is the entire professional content of the decision."},
-    {"type":"production_reality","title":"Why production batch is wrapped in more machinery","paragraphs":["Real batch platforms put a durable queue or workflow engine in front of Jobs, attach deduplication keys and distributed locks so approximately-once execution becomes effectively-once outcomes, route poisoned work units to dead-letter queues, and reconcile outputs against inputs as a scheduled audit.","Support engineers meet this daily as duplicate-invoice and missing-report tickets. The engineer who asks 'is this task idempotent, and what did the failed run already commit?' before touching anything routinely turns a potential data incident into a bounded correction."]},
-    {"type":"interview_loop","title":"Batch semantics in two minutes","prompt":"Use one nightly-export example throughout.","items":["Objective: completion versus availability","completions, parallelism, and indexed identity","backoffLimit, deadlines, and what failure terminates","CronJob tick evaluation, concurrency policy, missed runs","Time zones and history retention","The rerun decision: side effects and idempotency","Verification beyond exit codes"]},
-    {"type":"completion_gate","title":"Lesson gate","prompt":"Use one bounded task from your own experience.","items":["Choose Job or CronJob configuration for it and justify completions, parallelism, and backoffLimit.","Narrate its status ledger through one failure and retry.","State its concurrency policy and what an overlapping run would corrupt, if anything.","Write the rerun decision for a half-completed failure.","Name the verification that proves the business outcome, not the exit code."],"redact":["Business data, real schedules tied to internal processes, queue names, customer identifiers, and logs"]}
+  "schema_version": 1,
+  "kind": "lesson",
+  "id": "lesson-jobs-completion-semantics",
+  "title": "Jobs and scheduled work: completion is a different promise",
+  "slug": "jobs-completion-semantics",
+  "summary": "Reason about Jobs and CronJobs as completion-seeking controllers: success counting, retries and backoff, parallelism, deadlines, schedule and concurrency semantics, missed runs, history — and why idempotency, not Kubernetes, decides whether a retry is safe.",
+  "status": "implemented",
+  "source_ids": [
+    "source-kubernetes-jobs",
+    "source-kubernetes-cronjobs",
+    "source-kubernetes-pod-lifecycle"
+  ],
+  "attribution_status": "reviewed-original",
+  "review": {
+    "last_technical_review": "2026-07-10",
+    "reviewer": "Clusterwise maintainers",
+    "tested_environments": [
+      "Official v1.36 documentation review; associated workload-pattern lab not executed in this authoring environment"
+    ],
+    "kubernetes_versions": [
+      "v1.32–v1.36; v1.36 docs reviewed"
+    ]
+  },
+  "phase_id": "phase-3",
+  "module_id": "module-jobs-scheduled-work",
+  "lesson_type": "concept",
+  "difficulty": "intermediate",
+  "estimated_effort": "70–90 minutes",
+  "prerequisite_lessons": [
+    "lesson-workload-health-signals"
+  ],
+  "prerequisite_capabilities": [
+    "Explain controller ownership, Pod lifecycle, restart policies, and process exit semantics."
+  ],
+  "learning_outcomes": [
+    "Contrast a completion objective with an availability objective and choose the right controller for bounded work.",
+    "Explain completions, parallelism, backoffLimit, activeDeadlineSeconds, and restartPolicy interaction for Jobs.",
+    "Read Job status: active, succeeded, failed counts and Complete/Failed conditions as separate evidence.",
+    "Explain CronJob schedule evaluation, concurrencyPolicy, startingDeadlineSeconds, missed runs, and history retention.",
+    "Make a defensible rerun decision for failed batch work by reasoning about side effects and idempotency first."
+  ],
+  "concepts_introduced": [
+    "concept-completion-workload"
+  ],
+  "concepts_reinforced": [
+    "concept-controller-ownership",
+    "concept-pod-lifecycle"
+  ],
+  "vocabulary_introduced": [
+    "term-retry"
+  ],
+  "vocabulary_reinforced": [
+    "term-controller",
+    "term-verification",
+    "term-mitigation"
+  ],
+  "contrast_pairs": [
+    "contrast-continuous-completion",
+    "contrast-mitigation-remediation"
+  ],
+  "common_misconception": "A Job is just a Deployment that stops when done, a CronJob is an exact distributed cron, and retrying failed work is always safe because Kubernetes handles it.",
+  "required_visual": "job-cronjob-timeline.svg",
+  "required_patterns": [
+    "brain_check",
+    "diagram",
+    "wrong_turn",
+    "evidence_desk",
+    "completion_gate"
+  ],
+  "guided_activity": {
+    "title": "Read one Job's ledger",
+    "description": "Given a Job manifest and its status (completions 5, parallelism 2, backoffLimit 3, status showing succeeded 4, failed 2, active 1), narrate exactly what has happened, what the controller will do next, and which numbers can still change.",
+    "outcome_ids": [
+      "outcome-job"
+    ]
+  },
+  "external_lab_ids": [
+    "lab-observe-workload-patterns"
+  ],
+  "failure_exercise": {
+    "title": "The half-finished export",
+    "description": "A nightly billing export Job failed after processing an unknown fraction of records, and the CronJob will schedule the next run at midnight. Decide what you must establish about side effects before allowing any rerun, and what you change if the task cannot be made idempotent tonight.",
+    "outcome_ids": [
+      "outcome-job-safety"
+    ]
+  },
+  "communication_exercise": {
+    "title": "Batch status update",
+    "description": "Write an update for a failed scheduled Job naming the intended work unit, attempts so far, completion evidence, side-effect risk assessment, the rerun decision with its justification, and verification.",
+    "outcome_ids": [
+      "outcome-job-update"
+    ]
+  },
+  "interview_connection": "Compare Deployment, Job, and CronJob by controller objective, then handle the follow-up: 'a scheduled job failed halfway — do you rerun it?' The expected answer is about idempotency and evidence, not kubectl syntax.",
+  "production_translation": "Production batch systems wrap Jobs with durable queues, workflow engines, deduplication keys, distributed locks, explicit time-zone policy, dead-letter handling, retention budgets, and data reconciliation — because the platform retries execution, while only application design makes retried execution safe.",
+  "evidence_ids": [
+    "evidence-workloads-scheduling-record"
+  ],
+  "completion_gate": "Choose the right controller for three scenarios, narrate one Job's retry arithmetic from its status, and write a rerun decision that names side effects, idempotency, and verification explicitly.",
+  "cleanup_requirement": "This lesson changes no cluster state; the associated lab defines namespace-scoped cleanup including finished Job history.",
+  "safety_classification": "read-only",
+  "kubernetes_version_relevance": "Job completion/retry and CronJob schedule/concurrency semantics are stable across v1.32–v1.36; indexed Jobs, podFailurePolicy, and timeZone are available throughout this range and were reviewed at v1.36.",
+  "related_ids": [
+    "module-jobs-scheduled-work",
+    "lab-observe-workload-patterns",
+    "lesson-workload-health-signals",
+    "lesson-stateful-daemon-workloads",
+    "troubleshooting-workloads-scheduling",
+    "interview-explain-workloads-scheduling",
+    "evidence-workloads-scheduling-record"
+  ],
+  "blocks": [
+    {
+      "type": "brain_check",
+      "title": "What does this controller want?",
+      "prompt": "A Deployment with replicas: 3 and a Job with completions: 3 both create three Pods. What different condition makes each controller stop acting?",
+      "answer": "The Deployment never stops: it maintains three available replicas indefinitely, replacing any that end. The Job stops when it has counted three successful Pod completions; success is its terminal state, and finished Pods are kept (until cleanup) as the record of that success.",
+      "reasoning": [
+        "For a Deployment, a Pod exiting is a failure to repair; for a Job, a Pod exiting zero is the goal being achieved.",
+        "This is why restartPolicy Always is required for one and forbidden for the other.",
+        "Reading any workload starts with naming the controller's objective."
+      ]
+    },
+    {
+      "type": "diagram",
+      "title": "From schedule to completion",
+      "src": "assets/svg/job-cronjob-timeline.svg",
+      "alt": "Timeline showing a CronJob creating a Job at a scheduled tick, the Job creating Pods with a failed attempt retried under backoff, success counting toward completions, concurrency policy at the next tick, and history retention.",
+      "long_description": [
+        "A CronJob evaluates its cron schedule; at each due tick it decides whether to create a new Job based on its concurrency policy and starting deadline.",
+        "The created Job owns Pods. One Pod fails and exits nonzero; the Job counts the failure against backoffLimit and creates a replacement after a growing backoff delay.",
+        "A succeeding Pod exits zero and increments the succeeded count; when succeeded reaches completions, the Job records the Complete condition and stops.",
+        "At the next schedule tick the previous Job is still running: Allow starts a second Job in parallel, Forbid skips this tick, Replace cancels the running Job and starts fresh.",
+        "Finished Jobs remain visible according to history limits and ttlSecondsAfterFinished, forming the evidence trail an investigator reads."
+      ]
+    },
+    {
+      "type": "prose",
+      "title": "The Job contract: count successes, budget failures",
+      "paragraphs": [
+        "A Job drives toward completions successful Pod terminations, running up to parallelism Pods at once. Each Pod must run to completion, so restartPolicy must be Never or OnFailure — Always would contradict the objective. With completionMode: Indexed each completion index (0..N-1) must succeed once, which gives every work unit a stable identity — the building block for static input sharding.",
+        "Failure handling is a budget, not a promise: backoffLimit caps recreated failures (default 6) with exponentially increasing delay, and activeDeadlineSeconds caps the whole Job's wall-clock lifetime regardless of retries. When the budget is spent the Job records the Failed condition and stops creating Pods — it does not roll anything back. podFailurePolicy can refine the budget, for example ignoring failures caused by node disruption while failing fast on a specific exit code.",
+        "Job status is a ledger: active, succeeded, and failed counts plus Complete/Failed conditions. The ledger records Pod exit codes, which are process evidence — whether the business effect (rows exported, emails sent) actually happened is application evidence the ledger cannot see."
+      ]
+    },
+    {
+      "type": "prose",
+      "title": "Availability and completion",
+      "paragraphs": [
+        "Deployment: Keep N replicas of a continuous service available; Pod exit is a fault to repair; success is steady state.",
+        "Job: Accumulate N successful completions of bounded work; Pod exit zero is progress; success is termination.",
+        "Check: A worker drains a queue and should always be running. A migration must run exactly once to completion. A report renders nightly. Which controller fits each, and which one is a trick?"
+      ]
+    },
+    {
+      "type": "prose",
+      "title": "A tick with a job still running",
+      "paragraphs": [
+        "This dialogue compresses schedule evaluation and controller reconciliation into single lines.",
+        "CronJob controller: 02:00 tick is due for report-render. The 01:00 Job is still active.",
+        "CronJob spec: concurrencyPolicy is Forbid: skip this tick rather than overlap.",
+        "CronJob controller: Skipped. If I miss ticks for too long past startingDeadlineSeconds, I record the miss rather than firing a burst later.",
+        "Investigator: So a gap in the report is not necessarily a failed Job — it can be a skipped tick, and the evidence is in events and the absence of a Job object for 02:00.",
+        "A CronJob is a controller that creates Job objects from schedule evaluation under concurrency and deadline rules — not a precise executor of your command at an exact instant. Scheduling guarantees are approximately-once per tick, and overlap, skips, and (rarely) duplicate creation are all designed-for possibilities."
+      ]
+    },
+    {
+      "type": "wrong_turn",
+      "title": "It failed, just run it again",
+      "claim": "The nightly job failed at 40%, so kick off a rerun — Kubernetes retries things all the time.",
+      "why_plausible": "Kubernetes does retry Pods routinely, retry buttons are everywhere in delivery tooling, and rerunning genuinely is the right action for idempotent work.",
+      "accurate_part": "For work that is idempotent — where repeating it converges to the same correct result — immediate rerun is exactly right, and the platform's retry machinery embodies that assumption.",
+      "correction": "First establish what the failed run already did. If the task has external side effects — charges, emails, row inserts, third-party API calls — a rerun repeats the completed 40% unless the task is idempotent by design (deduplication keys, upserts, checkpoints, transactional outbox). If idempotency cannot be established, the safe path is to reconcile completed side effects first or run a remainder-only correction, and to say so in the update.",
+      "operational_consequence": "Blind reruns of non-idempotent work create double charges, duplicate messages, and corrupted datasets — incidents that are far more expensive than the original failure and that no kubectl command can undo."
+    },
+    {
+      "type": "prose",
+      "title": "Time is part of the spec",
+      "paragraphs": [
+        "Cron expressions are evaluated in a specific time zone: the timeZone field if set, otherwise the kube-controller-manager's zone — which is precisely why an unset timeZone plus a daylight-saving transition produces jobs that fire an hour off, twice a year, at exactly the moments nobody is watching. startingDeadlineSeconds bounds how late a missed tick may still start; suspend: true pauses new Job creation during maintenance without deleting the schedule.",
+        "History is evidence with a retention policy: successfulJobsHistoryLimit and failedJobsHistoryLimit control how many finished Jobs remain, and ttlSecondsAfterFinished deletes finished Jobs (and their Pods, and thus their logs) after a delay. Cleanup that is too aggressive deletes the crime scene; investigation plans must assume history can already be gone."
+      ]
+    },
+    {
+      "type": "evidence_desk",
+      "title": "Before any rerun decision",
+      "prompt": "For one failed Job, collect each item and mark it fact or unknown.",
+      "items": [
+        "The Job's objective: completions, parallelism, indexed or not",
+        "The ledger: active, succeeded, failed counts and conditions with timestamps",
+        "Exit evidence: exit codes and last log lines from failed Pods, if retained",
+        "Side-effect inventory: what external state each completed attempt changed",
+        "Idempotency status: designed-in, verifiable, or unknown",
+        "Next schedule tick and concurrency policy — how long before this decision is made for you"
+      ]
+    },
+    {
+      "type": "prose",
+      "title": "Failed at 40% is three claims, not one",
+      "paragraphs": [
+        "Avoid: The export job failed, rerunning it now.",
+        "Prefer: Job billing-export-1420 recorded Failed after 4 retries; exit code 1 in the last attempt's logs points at a timeout against the reporting database. Checkpoint rows show 412,000 of approximately 1,000,000 records were written. The export upserts by record ID, so rerun converges without duplicates; I am rerunning and will verify the final count against the source.",
+        "The precise version separates platform evidence (Job ledger), process evidence (exit code, logs), business evidence (checkpoint counts), and the idempotency argument that makes the rerun safe — which is the entire professional content of the decision."
+      ]
+    },
+    {
+      "type": "prose",
+      "title": "Why production batch is wrapped in more machinery",
+      "paragraphs": [
+        "Real batch platforms put a durable queue or workflow engine in front of Jobs, attach deduplication keys and distributed locks so approximately-once execution becomes effectively-once outcomes, route poisoned work units to dead-letter queues, and reconcile outputs against inputs as a scheduled audit.",
+        "Support engineers meet this daily as duplicate-invoice and missing-report tickets. The engineer who asks 'is this task idempotent, and what did the failed run already commit?' before touching anything routinely turns a potential data incident into a bounded correction."
+      ]
+    },
+    {
+      "type": "prose",
+      "title": "Batch semantics in two minutes",
+      "paragraphs": [
+        "Use one nightly-export example throughout.",
+        "Objective: completion versus availability",
+        "completions, parallelism, and indexed identity",
+        "backoffLimit, deadlines, and what failure terminates",
+        "CronJob tick evaluation, concurrency policy, missed runs",
+        "Time zones and history retention",
+        "The rerun decision: side effects and idempotency",
+        "Verification beyond exit codes"
+      ]
+    },
+    {
+      "type": "completion_gate",
+      "title": "Lesson gate",
+      "prompt": "Use one bounded task from your own experience.",
+      "items": [
+        "Choose Job or CronJob configuration for it and justify completions, parallelism, and backoffLimit.",
+        "Narrate its status ledger through one failure and retry.",
+        "State its concurrency policy and what an overlapping run would corrupt, if anything.",
+        "Write the rerun decision for a half-completed failure.",
+        "Name the verification that proves the business outcome, not the exit code."
+      ],
+      "redact": [
+        "Business data, real schedules tied to internal processes, queue names, customer identifiers, and logs"
+      ]
+    }
   ]
 }

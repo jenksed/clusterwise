@@ -4,7 +4,7 @@ Clusterwise contributions must improve a learner's ability to understand, observ
 
 ## Start here
 
-1. Read the product and curriculum source contracts summarized in `docs/foundation/`.
+1. Read `docs/curriculum-architecture.md`, `docs/editorial-standard.md`, and the source contracts summarized in `docs/foundation/`.
 2. Read `docs/authoring-guide.md` and the relevant lesson or lab standard.
 3. Choose one reviewable work packet or content resource.
 4. Inspect current changes before editing; preserve unrelated work.
@@ -45,7 +45,7 @@ Review commands as operational actions, not syntax examples.
 
 ## Review status
 
-Content moves through `proposed`, `accepted`, `drafting`, `implemented`, and `validated`. Only a maintainer should mark content `validated`, and only after automated checks, technical review, the stated environment test, learner-facing review, and generated-output inspection are recorded.
+The legacy production field (`proposed` through `validated`) records whether source can be published by the generator. Educational readiness lives in `curriculum/lifecycle.json`: draft, technically reviewed, lab validated, editorially reviewed, learner tested, stable, or maintenance due. Only a maintainer may advance the lifecycle record, and an unexecuted lab cannot advance beyond technically reviewed. Stable requires recorded target-learner testing.
 
 Automation proves contract compliance, not technical truth.
 

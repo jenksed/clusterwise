@@ -1,0 +1,110 @@
+{
+  "schema_version": 1,
+  "kind": "evidence",
+  "id": "evidence-configuration-storage-record",
+  "title": "Evidence gate: configuration and storage lifecycle",
+  "slug": "configuration-storage-record",
+  "summary": "A bounded record proving configuration refresh and Pod-independent data persistence in Field Notes.",
+  "status": "implemented",
+  "source_ids": [
+    "source-kubernetes-configmaps",
+    "source-kubernetes-secrets",
+    "source-kubernetes-persistent-volumes"
+  ],
+  "attribution_status": "reviewed-original",
+  "review": {
+    "last_technical_review": "2026-07-10",
+    "reviewer": "Clusterwise maintainers",
+    "tested_environments": [
+      "Kustomize render and command review; live Kind execution blocked after the approval service reached its usage limit on 2026-07-10"
+    ],
+    "kubernetes_versions": [
+      "v1.32–v1.36; v1.36 docs reviewed"
+    ]
+  },
+  "capabilities_proven": [
+    "Trace configuration from source to process",
+    "Prove PVC-backed persistence across Pod replacement",
+    "Bound Secret and backup claims"
+  ],
+  "artifact_format": "Sanitized Markdown case record with an evidence table and before/after state",
+  "capture_steps": [
+    "State the initial prediction and context.",
+    "Capture selected evidence with timestamps.",
+    "Separate observed facts from interpretation.",
+    "Record the source correction and verification.",
+    "Document limitations and cleanup."
+  ],
+  "required_elements": [
+    "Prediction table for ConfigMap, Pod UID, process value, and readiness",
+    "ConfigMap/resourceVersion and process comparison",
+    "PVC/PV binding evidence",
+    "Before/after Pod UIDs",
+    "Task ID and preserved task_count",
+    "Source correction, convergence, user-path verification, cleanup, and limitations"
+  ],
+  "redaction_requirements": [
+    "Remove tokens, Secret values, kubeconfig content, private endpoints, node addresses, and unnecessary internal names."
+  ],
+  "credibility_checks": [
+    "Commands are separated from observed output.",
+    "Every conclusion names the evidence that supports it.",
+    "Execution status and limitations are explicit.",
+    "Cleanup is recorded."
+  ],
+  "portfolio_use": "Publish only after direct execution, redaction, and a fresh technical review.",
+  "interview_use": "Ground configuration refresh and persistence explanations in executed Field Notes evidence.",
+  "completion_criteria": [
+    "The refresh and persistence arguments are independent.",
+    "Every screenshot or output has an interpretation.",
+    "No Secret value is exposed.",
+    "Backup and restore are not claimed.",
+    "Cleanup is present."
+  ],
+  "related_ids": [
+    "lesson-config-delivery-boundaries",
+    "lesson-persistent-data-lifecycle",
+    "lab-field-notes-config-persistence"
+  ],
+  "blocks": [
+    {
+      "type": "prose",
+      "title": "Evidence is the reasoning, not the screenshot",
+      "paragraphs": [
+        "A credible record lets another engineer reproduce the conclusion. Preserve the prediction, the discriminating evidence, the source correction, and separate system and user-path verification.",
+        "Do not publish this artifact from representative or expected output. It becomes portfolio evidence only after the learner executes the required lab."
+      ]
+    },
+    {
+      "type": "prove_it",
+      "title": "Assemble the record",
+      "prompt": "Build one bounded case another engineer can audit.",
+      "items": [
+        "Prediction table for ConfigMap, Pod UID, process value, and readiness",
+        "ConfigMap/resourceVersion and process comparison",
+        "PVC/PV binding evidence",
+        "Before/after Pod UIDs",
+        "Task ID and preserved task_count",
+        "Source correction, convergence, user-path verification, cleanup, and limitations"
+      ],
+      "redact": [
+        "Credentials, tokens, Secret values, private endpoints, and identifying infrastructure details"
+      ]
+    },
+    {
+      "type": "completion_gate",
+      "title": "Evidence gate",
+      "prompt": "Another engineer should be able to reach the same conclusion without trusting your authority.",
+      "items": [
+        "The refresh and persistence arguments are independent.",
+        "Every screenshot or output has an interpretation.",
+        "No Secret value is exposed.",
+        "Backup and restore are not claimed.",
+        "Cleanup is present."
+      ],
+      "redact": [
+        "Credentials, tokens, Secret values, private endpoints, and identifying infrastructure details"
+      ]
+    }
+  ]
+}

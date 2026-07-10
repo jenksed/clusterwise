@@ -1,25 +1,239 @@
 {
-  "schema_version":1,"kind":"lesson","id":"lesson-kubernetes-dns-resolution","title":"DNS in Kubernetes: how names find Services","slug":"kubernetes-dns-resolution","summary":"Learn how cluster DNS actually works: the record forms CoreDNS serves for Services and Pods, the resolv.conf search list and ndots that expand short names, headless records, and the discipline that separates 'name is wrong' from 'DNS is down' from 'target is unreachable'.","status":"implemented","source_ids":["source-kubernetes-dns","source-kubernetes-services","source-rfc-1034"],"attribution_status":"reviewed-original",
-  "review":{"last_technical_review":"2026-07-10","reviewer":"Clusterwise maintainers","tested_environments":["Official v1.36 documentation review; associated DNS lab not executed in this authoring environment"],"kubernetes_versions":["v1.32–v1.36; v1.36 docs reviewed"]},
-  "phase_id":"phase-4","module_id":"module-kubernetes-dns","lesson_type":"concept","difficulty":"intermediate","estimated_effort":"65–85 minutes","prerequisite_lessons":["lesson-services-endpointslices"],"prerequisite_capabilities":["Explain DNS resolution fundamentals, the Service abstraction, and namespace scope."],
-  "learning_outcomes":["Write the record form service.namespace.svc.cluster-domain and state what it resolves to for ClusterIP and headless Services.","Read a Pod's resolv.conf: the cluster DNS nameserver, the search list, and what ndots makes the resolver do with short names.","Predict how any name — bare, namespace-qualified, or fully qualified — resolves from a given namespace.","Explain how the cluster DNS server is itself a Service, and what that circularity means during DNS incidents.","Investigate resolution failures with the name-expansion evidence, separating wrong-name, wrong-scope, DNS-path, and reachability causes."],
-  "concepts_introduced":["concept-cluster-dns"],"concepts_reinforced":["concept-name-resolution","concept-service-abstraction","concept-namespace-scope"],"vocabulary_introduced":[],"vocabulary_reinforced":["term-resolution","term-namespace","term-cluster-ip","term-reachability"],"contrast_pairs":["contrast-reachability-resolution","contrast-namespace-isolation"],"common_misconception":"Kubernetes injects service addresses into applications, short names are globally unique, and any lookup failure means the DNS system is broken.",
-  "required_visual":"kubernetes-dns-resolution.svg","required_patterns":["brain_check","diagram","component_conversation","contrast_desk","wrong_turn","evidence_desk","say_it_precisely","production_reality","interview_loop","completion_gate"],
-  "guided_activity":{"title":"Predict four lookups","description":"From a client in namespace team-a, predict the outcome and the exact final queried name for: api (exists in team-a), billing (exists only in team-b), billing.team-b, and member-0.member.team-a (headless StatefulSet record) — before verifying any of them.","outcome_ids":["outcome-dns-prediction"]},"external_lab_ids":["lab-resolve-service-names"],
-  "failure_exercise":{"title":"The move that broke a name","description":"A workload moved from namespace staging to prod and now 'cannot reach the database' at db:5432. Nothing about the database changed. Explain the mechanism precisely and give both possible fixes with the trade-off each carries.","outcome_ids":["outcome-dns-scope"]},"communication_exercise":{"title":"Resolution incident update","description":"Write an update for a name failure reporting: the name as queried by the app, the expansion the search list actually produced, the responder's answer, and the reachability test still owed if resolution succeeds.","outcome_ids":["outcome-dns-update"]},
-  "interview_connection":"Answer 'how does DNS work in Kubernetes?' with record forms and search-path mechanics, then the follow-up 'why does the same short name work in one namespace and fail in another?'","production_translation":"Production DNS adds node-local caches, custom stub domains for corporate zones, ndots-driven query amplification at scale, and upstream resolver failure modes — every one debugged with the record-form and search-expansion model from this lesson.","evidence_ids":["evidence-kubernetes-networking-record"],"completion_gate":"Predict all four guided lookups correctly with final queried names, and explain the cross-namespace failure mechanism without notes.",
-  "cleanup_requirement":"This lesson changes no cluster state; the associated lab defines namespace-scoped cleanup.","safety_classification":"read-only","kubernetes_version_relevance":"Record forms, search-path behavior, and CoreDNS as the default server are stable across v1.32–v1.36; cluster domain (default cluster.local) and ndots are cluster configuration. Reviewed at v1.36.","related_ids":["module-kubernetes-dns","lab-resolve-service-names","lesson-resolution-before-reachability","lesson-services-endpointslices","lesson-north-south-path","troubleshooting-kubernetes-networking","interview-explain-kubernetes-networking","evidence-kubernetes-networking-record"],
-  "blocks":[
-    {"type":"brain_check","title":"Same name, different answers","prompt":"Pods in namespaces team-a and team-b both connect to the bare name api. team-a's requests reach one workload, team-b's reach a completely different one. No configuration differs between the clients. What mechanism makes this happen?","answer":"The resolv.conf search list is namespace-relative: team-a Pods try api.team-a.svc.cluster.local first, team-b Pods try api.team-b.svc.cluster.local. Each finds its own namespace's api Service. The bare name is a relative reference, like a relative path — identical text, different resolution base.","reasoning":["This is designed behavior: environments can use identical manifests per namespace.","It is also a classic incident shape when workloads move between namespaces.","Fully qualified names trade portability for explicitness — a real choice, not a rule."]},
-    {"type":"diagram","title":"From short name to address","src":"assets/svg/kubernetes-dns-resolution.svg","alt":"A Pod's resolv.conf directs queries to the cluster DNS Service; the search list expands the short name api through namespace and cluster suffixes until CoreDNS answers with the Service's ClusterIP, while a headless Service returns Pod addresses instead.","long_description":["A client Pod holds a resolv.conf written by the kubelet: nameserver pointing at the cluster DNS Service's ClusterIP, a search list of its-namespace.svc.cluster.local, svc.cluster.local, cluster.local, and an ndots option (commonly 5).","The application asks for the short name api. Because the name has fewer dots than ndots, the resolver tries search expansions first: api.team-a.svc.cluster.local.","The query travels to CoreDNS — itself ordinary Pods behind the kube-dns Service, reached through the previous lesson's ClusterIP machinery.","CoreDNS answers from cluster state: a ClusterIP Service's record resolves to its virtual IP; a headless Service's record resolves to the ready Pods' own addresses; StatefulSet members get individual pod-name.service records.","Names that match no cluster record after expansion are forwarded to the configured upstream resolver — how Pods reach the outside world's DNS."]},
-    {"type":"prose","title":"Records are computed from API state","paragraphs":["CoreDNS serves records derived from Services and EndpointSlices, not from a zone file anyone edits. Every Service gets service.namespace.svc.cluster-domain: for ClusterIP Services this resolves to the virtual IP (one stable answer regardless of replicas); for headless Services it resolves to the current ready Pod addresses (answers that change with rollouts); StatefulSets add per-member records that make member-0 individually addressable. Delete the Service and the record ceases to exist in the same reconciliation motion.","The client side is equally mechanical. The kubelet writes each Pod's resolv.conf according to its dnsPolicy — ClusterFirst by default — pointing at the cluster DNS Service and installing the search list. ndots decides strategy: names with fewer dots than the threshold try search expansions before being queried as-is, which is why a bare api resolves in-namespace, and also why a name like api.example.com (two dots, under five) generates several doomed cluster-suffix queries before reaching the internet — the famous ndots latency tax.","One circularity deserves respect: cluster DNS is itself Services and Pods. CoreDNS Pods can be unready, their Service can lose endpoints, and a NetworkPolicy can cut Pods off from them — meaning every skill from the previous lesson applies to DNS itself, and 'DNS is down' should decompose into exactly those checks."]},
-    {"type":"component_conversation","title":"One short-name lookup, expanded","conceptual_notice":"This dialogue compresses resolver retries into single lines.","lines":[{"speaker":"Application (in team-a)","line":"Connect to api — resolve it, please."},{"speaker":"Pod resolver","line":"One dot fewer than ndots=5: I try the search list. First: api.team-a.svc.cluster.local."},{"speaker":"CoreDNS","line":"That Service exists — here is its ClusterIP, 10.96.7.14."},{"speaker":"Pod resolver","line":"Done on the first expansion. Had it failed: api.svc.cluster.local, api.cluster.local, then api as-is upstream."},{"speaker":"Application","line":"Connecting to 10.96.7.14 — where the previous lesson's forwarding takes over."}],"precise_model":"Resolution is client-driven expansion against computed records: the search order is deterministic, visible in resolv.conf, and reproducible by hand — which is exactly how you debug it."},
-    {"type":"contrast_desk","title":"Cannot resolve and cannot reach","left_label":"Resolution failure","left_text":"No address produced: wrong name, wrong namespace expansion, record absent, or the DNS path itself failing.","right_label":"Reachability failure","right_text":"An address was produced; connecting to it fails — endpoints, policy, or path. Resolution already succeeded.","test":"An app reports 'cannot connect to billing'. Which single question — 'did a lookup return an address?' — splits the entire investigation, and what tool answers it from inside the Pod?"},
-    {"type":"wrong_turn","title":"Lookup failed — DNS is down","claim":"nslookup billing fails from the Pod, so cluster DNS is broken; restart CoreDNS.","why_plausible":"DNS genuinely is a shared dependency with real outage modes, the error says the resolver returned nothing, and restarting CoreDNS is a visible action that occasionally coincides with recovery.","accurate_part":"Cluster DNS does fail for real: CoreDNS Pods unready, the kube-dns Service without endpoints, a policy blocking port 53, upstream resolvers dead. When lookups for known-good names fail across namespaces, the DNS path is legitimately the suspect.","correction":"One failed lookup for one name proves almost nothing about the system. Test a name that must exist — kubernetes.default.svc.cluster.local — from the same Pod. If it resolves, DNS works and billing failed for name reasons: wrong namespace expansion, Service absent or renamed, a typo. If the control name also fails, now investigate the DNS path itself — as Services and Pods, with the previous lesson's method, before any restart.","operational_consequence":"Restarting CoreDNS on a false diagnosis adds resolution latency and cache loss cluster-wide during an incident, masks the real cause (usually a wrong or moved name), and teaches the team a superstition."},
-    {"type":"evidence_desk","title":"The resolution evidence set","prompt":"From inside the affected Pod, collect in order; stop at the first divergence.","items":["resolv.conf verbatim: nameserver, search list, ndots","The failing name as the application uses it, and its predicted expansions","A lookup of the failing name, and of the control name kubernetes.default.svc.cluster.local","The target Service's existence and namespace, from the API","If resolution succeeds: one connection test to the returned address — reachability is a separate claim","The verdict: wrong name/scope, absent record, DNS path, or reachability"]},
-    {"type":"say_it_precisely","title":"Name, expansion, answer, then reachability","avoid":"DNS isn't working for the billing service.","prefer":"From checkout-7d9 in team-a, billing expands to billing.team-a.svc.cluster.local and gets NXDOMAIN — correct, because billing lives in team-b. The control name resolves fine, so cluster DNS is healthy. Using billing.team-b resolves to 10.96.22.8; the connection test to it now fails, so the remaining issue is reachability or endpoints, not naming.","why":"The precise version shows the actual expansion, exonerates the DNS system with a control, fixes the scope error, and correctly re-opens the investigation at the next layer instead of declaring victory at resolution."},
-    {"type":"production_reality","title":"Scale turns conveniences into costs","paragraphs":["The ndots expansion that makes short names friendly becomes query amplification at scale: five failed cluster-suffix lookups per external name, per connection, across thousands of Pods. Production answers include node-local DNS caches, trailing-dot or fully-qualified names in hot paths, and tuned dnsConfig — all reasoning directly from this lesson's expansion mechanics.","Corporate reality adds stub domains (send *.corp.example to internal resolvers) and split-horizon zones, which relocate rather than remove the same questions: what did the name expand to, and who answered it? Support engineers who can read a resolv.conf and narrate the expansion resolve a whole genre of 'it works from my machine' tickets."]},
-    {"type":"interview_loop","title":"The DNS answer, complete","prompt":"Answer 'how does service discovery work in Kubernetes?' then take the follow-ups.","items":["Record form and what it resolves to, ClusterIP versus headless","Who serves it: CoreDNS as Pods behind a Service","The Pod side: resolv.conf, search list, ndots","Short-name expansion, worked example","The cross-namespace same-name behavior and its incident shape","The control-name discipline before blaming DNS","Resolution versus reachability as separate verdicts"]},
-    {"type":"completion_gate","title":"Lesson gate","prompt":"Use two namespaces and one headless Service, real or drawn.","items":["Write all four guided-lookup outcomes with final queried names.","Read a resolv.conf aloud and narrate one expansion.","Explain the staging-to-prod broken-name mechanism and both fixes.","State what a headless lookup returns during a rolling update.","Run the control-name discipline on one described failure."],"redact":["Internal domain names, resolver and upstream addresses, and real namespace/service inventories"]}
+  "schema_version": 1,
+  "kind": "lesson",
+  "id": "lesson-kubernetes-dns-resolution",
+  "title": "DNS in Kubernetes: how names find Services",
+  "slug": "kubernetes-dns-resolution",
+  "summary": "Learn how cluster DNS actually works: the record forms CoreDNS serves for Services and Pods, the resolv.conf search list and ndots that expand short names, headless records, and the discipline that separates 'name is wrong' from 'DNS is down' from 'target is unreachable'.",
+  "status": "implemented",
+  "source_ids": [
+    "source-kubernetes-dns",
+    "source-kubernetes-services",
+    "source-rfc-1034"
+  ],
+  "attribution_status": "reviewed-original",
+  "review": {
+    "last_technical_review": "2026-07-10",
+    "reviewer": "Clusterwise maintainers",
+    "tested_environments": [
+      "Official v1.36 documentation review; associated DNS lab not executed in this authoring environment"
+    ],
+    "kubernetes_versions": [
+      "v1.32–v1.36; v1.36 docs reviewed"
+    ]
+  },
+  "phase_id": "phase-4",
+  "module_id": "module-kubernetes-dns",
+  "lesson_type": "concept",
+  "difficulty": "intermediate",
+  "estimated_effort": "65–85 minutes",
+  "prerequisite_lessons": [
+    "lesson-services-endpointslices"
+  ],
+  "prerequisite_capabilities": [
+    "Explain DNS resolution fundamentals, the Service abstraction, and namespace scope."
+  ],
+  "learning_outcomes": [
+    "Write the record form service.namespace.svc.cluster-domain and state what it resolves to for ClusterIP and headless Services.",
+    "Read a Pod's resolv.conf: the cluster DNS nameserver, the search list, and what ndots makes the resolver do with short names.",
+    "Predict how any name — bare, namespace-qualified, or fully qualified — resolves from a given namespace.",
+    "Explain how the cluster DNS server is itself a Service, and what that circularity means during DNS incidents.",
+    "Investigate resolution failures with the name-expansion evidence, separating wrong-name, wrong-scope, DNS-path, and reachability causes."
+  ],
+  "concepts_introduced": [
+    "concept-cluster-dns"
+  ],
+  "concepts_reinforced": [
+    "concept-name-resolution",
+    "concept-service-abstraction",
+    "concept-namespace-scope"
+  ],
+  "vocabulary_introduced": [],
+  "vocabulary_reinforced": [
+    "term-resolution",
+    "term-namespace",
+    "term-cluster-ip",
+    "term-reachability"
+  ],
+  "contrast_pairs": [
+    "contrast-reachability-resolution",
+    "contrast-namespace-isolation"
+  ],
+  "common_misconception": "Kubernetes injects service addresses into applications, short names are globally unique, and any lookup failure means the DNS system is broken.",
+  "required_visual": "kubernetes-dns-resolution.svg",
+  "required_patterns": [
+    "brain_check",
+    "diagram",
+    "wrong_turn",
+    "evidence_desk",
+    "completion_gate"
+  ],
+  "guided_activity": {
+    "title": "Predict four lookups",
+    "description": "From a client in namespace team-a, predict the outcome and the exact final queried name for: api (exists in team-a), billing (exists only in team-b), billing.team-b, and member-0.member.team-a (headless StatefulSet record) — before verifying any of them.",
+    "outcome_ids": [
+      "outcome-dns-prediction"
+    ]
+  },
+  "external_lab_ids": [
+    "lab-resolve-service-names"
+  ],
+  "failure_exercise": {
+    "title": "The move that broke a name",
+    "description": "A workload moved from namespace staging to prod and now 'cannot reach the database' at db:5432. Nothing about the database changed. Explain the mechanism precisely and give both possible fixes with the trade-off each carries.",
+    "outcome_ids": [
+      "outcome-dns-scope"
+    ]
+  },
+  "communication_exercise": {
+    "title": "Resolution incident update",
+    "description": "Write an update for a name failure reporting: the name as queried by the app, the expansion the search list actually produced, the responder's answer, and the reachability test still owed if resolution succeeds.",
+    "outcome_ids": [
+      "outcome-dns-update"
+    ]
+  },
+  "interview_connection": "Answer 'how does DNS work in Kubernetes?' with record forms and search-path mechanics, then the follow-up 'why does the same short name work in one namespace and fail in another?'",
+  "production_translation": "Production DNS adds node-local caches, custom stub domains for corporate zones, ndots-driven query amplification at scale, and upstream resolver failure modes — every one debugged with the record-form and search-expansion model from this lesson.",
+  "evidence_ids": [
+    "evidence-kubernetes-networking-record"
+  ],
+  "completion_gate": "Predict all four guided lookups correctly with final queried names, and explain the cross-namespace failure mechanism without notes.",
+  "cleanup_requirement": "This lesson changes no cluster state; the associated lab defines namespace-scoped cleanup.",
+  "safety_classification": "read-only",
+  "kubernetes_version_relevance": "Record forms, search-path behavior, and CoreDNS as the default server are stable across v1.32–v1.36; cluster domain (default cluster.local) and ndots are cluster configuration. Reviewed at v1.36.",
+  "related_ids": [
+    "module-kubernetes-dns",
+    "lab-resolve-service-names",
+    "lesson-resolution-before-reachability",
+    "lesson-services-endpointslices",
+    "lesson-north-south-path",
+    "troubleshooting-kubernetes-networking",
+    "interview-explain-kubernetes-networking",
+    "evidence-kubernetes-networking-record"
+  ],
+  "blocks": [
+    {
+      "type": "brain_check",
+      "title": "Same name, different answers",
+      "prompt": "Pods in namespaces team-a and team-b both connect to the bare name api. team-a's requests reach one workload, team-b's reach a completely different one. No configuration differs between the clients. What mechanism makes this happen?",
+      "answer": "The resolv.conf search list is namespace-relative: team-a Pods try api.team-a.svc.cluster.local first, team-b Pods try api.team-b.svc.cluster.local. Each finds its own namespace's api Service. The bare name is a relative reference, like a relative path — identical text, different resolution base.",
+      "reasoning": [
+        "This is designed behavior: environments can use identical manifests per namespace.",
+        "It is also a classic incident shape when workloads move between namespaces.",
+        "Fully qualified names trade portability for explicitness — a real choice, not a rule."
+      ]
+    },
+    {
+      "type": "diagram",
+      "title": "From short name to address",
+      "src": "assets/svg/kubernetes-dns-resolution.svg",
+      "alt": "A Pod's resolv.conf directs queries to the cluster DNS Service; the search list expands the short name api through namespace and cluster suffixes until CoreDNS answers with the Service's ClusterIP, while a headless Service returns Pod addresses instead.",
+      "long_description": [
+        "A client Pod holds a resolv.conf written by the kubelet: nameserver pointing at the cluster DNS Service's ClusterIP, a search list of its-namespace.svc.cluster.local, svc.cluster.local, cluster.local, and an ndots option (commonly 5).",
+        "The application asks for the short name api. Because the name has fewer dots than ndots, the resolver tries search expansions first: api.team-a.svc.cluster.local.",
+        "The query travels to CoreDNS — itself ordinary Pods behind the kube-dns Service, reached through the previous lesson's ClusterIP machinery.",
+        "CoreDNS answers from cluster state: a ClusterIP Service's record resolves to its virtual IP; a headless Service's record resolves to the ready Pods' own addresses; StatefulSet members get individual pod-name.service records.",
+        "Names that match no cluster record after expansion are forwarded to the configured upstream resolver — how Pods reach the outside world's DNS."
+      ]
+    },
+    {
+      "type": "prose",
+      "title": "Records are computed from API state",
+      "paragraphs": [
+        "CoreDNS serves records derived from Services and EndpointSlices, not from a zone file anyone edits. Every Service gets service.namespace.svc.cluster-domain: for ClusterIP Services this resolves to the virtual IP (one stable answer regardless of replicas); for headless Services it resolves to the current ready Pod addresses (answers that change with rollouts); StatefulSets add per-member records that make member-0 individually addressable. Delete the Service and the record ceases to exist in the same reconciliation motion.",
+        "The client side is equally mechanical. The kubelet writes each Pod's resolv.conf according to its dnsPolicy — ClusterFirst by default — pointing at the cluster DNS Service and installing the search list. ndots decides strategy: names with fewer dots than the threshold try search expansions before being queried as-is, which is why a bare api resolves in-namespace, and also why a name like api.example.com (two dots, under five) generates several doomed cluster-suffix queries before reaching the internet — the famous ndots latency tax.",
+        "One circularity deserves respect: cluster DNS is itself Services and Pods. CoreDNS Pods can be unready, their Service can lose endpoints, and a NetworkPolicy can cut Pods off from them — meaning every skill from the previous lesson applies to DNS itself, and 'DNS is down' should decompose into exactly those checks."
+      ]
+    },
+    {
+      "type": "prose",
+      "title": "One short-name lookup, expanded",
+      "paragraphs": [
+        "This dialogue compresses resolver retries into single lines.",
+        "Application (in team-a): Connect to api — resolve it, please.",
+        "Pod resolver: One dot fewer than ndots=5: I try the search list. First: api.team-a.svc.cluster.local.",
+        "CoreDNS: That Service exists — here is its ClusterIP, 10.96.7.14.",
+        "Pod resolver: Done on the first expansion. Had it failed: api.svc.cluster.local, api.cluster.local, then api as-is upstream.",
+        "Application: Connecting to 10.96.7.14 — where the previous lesson's forwarding takes over.",
+        "Resolution is client-driven expansion against computed records: the search order is deterministic, visible in resolv.conf, and reproducible by hand — which is exactly how you debug it."
+      ]
+    },
+    {
+      "type": "prose",
+      "title": "Cannot resolve and cannot reach",
+      "paragraphs": [
+        "Resolution failure: No address produced: wrong name, wrong namespace expansion, record absent, or the DNS path itself failing.",
+        "Reachability failure: An address was produced; connecting to it fails — endpoints, policy, or path. Resolution already succeeded.",
+        "Check: An app reports 'cannot connect to billing'. Which single question — 'did a lookup return an address?' — splits the entire investigation, and what tool answers it from inside the Pod?"
+      ]
+    },
+    {
+      "type": "wrong_turn",
+      "title": "Lookup failed — DNS is down",
+      "claim": "nslookup billing fails from the Pod, so cluster DNS is broken; restart CoreDNS.",
+      "why_plausible": "DNS genuinely is a shared dependency with real outage modes, the error says the resolver returned nothing, and restarting CoreDNS is a visible action that occasionally coincides with recovery.",
+      "accurate_part": "Cluster DNS does fail for real: CoreDNS Pods unready, the kube-dns Service without endpoints, a policy blocking port 53, upstream resolvers dead. When lookups for known-good names fail across namespaces, the DNS path is legitimately the suspect.",
+      "correction": "One failed lookup for one name proves almost nothing about the system. Test a name that must exist — kubernetes.default.svc.cluster.local — from the same Pod. If it resolves, DNS works and billing failed for name reasons: wrong namespace expansion, Service absent or renamed, a typo. If the control name also fails, now investigate the DNS path itself — as Services and Pods, with the previous lesson's method, before any restart.",
+      "operational_consequence": "Restarting CoreDNS on a false diagnosis adds resolution latency and cache loss cluster-wide during an incident, masks the real cause (usually a wrong or moved name), and teaches the team a superstition."
+    },
+    {
+      "type": "evidence_desk",
+      "title": "The resolution evidence set",
+      "prompt": "From inside the affected Pod, collect in order; stop at the first divergence.",
+      "items": [
+        "resolv.conf verbatim: nameserver, search list, ndots",
+        "The failing name as the application uses it, and its predicted expansions",
+        "A lookup of the failing name, and of the control name kubernetes.default.svc.cluster.local",
+        "The target Service's existence and namespace, from the API",
+        "If resolution succeeds: one connection test to the returned address — reachability is a separate claim",
+        "The verdict: wrong name/scope, absent record, DNS path, or reachability"
+      ]
+    },
+    {
+      "type": "prose",
+      "title": "Name, expansion, answer, then reachability",
+      "paragraphs": [
+        "Avoid: DNS isn't working for the billing service.",
+        "Prefer: From checkout-7d9 in team-a, billing expands to billing.team-a.svc.cluster.local and gets NXDOMAIN — correct, because billing lives in team-b. The control name resolves fine, so cluster DNS is healthy. Using billing.team-b resolves to 10.96.22.8; the connection test to it now fails, so the remaining issue is reachability or endpoints, not naming.",
+        "The precise version shows the actual expansion, exonerates the DNS system with a control, fixes the scope error, and correctly re-opens the investigation at the next layer instead of declaring victory at resolution."
+      ]
+    },
+    {
+      "type": "prose",
+      "title": "Scale turns conveniences into costs",
+      "paragraphs": [
+        "The ndots expansion that makes short names friendly becomes query amplification at scale: five failed cluster-suffix lookups per external name, per connection, across thousands of Pods. Production answers include node-local DNS caches, trailing-dot or fully-qualified names in hot paths, and tuned dnsConfig — all reasoning directly from this lesson's expansion mechanics.",
+        "Corporate reality adds stub domains (send *.corp.example to internal resolvers) and split-horizon zones, which relocate rather than remove the same questions: what did the name expand to, and who answered it? Support engineers who can read a resolv.conf and narrate the expansion resolve a whole genre of 'it works from my machine' tickets."
+      ]
+    },
+    {
+      "type": "prose",
+      "title": "The DNS answer, complete",
+      "paragraphs": [
+        "Answer 'how does service discovery work in Kubernetes?' then take the follow-ups.",
+        "Record form and what it resolves to, ClusterIP versus headless",
+        "Who serves it: CoreDNS as Pods behind a Service",
+        "The Pod side: resolv.conf, search list, ndots",
+        "Short-name expansion, worked example",
+        "The cross-namespace same-name behavior and its incident shape",
+        "The control-name discipline before blaming DNS",
+        "Resolution versus reachability as separate verdicts"
+      ]
+    },
+    {
+      "type": "completion_gate",
+      "title": "Lesson gate",
+      "prompt": "Use two namespaces and one headless Service, real or drawn.",
+      "items": [
+        "Write all four guided-lookup outcomes with final queried names.",
+        "Read a resolv.conf aloud and narrate one expansion.",
+        "Explain the staging-to-prod broken-name mechanism and both fixes.",
+        "State what a headless lookup returns during a rolling update.",
+        "Run the control-name discipline on one described failure."
+      ],
+      "redact": [
+        "Internal domain names, resolver and upstream addresses, and real namespace/service inventories"
+      ]
+    }
   ]
 }

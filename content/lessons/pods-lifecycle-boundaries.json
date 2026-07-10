@@ -6,20 +6,31 @@
   "slug": "pods-lifecycle-boundaries",
   "summary": "Read Pod identity, assignment, phase, conditions, init and container states, restarts, readiness, and controller ownership as distinct evidence.",
   "status": "implemented",
-  "source_ids": ["source-kubernetes-pods", "source-kubernetes-pod-lifecycle", "source-kubernetes-components", "source-linux-foundation-lfs158"],
+  "source_ids": [
+    "source-kubernetes-pods",
+    "source-kubernetes-pod-lifecycle",
+    "source-kubernetes-components",
+    "source-linux-foundation-lfs158"
+  ],
   "attribution_status": "reviewed-original",
   "review": {
     "last_technical_review": "2026-07-10",
     "reviewer": "Clusterwise maintainers",
-    "tested_environments": ["v1.36 documentation review; live lifecycle lab requires a disposable cluster"],
-    "kubernetes_versions": ["v1.32–v1.36; v1.36 docs reviewed"]
+    "tested_environments": [
+      "v1.36 documentation review; live lifecycle lab requires a disposable cluster"
+    ],
+    "kubernetes_versions": [
+      "v1.32–v1.36; v1.36 docs reviewed"
+    ]
   },
   "phase_id": "phase-2",
   "module_id": "module-pods",
   "lesson_type": "concept",
   "difficulty": "beginner",
   "estimated_effort": "60–80 minutes",
-  "prerequisite_lessons": ["lesson-desired-state-reconciliation"],
+  "prerequisite_lessons": [
+    "lesson-desired-state-reconciliation"
+  ],
   "prerequisite_capabilities": [
     "Read kubectl get and describe output on a disposable cluster.",
     "Explain spec and status, owner references, and reconciliation."
@@ -31,38 +42,82 @@
     "Connect standalone Pod evidence to controller ownership and replacement.",
     "Investigate a stuck Pod without calling phase the cause."
   ],
-  "concepts_introduced": ["concept-pod-lifecycle"],
-  "concepts_reinforced": ["concept-container-state", "concept-container-isolation", "concept-node-assignment", "concept-declarative-reconciliation"],
-  "vocabulary_introduced": ["term-pod-phase", "term-container-state"],
-  "vocabulary_reinforced": ["term-waiting", "term-assignment", "term-runtime", "term-observed-state", "term-verification"],
-  "contrast_pairs": ["contrast-pod-phase-container-state", "contrast-assignment-startup"],
+  "concepts_introduced": [
+    "concept-pod-lifecycle"
+  ],
+  "concepts_reinforced": [
+    "concept-container-state",
+    "concept-container-isolation",
+    "concept-node-assignment",
+    "concept-declarative-reconciliation"
+  ],
+  "vocabulary_introduced": [
+    "term-pod-phase",
+    "term-container-state"
+  ],
+  "vocabulary_reinforced": [
+    "term-waiting",
+    "term-assignment",
+    "term-runtime",
+    "term-observed-state",
+    "term-verification"
+  ],
+  "contrast_pairs": [
+    "contrast-pod-phase-container-state",
+    "contrast-assignment-startup"
+  ],
   "common_misconception": "Pod phase is the cause of the problem and Running means every container and user path is healthy.",
   "guided_activity": {
     "title": "Read one Pod across evidence",
     "description": "Annotate metadata, spec, assignment, phase, conditions, init and container states, restarts, events, readiness, and owner.",
-    "outcome_ids": ["outcome-pod-lifecycle"]
+    "outcome_ids": [
+      "outcome-pod-lifecycle"
+    ]
   },
-  "external_lab_ids": ["lab-apply-observe-pod-state"],
+  "external_lab_ids": [
+    "lab-apply-observe-pod-state"
+  ],
   "failure_exercise": {
     "title": "Running but unavailable",
     "description": "Choose the right evidence when phase is Running but readiness is false or a sidecar restarts.",
-    "outcome_ids": ["outcome-pod-health-boundary"]
+    "outcome_ids": [
+      "outcome-pod-health-boundary"
+    ]
   },
   "communication_exercise": {
     "title": "Pod lifecycle update",
     "description": "Write scope, assignment, phase, per-container detail, readiness, evidence, hypothesis, and next check.",
-    "outcome_ids": ["outcome-pod-update"]
+    "outcome_ids": [
+      "outcome-pod-update"
+    ]
   },
   "interview_connection": "Explain what a Pod is, why controllers replace Pods, and how phase, container state, and readiness differ.",
   "production_translation": "Production changes controller templates rather than standalone Pods, preserves previous logs and events, accounts for disruption and rollout, and validates service behavior.",
-  "evidence_ids": ["evidence-kubernetes-foundations-record"],
+  "evidence_ids": [
+    "evidence-kubernetes-foundations-record"
+  ],
   "completion_gate": "Interpret a fresh Pod status accurately, connect it to ownership, and propose the next safe evidence without using phase as cause.",
-  "required_patterns": ["brain_check", "command", "output", "wrong_turn", "retrieval_check", "production_reality", "completion_gate"],
+  "required_patterns": [
+    "brain_check",
+    "command",
+    "output",
+    "wrong_turn",
+    "retrieval_check",
+    "completion_gate"
+  ],
   "required_visual": "pod-lifecycle.svg",
   "cleanup_requirement": "Inventory and delete only the related disposable namespace after evidence capture.",
   "safety_classification": "low-risk",
   "kubernetes_version_relevance": "Core phases and container states are stable across v1.32–v1.36; fields and condition details are kind and version specific.",
-  "related_ids": ["lesson-kubectl-first-steps", "lesson-desired-state-reconciliation", "lab-apply-observe-pod-state", "lab-scheduled-not-running", "lesson-labels-selectors-association", "interview-explain-declarative-pods-scope", "evidence-kubernetes-foundations-record"],
+  "related_ids": [
+    "lesson-kubectl-first-steps",
+    "lesson-desired-state-reconciliation",
+    "lab-apply-observe-pod-state",
+    "lab-scheduled-not-running",
+    "lesson-labels-selectors-association",
+    "interview-explain-declarative-pods-scope",
+    "evidence-kubernetes-foundations-record"
+  ],
   "blocks": [
     {
       "type": "brain_check",
@@ -174,7 +229,7 @@
       ]
     },
     {
-      "type": "production_reality",
+      "type": "prose",
       "title": "Pod identity is temporary; workload evidence must survive",
       "paragraphs": [
         "Production observability exports logs, metrics, events, traces, and rollout history beyond one Pod lifetime. Incidents correlate Pod UID, controller revision, node, image digest, configuration, and dependency timing.",
@@ -182,11 +237,11 @@
       ]
     },
     {
-      "type": "brain_check",
+      "type": "prose",
       "title": "Pick the right kubectl command",
-      "prompt": "A Pod reports phase Running, READY 0/1, RESTARTS 5, and container state shows CrashLoopBackOff. Which command most directly tells you why the container keeps crashing?",
-      "answer": "kubectl logs <pod> --previous reads the previous container's logs and usually contains the crash message. kubectl describe pod <pod> shows the last termination reason and message. Both are more useful than kubectl get for this question.",
-      "reasoning": [
+      "paragraphs": [
+        "Question: A Pod reports phase Running, READY 0/1, RESTARTS 5, and container state shows CrashLoopBackOff. Which command most directly tells you why the container keeps crashing?",
+        "Answer: kubectl logs <pod> --previous reads the previous container's logs and usually contains the crash message. kubectl describe pod <pod> shows the last termination reason and message. Both are more useful than kubectl get for this question.",
         "CrashLoopBackOff is application-level evidence; logs and detailed state explain it.",
         "The --previous flag reads the logs from the previous container instance.",
         "kubectl get will print CrashLoopBackOff but not why."
@@ -214,7 +269,14 @@
         "Choose the next safe evidence when phase is Running but readiness is false.",
         "Write a bounded update and production difference."
       ],
-      "redact": ["tokens", "Secret values", "private image references", "internal node names", "proprietary logs", "customer data"]
+      "redact": [
+        "tokens",
+        "Secret values",
+        "private image references",
+        "internal node names",
+        "proprietary logs",
+        "customer data"
+      ]
     }
   ]
 }

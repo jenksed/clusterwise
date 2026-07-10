@@ -1,26 +1,268 @@
 {
-  "schema_version":1,"kind":"lesson","id":"lesson-controllers-rollouts","title":"Controllers and rollouts: how a Deployment changes software without dropping it","slug":"controllers-rollouts","summary":"Trace Deployment to ReplicaSet to Pod ownership, follow a template change through revisions and a rolling update, read rollout conditions honestly, and recover a stalled rollout through the controller instead of around it.","status":"implemented","source_ids":["source-kubernetes-deployments","source-kubernetes-objects","source-kubernetes-pod-lifecycle"],"attribution_status":"reviewed-original",
-  "review":{"last_technical_review":"2026-07-10","reviewer":"Clusterwise maintainers","tested_environments":["Official v1.36 documentation review; associated rollout lab not executed in this authoring environment"],"kubernetes_versions":["v1.32–v1.36; v1.36 docs reviewed"]},
-  "phase_id":"phase-3","module_id":"module-replicasets-deployments","lesson_type":"concept","difficulty":"intermediate","estimated_effort":"70–90 minutes","prerequisite_lessons":["lesson-namespaces-scope-not-security"],"prerequisite_capabilities":["Explain declarative reconciliation, Pod lifecycle, label selection, and namespace scope."],
-  "learning_outcomes":["Trace ownership from Deployment through ReplicaSet to Pod using ownerReferences and labels.","Explain why a Pod template change creates a new ReplicaSet revision instead of editing Pods in place.","Read desired, current, updated, available, and unavailable replica counts as different claims.","Interpret Progressing and Available conditions and a progress deadline without treating either as user success.","Choose pause, resume, or rollback through the Deployment rather than mutating ReplicaSets or Pods directly."],
-  "concepts_introduced":["concept-controller-ownership"],"concepts_reinforced":["concept-declarative-reconciliation","concept-pod-lifecycle","concept-label-selection"],"vocabulary_introduced":["term-replica","term-rollout"],"vocabulary_reinforced":["term-controller","term-selector","term-verification"],"contrast_pairs":["contrast-desired-observed","contrast-service-application"],"common_misconception":"A Deployment owns its Pods directly and forever, and a completed rollout status proves users received the new version successfully.",
-  "required_visual":"deployment-replicaset-revisions.svg","required_patterns":["brain_check","diagram","component_conversation","contrast_desk","wrong_turn","evidence_desk","say_it_precisely","production_reality","interview_loop","completion_gate"],
-  "guided_activity":{"title":"Annotate one ownership chain","description":"Using any Deployment example, identify the selector, the template hash label, each ReplicaSet revision, and which object owns which, then predict what a template change would create.","outcome_ids":["outcome-rollout"]},"external_lab_ids":["lab-rollout-probe-recovery"],
-  "failure_exercise":{"title":"Stalled at two of three","description":"A rollout reports 2 updated, 1 unavailable for longer than the progress deadline. Decide which evidence distinguishes an image problem, a probe problem, and a capacity problem before any Pod is deleted.","outcome_ids":["outcome-rollout-recovery"]},"communication_exercise":{"title":"Rollout status update","description":"Write a four-sentence update naming the revision being rolled out, desired/updated/available counts, the blocking condition and its evidence, and the controlled action you will take next.","outcome_ids":["outcome-rollout-update"]},
-  "interview_connection":"Explain what happens between kubectl apply on a changed Deployment and the last old Pod terminating, including what exists in the API at each step and how you would investigate a stall.","production_translation":"Production delivery adds review and promotion pipelines, progressive rollout tooling, PodDisruptionBudgets, surge/unavailable budgets tuned to capacity, traffic-shifting, automated rollback criteria, and release observability; the Deployment revision machinery underneath is the same.","evidence_ids":["evidence-workloads-scheduling-record"],"completion_gate":"Draw the two-revision ownership diagram from memory, explain each replica count during a mid-rollout snapshot, and state the controlled recovery options for a stalled rollout in order of preference.",
-  "cleanup_requirement":"This lesson changes no cluster state; the associated lab defines namespace-scoped cleanup.","safety_classification":"read-only","kubernetes_version_relevance":"Deployment/ReplicaSet ownership, revision, and rolling-update semantics are stable across v1.32–v1.36; default surge/unavailable values and condition wording were reviewed against v1.36 documentation.","related_ids":["module-replicasets-deployments","lab-rollout-probe-recovery","lesson-workload-health-signals","troubleshooting-workloads-scheduling","interview-explain-workloads-scheduling","evidence-workloads-scheduling-record"],
-  "blocks":[
-    {"type":"brain_check","title":"Who actually creates the Pods?","prompt":"You apply a Deployment with three replicas. Which object's controller creates the three Pods?","answer":"The ReplicaSet's. The Deployment controller creates and scales ReplicaSets to express its rollout intent; the ReplicaSet controller creates and replaces Pods to match its own replica count and template.","reasoning":["Each controller has one narrow objective and coordinates through API state.","This indirection is what makes revisions and rollback possible: old ReplicaSets are kept at zero replicas as revision history.","It also explains why editing a Pod or a ReplicaSet directly starts a fight you lose: a higher-level owner will reconcile it away."]},
-    {"type":"diagram","title":"Two revisions, one selector","src":"assets/svg/deployment-replicaset-revisions.svg","alt":"A Deployment owns two ReplicaSets: revision 1 scaling down from three Pods and revision 2 scaling up, with the pod-template-hash label separating their Pods during a rolling update.","long_description":["A Deployment object holds the replica count, the Pod template, the update strategy, and rollout status.","The Deployment owns two ReplicaSets. Revision 1 carries the old template and is scaling down; revision 2 carries the new template and is scaling up.","Each ReplicaSet stamps its Pods with a pod-template-hash label so the two Pod generations stay separable even though both match the Deployment's selector.","During the rolling update both generations run at once, bounded by the maxSurge and maxUnavailable strategy values.","When revision 2 reports enough available replicas, revision 1 reaches zero and is retained as history for rollback."]},
-    {"type":"prose","title":"A rollout is a controlled handover, not a restart","paragraphs":["When you change the Pod template — image, environment, probes, resources — the Deployment controller computes a new template hash. No existing ReplicaSet matches it, so a new ReplicaSet is created at revision N+1. The rolling strategy then moves replicas between the two ReplicaSets: scale the new one up a little, wait for availability, scale the old one down a little, repeat.","maxSurge bounds how many extra Pods may exist above the desired count during the transition; maxUnavailable bounds how many desired replicas may be missing. Both default to 25% for RollingUpdate. These two numbers are the contract between deployment speed and remaining capacity, and misreading them is a common source of surprise during incidents.","Changing only the replica count is not a rollout. Scaling reuses the current ReplicaSet and creates no new revision, which is why a scale event never appears in rollout history."]},
-    {"type":"component_conversation","title":"One template change, three controllers","conceptual_notice":"This dialogue compresses watches, hash computation, and repeated reconciliation into single lines.","lines":[{"speaker":"API server","line":"The Deployment's Pod template changed; generation moved forward."},{"speaker":"Deployment controller","line":"No ReplicaSet matches this template hash. I will create revision 2 and start shifting replica counts within surge and unavailable budgets."},{"speaker":"ReplicaSet controller (rev 2)","line":"My replica count rose from 0 to 1. I create one Pod with my template and hash label."},{"speaker":"Scheduler and kubelet","line":"We place and start that Pod; readiness decides when it counts as available."},{"speaker":"Deployment controller","line":"Revision 2 reports availability. I reduce revision 1 by one and repeat until handover completes."}],"precise_model":"The Deployment controller only edits ReplicaSet replica counts; ReplicaSet controllers only create and delete Pods; availability signals gate each step. No component restarts Pods in place."},
-    {"type":"contrast_desk","title":"Current and available","left_label":"Current replicas","left_text":"Pods that exist under the controller right now, including ones still starting or failing readiness.","right_label":"Available replicas","right_text":"Replicas that have been Ready for at least minReadySeconds — the count the rollout actually waits on.","test":"During a rollout with a broken readiness probe, which count keeps rising and which stalls? Why does the stall protect users?"},
-    {"type":"wrong_turn","title":"Delete the stuck Pods to unstick the rollout","claim":"The rollout is stalled, so delete the not-ready Pods and let them come back fresh.","why_plausible":"Pod replacement genuinely fixes some node-local, one-off startup problems, and deletion is fast and visible.","accurate_part":"Controller-owned Pods are replaceable by design, and a controller will recreate a deleted Pod.","correction":"A stalled rollout is usually stalled for a reproducible reason — bad image reference, failing probe, insufficient capacity, or an unsatisfiable constraint. The replacement Pod inherits the same template and fails the same way. Read the new ReplicaSet's Pod events and conditions first, then act through the Deployment: fix the template at source, pause, or roll back.","operational_consequence":"Deleting Pods destroys the evidence, adds churn and load, can reduce serving capacity below maxUnavailable assumptions, and delays the honest fix."},
-    {"type":"prose","title":"Reading rollout status without optimism","paragraphs":["The Deployment reports typed conditions. Progressing records whether the controller believes the rollout is advancing; it becomes false with reason ProgressDeadlineExceeded when no progress happens within progressDeadlineSeconds. Available records whether enough replicas meet availability. A rollout can be Available and not Progressing, or Progressing while users see errors — the conditions describe controller objectives, not user experience.","kubectl rollout status waits on this machinery and exits nonzero on a deadline failure, which makes it scriptable. kubectl rollout history lists retained revisions; rollback creates a new rollout whose template equals an old revision. Rollback is forward motion through the same machinery, not time travel — it will obey the same surge, unavailable, and readiness gates."]},
-    {"type":"evidence_desk","title":"Mid-rollout snapshot","prompt":"For any rollout in progress, capture one bounded record of each before forming a hypothesis.","items":["Deployment desired, updated, available, and unavailable counts","Both ReplicaSets with revision annotations and current/desired replicas","New-generation Pod conditions, container states, and restart counts","Events on one failing Pod, not the whole namespace","One user-path check independent of Kubernetes status"]},
-    {"type":"say_it_precisely","title":"Rolled out is not delivered","avoid":"The new version is fully rolled out, so the incident should be resolved.","prefer":"Revision 4 reports 3 of 3 replicas updated and available and the old ReplicaSet is at zero. Application verification against the user path is still pending, so I can confirm the rollout converged but not yet that the user-facing error is gone.","why":"Deployment conditions prove controller convergence. User recovery is a separate boundary with separate evidence, and conflating them is how incidents get closed while still burning."},
-    {"type":"production_reality","title":"Why production wraps this machinery","paragraphs":["Real delivery systems rarely let humans edit Deployments directly. A pipeline or GitOps controller owns the manifest, progressive-delivery tooling may manage traffic shifting on top of revisions, and PodDisruptionBudgets constrain how much voluntary disruption maintenance may add during a rollout.","The operational skill transfers unchanged: when a release stalls at 2 of 6 at 03:00, the engineer who can read ReplicaSet revisions, replica counts, conditions, and Pod events — and who reaches for pause and rollback before deletion — resolves it with less damage and a better handoff."]},
-    {"type":"interview_loop","title":"Explain a rolling update in two minutes","prompt":"Use one template change and one stall as your worked example.","items":["Deployment intent: replicas, template, strategy","Template hash and the new ReplicaSet revision","Surge and unavailable budgets bounding the handover","Readiness gating each scale step","Conditions and the progress deadline","Controlled recovery: fix at source, pause, or rollback","Independent user verification"]},
-    {"type":"completion_gate","title":"Lesson gate","prompt":"Use a two-revision rollout, real or drawn.","items":["Trace ownership Deployment → ReplicaSet → Pod with the hash label.","Explain each replica count in one mid-rollout snapshot.","State what Progressing false with ProgressDeadlineExceeded does and does not prove.","Give the recovery order: evidence, source fix, pause, rollback — and why Pod deletion is last.","Name the user-verification step that no Deployment condition replaces."],"redact":["Private image registries, internal revision annotations, endpoint URLs, and application logs"]}
+  "schema_version": 1,
+  "kind": "lesson",
+  "id": "lesson-controllers-rollouts",
+  "title": "A Deployment is a controller, not the application",
+  "slug": "controllers-rollouts",
+  "summary": "Trace Field Notes from Deployment intent through ReplicaSet ownership to Pod and container process, then read reconciliation and rollout state without confusing controller convergence with user success.",
+  "status": "implemented",
+  "source_ids": [
+    "source-kubernetes-deployments",
+    "source-kubernetes-replicasets",
+    "source-kubernetes-garbage-collection",
+    "source-kubernetes-deployment-api",
+    "source-kubectl-rollout"
+  ],
+  "attribution_status": "reviewed-original",
+  "review": {
+    "last_technical_review": "2026-07-10",
+    "reviewer": "Clusterwise maintainers",
+    "tested_environments": [
+      "Official v1.36 primary-source review and local manifest/kustomize render validation; live Kubernetes sequence not executed because the available container runtime required an escalation that became unavailable"
+    ],
+    "kubernetes_versions": [
+      "v1.32–v1.36; claims reviewed against v1.36"
+    ]
+  },
+  "phase_id": "phase-3",
+  "module_id": "module-replicasets-deployments",
+  "lesson_type": "concept",
+  "difficulty": "intermediate",
+  "estimated_effort": "50–65 minutes",
+  "prerequisite_lessons": [
+    "lesson-namespaces-scope-not-security"
+  ],
+  "prerequisite_capabilities": [
+    "Compare desired and observed state, read Pod lifecycle evidence, and distinguish label selection from namespace scope."
+  ],
+  "learning_outcomes": [
+    "Explain why a Deployment is an API object and controller target rather than the process serving a request.",
+    "Trace Deployment to ReplicaSet to Pod ownership using controller ownerReferences.",
+    "Distinguish labels, selectors, and ownerReferences as three different relationships.",
+    "Predict and observe replacement after a managed Pod is deleted without calling replacement a repair.",
+    "Read generation, observedGeneration, desired, updated, ready, available, and unavailable state as bounded claims.",
+    "Explain why successful apply and controller convergence do not prove the Field Notes user path."
+  ],
+  "concepts_introduced": [
+    "concept-controller-ownership"
+  ],
+  "concepts_reinforced": [
+    "concept-declarative-reconciliation",
+    "concept-pod-lifecycle",
+    "concept-label-selection",
+    "concept-evidence-boundary"
+  ],
+  "vocabulary_introduced": [
+    "term-replica",
+    "term-rollout"
+  ],
+  "vocabulary_reinforced": [
+    "term-controller",
+    "term-selector",
+    "term-observed-state",
+    "term-verification"
+  ],
+  "contrast_pairs": [
+    "contrast-desired-observed",
+    "contrast-service-application"
+  ],
+  "common_misconception": "A Deployment owns its Pods directly, serves traffic, and repairs an application when Kubernetes replaces a deleted Pod.",
+  "required_visual": "deployment-replicaset-revisions.svg",
+  "required_patterns": [
+    "brain_check",
+    "diagram",
+    "command",
+    "output",
+    "wrong_turn",
+    "retrieval_check",
+    "completion_gate"
+  ],
+  "guided_activity": {
+    "title": "Trace the Field Notes ownership chain",
+    "description": "Read controller ownerReferences from a Field Notes ReplicaSet and Pod, compare them with selectors and labels, and explain which relationship drives which behavior.",
+    "outcome_ids": [
+      "outcome-rollout"
+    ]
+  },
+  "external_lab_ids": [
+    "lab-observe-field-notes-reconciliation",
+    "lab-rollout-probe-recovery",
+    "lab-controller-transfer-challenge"
+  ],
+  "failure_exercise": {
+    "title": "A candidate revision does not become available",
+    "description": "Use Deployment conditions, ReplicaSet state, Pod readiness, events, endpoint eligibility, and the actual request path to locate the blocked boundary before reading the seeded source.",
+    "outcome_ids": [
+      "outcome-rollout-recovery"
+    ]
+  },
+  "communication_exercise": {
+    "title": "State what the controller has and has not achieved",
+    "description": "Write a bounded update naming the active revision, updated and available counts, current traffic eligibility, user-path result, remaining unknown, and next discriminating check.",
+    "outcome_ids": [
+      "outcome-rollout-update"
+    ]
+  },
+  "interview_connection": "Explain the ownership and reconciliation chain from a changed Deployment template to a new container process, then explain why rollout completion is not the same as application delivery.",
+  "production_translation": "Production delivery may add promotion, traffic shifting, automated analysis, and rollback policy. The underlying Deployment and ReplicaSet ownership, readiness, status, and user-path evidence boundaries remain load-bearing.",
+  "evidence_ids": [
+    "evidence-controllers-workload-lifecycle-record"
+  ],
+  "completion_gate": "From Field Notes evidence, trace ownership, explain one replacement event, interpret rollout state, and name the independent user-path proof still required.",
+  "cleanup_requirement": "This lesson is read-only; its guided lab owns all namespace-scoped state and cleanup.",
+  "safety_classification": "read-only",
+  "kubernetes_version_relevance": "Deployment, ReplicaSet, ownerReference, selector, and core rollout status semantics are stable across v1.32–v1.36. Terminating replica status introduced later is optional depth and not required here.",
+  "related_ids": [
+    "module-replicasets-deployments",
+    "lab-observe-field-notes-reconciliation",
+    "lesson-workload-health-signals",
+    "lab-rollout-probe-recovery",
+    "lab-controller-transfer-challenge",
+    "evidence-controllers-workload-lifecycle-record"
+  ],
+  "blocks": [
+    {
+      "type": "prose",
+      "title": "The process you traced is several relationships below the declaration",
+      "paragraphs": [
+        "You already know how to find the process that owns a listener and how to verify the Field Notes request path. Kubernetes does not erase that model. It adds API objects and controllers above it. A Deployment is stored intent for a rollout. It does not open port 18765, accept HTTP, or run Python.",
+        "The Deployment controller compares that intent with observed cluster state and manages ReplicaSets. A ReplicaSet controller maintains a count of matching Pods. A kubelet and runtime eventually start the container process inside each scheduled Pod. Requests reach eligible Pod endpoints through a Service; they do not pass through the Deployment or ReplicaSet."
+      ]
+    },
+    {
+      "type": "diagram",
+      "title": "Ownership flows downward; requests use a different path",
+      "src": "assets/svg/deployment-replicaset-revisions.svg",
+      "alt": "A Field Notes Deployment owns old and new ReplicaSets, each ReplicaSet owns Pods, and each Pod contains a Field Notes container process. No request arrow crosses the Deployment or ReplicaSets.",
+      "long_description": [
+        "Deployment field-notes-api declares two replicas and a rolling-update strategy.",
+        "A template revision creates a new ReplicaSet while the previous ReplicaSet remains as rollout history and may keep old Pods serving.",
+        "Each ReplicaSet is a controller owner of its Pods; each Pod contains the actual Field Notes API container process.",
+        "The diagram shows ownership and replacement only. Service traffic and the user request path are intentionally absent because they are different relationships."
+      ]
+    },
+    {
+      "type": "brain_check",
+      "title": "Which object notices a missing Pod?",
+      "prompt": "One Field Notes Pod is deleted while the Deployment still declares two replicas. Predict which object creates the replacement and whether a new Deployment revision should appear.",
+      "answer": "The active ReplicaSet's controller restores its desired Pod count from the same Pod template. The Deployment template did not change, so no new ReplicaSet revision should appear.",
+      "reasoning": [
+        "The Deployment manages ReplicaSet rollout state.",
+        "The ReplicaSet maintains its desired number of matching Pods.",
+        "Replacement from the same template restores count; it does not correct a defect embedded in that template."
+      ]
+    },
+    {
+      "type": "prose",
+      "title": "Labels, selectors, and owner references answer different questions",
+      "paragraphs": [
+        "A label is data on an object. A selector is a query that identifies objects whose labels match. The Field Notes Service and ReplicaSet can both select Pods with app=field-notes-api, but that match does not mean either selected object owns the Pod.",
+        "A controller owner reference is dependency metadata on the child. The Field Notes ReplicaSet has a controller owner reference naming the Deployment; each managed Pod has a controller owner reference naming its ReplicaSet. Ownership guides controller responsibility and garbage collection. Selection guides association. The same labels may participate in several associations without changing the single controller owner."
+      ]
+    },
+    {
+      "type": "command",
+      "title": "Ask the API for controller ownership, not a name-pattern guess",
+      "context": {
+        "machine": "Your workstation connected to the disposable Clusterwise context",
+        "user": "Your normal user with read access to clusterwise-field-notes",
+        "directory": "The generated site directory",
+        "purpose": "Read the controller owner references for the active Field Notes ReplicaSet and one Pod",
+        "changes_state": false,
+        "safe_to_rerun": true
+      },
+      "command": "assets/lab-system/k8s/scripts/verify-ownership.sh",
+      "explanation": "The script refuses any context except the named disposable context, locates an active ReplicaSet and Pod, and prints their controller owner references plus the Deployment selector and template labels. Names suggest lineage; ownerReferences establish it.",
+      "expected_state": "Two ownership lines show Deployment -> ReplicaSet and ReplicaSet -> Pod. A separate line shows selector and template labels."
+    },
+    {
+      "type": "output",
+      "title": "Ownership evidence has a direction",
+      "output": "Deployment -> ReplicaSet\nDeployment/field-notes-api -> ReplicaSet/field-notes-api-7c9d8f6b5\nReplicaSet -> Pod\nReplicaSet/field-notes-api-7c9d8f6b5 -> Pod/field-notes-api-7c9d8f6b5-k2m7q\nSelector and labels\nselector={\"app\":\"field-notes-api\"} template-labels={...}",
+      "interpretation": "The controller owner references prove the immediate ownership chain. The selector and labels explain which Pods match the desired set and Service association. None of this proves the container is Ready or that an HTTP request succeeds.",
+      "variability_note": "ReplicaSet hashes and Pod suffixes vary. More than one ReplicaSet can exist during or after a rollout; identify the active revision from counts and revision annotations rather than choosing the newest-looking name."
+    },
+    {
+      "type": "prose",
+      "title": "Reconciliation replaces state; it does not diagnose intent",
+      "paragraphs": [
+        "A controller repeatedly compares desired and observed state. If the active ReplicaSet wants two Pods and observes one, it creates another. If it observes three, it removes one. Reconciliation is asynchronous: API acceptance records desired state, then controllers and node agents act when they observe it.",
+        "Deleting a managed Pod is a useful disturbance because the expected controller response is specific. It is not a repair for an incorrect image, command, configuration, or readiness declaration. A replacement created from defective source will reproduce the defect."
+      ]
+    },
+    {
+      "type": "wrong_turn",
+      "title": "Delete the Pod until the rollout moves",
+      "claim": "The new Pod is not Ready, so deleting it will give Kubernetes another chance and fix the rollout.",
+      "why_plausible": "ReplicaSets replace deleted Pods, and replacement can clear a one-off node or runtime fault.",
+      "accurate_part": "Deletion can distinguish a transient instance fault from a reproducible template fault when the blast radius and safety boundary are understood.",
+      "correction": "Treat deletion as a test or containment action, not a source repair. If the replacement inherits the same defective template, inspect and correct the Deployment source, then let the controller create a new revision.",
+      "operational_consequence": "Repeated deletion destroys evidence, creates churn, and can reduce remaining availability while leaving declared intent unchanged."
+    },
+    {
+      "type": "prose",
+      "title": "A rollout is a handover between ReplicaSets",
+      "paragraphs": [
+        "A change under spec.template creates a new ReplicaSet. With maxUnavailable zero and maxSurge one, Field Notes may run one extra candidate Pod while both old Pods remain available. The Deployment controller scales the new ReplicaSet only as candidate Pods become available, then scales down the old one.",
+        "Generation tells you the Deployment spec changed. observedGeneration tells you which generation the controller has processed. updatedReplicas count Pods from the latest template; readyReplicas count Pods whose Ready condition is true; availableReplicas count non-terminating Pods that stayed Ready for minReadySeconds. These numbers answer different questions."
+      ]
+    },
+    {
+      "type": "command",
+      "title": "Read convergence as fields, not as a reassuring sentence",
+      "context": {
+        "machine": "Your workstation connected to the disposable Clusterwise context",
+        "user": "Your normal user with read access",
+        "directory": "any directory",
+        "purpose": "Compare desired generation with controller observation and replica state",
+        "changes_state": false,
+        "safe_to_rerun": true
+      },
+      "command": "kubectl get deployment field-notes-api -n clusterwise-field-notes -o custom-columns='GEN:.metadata.generation,OBS:.status.observedGeneration,DESIRED:.spec.replicas,CURRENT:.status.replicas,UPDATED:.status.updatedReplicas,READY:.status.readyReplicas,AVAILABLE:.status.availableReplicas,UNAVAILABLE:.status.unavailableReplicas'",
+      "explanation": "This bounded view separates whether the controller observed the latest declaration from how many latest-template, Ready, and Available replicas exist. Read conditions next when any count is surprising.",
+      "expected_state": "At healthy convergence GEN equals OBS; desired, current, updated, ready, and available are 2; unavailable is empty or zero."
+    },
+    {
+      "type": "output",
+      "title": "Converged controller state still has an evidence boundary",
+      "output": "GEN   OBS   DESIRED   CURRENT   UPDATED   READY   AVAILABLE   UNAVAILABLE\n1     1     2         2         2         2       2           <none>",
+      "interpretation": "The controller observed generation 1 and its latest template has two Ready and Available Pods with no unavailable replica reported. This supports controller convergence for the Deployment.",
+      "variability_note": "Fields can be temporarily empty during creation. Even the healthy row does not prove the Service selected those Pods, the endpoint data plane works, or Field Notes returned a valid response."
+    },
+    {
+      "type": "retrieval_check",
+      "title": "Change the condition, not the nouns",
+      "paragraphs": [
+        "A replacement Pod has a new name and UID but the same ReplicaSet owner. Explain what changed and what stayed declared.",
+        "A Deployment shows generation 4 and observedGeneration 3. Explain why replica counts may describe an older declaration.",
+        "A Service selects the Pod and the ReplicaSet owns it. Explain why those statements do not conflict.",
+        "A rollout reports success. Name the independent Field Notes request evidence still required."
+      ]
+    },
+    {
+      "type": "prose",
+      "title": "Use the model before introducing a failure",
+      "paragraphs": [
+        "The guided lab establishes Field Notes, records the full ownership chain, and deletes one managed Pod only after you predict the replacement. The next lesson then narrows health to readiness, controller availability, endpoint eligibility, and user-path evidence before the ambiguous rollout lab."
+      ]
+    },
+    {
+      "type": "completion_gate",
+      "title": "Controller model gate",
+      "prompt": "Continue only when you can explain these relationships without relying on object-name shapes.",
+      "items": [
+        "Trace Deployment to ReplicaSet to Pod to the Field Notes container process.",
+        "Distinguish labels, selectors, and controller ownerReferences.",
+        "Predict the result of deleting one managed Pod and explain why it is replacement, not repair.",
+        "Interpret generation, observedGeneration, updated, ready, available, and unavailable evidence.",
+        "State why successful apply and rollout completion still require a real Field Notes request."
+      ],
+      "redact": [
+        "Kubeconfig data",
+        "private endpoints",
+        "tokens",
+        "unrelated cluster inventory"
+      ]
+    }
   ]
 }

@@ -1,0 +1,266 @@
+{
+  "schema_version": 1,
+  "kind": "lab",
+  "id": "lab-field-notes-access-boundaries",
+  "title": "Lab: prove Field Notes identity and access boundaries",
+  "slug": "field-notes-access-boundaries",
+  "summary": "Inspect the Field Notes ServiceAccount and security context, then verify a narrowly allowed ConfigMap read and a denied Secret read without exposing credential data.",
+  "status": "implemented",
+  "source_ids": [
+    "source-kubernetes-service-accounts",
+    "source-kubernetes-rbac",
+    "source-kubernetes-admission"
+  ],
+  "attribution_status": "reviewed-original",
+  "review": {
+    "last_technical_review": "2026-07-10",
+    "reviewer": "Clusterwise maintainers",
+    "tested_environments": [
+      "Kustomize render and command review; live Kind execution blocked after the approval service reached its usage limit on 2026-07-10"
+    ],
+    "kubernetes_versions": [
+      "v1.32–v1.36; v1.36 docs reviewed"
+    ]
+  },
+  "lab_type": "assisted-investigation",
+  "objective": "Prove workload identity, least-privilege authorization, and runtime security constraints as separate claims.",
+  "environment": "Disposable Kind cluster using Kubernetes v1.32.2 and the local Field Notes image",
+  "supported_architectures": [
+    "arm64",
+    "amd64"
+  ],
+  "supported_operating_systems": [
+    "macOS or Linux with a supported local container runtime, Kind, and kubectl"
+  ],
+  "kubernetes_version_assumptions": [
+    "Validated manifests target Kubernetes v1.32–v1.36 APIs",
+    "kubectl is within the supported version-skew range"
+  ],
+  "required_tools": [
+    "kubectl",
+    "Kustomize support built into kubectl",
+    "The local Field Notes image loaded by lab-system/k8s/scripts/build-load-image.sh"
+  ],
+  "required_resources": [
+    "One Ready schedulable node",
+    "A default dynamic StorageClass for the persistence exercise",
+    "Permission to create and delete clusterwise-operations"
+  ],
+  "prerequisites": [
+    "Complete workload identity/RBAC and admission/workload security lessons.",
+    "Use the disposable operations checkpoint and local image."
+  ],
+  "estimated_time": "55–75 minutes",
+  "difficulty": "intermediate",
+  "scenario": "A security review asks whether Field Notes can read its ConfigMap, list unrelated configuration, or read the credential Secret through the API.",
+  "initial_state": "The disposable cluster is reachable; clusterwise-operations is absent; the local Field Notes image is loaded.",
+  "desired_end_state": "The exact principal, one allowed request, two denied requests, runtime security constraints, and cleanup are recorded.",
+  "concepts_introduced": [],
+  "concepts_reinforced": [
+    "concept-namespace-scope",
+    "concept-container-isolation",
+    "concept-evidence-boundary"
+  ],
+  "vocabulary": [
+    "term-identity",
+    "term-authentication",
+    "term-scope",
+    "term-isolation"
+  ],
+  "safety_warning": "This lab creates and deletes clusterwise-operations. Confirm the disposable context and namespace ownership before every state-changing command.",
+  "credential_risks": [
+    "The included Secret contains only a disposable demonstration value; never substitute a workplace credential.",
+    "Do not publish kubeconfig data, tokens, or decoded Secret values."
+  ],
+  "cost_risks": [
+    "The lab creates only small local resources and no cloud load balancer."
+  ],
+  "destructive_action_risks": [
+    "Cleanup deletes every resource in clusterwise-operations after an explicit scope check."
+  ],
+  "checkpoints": [
+    "Pod names field-notes-api ServiceAccount.",
+    "auth can-i allows get configmap/field-notes-settings.",
+    "auth can-i denies list configmaps and get secrets.",
+    "Pod runs as non-root with declared security constraints.",
+    "Cleanup removes the namespace."
+  ],
+  "common_failure_signals": [
+    "Impersonation forbidden for your kubectl user: use an approved admin on the disposable cluster only.",
+    "Unexpected allow: inspect all RoleBindings and ClusterRoleBindings for the principal.",
+    "Pod fails security context: inspect image USER and events."
+  ],
+  "investigation_guidance": [
+    "Write the request tuple before each can-i check.",
+    "Do not decode or print the Secret.",
+    "Separate declared securityContext from observed process UID."
+  ],
+  "evidence_requirements": [
+    "Pod serviceAccountName",
+    "Role and RoleBinding YAML",
+    "Three auth can-i verdicts",
+    "Declared securityContext",
+    "Observed process UID",
+    "Cleanup"
+  ],
+  "completion_criteria": [
+    "Name the canonical principal.",
+    "Explain one allow and two denials.",
+    "Show no Secret value was exposed.",
+    "Separate RBAC from runtime controls.",
+    "Verify cleanup."
+  ],
+  "cleanup": [
+    "Delete clusterwise-operations after capturing evidence.",
+    "Verify the namespace returns NotFound."
+  ],
+  "reset_procedure": [
+    "Delete clusterwise-operations, verify absence, then reapply the operations base."
+  ],
+  "sensitive_information": [
+    "Kubeconfig content, tokens, private addresses, real Secret values, and internal infrastructure names."
+  ],
+  "production_connection": "Use the same tuple review for support tickets, workload identity integrations, and least-privilege changes.",
+  "interview_connection": "Use direct authorization evidence to explain authentication versus authorization and admission.",
+  "related_ids": [
+    "lesson-workload-identity-rbac",
+    "lesson-admission-workload-security",
+    "evidence-security-access-record"
+  ],
+  "blocks": [
+    {
+      "type": "warning",
+      "severity": "danger",
+      "title": "Disposable namespace only",
+      "text": "Confirm the active context is the named disposable cluster and that clusterwise-operations contains no work to preserve."
+    },
+    {
+      "type": "prose",
+      "title": "Question before command",
+      "paragraphs": [
+        "This lab asks the API's authorization layer directly and inspects the running process separately. An allowed ConfigMap read does not imply list permission or Secret access.",
+        "The included Secret is consumed only to prove presence in the application; its value is never evidence and must never be printed."
+      ]
+    },
+    {
+      "type": "brain_check",
+      "title": "Three requests, three tuples",
+      "prompt": "Predict get one named ConfigMap, list ConfigMaps, and get one Secret for the same ServiceAccount.",
+      "answer": "Only get on the named ConfigMap is allowed. List ConfigMaps and get Secrets are denied.",
+      "reasoning": [
+        "The Role names one verb, resource type, and resourceName.",
+        "RBAC grants are additive and exact.",
+        "The Pod consuming a Secret does not automatically grant API read access."
+      ]
+    },
+    {
+      "type": "command",
+      "title": "Apply the known operations baseline",
+      "context": {
+        "machine": "workstation with kubectl",
+        "user": "your normal user",
+        "directory": "Clusterwise repository root",
+        "purpose": "Create the ConfigMap, Secret, PVC, ServiceAccount, RBAC, Deployment, Service, and client Pod",
+        "changes_state": true,
+        "safe_to_rerun": true,
+        "risk": "Creates small namespace-scoped workloads and storage.",
+        "recovery": "Delete clusterwise-operations.",
+        "verification": "The PVC is Bound and the API and client Pods become Ready."
+      },
+      "command": "kubectl apply -k lab-system/k8s/operations/base && kubectl wait --for=condition=Ready pod --all -n clusterwise-operations --timeout=180s",
+      "explanation": "The common baseline makes every later observation comparable. Wait for readiness before attributing a later change to the scenario.",
+      "expected_state": "The PVC is Bound; field-notes-api and operations-client are Ready."
+    },
+    {
+      "type": "command",
+      "title": "Read identity and grants",
+      "context": {
+        "machine": "workstation with kubectl",
+        "user": "your normal user",
+        "directory": "Clusterwise repository root",
+        "purpose": "Capture the Pod principal and RBAC objects",
+        "changes_state": false,
+        "safe_to_rerun": true
+      },
+      "command": "kubectl get pod -n clusterwise-operations -l app=field-notes-api -o jsonpath='{.items[0].spec.serviceAccountName}{\"\\n\"}' && kubectl get role,rolebinding -n clusterwise-operations -o yaml",
+      "explanation": "serviceAccountName identifies the workload principal; Role and RoleBinding define the authorization relationship.",
+      "expected_state": "ServiceAccount is field-notes-api and the Role grants only get on field-notes-settings."
+    },
+    {
+      "type": "command",
+      "title": "Ask authorization for the exact tuples",
+      "context": {
+        "machine": "workstation with kubectl",
+        "user": "your normal user",
+        "directory": "Clusterwise repository root",
+        "purpose": "Verify one allowed and two denied API requests",
+        "changes_state": false,
+        "safe_to_rerun": true
+      },
+      "command": "kubectl auth can-i get configmap/field-notes-settings -n clusterwise-operations --as=system:serviceaccount:clusterwise-operations:field-notes-api; kubectl auth can-i list configmaps -n clusterwise-operations --as=system:serviceaccount:clusterwise-operations:field-notes-api; kubectl auth can-i get secret/field-notes-credentials -n clusterwise-operations --as=system:serviceaccount:clusterwise-operations:field-notes-api",
+      "explanation": "Each line changes one request attribute. The verdicts test least privilege without issuing the data-reading requests.",
+      "expected_state": "yes, no, no."
+    },
+    {
+      "type": "command",
+      "title": "Inspect runtime constraints without exposing credentials",
+      "context": {
+        "machine": "workstation with kubectl",
+        "user": "your normal user",
+        "directory": "Clusterwise repository root",
+        "purpose": "Compare declared process controls with the running UID",
+        "changes_state": false,
+        "safe_to_rerun": true
+      },
+      "command": "kubectl get deployment field-notes-api -n clusterwise-operations -o jsonpath='{.spec.template.spec.securityContext}{\"\\n\"}{.spec.template.spec.containers[0].securityContext}{\"\\n\"}' && kubectl exec deployment/field-notes-api -n clusterwise-operations -- id",
+      "explanation": "The spec proves declared constraints; id proves the process identity actually running in the container. Neither output includes the token.",
+      "expected_state": "runAsNonRoot and RuntimeDefault are declared; the process UID is 10001."
+    },
+    {
+      "type": "evidence_desk",
+      "title": "Build the argument",
+      "prompt": "Separate identity, authorization, admission declaration, and runtime observation.",
+      "items": [
+        "Canonical ServiceAccount principal",
+        "Exact allowed tuple",
+        "Exact denied tuples",
+        "SecurityContext declaration",
+        "Observed UID",
+        "Unproven: external cloud identity and audit backend"
+      ]
+    },
+    {
+      "type": "command",
+      "title": "Cleanup and verify absence",
+      "context": {
+        "machine": "workstation with kubectl",
+        "user": "your normal user",
+        "directory": "Clusterwise repository root",
+        "purpose": "Remove every object created by this lab",
+        "changes_state": true,
+        "safe_to_rerun": true,
+        "risk": "Deletes every resource in clusterwise-operations.",
+        "recovery": "Deletion is not undo; reapply the base to begin again.",
+        "verification": "A namespace lookup returns NotFound."
+      },
+      "command": "kubectl delete namespace clusterwise-operations --wait=true && ! kubectl get namespace clusterwise-operations",
+      "explanation": "Cleanup is part of the proof that the lab is repeatable and bounded.",
+      "expected_state": "The namespace is deleted and the final lookup reports NotFound."
+    },
+    {
+      "type": "completion_gate",
+      "title": "Lab gate",
+      "prompt": "Defend the least-privilege and runtime claims without exposing the Secret.",
+      "items": [
+        "Name the canonical principal.",
+        "Explain one allow and two denials.",
+        "Show no Secret value was exposed.",
+        "Separate RBAC from runtime controls.",
+        "Verify cleanup."
+      ],
+      "redact": [
+        "Tokens, Secret values, kubeconfig data, node addresses, and real internal names"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,271 @@
+{
+  "schema_version": 1,
+  "kind": "lab",
+  "id": "lab-field-notes-controlled-change",
+  "title": "Lab: operate and defend a controlled Field Notes release",
+  "slug": "field-notes-controlled-change",
+  "summary": "Baseline release 1, review and apply release 2 source, observe controller progress, verify the user path, and record rollback criteria and responsibility.",
+  "status": "implemented",
+  "source_ids": [
+    "source-kubernetes-deployments",
+    "source-kubectl-rollout",
+    "source-kubernetes-upgrades"
+  ],
+  "attribution_status": "reviewed-original",
+  "review": {
+    "last_technical_review": "2026-07-10",
+    "reviewer": "Clusterwise maintainers",
+    "tested_environments": [
+      "Kustomize render and command review; live Kind execution blocked after the approval service reached its usage limit on 2026-07-10"
+    ],
+    "kubernetes_versions": [
+      "v1.32–v1.36; v1.36 docs reviewed"
+    ]
+  },
+  "lab_type": "assisted-investigation",
+  "objective": "Execute a controlled application release with explicit stop, rollback, source, and verification boundaries.",
+  "environment": "Disposable Kind cluster using Kubernetes v1.32.2 and the local Field Notes image",
+  "supported_architectures": [
+    "arm64",
+    "amd64"
+  ],
+  "supported_operating_systems": [
+    "macOS or Linux with a supported local container runtime, Kind, and kubectl"
+  ],
+  "kubernetes_version_assumptions": [
+    "Validated manifests target Kubernetes v1.32–v1.36 APIs",
+    "kubectl is within the supported version-skew range"
+  ],
+  "required_tools": [
+    "kubectl",
+    "Kustomize support built into kubectl",
+    "The local Field Notes image loaded by lab-system/k8s/scripts/build-load-image.sh"
+  ],
+  "required_resources": [
+    "One Ready schedulable node",
+    "A default dynamic StorageClass for the persistence exercise",
+    "Permission to create and delete clusterwise-operations"
+  ],
+  "prerequisites": [
+    "Complete controlled change and production responsibility lessons.",
+    "Use the disposable operations checkpoint and local image."
+  ],
+  "estimated_time": "55–75 minutes",
+  "difficulty": "intermediate",
+  "scenario": "Field Notes release 2 changes a visible release value. The change owner must prove the intended delta, preserve storage, and provide rollback evidence.",
+  "initial_state": "The disposable cluster is reachable; clusterwise-operations is absent; the local Field Notes image is loaded.",
+  "desired_end_state": "Release 2 is visible through the Service, PVC data remains, the change record is complete, and the namespace is cleaned.",
+  "concepts_introduced": [],
+  "concepts_reinforced": [
+    "concept-controller-ownership",
+    "concept-workload-health",
+    "concept-evidence-boundary"
+  ],
+  "vocabulary": [
+    "term-rollout",
+    "term-mitigation",
+    "term-remediation",
+    "term-verification"
+  ],
+  "safety_warning": "This lab creates and deletes clusterwise-operations. Confirm the disposable context and namespace ownership before every state-changing command.",
+  "credential_risks": [
+    "The included Secret contains only a disposable demonstration value; never substitute a workplace credential.",
+    "Do not publish kubeconfig data, tokens, or decoded Secret values."
+  ],
+  "cost_risks": [
+    "The lab creates only small local resources and no cloud load balancer."
+  ],
+  "destructive_action_risks": [
+    "Cleanup deletes every resource in clusterwise-operations after an explicit scope check."
+  ],
+  "checkpoints": [
+    "Baseline reports release 1.0 and a Ready endpoint.",
+    "Rendered release-2 source changes ConfigMap plus Pod-template annotation.",
+    "Deployment generation converges with a new Pod UID.",
+    "Service status reports release 2.0.",
+    "PVC remains Bound and cleanup succeeds."
+  ],
+  "common_failure_signals": [
+    "No rollout: inspect whether Pod template changed.",
+    "Rollout stalls: use generation, ReplicaSets, Pod conditions, and events.",
+    "Release remains 1.0: compare ConfigMap, Pod start, and envFrom."
+  ],
+  "investigation_guidance": [
+    "Write rollback criteria before apply.",
+    "Keep the original request as the user-path verifier.",
+    "Do not call rollout status alone successful change evidence."
+  ],
+  "evidence_requirements": [
+    "Approved source diff",
+    "Baseline generation, Pod UID, release, endpoints, PVC",
+    "Rollback criterion",
+    "Rollout generation/ReplicaSet evidence",
+    "New UID and release 2.0 response",
+    "PVC and cleanup"
+  ],
+  "completion_criteria": [
+    "State risk and rollback before apply.",
+    "Prove the template changed.",
+    "Verify convergence and user path separately.",
+    "Show storage remained Bound.",
+    "Write a responsibility-aware handoff."
+  ],
+  "cleanup": [
+    "Delete clusterwise-operations after capturing evidence.",
+    "Verify the namespace returns NotFound."
+  ],
+  "reset_procedure": [
+    "Delete clusterwise-operations, verify absence, then reapply the operations base."
+  ],
+  "sensitive_information": [
+    "Kubeconfig content, tokens, private addresses, real Secret values, and internal infrastructure names."
+  ],
+  "production_connection": "The change contract scales to GitOps, managed clusters, node maintenance, and upgrades; authority and observation windows become stricter.",
+  "interview_connection": "Use the record to answer how you deploy safely and what you verify.",
+  "related_ids": [
+    "lesson-controlled-production-change",
+    "lesson-production-responsibility-boundaries",
+    "evidence-production-change-record"
+  ],
+  "blocks": [
+    {
+      "type": "warning",
+      "severity": "danger",
+      "title": "Disposable namespace only",
+      "text": "Confirm the active context is the named disposable cluster and that clusterwise-operations contains no work to preserve."
+    },
+    {
+      "type": "prose",
+      "title": "Question before command",
+      "paragraphs": [
+        "This lab is intentionally boring in its application delta. The learning work is the change contract: baseline, intended source diff, rollout trigger, stop condition, rollback, and proof.",
+        "Treat release 1.0 as the last known good checkpoint. Do not apply release 2 until the rollback criterion is written."
+      ]
+    },
+    {
+      "type": "brain_check",
+      "title": "Will the source create a new revision?",
+      "prompt": "The release-2 overlay changes ConfigMap data and adds a Pod-template annotation. Predict generation, Pod UID, application release, and PVC phase.",
+      "answer": "Deployment generation increases, a new Pod UID appears, the application reports 2.0, and the existing PVC remains Bound.",
+      "reasoning": [
+        "Template annotation triggers a new ReplicaSet revision.",
+        "New process reads current ConfigMap environment.",
+        "The claim lifecycle is independent of Pod replacement."
+      ]
+    },
+    {
+      "type": "command",
+      "title": "Apply the known operations baseline",
+      "context": {
+        "machine": "workstation with kubectl",
+        "user": "your normal user",
+        "directory": "Clusterwise repository root",
+        "purpose": "Create the ConfigMap, Secret, PVC, ServiceAccount, RBAC, Deployment, Service, and client Pod",
+        "changes_state": true,
+        "safe_to_rerun": true,
+        "risk": "Creates small namespace-scoped workloads and storage.",
+        "recovery": "Delete clusterwise-operations.",
+        "verification": "The PVC is Bound and the API and client Pods become Ready."
+      },
+      "command": "kubectl apply -k lab-system/k8s/operations/base && kubectl wait --for=condition=Ready pod --all -n clusterwise-operations --timeout=180s",
+      "explanation": "The common baseline makes every later observation comparable. Wait for readiness before attributing a later change to the scenario.",
+      "expected_state": "The PVC is Bound; field-notes-api and operations-client are Ready."
+    },
+    {
+      "type": "command",
+      "title": "Record last known good and rollback criterion",
+      "context": {
+        "machine": "workstation with kubectl",
+        "user": "your normal user",
+        "directory": "Clusterwise repository root",
+        "purpose": "Capture baseline and define when to reverse the change",
+        "changes_state": false,
+        "safe_to_rerun": true
+      },
+      "command": "kubectl get deployment,pod,pvc,endpointslice -n clusterwise-operations -o wide && kubectl exec operations-client -n clusterwise-operations -- wget -q -O- http://field-notes-api/api/status && kubectl kustomize lab-system/k8s/operations/scenarios/release-2 | grep -E 'FIELD_NOTES_RELEASE|config-revision'",
+      "explanation": "Baseline and rendered delta make the change auditable before apply. Write: rollback if no Ready endpoint or the original request fails after the rollout window.",
+      "expected_state": "Baseline release 1.0 is healthy; rendered source shows release 2.0 and config-revision release-2."
+    },
+    {
+      "type": "command",
+      "title": "Apply and watch the controller",
+      "context": {
+        "machine": "workstation with kubectl",
+        "user": "your normal user",
+        "directory": "Clusterwise repository root",
+        "purpose": "Start the reviewed release and observe convergence",
+        "changes_state": true,
+        "safe_to_rerun": true,
+        "risk": "Changes only the disposable Field Notes checkpoint.",
+        "recovery": "Reapply lab-system/k8s/operations/base or delete the namespace.",
+        "verification": "observedGeneration matches generation and one new Pod is Ready."
+      },
+      "command": "kubectl apply -k lab-system/k8s/operations/scenarios/release-2 && kubectl rollout status deployment/field-notes-api -n clusterwise-operations --timeout=120s && kubectl get deployment,replicaset,pod -n clusterwise-operations -l app=field-notes-api -o wide",
+      "explanation": "Controller status proves revision convergence; it does not prove Field Notes behavior.",
+      "expected_state": "A new ReplicaSet and Ready Pod replace the release-1 Pod."
+    },
+    {
+      "type": "command",
+      "title": "Verify application, endpoint, and storage",
+      "context": {
+        "machine": "workstation with kubectl",
+        "user": "your normal user",
+        "directory": "Clusterwise repository root",
+        "purpose": "Test the original user path and independent lifecycle claims",
+        "changes_state": false,
+        "safe_to_rerun": true
+      },
+      "command": "kubectl get pvc,endpointslice -n clusterwise-operations -o wide && kubectl exec operations-client -n clusterwise-operations -- wget -q -O- http://field-notes-api/api/status",
+      "explanation": "The endpoint and request prove service eligibility and behavior; the PVC proves the claim remained bound.",
+      "expected_state": "One ready endpoint; release 2.0; PVC Bound."
+    },
+    {
+      "type": "evidence_desk",
+      "title": "Build the argument",
+      "prompt": "Defend the decision to continue rather than roll back.",
+      "items": [
+        "Baseline healthy",
+        "Rendered intended delta",
+        "Prewritten rollback criterion",
+        "Generation and revision progress",
+        "New Pod UID",
+        "Endpoint and release-2 request",
+        "PVC still Bound",
+        "Owner and observation window"
+      ]
+    },
+    {
+      "type": "command",
+      "title": "Cleanup and verify absence",
+      "context": {
+        "machine": "workstation with kubectl",
+        "user": "your normal user",
+        "directory": "Clusterwise repository root",
+        "purpose": "Remove every object created by this lab",
+        "changes_state": true,
+        "safe_to_rerun": true,
+        "risk": "Deletes every resource in clusterwise-operations.",
+        "recovery": "Deletion is not undo; reapply the base to begin again.",
+        "verification": "A namespace lookup returns NotFound."
+      },
+      "command": "kubectl delete namespace clusterwise-operations --wait=true && ! kubectl get namespace clusterwise-operations",
+      "explanation": "Cleanup is part of the proof that the lab is repeatable and bounded.",
+      "expected_state": "The namespace is deleted and the final lookup reports NotFound."
+    },
+    {
+      "type": "completion_gate",
+      "title": "Lab gate",
+      "prompt": "Present the change contract, execution evidence, and responsibility-aware handoff.",
+      "items": [
+        "State risk and rollback before apply.",
+        "Prove the template changed.",
+        "Verify convergence and user path separately.",
+        "Show storage remained Bound.",
+        "Write a responsibility-aware handoff."
+      ],
+      "redact": [
+        "Tokens, Secret values, kubeconfig data, node addresses, and real internal names"
+      ]
+    }
+  ]
+}

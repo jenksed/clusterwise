@@ -1,0 +1,118 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: clusterwise-field-notes
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: field-notes-api
+  namespace: clusterwise-field-notes
+  labels:
+    app.kubernetes.io/name: field-notes
+    app.kubernetes.io/component: api
+spec:
+  replicas: 2
+  minReadySeconds: 2
+  progressDeadlineSeconds: 20
+  revisionHistoryLimit: 4
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 0
+      maxSurge: 1
+  selector:
+    matchLabels:
+      app: field-notes-api
+  template:
+    metadata:
+      labels:
+        app: field-notes-api
+        app.kubernetes.io/name: field-notes
+        app.kubernetes.io/component: api
+      annotations:
+        clusterwise.io/revision: healthy-baseline
+    spec:
+      containers:
+        - name: api
+          image: localhost/clusterwise/field-notes:local
+          imagePullPolicy: Never
+          args: ["app.py", "--host", "0.0.0.0", "--data-dir", "/data", "--dependency-url", "http://field-notes-dependency:18766/healthz"]
+          ports:
+            - name: http
+              containerPort: 18765
+          readinessProbe:
+            httpGet:
+              path: /readyz
+              port: http
+            periodSeconds: 2
+            timeoutSeconds: 1
+            failureThreshold: 2
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+            periodSeconds: 10
+            timeoutSeconds: 1
+            failureThreshold: 3
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: field-notes-api
+  namespace: clusterwise-field-notes
+  labels:
+    app.kubernetes.io/name: field-notes
+    app.kubernetes.io/component: api
+spec:
+  selector:
+    app: field-notes-api
+  ports:
+    - name: http
+      port: 18765
+      targetPort: http
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: field-notes-dependency
+  namespace: clusterwise-field-notes
+  labels:
+    app.kubernetes.io/name: field-notes
+    app.kubernetes.io/component: dependency
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: field-notes-dependency
+  template:
+    metadata:
+      labels:
+        app: field-notes-dependency
+        app.kubernetes.io/name: field-notes
+        app.kubernetes.io/component: dependency
+    spec:
+      containers:
+        - name: dependency
+          image: localhost/clusterwise/field-notes:local
+          imagePullPolicy: Never
+          args: ["dependency.py", "--host", "0.0.0.0", "--fail-file", "/fail/dependency-failed"]
+          ports:
+            - name: http
+              containerPort: 18766
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: field-notes-dependency
+  namespace: clusterwise-field-notes
+  labels:
+    app.kubernetes.io/name: field-notes
+    app.kubernetes.io/component: dependency
+spec:
+  selector:
+    app: field-notes-dependency
+  ports:
+    - name: http
+      port: 18766
+      targetPort: http

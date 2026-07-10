@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en" class="no-js">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Connect ConfigMaps and Secrets to the Field Notes process, then distinguish object update, mounted data, environment capture, Pod replacement, and application reload.">
+  <meta name="generator" content="Clusterwise standard-library static generator">
+  <meta name="clusterwise-route" content="lessons/config-delivery-boundaries/index.html">
+  <title>Configuration delivery: value, consumer, and refresh boundary · Clusterwise</title>
+  <meta property="og:title" content="Configuration delivery: value, consumer, and refresh boundary · Clusterwise">
+  <meta property="og:description" content="Connect ConfigMaps and Secrets to the Field Notes process, then distinguish object update, mounted data, environment capture, Pod replacement, and application reload.">
+  <meta property="og:type" content="article">
+  <meta property="og:image" content="../../assets/brand/social-card-1200x630.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="../../assets/brand/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="icon" href="../../assets/brand/favicon-64.png" sizes="64x64" type="image/png">
+  <link rel="apple-touch-icon" href="../../assets/brand/app-icon-512.png">
+  <link rel="stylesheet" href="../../assets/css/fonts.css">
+  <link rel="stylesheet" href="../../assets/css/tokens.css">
+  <link rel="stylesheet" href="../../assets/css/base.css">
+  <link rel="stylesheet" href="../../assets/css/layout.css">
+  <link rel="stylesheet" href="../../assets/css/typography.css">
+  <link rel="stylesheet" href="../../assets/css/patterns.css">
+  <link rel="stylesheet" href="../../assets/css/code.css">
+  <link rel="stylesheet" href="../../assets/css/navigation.css">
+  <link rel="stylesheet" href="../../assets/css/diagrams.css">
+  <link rel="stylesheet" href="../../assets/css/utilities.css">
+  <link rel="stylesheet" href="../../assets/css/print.css" media="print">
+  <script defer src="../../assets/js/navigation.js"></script>
+  <script defer src="../../assets/js/copy.js"></script>
+  <script defer src="../../assets/js/progress.js"></script>
+
+</head>
+<body class="page-lesson">
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+  <header class="site-header">
+    <div class="site-header__inner">
+      <a class="brand" href="../../index.html" aria-label="Clusterwise home">
+        <img class="brand__mark" src="../../assets/brand/otto-icon.svg" alt="" width="46" height="40">
+        <span><strong>clusterwise</strong><small>Kubernetes, understood.</small></span>
+      </a>
+      <button class="nav-toggle js-only" type="button" aria-expanded="false" aria-controls="primary-navigation">Menu</button>
+      <nav id="primary-navigation" class="primary-nav" aria-label="Primary navigation">
+        <ul class="primary-nav__list"><li><a href="../../start-here/index.html">Start here</a></li><li><a href="../../path/index.html">Learning path</a></li><li><a href="../../curriculum/index.html">Curriculum</a></li><li><a href="../../labs/index.html">Labs</a></li><li><a href="../../vocabulary/index.html">Vocabulary</a></li><li><a href="../../troubleshooting/index.html">Troubleshooting</a></li><li><a href="../../search/index.html">Search</a></li></ul>
+      </nav>
+    </div>
+  </header>
+  <nav class="breadcrumbs" aria-label="Breadcrumb"><ol><li><a href="../../index.html">Home</a></li><li><a href="../../path/index.html">Learning path</a></li><li><a href="../../path/index.html">Manage configuration and storage</a></li><li aria-current="page">Configuration delivery: value, consumer, and refresh boundary</li></ol></nav>
+  <main id="main-content" tabindex="-1">
+    <aside class="learning-context" aria-label="Learning location" data-path-step="lesson-config-delivery-boundaries" data-path-title="Full Kubernetes apprenticeship" data-sequence-title="Manage configuration and storage" data-step-position="1" data-step-total="5"><div class="learning-context__location"><p class="learning-context__path">Manage configuration and storage <span>Step 1 of 5</span></p><p>Workloads and request paths are established; persistent configuration and data can now be reasoned about as lifecycle dependencies.</p></div><dl><div><dt>Bring</dt><dd>Trace controller ownership; Trace a Service request</dd></div><div><dt>Building</dt><dd>Manage configuration and storage</dd></div></dl><a href="../../path/index.html#sequence-configuration-storage">View this sequence</a></aside><div class="page-shell"><article class="lesson-content"><header class="page-intro"><p class="eyebrow">Concept lesson</p><h1>Configuration delivery: value, consumer, and refresh boundary</h1><p class="lede">Connect ConfigMaps and Secrets to the Field Notes process, then distinguish object update, mounted data, environment capture, Pod replacement, and application reload.</p><details class="page-meta"><summary>Scope, effort, and review boundary</summary><dl class="meta-list"><div><dt>Content type</dt><dd>Concept lesson</dd></div><div><dt>Review stage</dt><dd>editorially-reviewed</dd></div><div><dt>Difficulty</dt><dd>intermediate</dd></div><div><dt>Estimated effort</dt><dd>55–75 minutes</dd></div><div><dt>Technical review</dt><dd>2026-07-10</dd></div><div><dt>Kubernetes scope</dt><dd>v1.32–v1.36; v1.36 docs reviewed</dd></div></dl></details></header><section id="traffic-works-now-the-process-needs-information" class="content-section"><h2>Traffic works; now the process needs information</h2><p>The learner can already trace a request to a Ready Field Notes Pod. The next operational problem is that the same image must behave differently across environments without rebuilding it.</p><p>Kubernetes can deliver configuration and sensitive bytes, but it cannot decide whether the application reads them once, watches a file, or reloads safely. That consumer boundary is the center of this lesson.</p></section><section id="five-states-not-one-configuration" class="content-section"><h2>Five states, not one configuration</h2><p>Keep five states separate: repository source, API object, Pod template reference, files or environment presented to the container, and values the process has actually read.</p><p>Environment variables are captured when the container starts. Updating the ConfigMap changes API state, but an existing process keeps its old environment until a replacement starts. Mounted data can update eventually, but the application must reread it. Secret is a data type and access boundary; Base64 is transport encoding, not encryption.</p></section><section id="the-configmap-changed-did-field-notes" class="pattern pattern--brain_check"><p class="pattern__label">Brain Check</p><h2>The ConfigMap changed—did Field Notes?</h2><p class="pattern__prompt">FIELD_NOTES_THEME is supplied through envFrom. The ConfigMap changes from blue to green while the Pod keeps the same UID. What should /api/status report?</p><details><summary>Compare your prediction</summary><p><strong>Answer:</strong> It should still report blue. The running process inherited its environment at container start; the object update did not mutate that process.</p><ul><li>API intent and process state are different evidence surfaces.</li><li>A new Pod reads the new value at startup.</li><li>The rollout must be deliberate because replacement affects availability.</li></ul></details></section><section id="apply-the-model-to-field-notes" class="content-section"><h2>Apply the model to Field Notes</h2><p>The operations checkpoint exposes environment, theme, release, and only whether a credential is present. It never returns the Secret value. That makes the user path an evidence surface for configuration consumption without teaching unsafe disclosure.</p><p>The lab updates source, proves the stale process value, triggers a controlled restart, and verifies a new Pod UID and green status.</p></section><section id="configuration-evidence-chain" class="pattern pattern--evidence_desk"><p class="pattern__label">Evidence Desk</p><h2>Configuration evidence chain</h2><p class="pattern__prompt">Name the artifact at each boundary.</p><ul><li>Repository or Kustomize source</li><li>ConfigMap or Secret resourceVersion and data keys</li><li>Pod template references</li><li>Pod UID and container start time</li><li>Application-reported non-sensitive value</li><li>Endpoint and user-path behavior after replacement</li></ul></section><section id="operational-boundary-and-transfer" class="content-section"><h2>Operational boundary and transfer</h2><p>For mounted files, add kubelet projection and application reread to the chain. For external secret managers, add provider synchronization and credential rotation. The method stays the same: do not infer process behavior from object existence.</p><p>Persistent data introduces a different lifecycle question: should replacement preserve bytes at all?</p></section><section id="lesson-gate" class="pattern pattern--completion_gate"><p class="pattern__label">Completion Gate</p><h2>Lesson gate</h2><p class="pattern__prompt">Trace one value from source object to process observation and explain the refresh boundary without saying Kubernetes updated the application.</p><ul><li>Explain environment capture versus mounted update.</li><li>State why Base64 is not encryption.</li><li>Prove source, object, process, and user path separately.</li><li>Name the rollout and rollback boundary.</li><li>Bridge to data that must survive Pod replacement.</li></ul><h3>Redact or protect</h3><ul><li>Credentials, tokens, private endpoints, internal names, and unnecessary infrastructure identifiers</li></ul><div class="progress-control"><label><input type="checkbox" data-progress-id="lesson-config-delivery-boundaries:completion"> Mark locally after you can prove this gate</label><p class="progress-note">Stored only in this browser when local storage is available. This check does not grade or verify your work.</p></div></section><section class="next-action"><p class="pattern__label">Primary continuation</p><h2>Next: Persistent data: Pod replacement without data replacement</h2><p>Build the next part of the model.</p><a class="button" href="../persistent-data-lifecycle/index.html">Continue in Manage configuration and storage</a></section><details class="related"><summary>Explore nearby resources</summary><ul><li><a href="../../labs/field-notes-config-persistence/index.html">Lab: change configuration and prove persistent state</a></li><li><a href="../../portfolio/configuration-storage-record/index.html">Evidence gate: configuration and storage lifecycle</a></li></ul></details><section id="sources" class="source-notes"><h2>Sources and review boundary</h2><p>Sources support technical traceability. Clusterwise explanations and examples are original unless stated otherwise.</p><ul><li><a href="https://kubernetes.io/docs/concepts/configuration/configmap/">ConfigMaps</a><span>v1.36 documentation served 2026-07-10 · reviewed 2026-07-10</span></li><li><a href="https://kubernetes.io/docs/concepts/configuration/secret/">Secrets</a><span>v1.36 documentation served 2026-07-10 · reviewed 2026-07-10</span></li><li><a href="https://kubernetes.io/docs/concepts/workloads/pods/">Pods</a><span>v1.36 documentation served 2026-07-10 · reviewed 2026-07-10</span></li></ul></section></article><aside class="toc-rail"><nav class="page-toc" aria-label="On this page"><h2>On this page</h2><ol><li><a href="#traffic-works-now-the-process-needs-information">Traffic works; now the process needs information</a></li><li><a href="#five-states-not-one-configuration">Five states, not one configuration</a></li><li><a href="#apply-the-model-to-field-notes">Apply the model to Field Notes</a></li><li><a href="#operational-boundary-and-transfer">Operational boundary and transfer</a></li><li><a href="#lesson-gate">Lesson gate</a></li><li><a href="#sources">Sources</a></li></ol></nav></aside></div>
+  </main>
+  <footer class="site-footer">
+    <div class="site-footer__inner">
+      <p><strong>Clusterwise</strong> is an original, offline-capable Kubernetes apprenticeship.</p>
+      <p>Foundation release 0.1.0 · No analytics · Progress stays in your browser.</p>
+      <nav aria-label="Project links">
+        <a href="../../path/index.html">Learning path</a>
+        <a href="../../curriculum/index.html">Curriculum</a>
+        <a href="../../portfolio/index.html">Evidence</a>
+        <a href="../../search/index.html">Search</a>
+      </nav>
+    </div>
+  </footer>
+  <div id="global-status" class="visually-hidden" aria-live="polite"></div>
+</body>
+</html>

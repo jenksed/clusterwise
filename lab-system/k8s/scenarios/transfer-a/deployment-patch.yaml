@@ -1,0 +1,14 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: field-notes-api
+  namespace: clusterwise-field-notes
+spec:
+  template:
+    metadata:
+      annotations:
+        clusterwise.io/revision: transfer-a
+    spec:
+      containers:
+        - name: api
+          image: localhost/clusterwise/field-notes:unavailable

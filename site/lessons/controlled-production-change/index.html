@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en" class="no-js">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Turn rollout knowledge into an operational change contract with baseline, risk, stop conditions, rollback criteria, and layered verification.">
+  <meta name="generator" content="Clusterwise standard-library static generator">
+  <meta name="clusterwise-route" content="lessons/controlled-production-change/index.html">
+  <title>Controlled change: preconditions, rollout, rollback, and proof · Clusterwise</title>
+  <meta property="og:title" content="Controlled change: preconditions, rollout, rollback, and proof · Clusterwise">
+  <meta property="og:description" content="Turn rollout knowledge into an operational change contract with baseline, risk, stop conditions, rollback criteria, and layered verification.">
+  <meta property="og:type" content="article">
+  <meta property="og:image" content="../../assets/brand/social-card-1200x630.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="../../assets/brand/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="icon" href="../../assets/brand/favicon-64.png" sizes="64x64" type="image/png">
+  <link rel="apple-touch-icon" href="../../assets/brand/app-icon-512.png">
+  <link rel="stylesheet" href="../../assets/css/fonts.css">
+  <link rel="stylesheet" href="../../assets/css/tokens.css">
+  <link rel="stylesheet" href="../../assets/css/base.css">
+  <link rel="stylesheet" href="../../assets/css/layout.css">
+  <link rel="stylesheet" href="../../assets/css/typography.css">
+  <link rel="stylesheet" href="../../assets/css/patterns.css">
+  <link rel="stylesheet" href="../../assets/css/code.css">
+  <link rel="stylesheet" href="../../assets/css/navigation.css">
+  <link rel="stylesheet" href="../../assets/css/diagrams.css">
+  <link rel="stylesheet" href="../../assets/css/utilities.css">
+  <link rel="stylesheet" href="../../assets/css/print.css" media="print">
+  <script defer src="../../assets/js/navigation.js"></script>
+  <script defer src="../../assets/js/copy.js"></script>
+  <script defer src="../../assets/js/progress.js"></script>
+
+</head>
+<body class="page-lesson">
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+  <header class="site-header">
+    <div class="site-header__inner">
+      <a class="brand" href="../../index.html" aria-label="Clusterwise home">
+        <img class="brand__mark" src="../../assets/brand/otto-icon.svg" alt="" width="46" height="40">
+        <span><strong>clusterwise</strong><small>Kubernetes, understood.</small></span>
+      </a>
+      <button class="nav-toggle js-only" type="button" aria-expanded="false" aria-controls="primary-navigation">Menu</button>
+      <nav id="primary-navigation" class="primary-nav" aria-label="Primary navigation">
+        <ul class="primary-nav__list"><li><a href="../../start-here/index.html">Start here</a></li><li><a href="../../path/index.html">Learning path</a></li><li><a href="../../curriculum/index.html">Curriculum</a></li><li><a href="../../labs/index.html">Labs</a></li><li><a href="../../vocabulary/index.html">Vocabulary</a></li><li><a href="../../troubleshooting/index.html">Troubleshooting</a></li><li><a href="../../search/index.html">Search</a></li></ul>
+      </nav>
+    </div>
+  </header>
+  <nav class="breadcrumbs" aria-label="Breadcrumb"><ol><li><a href="../../index.html">Home</a></li><li><a href="../../path/index.html">Learning path</a></li><li><a href="../../path/index.html">Operate production change</a></li><li aria-current="page">Controlled change: preconditions, rollout, rollback, and proof</li></ol></nav>
+  <main id="main-content" tabindex="-1">
+    <aside class="learning-context" aria-label="Learning location" data-path-step="lesson-controlled-production-change" data-path-title="Full Kubernetes apprenticeship" data-sequence-title="Operate production change" data-step-position="1" data-step-total="5"><div class="learning-context__location"><p class="learning-context__path">Operate production change <span>Step 1 of 5</span></p><p>Production decisions require the accumulated workload, traffic, state, security, and observability models.</p></div><dl><div><dt>Bring</dt><dd>Observe a distributed system; Communicate a bounded operational update</dd></div><div><dt>Building</dt><dd>Operate production change</dd></div></dl><a href="../../path/index.html#sequence-production-operations">View this sequence</a></aside><div class="page-shell"><article class="lesson-content"><header class="page-intro"><p class="eyebrow">Concept lesson</p><h1>Controlled change: preconditions, rollout, rollback, and proof</h1><p class="lede">Turn rollout knowledge into an operational change contract with baseline, risk, stop conditions, rollback criteria, and layered verification.</p><details class="page-meta"><summary>Scope, effort, and review boundary</summary><dl class="meta-list"><div><dt>Content type</dt><dd>Concept lesson</dd></div><div><dt>Review stage</dt><dd>editorially-reviewed</dd></div><div><dt>Difficulty</dt><dd>intermediate</dd></div><div><dt>Estimated effort</dt><dd>55–75 minutes</dd></div><div><dt>Technical review</dt><dd>2026-07-10</dd></div><div><dt>Kubernetes scope</dt><dd>v1.32–v1.36; v1.36 docs reviewed</dd></div></dl></details></header><section id="troubleshooting-after-change-is-too-late-to-define-safety" class="content-section"><h2>Troubleshooting after change is too late to define safety</h2><p>The learner can now diagnose a bad state. Production work adds a harder requirement: decide what evidence will stop or reverse a change before impact forces the decision.</p><p>A Deployment rollout supplies controller evidence. The change owner supplies user-path criteria, risk, authority, and source-of-truth repair.</p></section><section id="change-contract-before-command" class="content-section"><h2>Change contract before command</h2><p>Record baseline, intended delta, blast radius, dependencies, owner, monitoring window, stop condition, rollback action, and verification. Apply begins observation; it is not completion.</p><p>Rollback can mitigate impact by restoring a prior ReplicaSet. The repository or release source must still be corrected so reconciliation does not reintroduce the defect.</p></section><section id="configmap-release-value-changed-will-pods-roll" class="pattern pattern--brain_check"><p class="pattern__label">Brain Check</p><h2>ConfigMap release value changed—will Pods roll?</h2><p class="pattern__prompt">The ConfigMap release changes to 2.0 but the Deployment template is unchanged. What happens?</p><details><summary>Compare your prediction</summary><p><strong>Answer:</strong> Existing environment-sourced processes remain at 1.0 and no rollout occurs. The release overlay must also change the Pod template or explicitly restart.</p><ul><li>Controllers compare Pod templates for revisions.</li><li>Environment is captured at start.</li><li>The lab uses a source annotation to make replacement intentional and reviewable.</li></ul></details></section><section id="apply-the-model-to-field-notes" class="content-section"><h2>Apply the model to Field Notes</h2><p>The release-2 overlay changes the ConfigMap and Pod-template annotation. The lab captures baseline status, renders the source diff, applies, watches the rollout, and verifies release 2.0 through the Service.</p><p>The final capstone removes the announced cause and asks the learner to use the full method independently.</p></section><section id="change-evidence" class="pattern pattern--evidence_desk"><p class="pattern__label">Evidence Desk</p><h2>Change evidence</h2><p class="pattern__prompt">What must exist before, during, and after?</p><ul><li>Approved source diff</li><li>Baseline controller and user path</li><li>Risk and rollback criterion</li><li>Generation and ReplicaSet progress</li><li>Ready endpoints</li><li>Application release response</li><li>Rollback/source state</li><li>Observation window and handoff</li></ul></section><section id="operational-boundary-and-transfer" class="content-section"><h2>Operational boundary and transfer</h2><p>Node maintenance and cluster upgrades use the same contract but add version skew, drain semantics, quorum, and provider responsibility.</p><p>The capstone combines workload, traffic, config, storage, identity, and evidence under one unfamiliar failure.</p></section><section id="lesson-gate" class="pattern pattern--completion_gate"><p class="pattern__label">Completion Gate</p><h2>Lesson gate</h2><p class="pattern__prompt">Execute a change plan on paper with measurable stop and rollback criteria and separate system/user verification.</p><ul><li>Write preconditions and rollback criteria.</li><li>Predict the rollout trigger.</li><li>Observe generation and user path.</li><li>Separate rollback from source repair.</li><li>Produce a handoff.</li></ul><h3>Redact or protect</h3><ul><li>Credentials, tokens, private endpoints, internal names, and unnecessary infrastructure identifiers</li></ul><div class="progress-control"><label><input type="checkbox" data-progress-id="lesson-controlled-production-change:completion"> Mark locally after you can prove this gate</label><p class="progress-note">Stored only in this browser when local storage is available. This check does not grade or verify your work.</p></div></section><section class="next-action"><p class="pattern__label">Primary continuation</p><h2>Next: Production responsibility: platform, workload, provider, and evidence</h2><p>Build the next part of the model.</p><a class="button" href="../production-responsibility-boundaries/index.html">Continue in Operate production change</a></section><details class="related"><summary>Explore nearby resources</summary><ul><li><a href="../../labs/field-notes-controlled-change/index.html">Lab: operate and defend a controlled Field Notes release</a></li><li><a href="../../portfolio/production-change-record/index.html">Evidence gate: controlled production change</a></li></ul></details><section id="sources" class="source-notes"><h2>Sources and review boundary</h2><p>Sources support technical traceability. Clusterwise explanations and examples are original unless stated otherwise.</p><ul><li><a href="https://kubernetes.io/docs/concepts/workloads/controllers/deployment/">Deployments</a><span>v1.36 documentation served 2026-07-10 · reviewed 2026-07-10</span></li><li><a href="https://kubernetes.io/docs/reference/kubectl/generated/kubectl_rollout/">kubectl rollout reference</a><span>v1.36 kubectl reference served 2026-07-10 · reviewed 2026-07-10</span></li><li><a href="https://kubernetes.io/docs/tasks/administer-cluster/safely-drain-node/">Safely Drain a Node</a><span>v1.36 documentation served 2026-07-10 · reviewed 2026-07-10</span></li><li><a href="https://kubernetes.io/docs/tasks/administer-cluster/cluster-upgrade/">Cluster Upgrade</a><span>v1.36 documentation served 2026-07-10 · reviewed 2026-07-10</span></li></ul></section></article><aside class="toc-rail"><nav class="page-toc" aria-label="On this page"><h2>On this page</h2><ol><li><a href="#troubleshooting-after-change-is-too-late-to-define-safety">Troubleshooting after change is too late to define safety</a></li><li><a href="#change-contract-before-command">Change contract before command</a></li><li><a href="#apply-the-model-to-field-notes">Apply the model to Field Notes</a></li><li><a href="#operational-boundary-and-transfer">Operational boundary and transfer</a></li><li><a href="#lesson-gate">Lesson gate</a></li><li><a href="#sources">Sources</a></li></ol></nav></aside></div>
+  </main>
+  <footer class="site-footer">
+    <div class="site-footer__inner">
+      <p><strong>Clusterwise</strong> is an original, offline-capable Kubernetes apprenticeship.</p>
+      <p>Foundation release 0.1.0 · No analytics · Progress stays in your browser.</p>
+      <nav aria-label="Project links">
+        <a href="../../path/index.html">Learning path</a>
+        <a href="../../curriculum/index.html">Curriculum</a>
+        <a href="../../portfolio/index.html">Evidence</a>
+        <a href="../../search/index.html">Search</a>
+      </nav>
+    </div>
+  </footer>
+  <div id="global-status" class="visually-hidden" aria-live="polite"></div>
+</body>
+</html>

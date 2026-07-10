@@ -47,7 +47,7 @@
       const item = document.createElement('li');
       const kind = document.createElement('p');
       kind.className = 'result-kind';
-      kind.textContent = match.record.kind;
+      kind.textContent = `${match.record.kind} · ${match.record.sequence} · ${match.record.position}`;
       const heading = document.createElement('h2');
       const link = document.createElement('a');
       link.href = match.record.url;
@@ -55,7 +55,10 @@
       heading.append(link);
       const summary = document.createElement('p');
       summary.textContent = match.record.summary;
-      item.append(kind, heading, summary);
+      const assumes = document.createElement('p');
+      assumes.className = 'result-assumes';
+      assumes.textContent = match.record.assumes.length ? `Assumes: ${match.record.assumes.join('; ')}` : 'Can begin without a prior technical capability.';
+      item.append(kind, heading, summary, assumes);
       results.append(item);
     }
   };

@@ -22,10 +22,10 @@ class ValidationTests(unittest.TestCase):
         self.assertFalse(result.ok)
         self.assertTrue(any(text in error for error in result.errors), result.errors)
 
-    def test_valid_foundation_passes_with_honest_warnings(self):
+    def test_complete_curriculum_passes_without_structural_warnings(self):
         result = validate_project(self.project())
         self.assertTrue(result.ok, result.errors)
-        self.assertTrue(any("unexecuted live-environment" in warning for warning in result.warnings))
+        self.assertEqual(result.warnings, [])
 
     def test_duplicate_content_id_fails(self):
         project = self.project()
@@ -82,6 +82,74 @@ class ValidationTests(unittest.TestCase):
         kth = next(doc for doc in project.documents if doc.kind == "kth")
         kth.data["upstream_revision"] = "master"
         self.assert_error_contains(project, "full 40-character commit SHA")
+
+    def test_primary_content_cannot_appear_twice(self):
+        project = self.project()
+        duplicate = copy.deepcopy(project.registries["path"]["sequences"][0]["steps"][0])
+        project.registries["path"]["sequences"][1]["steps"].append(duplicate)
+        self.assert_error_contains(project, "already appears")
+
+    def test_audit_must_cover_every_document(self):
+        project = self.project()
+        project.registries["audit"]["records"].pop()
+        self.assert_error_contains(project, "audit must cover every content document exactly once")
+
+    def test_unexecuted_lab_cannot_be_lab_validated(self):
+        project = self.project()
+        lab = next(doc for doc in project.documents if doc.id == "lab-inspect-tls-identity")
+        record = next(item for item in project.registries["lifecycle"]["records"] if item["content_id"] == lab.id)
+        record["stage"] = "lab-validated"
+        self.assert_error_contains(project, "unexecuted lab cannot advance")
+
+    def test_controller_sequence_required_step_cannot_disappear(self):
+        project = self.project()
+        sequence = next(item for item in project.registries["path"]["sequences"] if item["id"] == "sequence-controllers-workloads")
+        sequence["steps"] = [step for step in sequence["steps"] if step["content_id"] != "lab-controller-transfer-challenge"]
+        self.assert_error_contains(project, "required controller sequence order")
+
+    def test_controller_evidence_gate_is_required(self):
+        project = self.project()
+        evidence = next(doc for doc in project.documents if doc.id == "evidence-controllers-workload-lifecycle-record")
+        evidence.data["blocks"] = [block for block in evidence.data["blocks"] if block.get("type") != "completion_gate"]
+        self.assert_error_contains(project, "must end in a completion_gate")
+
+    def test_controller_failure_lab_requires_recovery_for_state_change(self):
+        project = self.project()
+        lab = next(doc for doc in project.documents if doc.id == "lab-rollout-probe-recovery")
+        recovery = next(block for block in lab.data["blocks"] if block.get("title") == "Correct repository source and reapply it")
+        del recovery["context"]["recovery"]
+        self.assert_error_contains(project, "state-changing command missing context.recovery")
+
+    def test_externally_blocked_advanced_lab_cannot_claim_lab_validation(self):
+        project = self.project()
+        record = next(item for item in project.registries["lifecycle"]["records"] if item["content_id"] == "lab-field-notes-integrated-incident")
+        record["stage"] = "lab-validated"
+        self.assert_error_contains(project, "unexecuted lab cannot advance")
+
+    def test_scheduling_sequence_retrieves_workload_health_before_resource_reasoning(self):
+        project = self.project()
+        sequence = next(item for item in project.registries["path"]["sequences"] if item["id"] == "sequence-scheduling-resources")
+        sequence["requires"].remove("cap-interpret-workload-health")
+        self.assert_error_contains(project, "must retrieve cap-interpret-workload-health")
+
+    def test_service_traffic_preserves_observation_before_dns_edge_and_policy(self):
+        project = self.project()
+        sequence = next(item for item in project.registries["path"]["sequences"] if item["id"] == "sequence-service-traffic")
+        sequence["steps"][2], sequence["steps"][3] = sequence["steps"][3], sequence["steps"][2]
+        self.assert_error_contains(project, "required sequence order")
+
+    def test_all_fifteen_sequences_remain_available(self):
+        project = self.project()
+        sequence = next(item for item in project.registries["path"]["sequences"] if item["id"] == "sequence-configuration-storage")
+        sequence["status"] = "planned"
+        sequence["steps"] = []
+        self.assert_error_contains(project, "completed required sequence must remain available")
+
+    def test_integrated_capstone_cannot_lose_its_evidence_gate(self):
+        project = self.project()
+        evidence = next(doc for doc in project.documents if doc.id == "evidence-integrated-incident-record")
+        evidence.data["blocks"] = [block for block in evidence.data["blocks"] if block.get("type") != "completion_gate"]
+        self.assert_error_contains(project, "advanced sequence must end in an evidence completion gate")
 
 
 if __name__ == "__main__":

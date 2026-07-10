@@ -1,0 +1,154 @@
+{
+  "schema_version": 1,
+  "kind": "troubleshooting",
+  "id": "troubleshooting-change-recovery",
+  "title": "Change failure, rollback, and recovery",
+  "slug": "change-recovery",
+  "summary": "Respond to a bad Kubernetes change with prewritten criteria, bounded rollback, source correction, verification, and handoff.",
+  "status": "implemented",
+  "source_ids": [
+    "source-kubernetes-deployments",
+    "source-kubectl-rollout",
+    "source-kubernetes-upgrades"
+  ],
+  "attribution_status": "reviewed-original",
+  "review": {
+    "last_technical_review": "2026-07-10",
+    "reviewer": "Clusterwise maintainers",
+    "tested_environments": [
+      "Kustomize render and command review; live Kind execution blocked after the approval service reached its usage limit on 2026-07-10"
+    ],
+    "kubernetes_versions": [
+      "v1.32–v1.36; v1.36 docs reviewed"
+    ]
+  },
+  "phase_id": "phase-10",
+  "module_id": "module-cluster-lifecycle",
+  "symptoms": [
+    "Rollout exceeds deadline.",
+    "New generation has no Ready endpoints.",
+    "Controller converges but user path fails.",
+    "Rollback recovers service but source still contains defect."
+  ],
+  "scope_questions": [
+    "Which generation and source revision?",
+    "Old generation still serving?",
+    "Workload, node pool, cluster, or provider boundary?"
+  ],
+  "impact_questions": [
+    "Available versus desired replicas",
+    "Original user path",
+    "Data or security risk",
+    "Rollback safety and authority"
+  ],
+  "evidence_to_collect": [
+    "Source diff and approval",
+    "Deployment generation/conditions",
+    "ReplicaSet ownership and counts",
+    "Pod readiness/events/logs",
+    "EndpointSlice membership",
+    "Original request",
+    "PVC and configuration state"
+  ],
+  "hypotheses": [
+    "Candidate template defective.",
+    "Constraint/capacity blocks rollout.",
+    "Readiness protects traffic.",
+    "Service/config/storage changed independently.",
+    "Provider-owned component issue."
+  ],
+  "safe_tests": [
+    "Compare old/new ReplicaSets.",
+    "Check failed candidate directly where safe.",
+    "Re-run original request.",
+    "Compare source and live object.",
+    "Check responsibility matrix."
+  ],
+  "mitigations": [
+    "Pause or roll back through controller under approved authority.",
+    "Route to known-good generation.",
+    "Protect data and preserve evidence."
+  ],
+  "remediation": [
+    "Fix repository source.",
+    "Reapply corrected source.",
+    "Address capacity/provider boundary only when evidenced."
+  ],
+  "verification": [
+    "Generation converges.",
+    "Ready endpoints match intended release.",
+    "Original request succeeds.",
+    "PVC/data/security checks remain valid.",
+    "Rollback source debt resolved."
+  ],
+  "communication_prompt": "State impact, release/generation, rollback criterion, action, recovery, source repair owner, verification, and residual risk.",
+  "related_ids": [
+    "lesson-controlled-production-change",
+    "lesson-production-responsibility-boundaries",
+    "lab-field-notes-controlled-change",
+    "evidence-production-change-record"
+  ],
+  "blocks": [
+    {
+      "type": "prose",
+      "title": "Rollback is impact control, not source repair",
+      "paragraphs": [
+        "A rollback can restore the last known good ReplicaSet quickly. It does not remove the bad manifest from Git, a chart, or release automation.",
+        "The incident remains open until source is corrected, desired and observed state converge, the original request succeeds, and temporary controls are resolved."
+      ]
+    },
+    {
+      "type": "brain_check",
+      "title": "Choose the discriminating test",
+      "prompt": "Rollout status is successful but the user path fails. Should you wait for Kubernetes to fix it?",
+      "answer": "No. Kubernetes achieved its declared controller state. Apply the prewritten user-path rollback criterion, then investigate and repair source.",
+      "reasoning": [
+        "Controller convergence and application correctness are separate.",
+        "The rollback criterion was defined before pressure.",
+        "Verification must include the original request."
+      ]
+    },
+    {
+      "type": "evidence_desk",
+      "title": "Evidence order",
+      "prompt": "Collect the smallest set that separates the plausible mechanisms.",
+      "items": [
+        "Source diff and approval",
+        "Deployment generation/conditions",
+        "ReplicaSet ownership and counts",
+        "Pod readiness/events/logs",
+        "EndpointSlice membership",
+        "Original request",
+        "PVC and configuration state"
+      ]
+    },
+    {
+      "type": "incident_desk",
+      "title": "First operational update",
+      "prompt": "Communicate before certainty becomes perfect.",
+      "items": [
+        "Impact and scope",
+        "Confirmed evidence and its boundary",
+        "Ranked hypotheses",
+        "Safe action taken or proposed",
+        "Verification still owed",
+        "Next owner and update point"
+      ]
+    },
+    {
+      "type": "completion_gate",
+      "title": "Troubleshooting gate",
+      "prompt": "Use explicit rollback criteria, restore service, repair source, and close every temporary state.",
+      "items": [
+        "Generation converges.",
+        "Ready endpoints match intended release.",
+        "Original request succeeds.",
+        "PVC/data/security checks remain valid.",
+        "Rollback source debt resolved."
+      ],
+      "redact": [
+        "Credentials, private addresses, internal names, and customer data"
+      ]
+    }
+  ]
+}

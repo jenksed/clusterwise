@@ -6,35 +6,77 @@
   "slug": "inspect-tls-identity",
   "summary": "Inspect a public certificate, map identity and chain evidence, reproduce a SAN mismatch, and propose a safe correction without disabling security.",
   "status": "implemented",
-  "source_ids": ["source-openssl-docs", "source-rfc-5280"],
+  "source_ids": [
+    "source-openssl-docs",
+    "source-rfc-5280"
+  ],
   "attribution_status": "reviewed-original",
   "review": {
     "last_technical_review": "2026-07-10",
     "reviewer": "Clusterwise maintainers",
-    "tested_environments": ["Commands and outputs documented for OpenSSL 3.x; remote certificate fetch not executed during authoring"],
-    "kubernetes_versions": ["PKI foundations supporting Kubernetes v1.32–v1.36"]
+    "tested_environments": [
+      "Commands and outputs documented for OpenSSL 3.x; remote certificate fetch not executed during authoring; remaining exact learner-path execution blocked when the approval service reached its usage limit on 2026-07-10"
+    ],
+    "kubernetes_versions": [
+      "PKI foundations supporting Kubernetes v1.32–v1.36"
+    ]
   },
   "lab_type": "guided",
   "objective": "Turn certificate fields and verification results into bounded identity and trust claims without exposing key material.",
   "environment": "Disposable Linux or macOS terminal with OpenSSL 3.x preferred and outbound HTTPS permitted. Use a public endpoint only.",
-  "supported_architectures": ["Any"],
-  "supported_operating_systems": ["Linux with OpenSSL 3.x preferred", "macOS with LibreSSL or OpenSSL acceptable with version notes"],
-  "kubernetes_version_assumptions": ["None"],
-  "required_tools": ["openssl", "curl", "date"],
-  "required_resources": ["An approved public HTTPS hostname", "Network access for the inspection step"],
-  "prerequisites": ["Complete the resolution and TLS lessons.", "Never use a private production endpoint or client credential."],
+  "supported_architectures": [
+    "Any"
+  ],
+  "supported_operating_systems": [
+    "Linux with OpenSSL 3.x preferred",
+    "macOS with LibreSSL or OpenSSL acceptable with version notes"
+  ],
+  "kubernetes_version_assumptions": [
+    "None"
+  ],
+  "required_tools": [
+    "openssl",
+    "curl",
+    "date"
+  ],
+  "required_resources": [
+    "An approved public HTTPS hostname",
+    "Network access for the inspection step"
+  ],
+  "prerequisites": [
+    "Complete the resolution and TLS lessons.",
+    "Never use a private production endpoint or client credential."
+  ],
   "estimated_time": "35–55 minutes",
   "difficulty": "foundation",
   "scenario": "A support case reports a certificate-name error. You need to record requested identity, presented SANs, chain, validity, and the safe next action.",
   "initial_state": "No private keys are present; you have an approved public hostname.",
   "desired_end_state": "A sanitized trust map and mismatch explanation are complete. No certificate or key files or insecure configuration remain.",
   "concepts_introduced": [],
-  "concepts_reinforced": ["concept-trust-chain", "concept-name-resolution", "concept-network-path", "concept-evidence-boundary"],
-  "vocabulary": ["term-certificate-authority", "term-identity", "term-authentication", "term-trust", "term-san"],
+  "concepts_reinforced": [
+    "concept-trust-chain",
+    "concept-name-resolution",
+    "concept-network-path",
+    "concept-evidence-boundary"
+  ],
+  "vocabulary": [
+    "term-certificate-authority",
+    "term-identity",
+    "term-authentication",
+    "term-trust",
+    "term-san"
+  ],
   "safety_warning": "Use public certificate data only. Never paste private keys, client certificates, tokens, kubeconfigs, or private endpoint inventories. Do not use insecure verification as the lasting configuration.",
-  "credential_risks": ["Private keys and client credentials must never be collected.", "Internal names and certificate inventories can be sensitive."],
-  "cost_risks": ["None beyond ordinary network access."],
-  "destructive_action_risks": ["None; this is read-only remote inspection."],
+  "credential_risks": [
+    "Private keys and client credentials must never be collected.",
+    "Internal names and certificate inventories can be sensitive."
+  ],
+  "cost_risks": [
+    "None beyond ordinary network access."
+  ],
+  "destructive_action_risks": [
+    "None; this is read-only remote inspection."
+  ],
   "checkpoints": [
     "Requested name is recorded.",
     "SANs, issuer, validity, and fingerprint are identified.",
@@ -66,12 +108,28 @@
     "Mismatch explanation names safe correction.",
     "Environment variation is disclosed."
   ],
-  "cleanup": ["Remove any temporary public-certificate file created for the exercise.", "Confirm no private key or insecure client configuration was created."],
-  "reset_procedure": ["Choose another approved public endpoint if network policy blocks the first.", "If OpenSSL syntax differs, consult the installed primary manual and record the variation rather than improvising insecure flags."],
-  "sensitive_information": ["Private keys", "client certificates", "internal hostnames", "trust-store inventory", "account identifiers"],
+  "cleanup": [
+    "Remove any temporary public-certificate file created for the exercise.",
+    "Confirm no private key or insecure client configuration was created."
+  ],
+  "reset_procedure": [
+    "Choose another approved public endpoint if network policy blocks the first.",
+    "If OpenSSL syntax differs, consult the installed primary manual and record the variation rather than improvising insecure flags."
+  ],
+  "sensitive_information": [
+    "Private keys",
+    "client certificates",
+    "internal hostnames",
+    "trust-store inventory",
+    "account identifiers"
+  ],
   "production_connection": "Production response coordinates certificate owner, issuer automation, trust distribution, rotation windows, rollback, monitoring, and impacted clients.",
   "interview_connection": "Explain each verification check and why authentication does not authorize access.",
-  "related_ids": ["lesson-identities-trust-chains", "interview-explain-systems-foundations", "evidence-systems-foundations-casebook"],
+  "related_ids": [
+    "lesson-identities-trust-chains",
+    "interview-explain-systems-foundations",
+    "evidence-systems-foundations-casebook"
+  ],
   "blocks": [
     {
       "type": "warning",
@@ -173,7 +231,13 @@
         "Separate authentication and authorization.",
         "Disclose that this repository pass did not execute the lab if that is the case."
       ],
-      "redact": ["Private endpoints", "local trust inventory", "usernames", "paths", "all private key material"]
+      "redact": [
+        "Private endpoints",
+        "local trust inventory",
+        "usernames",
+        "paths",
+        "all private key material"
+      ]
     }
   ]
 }

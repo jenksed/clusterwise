@@ -1,0 +1,154 @@
+{
+  "schema_version": 1,
+  "kind": "troubleshooting",
+  "id": "troubleshooting-access-denied",
+  "title": "Identity and access first response",
+  "slug": "access-denied",
+  "summary": "Distinguish authentication failure, RBAC denial, admission rejection, runtime security failure, and network policy from their evidence.",
+  "status": "implemented",
+  "source_ids": [
+    "source-kubernetes-service-accounts",
+    "source-kubernetes-rbac",
+    "source-kubernetes-admission"
+  ],
+  "attribution_status": "reviewed-original",
+  "review": {
+    "last_technical_review": "2026-07-10",
+    "reviewer": "Clusterwise maintainers",
+    "tested_environments": [
+      "Kustomize render and command review; live Kind execution blocked after the approval service reached its usage limit on 2026-07-10"
+    ],
+    "kubernetes_versions": [
+      "v1.32–v1.36; v1.36 docs reviewed"
+    ]
+  },
+  "phase_id": "phase-5",
+  "module_id": "module-rbac",
+  "symptoms": [
+    "API returns Unauthorized or Forbidden.",
+    "Pod creation is rejected by policy.",
+    "Container cannot start under its security context.",
+    "Application cannot reach a dependency after a policy change."
+  ],
+  "scope_questions": [
+    "Which principal and exact request?",
+    "API request, Pod admission, runtime start, or network connection?",
+    "One namespace or cluster-wide?"
+  ],
+  "impact_questions": [
+    "Which operation or user path is blocked?",
+    "Is a security boundary correctly preventing unsafe action?",
+    "Would broadening access increase blast radius?"
+  ],
+  "evidence_to_collect": [
+    "Exact status code and message",
+    "Canonical principal",
+    "Verb, API group, resource, name, namespace",
+    "Role/RoleBinding and broader bindings",
+    "Admission message",
+    "Pod events and securityContext",
+    "NetworkPolicy and traffic test"
+  ],
+  "hypotheses": [
+    "Credential absent/invalid.",
+    "Authenticated principal lacks an RBAC grant.",
+    "Admission rejects an allowed request.",
+    "Runtime cannot satisfy securityContext.",
+    "Network policy blocks traffic, unrelated to API access."
+  ],
+  "safe_tests": [
+    "kubectl auth can-i for exact tuple.",
+    "Inspect projected ServiceAccount volume without printing token.",
+    "Server dry-run the object.",
+    "Describe Pod and inspect events.",
+    "Run a bounded should-pass/should-fail traffic pair."
+  ],
+  "mitigations": [
+    "Use approved break-glass identity only under incident procedure.",
+    "Roll back the policy change through source.",
+    "Do not grant cluster-admin to clear a namespaced denial."
+  ],
+  "remediation": [
+    "Correct identity configuration or minimal RBAC grant.",
+    "Correct the admitted object or policy exception.",
+    "Correct image/runtime compatibility with securityContext.",
+    "Add the narrow traffic allowance."
+  ],
+  "verification": [
+    "Original request gets intended verdict.",
+    "Should-stay-denied request remains denied.",
+    "Pod starts under intended controls.",
+    "User path succeeds.",
+    "Temporary access is removed."
+  ],
+  "communication_prompt": "State principal, tuple, decision stage, impact, minimal correction, verification, and boundary preserved.",
+  "related_ids": [
+    "lesson-workload-identity-rbac",
+    "lesson-admission-workload-security",
+    "lab-field-notes-access-boundaries",
+    "evidence-security-access-record"
+  ],
+  "blocks": [
+    {
+      "type": "prose",
+      "title": "Forbidden is already a useful location",
+      "paragraphs": [
+        "A 403 means the API request reached authorization with a principal. Do not rotate credentials first; record the tuple and ask whether any rule grants it.",
+        "If object creation is authorized but rejected by admission, the error names a later stage. If the Pod is stored but cannot start, move to kubelet and runtime evidence."
+      ]
+    },
+    {
+      "type": "brain_check",
+      "title": "Choose the discriminating test",
+      "prompt": "A ServiceAccount gets Forbidden reading a Secret but can read its named ConfigMap. What is the smallest next test?",
+      "answer": "Run auth can-i for the exact Secret tuple and inspect the Role/RoleBinding; do not decode the Secret or broaden the Role.",
+      "reasoning": [
+        "The allowed ConfigMap check proves authentication works.",
+        "The resource type changed, so authorization is the discriminating layer.",
+        "A narrow denial may be the correct security posture."
+      ]
+    },
+    {
+      "type": "evidence_desk",
+      "title": "Evidence order",
+      "prompt": "Collect the smallest set that separates the plausible mechanisms.",
+      "items": [
+        "Exact status code and message",
+        "Canonical principal",
+        "Verb, API group, resource, name, namespace",
+        "Role/RoleBinding and broader bindings",
+        "Admission message",
+        "Pod events and securityContext",
+        "NetworkPolicy and traffic test"
+      ]
+    },
+    {
+      "type": "incident_desk",
+      "title": "First operational update",
+      "prompt": "Communicate before certainty becomes perfect.",
+      "items": [
+        "Impact and scope",
+        "Confirmed evidence and its boundary",
+        "Ranked hypotheses",
+        "Safe action taken or proposed",
+        "Verification still owed",
+        "Next owner and update point"
+      ]
+    },
+    {
+      "type": "completion_gate",
+      "title": "Troubleshooting gate",
+      "prompt": "Localize an access symptom to the correct decision stage and preserve at least one intended denial.",
+      "items": [
+        "Original request gets intended verdict.",
+        "Should-stay-denied request remains denied.",
+        "Pod starts under intended controls.",
+        "User path succeeds.",
+        "Temporary access is removed."
+      ],
+      "redact": [
+        "Credentials, private addresses, internal names, and customer data"
+      ]
+    }
+  ]
+}

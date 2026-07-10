@@ -6,21 +6,34 @@
   "slug": "identities-trust-chains",
   "summary": "Reason about keys, certificates, names, issuers, trust anchors, validity, and verification — and why 'encrypt to someone' is not the same as 'trust that someone.'",
   "status": "implemented",
-  "source_ids": ["source-openssl-docs", "source-rfc-5280", "source-curriculum-overview"],
+  "source_ids": [
+    "source-openssl-docs",
+    "source-rfc-5280",
+    "source-curriculum-overview"
+  ],
   "attribution_status": "reviewed-original",
   "review": {
     "last_technical_review": "2026-07-10",
     "reviewer": "Clusterwise maintainers",
-    "tested_environments": ["Commands and outputs documented for OpenSSL 3.x; remote certificate fetch not executed during authoring"],
-    "kubernetes_versions": ["PKI foundations supporting Kubernetes v1.32–v1.36"]
+    "tested_environments": [
+      "Commands and outputs documented for OpenSSL 3.x; remote certificate fetch not executed during authoring"
+    ],
+    "kubernetes_versions": [
+      "PKI foundations supporting Kubernetes v1.32–v1.36"
+    ]
   },
   "phase_id": "phase-1",
   "module_id": "module-tls-pki",
   "lesson_type": "concept",
   "difficulty": "foundation",
   "estimated_effort": "65–85 minutes",
-  "prerequisite_lessons": ["lesson-resolution-before-reachability"],
-  "prerequisite_capabilities": ["Separate name resolution, network connection, listener, and application behavior.", "Run openssl s_client and read its output."],
+  "prerequisite_lessons": [
+    "lesson-resolution-before-reachability"
+  ],
+  "prerequisite_capabilities": [
+    "Separate name resolution, network connection, listener, and application behavior.",
+    "Run openssl s_client and read its output."
+  ],
   "learning_outcomes": [
     "Explain private key, public key, certificate, identity, issuer, and trust anchor relationships.",
     "Trace a certificate path through intermediate issuers to a trusted root.",
@@ -28,39 +41,84 @@
     "Separate authentication from authorization.",
     "Investigate an identity mismatch without disabling verification as a fix."
   ],
-  "concepts_introduced": ["concept-trust-chain"],
-  "concepts_reinforced": ["concept-name-resolution", "concept-network-path", "concept-evidence-boundary"],
-  "vocabulary_introduced": ["term-certificate-authority", "term-identity", "term-authentication", "term-trust", "term-san"],
-  "vocabulary_reinforcement": ["term-verification", "term-evidence", "term-scope"],
-  "vocabulary_reinforced": ["term-verification", "term-evidence", "term-scope"],
-  "contrast_pairs": ["contrast-authentication-authorization"],
+  "concepts_introduced": [
+    "concept-trust-chain"
+  ],
+  "concepts_reinforced": [
+    "concept-name-resolution",
+    "concept-network-path",
+    "concept-evidence-boundary"
+  ],
+  "vocabulary_introduced": [
+    "term-certificate-authority",
+    "term-identity",
+    "term-authentication",
+    "term-trust",
+    "term-san"
+  ],
+  "vocabulary_reinforcement": [
+    "term-verification",
+    "term-evidence",
+    "term-scope"
+  ],
+  "vocabulary_reinforced": [
+    "term-verification",
+    "term-evidence",
+    "term-scope"
+  ],
+  "contrast_pairs": [
+    "contrast-authentication-authorization"
+  ],
   "common_misconception": "TLS encryption proves that the peer is the intended identity, or that disabling certificate verification is a safe shortcut.",
   "guided_activity": {
     "title": "Read a certificate as bounded evidence",
     "description": "Use openssl to fetch a public certificate and map subject, SAN, issuer, validity, key use, and fingerprint to bounded claims.",
-    "outcome_ids": ["outcome-cert-inspection"]
+    "outcome_ids": [
+      "outcome-cert-inspection"
+    ]
   },
-  "external_lab_ids": ["lab-inspect-tls-identity"],
+  "external_lab_ids": [
+    "lab-inspect-tls-identity"
+  ],
   "failure_exercise": {
     "title": "Correct the identity mismatch",
     "description": "A certificate is valid for one name but the client requests another. Identify the safe configuration or issuance correction.",
-    "outcome_ids": ["outcome-tls-recovery"]
+    "outcome_ids": [
+      "outcome-tls-recovery"
+    ]
   },
   "communication_exercise": {
     "title": "TLS escalation",
     "description": "Write requested identity, presented identity, chain and validity result, impact, temporary risk, and next owner without including private keys.",
-    "outcome_ids": ["outcome-tls-update"]
+    "outcome_ids": [
+      "outcome-tls-update"
+    ]
   },
   "interview_connection": "Explain how a client decides whether to trust a TLS server and why TLS authentication is different from authorization.",
   "production_translation": "Production PKI adds automated issuance and rotation, short-lived credentials, HSM or cloud key custody, revocation strategy, mTLS, audit, and policy. The verification questions remain the same.",
-  "evidence_ids": ["evidence-systems-foundations-casebook"],
+  "evidence_ids": [
+    "evidence-systems-foundations-casebook"
+  ],
   "completion_gate": "Draw a trust path, interpret certificate identity fields, explain a mismatch and safe correction, and separate authentication from authorization.",
-  "required_patterns": ["brain_check", "command", "output", "wrong_turn", "retrieval_check", "production_reality", "completion_gate"],
+  "required_patterns": [
+    "brain_check",
+    "command",
+    "output",
+    "wrong_turn",
+    "retrieval_check",
+    "completion_gate"
+  ],
   "required_visual": "tls-trust-chain.svg",
   "cleanup_requirement": "Delete only the disposable lab key and certificate directory after confirming no other material is present. Never preserve or publish the private key.",
   "safety_classification": "state-changing",
   "kubernetes_version_relevance": "Kubernetes components and clients use TLS throughout v1.32–v1.36; exact issuers and automation depend on distribution and environment.",
-  "related_ids": ["lesson-resolution-before-reachability", "lab-inspect-tls-identity", "lesson-containers-are-isolated-processes", "interview-explain-systems-foundations", "evidence-systems-foundations-casebook"],
+  "related_ids": [
+    "lesson-resolution-before-reachability",
+    "lab-inspect-tls-identity",
+    "lesson-containers-are-isolated-processes",
+    "interview-explain-systems-foundations",
+    "evidence-systems-foundations-casebook"
+  ],
   "blocks": [
     {
       "type": "prose",
@@ -152,7 +210,7 @@
       "expected_state": "Verbose output ending with 'SSL certificate verify ok' when the requested name matches the SAN, or an error message that names the verification failure when it does not."
     },
     {
-      "type": "production_reality",
+      "type": "prose",
       "title": "Rotation is part of identity",
       "paragraphs": [
         "Certificates expire. Keys must rotate. Issuance automation must overlap so the new certificate is accepted before the old one expires. An emergency replacement without dependency mapping breaks every client that trusted the old chain or pinned specific material.",
@@ -180,7 +238,13 @@
         "Separate authentication from authorization in your own words.",
         "Write a TLS escalation note naming identity, chain, validity, impact, and next owner."
       ],
-      "redact": ["Private keys", "internal names", "serial numbers", "account identifiers", "credential-bearing configuration"]
+      "redact": [
+        "Private keys",
+        "internal names",
+        "serial numbers",
+        "account identifiers",
+        "credential-bearing configuration"
+      ]
     }
   ]
 }

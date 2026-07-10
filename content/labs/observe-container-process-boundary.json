@@ -6,35 +6,76 @@
   "slug": "observe-container-process-boundary",
   "summary": "Run a disposable loopback-only container, correlate its image, runtime state, host PID, and HTTP response, then remove it cleanly.",
   "status": "implemented",
-  "source_ids": ["source-oci-runtime-spec", "source-containerd-docs"],
+  "source_ids": [
+    "source-oci-runtime-spec",
+    "source-containerd-docs"
+  ],
   "attribution_status": "reviewed-original",
   "review": {
     "last_technical_review": "2026-07-10",
     "reviewer": "Clusterwise maintainers",
-    "tested_environments": ["Docker commands and outputs documented for Docker Engine 24+; runtime not executed during authoring"],
-    "kubernetes_versions": ["Container foundations supporting Kubernetes v1.32–v1.36"]
+    "tested_environments": [
+      "Docker commands and outputs documented for Docker Engine 24+; runtime not executed during authoring; remaining exact learner-path execution blocked when the approval service reached its usage limit on 2026-07-10"
+    ],
+    "kubernetes_versions": [
+      "Container foundations supporting Kubernetes v1.32–v1.36"
+    ]
   },
   "lab_type": "guided",
   "objective": "Correlate a runtime's container record with the host process, the image digest, the listener, and the HTTP response.",
   "environment": "Disposable workstation with an approved Docker-compatible local runtime and no production context.",
-  "supported_architectures": ["arm64 expected", "amd64 expected"],
-  "supported_operating_systems": ["Linux or macOS with an approved Docker-compatible runtime"],
-  "kubernetes_version_assumptions": ["None"],
-  "required_tools": ["docker CLI and a running local daemon", "curl"],
-  "required_resources": ["Approved pre-pulled nginx:1.27-alpine image or reviewed replacement", "Loopback port 18767 available"],
-  "prerequisites": ["Complete the container lesson.", "Confirm the active Docker context is local or disposable.", "Review image identity and source before running."],
+  "supported_architectures": [
+    "arm64 expected",
+    "amd64 expected"
+  ],
+  "supported_operating_systems": [
+    "Linux or macOS with an approved Docker-compatible runtime"
+  ],
+  "kubernetes_version_assumptions": [
+    "None"
+  ],
+  "required_tools": [
+    "docker CLI and a running local daemon",
+    "curl"
+  ],
+  "required_resources": [
+    "Approved pre-pulled nginx:1.27-alpine image or reviewed replacement",
+    "Loopback port 18767 available"
+  ],
+  "prerequisites": [
+    "Complete the container lesson.",
+    "Confirm the active Docker context is local or disposable.",
+    "Review image identity and source before running."
+  ],
   "estimated_time": "35–55 minutes",
   "difficulty": "foundation",
   "scenario": "A teammate says a container is a tiny VM and that Running proves the web service is healthy. You need direct evidence to correct both models.",
   "initial_state": "Approved image is present; no clusterwise-container or listener on 18767 exists.",
   "desired_end_state": "Container, process, image identity, listener, and HTTP response are correlated, then the container is removed.",
   "concepts_introduced": [],
-  "concepts_reinforced": ["concept-container-isolation", "concept-process-execution", "concept-network-path", "concept-evidence-boundary"],
-  "vocabulary": ["term-runtime", "term-isolation", "term-process", "term-listener", "term-image"],
+  "concepts_reinforced": [
+    "concept-container-isolation",
+    "concept-process-execution",
+    "concept-network-path",
+    "concept-evidence-boundary"
+  ],
+  "vocabulary": [
+    "term-runtime",
+    "term-isolation",
+    "term-process",
+    "term-listener",
+    "term-image"
+  ],
   "safety_warning": "Use a disposable local runtime and loopback-only published port. Do not mount host paths, pass secrets, use privileged mode, or connect to a production Docker context.",
-  "credential_risks": ["Docker context credentials, private registry names, environment variables, and inspect output can be sensitive."],
-  "cost_risks": ["Image download bandwidth only. Avoid cloud or managed container services."],
-  "destructive_action_risks": ["docker rm -f terminates and removes only the named disposable container."],
+  "credential_risks": [
+    "Docker context credentials, private registry names, environment variables, and inspect output can be sensitive."
+  ],
+  "cost_risks": [
+    "Image download bandwidth only. Avoid cloud or managed container services."
+  ],
+  "destructive_action_risks": [
+    "docker rm -f terminates and removes only the named disposable container."
+  ],
   "checkpoints": [
     "Context is local or disposable.",
     "Image identity is recorded.",
@@ -68,12 +109,30 @@
     "No secret, host mount, or privilege is used.",
     "Cleanup is verified."
   ],
-  "cleanup": ["docker rm -f clusterwise-container", "Confirm docker ps -a has no clusterwise-container.", "Confirm no listener on 18767."],
-  "reset_procedure": ["Remove only clusterwise-container if it exists.", "If image is unavailable, stop and select a reviewed and pinned practice image. Do not improvise from an unknown registry."],
-  "sensitive_information": ["Docker context endpoints", "registry credentials", "private images", "environment variables", "host mounts"],
+  "cleanup": [
+    "docker rm -f clusterwise-container",
+    "Confirm docker ps -a has no clusterwise-container.",
+    "Confirm no listener on 18767."
+  ],
+  "reset_procedure": [
+    "Remove only clusterwise-container if it exists.",
+    "If image is unavailable, stop and select a reviewed and pinned practice image. Do not improvise from an unknown registry."
+  ],
+  "sensitive_information": [
+    "Docker context endpoints",
+    "registry credentials",
+    "private images",
+    "environment variables",
+    "host mounts"
+  ],
   "production_connection": "Production adds image provenance, admission, runtime classes, node controls, monitoring, and orchestrated lifecycle. Direct docker commands are not the normal Kubernetes change path.",
   "interview_connection": "Use evidence to explain image, runtime, container, process, and Running-versus-ready boundaries.",
-  "related_ids": ["lesson-containers-are-isolated-processes", "lesson-from-scheduled-to-running", "interview-explain-systems-foundations", "evidence-systems-foundations-casebook"],
+  "related_ids": [
+    "lesson-containers-are-isolated-processes",
+    "lesson-from-scheduled-to-running",
+    "interview-explain-systems-foundations",
+    "evidence-systems-foundations-casebook"
+  ],
   "blocks": [
     {
       "type": "warning",
@@ -219,7 +278,13 @@
         "Remove container and listener.",
         "Record that this pass did not execute the lab if that is the case."
       ],
-      "redact": ["Context endpoints", "registry credentials", "private image data", "host paths", "environment variables"]
+      "redact": [
+        "Context endpoints",
+        "registry credentials",
+        "private image data",
+        "host paths",
+        "environment variables"
+      ]
     }
   ]
 }

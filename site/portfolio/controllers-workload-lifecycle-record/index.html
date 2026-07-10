@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en" class="no-js">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Assemble a bounded Field Notes case record that proves ownership tracing, reconciliation prediction, rollout-state interpretation, source-based recovery, convergence, and independent user-path verification.">
+  <meta name="generator" content="Clusterwise standard-library static generator">
+  <meta name="clusterwise-route" content="portfolio/controllers-workload-lifecycle-record/index.html">
+  <title>Evidence gate: controller and workload lifecycle record · Clusterwise</title>
+  <meta property="og:title" content="Evidence gate: controller and workload lifecycle record · Clusterwise">
+  <meta property="og:description" content="Assemble a bounded Field Notes case record that proves ownership tracing, reconciliation prediction, rollout-state interpretation, source-based recovery, convergence, and independent user-path verification.">
+  <meta property="og:type" content="article">
+  <meta property="og:image" content="../../assets/brand/social-card-1200x630.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="../../assets/brand/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="icon" href="../../assets/brand/favicon-64.png" sizes="64x64" type="image/png">
+  <link rel="apple-touch-icon" href="../../assets/brand/app-icon-512.png">
+  <link rel="stylesheet" href="../../assets/css/fonts.css">
+  <link rel="stylesheet" href="../../assets/css/tokens.css">
+  <link rel="stylesheet" href="../../assets/css/base.css">
+  <link rel="stylesheet" href="../../assets/css/layout.css">
+  <link rel="stylesheet" href="../../assets/css/typography.css">
+  <link rel="stylesheet" href="../../assets/css/patterns.css">
+  <link rel="stylesheet" href="../../assets/css/code.css">
+  <link rel="stylesheet" href="../../assets/css/navigation.css">
+  <link rel="stylesheet" href="../../assets/css/diagrams.css">
+  <link rel="stylesheet" href="../../assets/css/utilities.css">
+  <link rel="stylesheet" href="../../assets/css/print.css" media="print">
+  <script defer src="../../assets/js/navigation.js"></script>
+  <script defer src="../../assets/js/copy.js"></script>
+  <script defer src="../../assets/js/progress.js"></script>
+
+</head>
+<body class="page-evidence">
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+  <header class="site-header">
+    <div class="site-header__inner">
+      <a class="brand" href="../../index.html" aria-label="Clusterwise home">
+        <img class="brand__mark" src="../../assets/brand/otto-icon.svg" alt="" width="46" height="40">
+        <span><strong>clusterwise</strong><small>Kubernetes, understood.</small></span>
+      </a>
+      <button class="nav-toggle js-only" type="button" aria-expanded="false" aria-controls="primary-navigation">Menu</button>
+      <nav id="primary-navigation" class="primary-nav" aria-label="Primary navigation">
+        <ul class="primary-nav__list"><li><a href="../../start-here/index.html">Start here</a></li><li><a href="../../path/index.html">Learning path</a></li><li><a href="../../curriculum/index.html">Curriculum</a></li><li><a href="../../labs/index.html">Labs</a></li><li><a href="../../vocabulary/index.html">Vocabulary</a></li><li><a href="../../troubleshooting/index.html">Troubleshooting</a></li><li><a href="../../search/index.html">Search</a></li></ul>
+      </nav>
+    </div>
+  </header>
+  <nav class="breadcrumbs" aria-label="Breadcrumb"><ol><li><a href="../../index.html">Home</a></li><li><a href="../../path/index.html">Learning path</a></li><li><a href="../../path/index.html">Operate controllers and workload lifecycle</a></li><li aria-current="page">Evidence gate: controller and workload lifecycle record</li></ol></nav>
+  <main id="main-content" tabindex="-1">
+    <aside class="learning-context" aria-label="Learning location" data-path-step="evidence-controllers-workload-lifecycle-record" data-path-title="Full Kubernetes apprenticeship" data-sequence-title="Operate controllers and workload lifecycle" data-step-position="6" data-step-total="6"><div class="learning-context__location"><p class="learning-context__path">Operate controllers and workload lifecycle <span>Step 6 of 6</span></p><p>Ownership, Pod state, and selector reasoning now support one complete operational loop: observe reconciliation, investigate an incomplete release, correct source, and verify Field Notes convergence.</p></div><dl><div><dt>Bring</dt><dd>Compare desired and observed state; Read Pod lifecycle evidence; Reason about selectors and scope</dd></div><div><dt>Building</dt><dd>Trace controller ownership; Observe controller reconciliation; Interpret workload health signals; Investigate a rollout; Contain a bad rollout; Verify controller convergence</dd></div></dl><a href="../../path/index.html#sequence-controllers-workloads">View this sequence</a></aside><div class="page-shell"><article class="lesson-content"><header class="page-intro"><p class="eyebrow">Portfolio evidence</p><h1>Evidence gate: controller and workload lifecycle record</h1><p class="lede">Assemble a bounded Field Notes case record that proves ownership tracing, reconciliation prediction, rollout-state interpretation, source-based recovery, convergence, and independent user-path verification.</p><details class="page-meta"><summary>Scope, effort, and review boundary</summary><dl class="meta-list"><div><dt>Content type</dt><dd>Portfolio evidence</dd></div><div><dt>Review stage</dt><dd>editorially-reviewed</dd></div><div><dt>Technical review</dt><dd>2026-07-10</dd></div><div><dt>Kubernetes scope</dt><dd>Evidence intended for the repository&#x27;s pinned v1.32.2 learning cluster</dd></div></dl></details></header><aside id="no-execution-no-proof-claim" class="warning warning--danger" aria-labelledby="no-execution-no-proof-claim-title"><span class="warning__mark" aria-hidden="true">!</span><div><p class="pattern__label">Danger</p><h2 id="no-execution-no-proof-claim-title">No execution, no proof claim</h2><p>A reviewed command or representative output is not observed evidence. Keep the record private until the required lab evidence exists.</p></div></aside><section id="seven-boundary-evidence-matrix" class="pattern pattern--prove_it"><p class="pattern__label">Prove It</p><h2>Seven-boundary evidence matrix</h2><p class="pattern__prompt">For each claim, record observation, versioned environment, what it proves, what it does not prove, source or owner, and execution status.</p><ul><li>Deployment declaration</li><li>ReplicaSet ownership and revision</li><li>Pod owner and lifecycle</li><li>Container process behavior</li><li>Readiness condition</li><li>EndpointSlice traffic eligibility</li><li>Supported Field Notes request</li></ul></section><section id="required-recovery-narrative" class="pattern pattern--incident_desk"><p class="pattern__label">Incident Desk</p><h2>Required recovery narrative</h2><p class="pattern__prompt">Write a concise update another engineer can act on.</p><ul><li>Impact and scope</li><li>Controller and revision state</li><li>Candidate instance and readiness evidence</li><li>Endpoint and HTTP behavior</li><li>Containment</li><li>Corrected source</li><li>Convergence and cleanup</li></ul></section><ul class="learning-list"><li>Reconciliation: prediction → disturbance → new UID → same owner → post-change request</li><li>Failure: observed handover → chosen evidence branch → hypothesis → containment → source diff → convergence</li><li>Transfer: alternative causes → decisive new evidence → recovery targets → bounded update</li></ul><section id="sequence-publication-gate" class="pattern pattern--completion_gate"><p class="pattern__label">Completion Gate</p><h2>Sequence publication gate</h2><p class="pattern__prompt">Require technical, credibility, execution-status, accessibility, and redaction review.</p><ul><li>Ownership trace is direct</li><li>Reconciliation event is explained</li><li>Rollout state is interpreted</li><li>Failure cause is evidenced</li><li>Declared source is corrected</li><li>Convergence validator passes</li><li>Actual Field Notes path succeeds independently</li><li>Transfer challenge passes</li><li>Cleanup is verified</li><li>No stable or learner-tested claim</li></ul><h3>Redact or protect</h3><ul><li>Keep private while direct execution evidence is missing or review is incomplete</li></ul><div class="progress-control"><label><input type="checkbox" data-progress-id="evidence-controllers-workload-lifecycle-record:completion"> Mark locally after you can prove this gate</label><p class="progress-note">Stored only in this browser when local storage is available. This check does not grade or verify your work.</p></div></section><section class="next-action"><p class="pattern__label">Primary continuation</p><h2>Next: Scheduling constraints: how one node gets chosen, and why sometimes none can be</h2><p>Build the next part of the model.</p><a class="button" href="../../lessons/scheduling-constraints/index.html">Continue in Investigate scheduling and resources</a></section><details class="related"><summary>Explore nearby resources</summary><ul><li><a href="../../lessons/controllers-rollouts/index.html">A Deployment is a controller, not the application</a></li><li><a href="../../labs/observe-field-notes-reconciliation/index.html">Guided lab: establish Field Notes and observe reconciliation</a></li><li><a href="../../lessons/workload-health-signals/index.html">Readiness controls traffic eligibility, not application truth</a></li><li><a href="../../labs/rollout-probe-recovery/index.html">Failure lab: the candidate revision never becomes available</a></li><li><a href="../../labs/controller-transfer-challenge/index.html">Transfer challenge: a different candidate remains unavailable</a></li></ul></details><section id="sources" class="source-notes"><h2>Sources and review boundary</h2><p>Sources support technical traceability. Clusterwise explanations and examples are original unless stated otherwise.</p><ul><li>Clusterwise Engineering Foundation Prompt<span>SHA-256 e3b3ba6563920306bd5fedd7e17a306507d61c532e3845f5468889f73db12844 · reviewed 2026-07-09</span></li><li><a href="https://kubernetes.io/docs/concepts/workloads/controllers/deployment/">Deployments</a><span>v1.36 documentation served 2026-07-10 · reviewed 2026-07-10</span></li><li><a href="https://kubernetes.io/docs/concepts/workloads/controllers/replicaset/">ReplicaSet</a><span>v1.36 documentation served 2026-07-10 · reviewed 2026-07-10</span></li><li><a href="https://kubernetes.io/docs/tasks/configure-pod-container/configure-liveness-readiness-startup-probes/">Configure Liveness, Readiness and Startup Probes</a><span>v1.36 documentation served 2026-07-10 · reviewed 2026-07-10</span></li><li><a href="https://kubernetes.io/docs/concepts/services-networking/endpoint-slices/">EndpointSlices</a><span>v1.36 documentation served 2026-07-10 · reviewed 2026-07-10</span></li></ul></section></article><aside class="toc-rail"><nav class="page-toc" aria-label="On this page"><h2>On this page</h2><ol><li><a href="#sequence-publication-gate">Sequence publication gate</a></li><li><a href="#sources">Sources</a></li></ol></nav></aside></div>
+  </main>
+  <footer class="site-footer">
+    <div class="site-footer__inner">
+      <p><strong>Clusterwise</strong> is an original, offline-capable Kubernetes apprenticeship.</p>
+      <p>Foundation release 0.1.0 · No analytics · Progress stays in your browser.</p>
+      <nav aria-label="Project links">
+        <a href="../../path/index.html">Learning path</a>
+        <a href="../../curriculum/index.html">Curriculum</a>
+        <a href="../../portfolio/index.html">Evidence</a>
+        <a href="../../search/index.html">Search</a>
+      </nav>
+    </div>
+  </footer>
+  <div id="global-status" class="visually-hidden" aria-live="polite"></div>
+</body>
+</html>

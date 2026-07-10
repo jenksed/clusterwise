@@ -1,0 +1,310 @@
+{
+  "schema_version": 1,
+  "id": "path-full-apprenticeship",
+  "title": "Full Kubernetes apprenticeship",
+  "summary": "The one recommended route from evidence discipline and machine foundations to integrated Kubernetes operations.",
+  "audience": "Technically capable adults with partial Linux, container, or Kubernetes familiarity who want practical and explainable capability.",
+  "sequences": [
+    {
+      "id": "sequence-learning-evidence",
+      "order": 1,
+      "title": "Learn through evidence",
+      "status": "available",
+      "why_now": "Before changing a system, learn how Clusterwise separates observation from inference and completion from proof.",
+      "requires": [],
+      "teaches": ["cap-predict-observe-explain", "cap-evidence-boundary"],
+      "applies": ["cap-predict-observe-explain"],
+      "proves": ["cap-evidence-boundary"],
+      "unlocks": ["cap-read-machine"],
+      "steps": [
+        {"content_id": "lesson-learning-from-evidence", "mode": "learn", "required": true},
+        {"content_id": "lab-build-learning-evidence-plan", "mode": "prove", "required": true}
+      ]
+    },
+    {
+      "id": "sequence-read-machine",
+      "order": 2,
+      "title": "Read a computer system",
+      "status": "available",
+      "why_now": "Kubernetes runs processes on machines; first learn to identify the system and execution context you are observing.",
+      "requires": ["cap-predict-observe-explain"],
+      "teaches": ["cap-read-machine"],
+      "applies": ["cap-read-machine"],
+      "proves": ["cap-read-machine", "cap-evidence-boundary"],
+      "unlocks": ["cap-inspect-process"],
+      "steps": [
+        {"content_id": "lesson-how-to-read-a-machine", "mode": "learn", "required": true},
+        {"content_id": "lab-meet-your-machine", "mode": "practice", "required": true}
+      ]
+    },
+    {
+      "id": "sequence-processes-services",
+      "order": 3,
+      "title": "Inspect processes and services",
+      "status": "available",
+      "why_now": "A listener, container, kubelet, and workload all depend on process lifecycle and ownership evidence.",
+      "requires": ["cap-read-machine", "cap-evidence-boundary"],
+      "teaches": ["cap-inspect-process", "cap-inspect-service"],
+      "applies": ["cap-inspect-process", "cap-inspect-service"],
+      "proves": ["cap-inspect-service", "cap-communicate-bounded-update"],
+      "unlocks": ["cap-trace-local-request"],
+      "steps": [
+        {"content_id": "lesson-processes-execution-context", "mode": "learn", "required": true},
+        {"content_id": "lesson-services-lifecycle-evidence", "mode": "learn", "required": true},
+        {"content_id": "lab-inspect-process-service-boundary", "mode": "practice", "required": true}
+      ]
+    },
+    {
+      "id": "sequence-networking-identity",
+      "order": 4,
+      "title": "Trace networking and identity",
+      "status": "available",
+      "why_now": "Kubernetes networking only becomes legible after you can trace a request on one host and keep resolution, reachability, identity, and application behavior separate.",
+      "requires": ["cap-inspect-process", "cap-inspect-service", "cap-evidence-boundary"],
+      "teaches": ["cap-trace-local-request", "cap-recover-listener", "cap-separate-resolution", "cap-inspect-peer-identity"],
+      "applies": ["cap-trace-local-request", "cap-separate-resolution", "cap-inspect-peer-identity"],
+      "proves": ["cap-recover-listener", "cap-investigate-incident", "cap-produce-evidence-record"],
+      "unlocks": ["cap-explain-container-boundary", "cap-trace-service-path"],
+      "steps": [
+        {"content_id": "lesson-address-route-port-path", "mode": "learn", "required": true},
+        {"content_id": "lab-trace-local-network-request", "mode": "practice", "required": true},
+        {"content_id": "lab-recover-missing-listener", "mode": "investigate", "required": true},
+        {"content_id": "lesson-resolution-before-reachability", "mode": "learn", "required": true},
+        {"content_id": "lesson-identities-trust-chains", "mode": "learn", "required": true},
+        {"content_id": "lab-inspect-tls-identity", "mode": "practice", "required": true},
+        {"content_id": "troubleshooting-systems-first-response", "mode": "integrate", "required": true},
+        {"content_id": "interview-explain-systems-foundations", "mode": "explain", "required": false},
+        {"content_id": "evidence-systems-foundations-casebook", "mode": "prove", "required": true}
+      ]
+    },
+    {
+      "id": "sequence-containers",
+      "order": 5,
+      "title": "Explain containers from the host",
+      "status": "available",
+      "why_now": "Containers change process context without replacing the kernel, request path, or evidence boundaries you already know.",
+      "requires": ["cap-inspect-process", "cap-inspect-service", "cap-trace-local-request", "cap-inspect-peer-identity"],
+      "teaches": ["cap-explain-container-boundary"],
+      "applies": ["cap-explain-container-boundary"],
+      "proves": ["cap-explain-container-boundary", "cap-evidence-boundary"],
+      "unlocks": ["cap-use-kubectl-context", "cap-trace-component-responsibility"],
+      "steps": [
+        {"content_id": "lesson-containers-are-isolated-processes", "mode": "learn", "required": true},
+        {"content_id": "lab-observe-container-process-boundary", "mode": "practice", "required": true}
+      ]
+    },
+    {
+      "id": "sequence-kubernetes-objects",
+      "order": 6,
+      "title": "Read Kubernetes objects and responsibility",
+      "status": "available",
+      "why_now": "The API is an evidence source, not the whole system; learn the client context and the scheduler-to-kubelet handoff before controller abstractions multiply.",
+      "requires": ["cap-explain-container-boundary", "cap-evidence-boundary"],
+      "teaches": ["cap-use-kubectl-context", "cap-trace-component-responsibility", "cap-read-desired-observed"],
+      "applies": ["cap-use-kubectl-context", "cap-trace-component-responsibility"],
+      "proves": ["cap-trace-component-responsibility", "cap-investigate-incident"],
+      "unlocks": ["cap-read-pod-lifecycle", "cap-trace-controller-ownership"],
+      "steps": [
+        {"content_id": "lesson-kubectl-first-steps", "mode": "learn", "required": true},
+        {"content_id": "lab-kubectl-first-steps", "mode": "practice", "required": true},
+        {"content_id": "lesson-from-scheduled-to-running", "mode": "learn", "required": true},
+        {"content_id": "lab-observe-scheduling-handoff", "mode": "practice", "required": true},
+        {"content_id": "lab-scheduled-not-running", "mode": "investigate", "required": true},
+        {"content_id": "troubleshooting-scheduled-not-running", "mode": "integrate", "required": false},
+        {"content_id": "evidence-scheduling-handoff-record", "mode": "prove", "required": true}
+      ]
+    },
+    {
+      "id": "sequence-pods-desired-state",
+      "order": 7,
+      "title": "Reason about Pods and desired state",
+      "status": "available",
+      "why_now": "Now that component responsibility is visible, add reconciliation, Pod lifecycle, selection, and scope as one connected model.",
+      "requires": ["cap-use-kubectl-context", "cap-trace-component-responsibility"],
+      "teaches": ["cap-read-desired-observed", "cap-read-pod-lifecycle", "cap-reason-selectors-scope"],
+      "applies": ["cap-read-desired-observed", "cap-read-pod-lifecycle", "cap-reason-selectors-scope"],
+      "proves": ["cap-investigate-incident", "cap-produce-evidence-record"],
+      "unlocks": ["cap-trace-controller-ownership", "cap-observe-controller-reconciliation", "cap-investigate-rollout"],
+      "steps": [
+        {"content_id": "lesson-desired-state-reconciliation", "mode": "learn", "required": true},
+        {"content_id": "lab-apply-observe-pod-state", "mode": "practice", "required": true},
+        {"content_id": "lesson-pods-lifecycle-boundaries", "mode": "learn", "required": true},
+        {"content_id": "lesson-labels-selectors-association", "mode": "learn", "required": true},
+        {"content_id": "lesson-namespaces-scope-not-security", "mode": "learn", "required": true},
+        {"content_id": "lab-repair-selector-scope", "mode": "investigate", "required": true},
+        {"content_id": "troubleshooting-kubernetes-foundations", "mode": "integrate", "required": true},
+        {"content_id": "interview-explain-declarative-pods-scope", "mode": "explain", "required": false},
+        {"content_id": "evidence-kubernetes-foundations-record", "mode": "prove", "required": true}
+      ]
+    },
+    {
+      "id": "sequence-controllers-workloads",
+      "order": 8,
+      "title": "Operate controllers and workload lifecycle",
+      "status": "available",
+      "why_now": "Ownership, Pod state, and selector reasoning now support one complete operational loop: observe reconciliation, investigate an incomplete release, correct source, and verify Field Notes convergence.",
+      "requires": ["cap-read-desired-observed", "cap-read-pod-lifecycle", "cap-reason-selectors-scope"],
+      "teaches": ["cap-trace-controller-ownership", "cap-observe-controller-reconciliation", "cap-interpret-workload-health", "cap-investigate-rollout", "cap-contain-bad-rollout", "cap-verify-controller-convergence"],
+      "applies": ["cap-read-desired-observed", "cap-read-pod-lifecycle", "cap-reason-selectors-scope", "cap-investigate-incident", "cap-communicate-bounded-update"],
+      "proves": ["cap-investigate-rollout", "cap-verify-controller-convergence", "cap-produce-evidence-record"],
+      "unlocks": ["cap-investigate-scheduling", "cap-reason-resource-pressure"],
+      "steps": [
+        {"content_id": "lesson-controllers-rollouts", "mode": "learn", "required": true},
+        {"content_id": "lab-observe-field-notes-reconciliation", "mode": "practice", "required": true},
+        {"content_id": "lesson-workload-health-signals", "mode": "learn", "required": true},
+        {"content_id": "lab-rollout-probe-recovery", "mode": "investigate", "required": true},
+        {"content_id": "lab-controller-transfer-challenge", "mode": "investigate", "required": true},
+        {"content_id": "evidence-controllers-workload-lifecycle-record", "mode": "prove", "required": true}
+      ]
+    },
+    {
+      "id": "sequence-scheduling-resources",
+      "order": 9,
+      "title": "Investigate scheduling and resources",
+      "status": "available",
+      "why_now": "Controller intent now meets finite node capacity; placement, runtime enforcement, and eviction require different evidence.",
+      "requires": ["cap-trace-controller-ownership", "cap-read-pod-lifecycle", "cap-investigate-rollout", "cap-interpret-workload-health"],
+      "teaches": ["cap-investigate-scheduling", "cap-reason-resource-pressure"],
+      "applies": ["cap-investigate-scheduling", "cap-reason-resource-pressure", "cap-interpret-workload-health"],
+      "proves": ["cap-investigate-incident", "cap-communicate-bounded-update", "cap-produce-evidence-record"],
+      "unlocks": ["cap-trace-pod-network", "cap-trace-service-path"],
+      "steps": [
+        {"content_id": "lesson-scheduling-constraints", "mode": "learn", "required": true},
+        {"content_id": "lesson-requests-limits-pressure", "mode": "learn", "required": true},
+        {"content_id": "lab-scheduling-resource-pressure", "mode": "investigate", "required": true},
+        {"content_id": "troubleshooting-workloads-scheduling", "mode": "integrate", "required": true},
+        {"content_id": "interview-explain-workloads-scheduling", "mode": "explain", "required": false},
+        {"content_id": "evidence-workloads-scheduling-record", "mode": "prove", "required": true}
+      ]
+    },
+    {
+      "id": "sequence-service-traffic",
+      "order": 10,
+      "title": "Trace service discovery and traffic",
+      "status": "available",
+      "why_now": "Reuse the local request-path model across Pod networks, Services, DNS, external entry, and policy boundaries.",
+      "requires": ["cap-trace-local-request", "cap-separate-resolution", "cap-read-pod-lifecycle", "cap-reason-selectors-scope", "cap-interpret-workload-health"],
+      "teaches": ["cap-trace-pod-network", "cap-trace-service-path", "cap-reason-network-policy"],
+      "applies": ["cap-trace-pod-network", "cap-trace-service-path", "cap-reason-network-policy", "cap-interpret-workload-health"],
+      "proves": ["cap-investigate-incident", "cap-produce-evidence-record"],
+      "unlocks": ["cap-manage-configuration-storage", "cap-enforce-identity-access", "cap-observe-distributed-system"],
+      "steps": [
+        {"content_id": "lesson-pod-network-model", "mode": "learn", "required": true},
+        {"content_id": "lesson-services-endpointslices", "mode": "learn", "required": true},
+        {"content_id": "lab-trace-service-request", "mode": "investigate", "required": true},
+        {"content_id": "lesson-kubernetes-dns-resolution", "mode": "learn", "required": true},
+        {"content_id": "lab-resolve-service-names", "mode": "practice", "required": true},
+        {"content_id": "lesson-north-south-path", "mode": "learn", "required": true},
+        {"content_id": "lesson-network-policy-boundaries", "mode": "learn", "required": true},
+        {"content_id": "lab-expose-and-restrict", "mode": "investigate", "required": true},
+        {"content_id": "troubleshooting-kubernetes-networking", "mode": "integrate", "required": true},
+        {"content_id": "interview-explain-kubernetes-networking", "mode": "explain", "required": false},
+        {"content_id": "evidence-kubernetes-networking-record", "mode": "prove", "required": true}
+      ]
+    },
+    {
+      "id": "sequence-configuration-storage",
+      "order": 11,
+      "title": "Manage configuration and storage",
+      "status": "available",
+      "why_now": "Workloads and request paths are established; persistent configuration and data can now be reasoned about as lifecycle dependencies.",
+      "requires": ["cap-trace-controller-ownership", "cap-trace-service-path"],
+      "teaches": ["cap-manage-configuration-storage"],
+      "applies": ["cap-read-desired-observed", "cap-trace-controller-ownership", "cap-produce-evidence-record"],
+      "proves": ["cap-manage-configuration-storage", "cap-produce-evidence-record"],
+      "unlocks": ["cap-enforce-identity-access"],
+      "steps": [
+        {"content_id": "lesson-config-delivery-boundaries", "mode": "learn", "required": true},
+        {"content_id": "lesson-persistent-data-lifecycle", "mode": "learn", "required": true},
+        {"content_id": "lab-field-notes-config-persistence", "mode": "investigate", "required": true},
+        {"content_id": "troubleshooting-configuration-storage", "mode": "integrate", "required": true},
+        {"content_id": "evidence-configuration-storage-record", "mode": "prove", "required": true}
+      ]
+    },
+    {
+      "id": "sequence-security-access",
+      "order": 12,
+      "title": "Enforce security and access",
+      "status": "available",
+      "why_now": "Identity and policy become meaningful after learners can trace the objects, workloads, traffic, configuration, and data they protect.",
+      "requires": ["cap-inspect-peer-identity", "cap-reason-selectors-scope", "cap-manage-configuration-storage"],
+      "teaches": ["cap-enforce-identity-access"],
+      "applies": ["cap-inspect-peer-identity", "cap-reason-selectors-scope", "cap-investigate-incident"],
+      "proves": ["cap-enforce-identity-access", "cap-produce-evidence-record"],
+      "unlocks": ["cap-observe-distributed-system"],
+      "steps": [
+        {"content_id": "lesson-workload-identity-rbac", "mode": "learn", "required": true},
+        {"content_id": "lesson-admission-workload-security", "mode": "learn", "required": true},
+        {"content_id": "lab-field-notes-access-boundaries", "mode": "investigate", "required": true},
+        {"content_id": "troubleshooting-access-denied", "mode": "integrate", "required": true},
+        {"content_id": "evidence-security-access-record", "mode": "prove", "required": true}
+      ]
+    },
+    {
+      "id": "sequence-observability-troubleshooting",
+      "order": 13,
+      "title": "Observe and troubleshoot the whole system",
+      "status": "available",
+      "why_now": "The learner now has mechanisms to observe; telemetry can be introduced as bounded evidence rather than as dashboards detached from system behavior.",
+      "requires": ["cap-investigate-incident", "cap-trace-service-path", "cap-enforce-identity-access"],
+      "teaches": ["cap-observe-distributed-system"],
+      "applies": ["cap-investigate-incident", "cap-trace-service-path", "cap-enforce-identity-access"],
+      "proves": ["cap-observe-distributed-system", "cap-communicate-bounded-update", "cap-produce-evidence-record"],
+      "unlocks": ["cap-operate-production-change"],
+      "steps": [
+        {"content_id": "lesson-observability-evidence-model", "mode": "learn", "required": true},
+        {"content_id": "lesson-structured-incident-method", "mode": "learn", "required": true},
+        {"content_id": "lab-field-notes-observability-incident", "mode": "investigate", "required": true},
+        {"content_id": "troubleshooting-integrated-evidence", "mode": "integrate", "required": true},
+        {"content_id": "evidence-observability-record", "mode": "prove", "required": true}
+      ]
+    },
+    {
+      "id": "sequence-production-operations",
+      "order": 14,
+      "title": "Operate production change",
+      "status": "available",
+      "why_now": "Production decisions require the accumulated workload, traffic, state, security, and observability models.",
+      "requires": ["cap-observe-distributed-system", "cap-communicate-bounded-update"],
+      "teaches": ["cap-operate-production-change"],
+      "applies": ["cap-observe-distributed-system", "cap-communicate-bounded-update", "cap-manage-configuration-storage"],
+      "proves": ["cap-operate-production-change", "cap-produce-evidence-record"],
+      "unlocks": ["cap-resolve-integrated-incident"],
+      "steps": [
+        {"content_id": "lesson-controlled-production-change", "mode": "learn", "required": true},
+        {"content_id": "lesson-production-responsibility-boundaries", "mode": "learn", "required": true},
+        {"content_id": "lab-field-notes-controlled-change", "mode": "investigate", "required": true},
+        {"content_id": "troubleshooting-change-recovery", "mode": "integrate", "required": true},
+        {"content_id": "evidence-production-change-record", "mode": "prove", "required": true}
+      ]
+    },
+    {
+      "id": "sequence-integrated-proof",
+      "order": 15,
+      "title": "Resolve and defend an integrated incident",
+      "status": "available",
+      "why_now": "A capstone should require transfer across the whole system and produce evidence only after the underlying capability exists.",
+      "requires": ["cap-operate-production-change", "cap-investigate-incident", "cap-produce-evidence-record"],
+      "teaches": ["cap-resolve-integrated-incident"],
+      "applies": ["cap-operate-production-change", "cap-investigate-incident", "cap-enforce-identity-access", "cap-manage-configuration-storage", "cap-observe-distributed-system"],
+      "proves": ["cap-resolve-integrated-incident", "cap-produce-evidence-record", "cap-communicate-bounded-update"],
+      "unlocks": [],
+      "steps": [
+        {"content_id": "lesson-integrated-kubernetes-operations", "mode": "learn", "required": true},
+        {"content_id": "lab-field-notes-integrated-incident", "mode": "investigate", "required": true},
+        {"content_id": "troubleshooting-integrated-incident", "mode": "integrate", "required": true},
+        {"content_id": "evidence-integrated-incident-record", "mode": "prove", "required": true}
+      ]
+    }
+  ],
+  "optional_after_evidence": [
+    "lesson-map-career-capabilities",
+    "interview-explain-learning-path",
+    "evidence-learning-career-plan",
+    "lesson-jobs-completion-semantics",
+    "lesson-stateful-daemon-workloads",
+    "lab-observe-workload-patterns",
+    "interview-explain-scheduling-handoff",
+    "kth-worker-responsibility-boundary"
+  ]
+}

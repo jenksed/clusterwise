@@ -1,0 +1,175 @@
+{
+  "schema_version": 1,
+  "kind": "lesson",
+  "id": "lesson-config-delivery-boundaries",
+  "title": "Configuration delivery: value, consumer, and refresh boundary",
+  "slug": "config-delivery-boundaries",
+  "summary": "Connect ConfigMaps and Secrets to the Field Notes process, then distinguish object update, mounted data, environment capture, Pod replacement, and application reload.",
+  "status": "implemented",
+  "source_ids": [
+    "source-kubernetes-configmaps",
+    "source-kubernetes-secrets",
+    "source-kubernetes-pods"
+  ],
+  "attribution_status": "reviewed-original",
+  "review": {
+    "last_technical_review": "2026-07-10",
+    "reviewer": "Clusterwise maintainers",
+    "tested_environments": [
+      "Kustomize render and command review; live Kind execution blocked after the approval service reached its usage limit on 2026-07-10"
+    ],
+    "kubernetes_versions": [
+      "v1.32–v1.36; v1.36 docs reviewed"
+    ]
+  },
+  "phase_id": "phase-5",
+  "module_id": "module-application-configuration",
+  "lesson_type": "concept",
+  "difficulty": "intermediate",
+  "estimated_effort": "55–75 minutes",
+  "prerequisite_lessons": [
+    "lesson-network-policy-boundaries"
+  ],
+  "prerequisite_capabilities": [
+    "Trace the Field Notes workload, Service path, Pod lifecycle, and controller replacement behavior."
+  ],
+  "learning_outcomes": [
+    "Explain ConfigMap and Secret objects as API data, not automatic application configuration.",
+    "Predict when an environment-sourced value changes and when Pod replacement is required.",
+    "Separate Secret encoding, API authorization, Pod exposure, and application handling."
+  ],
+  "concepts_introduced": [],
+  "concepts_reinforced": [
+    "concept-declarative-reconciliation",
+    "concept-pod-lifecycle",
+    "concept-evidence-boundary"
+  ],
+  "vocabulary_introduced": [],
+  "vocabulary_reinforced": [
+    "term-desired-state",
+    "term-observed-state",
+    "term-verification",
+    "term-identity"
+  ],
+  "contrast_pairs": [
+    "contrast-desired-observed",
+    "contrast-mitigation-remediation"
+  ],
+  "common_misconception": "Updating a ConfigMap or Secret automatically changes every running process, and Base64 makes Secret data encrypted.",
+  "required_visual": "No additional visual required; the evidence table is the primary representation.",
+  "required_patterns": [
+    "brain_check",
+    "evidence_desk",
+    "completion_gate"
+  ],
+  "guided_activity": {
+    "title": "Trace one value to the process",
+    "description": "Follow FIELD_NOTES_THEME from ConfigMap data through Pod envFrom into /api/status, then predict update behavior.",
+    "outcome_ids": [
+      "outcome-config-delivery-boundaries"
+    ]
+  },
+  "external_lab_ids": [
+    "lab-field-notes-config-persistence"
+  ],
+  "failure_exercise": {
+    "title": "The object says green; the process still says blue",
+    "description": "Distinguish successful API update from unchanged environment in a running process and choose Pod-template restart as the explicit rollout.",
+    "outcome_ids": [
+      "outcome-config-delivery-boundaries-failure"
+    ]
+  },
+  "communication_exercise": {
+    "title": "Bounded operational update",
+    "description": "Report object state, consumer mechanism, process-observed value, source correction, rollout, and request-path verification.",
+    "outcome_ids": [
+      "outcome-config-delivery-boundaries-update"
+    ]
+  },
+  "interview_connection": "Explain how ConfigMaps and Secrets reach a Pod and why an update may not change a running process.",
+  "production_translation": "Production configuration requires ownership, rollout strategy, access review, reload semantics, and rotation; an object update is only the first boundary.",
+  "evidence_ids": [
+    "evidence-configuration-storage-record"
+  ],
+  "completion_gate": "Trace one value from source object to process observation and explain the refresh boundary without saying Kubernetes updated the application.",
+  "cleanup_requirement": "This lesson changes no state; the related lab owns namespace-scoped reset and cleanup.",
+  "safety_classification": "read-only",
+  "kubernetes_version_relevance": "Core behavior is stable across v1.32–v1.36; implementation-specific details are identified in the lesson.",
+  "related_ids": [
+    "lab-field-notes-config-persistence",
+    "evidence-configuration-storage-record"
+  ],
+  "blocks": [
+    {
+      "type": "prose",
+      "title": "Traffic works; now the process needs information",
+      "paragraphs": [
+        "The learner can already trace a request to a Ready Field Notes Pod. The next operational problem is that the same image must behave differently across environments without rebuilding it.",
+        "Kubernetes can deliver configuration and sensitive bytes, but it cannot decide whether the application reads them once, watches a file, or reloads safely. That consumer boundary is the center of this lesson."
+      ]
+    },
+    {
+      "type": "prose",
+      "title": "Five states, not one configuration",
+      "paragraphs": [
+        "Keep five states separate: repository source, API object, Pod template reference, files or environment presented to the container, and values the process has actually read.",
+        "Environment variables are captured when the container starts. Updating the ConfigMap changes API state, but an existing process keeps its old environment until a replacement starts. Mounted data can update eventually, but the application must reread it. Secret is a data type and access boundary; Base64 is transport encoding, not encryption."
+      ]
+    },
+    {
+      "type": "brain_check",
+      "title": "The ConfigMap changed—did Field Notes?",
+      "prompt": "FIELD_NOTES_THEME is supplied through envFrom. The ConfigMap changes from blue to green while the Pod keeps the same UID. What should /api/status report?",
+      "answer": "It should still report blue. The running process inherited its environment at container start; the object update did not mutate that process.",
+      "reasoning": [
+        "API intent and process state are different evidence surfaces.",
+        "A new Pod reads the new value at startup.",
+        "The rollout must be deliberate because replacement affects availability."
+      ]
+    },
+    {
+      "type": "prose",
+      "title": "Apply the model to Field Notes",
+      "paragraphs": [
+        "The operations checkpoint exposes environment, theme, release, and only whether a credential is present. It never returns the Secret value. That makes the user path an evidence surface for configuration consumption without teaching unsafe disclosure.",
+        "The lab updates source, proves the stale process value, triggers a controlled restart, and verifies a new Pod UID and green status."
+      ]
+    },
+    {
+      "type": "evidence_desk",
+      "title": "Configuration evidence chain",
+      "prompt": "Name the artifact at each boundary.",
+      "items": [
+        "Repository or Kustomize source",
+        "ConfigMap or Secret resourceVersion and data keys",
+        "Pod template references",
+        "Pod UID and container start time",
+        "Application-reported non-sensitive value",
+        "Endpoint and user-path behavior after replacement"
+      ]
+    },
+    {
+      "type": "prose",
+      "title": "Operational boundary and transfer",
+      "paragraphs": [
+        "For mounted files, add kubelet projection and application reread to the chain. For external secret managers, add provider synchronization and credential rotation. The method stays the same: do not infer process behavior from object existence.",
+        "Persistent data introduces a different lifecycle question: should replacement preserve bytes at all?"
+      ]
+    },
+    {
+      "type": "completion_gate",
+      "title": "Lesson gate",
+      "prompt": "Trace one value from source object to process observation and explain the refresh boundary without saying Kubernetes updated the application.",
+      "items": [
+        "Explain environment capture versus mounted update.",
+        "State why Base64 is not encryption.",
+        "Prove source, object, process, and user path separately.",
+        "Name the rollout and rollback boundary.",
+        "Bridge to data that must survive Pod replacement."
+      ],
+      "redact": [
+        "Credentials, tokens, private endpoints, internal names, and unnecessary infrastructure identifiers"
+      ]
+    }
+  ]
+}

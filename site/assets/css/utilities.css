@@ -10,4 +10,5 @@
 .search-results li { padding: var(--space-5) 0; border-top: var(--border); }
 .search-results h2 { margin: 0 0 var(--space-2); font-size: 1.35rem; }
 .search-results .result-kind { margin: 0; color: var(--ink-muted); font-size: .78rem; font-weight: 800; text-transform: uppercase; }
+.search-results .result-assumes { color: var(--ink-muted); font-size: .88rem; }
 @media (max-width: 30rem) { .search-form > div { display: grid; } }

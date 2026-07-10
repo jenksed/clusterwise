@@ -1,26 +1,251 @@
 {
-  "schema_version":1,"kind":"lesson","id":"lesson-services-endpointslices","title":"Services and EndpointSlices: a stable name for a moving target","slug":"services-endpointslices","summary":"Understand the Service abstraction end to end: the virtual ClusterIP nothing listens on, the selector loop that publishes ready Pods into EndpointSlices, the per-node dataplane that forwards connections, headless Services — and the empty-endpoints investigation every support engineer runs weekly.","status":"implemented","source_ids":["source-kubernetes-services","source-kubernetes-endpointslices","source-kubernetes-labels"],"attribution_status":"reviewed-original",
-  "review":{"last_technical_review":"2026-07-10","reviewer":"Clusterwise maintainers","tested_environments":["Official v1.36 documentation review; associated service lab not executed in this authoring environment"],"kubernetes_versions":["v1.32–v1.36; v1.36 docs reviewed"]},
-  "phase_id":"phase-4","module_id":"module-services","lesson_type":"concept","difficulty":"intermediate","estimated_effort":"75–95 minutes","prerequisite_lessons":["lesson-pod-network-model"],"prerequisite_capabilities":["Explain Pod network identity, label selection, and readiness semantics."],
-  "learning_outcomes":["Explain why Pod IPs cannot be the integration surface and what the Service abstraction replaces them with.","Describe the ClusterIP honestly: a virtual address answered by per-node forwarding rules, with no listener anywhere.","Trace the control loop: selector → ready Pods → EndpointSlices → dataplane programming on every node.","Explain how readiness gates endpoint membership and what that means during rollouts and incidents.","Run the empty-endpoints investigation: selector versus labels, readiness, ports — in order, with evidence.","Explain headless Services and when per-Pod identity beats virtual-IP load distribution."],
-  "concepts_introduced":["concept-service-abstraction"],"concepts_reinforced":["concept-pod-network-identity","concept-label-selection","concept-workload-health"],"vocabulary_introduced":["term-cluster-ip","term-endpointslice","term-kube-proxy"],"vocabulary_reinforced":["term-selector","term-readiness","term-listener"],"contrast_pairs":["contrast-service-endpoints","contrast-service-application"],"common_misconception":"A Service is a running proxy you could restart, its ClusterIP is an address something listens on, and 'the Service is down' is a meaningful diagnosis.",
-  "required_visual":"service-endpointslice-path.svg","required_patterns":["brain_check","diagram","component_conversation","contrast_desk","wrong_turn","evidence_desk","say_it_precisely","production_reality","interview_loop","completion_gate"],
-  "guided_activity":{"title":"Reconcile one Service by hand","description":"For one Service, write three columns — spec selector and ports; EndpointSlice addresses and conditions; Pods with labels and readiness — and draw the arrows that make each column produce the next.","outcome_ids":["outcome-service-path"]},"external_lab_ids":["lab-trace-service-request"],
-  "failure_exercise":{"title":"Zero endpoints at noon","description":"A Service that worked at 09:00 has no endpoints at 12:00 after a release. List the three spec-or-state changes that empty an endpoint set, and the single kubectl comparison that identifies which one happened.","outcome_ids":["outcome-endpoints-recovery"]},"communication_exercise":{"title":"Five-layer service update","description":"Write an update for 'the API is down' that reports resolution, forwarding, endpoint membership, readiness, and application behavior as five separately-tested claims.","outcome_ids":["outcome-service-update"]},
-  "interview_connection":"Answer 'what happens when a client curls a Service name?' hop by hop, then investigate 'the Service is down' out loud — the two most common Kubernetes networking interview sequences.","production_translation":"Production layers topology-aware routing, session affinity, internal load balancers, and service meshes (which replace the dataplane while keeping the selector/endpoint model) on this abstraction; the reconciliation you do by hand here is what those systems automate.","evidence_ids":["evidence-kubernetes-networking-record"],"completion_gate":"Trace name → ClusterIP → dataplane → ready endpoint with an artifact per hop, and identify the cause of one empty-endpoint set from spec/state comparison alone.",
-  "cleanup_requirement":"This lesson changes no cluster state; the associated lab defines namespace-scoped cleanup.","safety_classification":"read-only","kubernetes_version_relevance":"Service semantics and EndpointSlices are stable across v1.32–v1.36; kube-proxy modes (iptables/IPVS/nftables) vary by cluster without changing the model. Reviewed at v1.36.","related_ids":["module-services","lab-trace-service-request","lesson-pod-network-model","lesson-kubernetes-dns-resolution","lesson-workload-health-signals","troubleshooting-kubernetes-networking","interview-explain-kubernetes-networking","evidence-kubernetes-networking-record"],
-  "blocks":[
-    {"type":"brain_check","title":"Who answers on the ClusterIP?","prompt":"You curl a Service's ClusterIP and get a response. On which machine did a process accept a connection on that IP?","answer":"On none, addressed that way. No process anywhere binds the ClusterIP. Per-node dataplane rules (programmed by kube-proxy or its equivalent) rewrite the connection's destination to one ready endpoint — a real Pod IP and port — and that Pod's process accepted it. The ClusterIP is a stable forwarding fiction.","reasoning":["This is why you cannot 'restart the Service' — there is nothing running to restart.","It is also why ping against a ClusterIP proves little: the rules forward specific ports, not ICMP.","Every service investigation improves the moment this fiction is understood."]},
-    {"type":"diagram","title":"The Service path and its control loop","src":"assets/svg/service-endpointslice-path.svg","alt":"A client Pod connects to a Service's ClusterIP; per-node dataplane rules forward the connection to one ready Pod chosen from EndpointSlices, while a control loop watches the selector and Pod readiness to keep the slices current.","long_description":["A client Pod addresses the Service — by DNS name resolving to the ClusterIP, or the IP directly.","On the client's own node, dataplane rules programmed by kube-proxy match the ClusterIP and port and rewrite the destination to one endpoint address: a ready Pod's real IP and port.","The packet then travels ordinary Pod networking from the previous lesson; the chosen Pod's container accepts on its real listener.","Above the data path, a control loop runs continuously: the EndpointSlice controller evaluates the Service's selector against Pods and their readiness, writing the current ready set into EndpointSlice objects.","kube-proxy on every node watches those slices and reprograms local rules, so a Pod failing readiness leaves rotation cluster-wide within moments — no traffic component restarts, only data changes."]},
-    {"type":"prose","title":"Intent, report, and enforcement","paragraphs":["Three kinds of object make the abstraction work, and telling them apart is the whole skill. The Service is intent: name, ClusterIP, ports, and a label selector — it changes only when someone edits it. EndpointSlices are the report: the addresses of Pods that currently match the selector and pass readiness, maintained by a controller — they change with every rollout, scale event, and probe transition. The dataplane is enforcement: rules on every node kept in sync with the slices.","Readiness gating is where workload health meets traffic: a Pod that fails its readiness probe keeps running but leaves the endpoint set, and rejoins when it passes again. This is the mechanism behind the Phase 3 claim that readiness 'removes you from traffic' — you can now name the objects that implement it, and observe each one.","Ports deserve one careful sentence: the Service port is what clients address; targetPort is where the Pod actually listens; and a named targetPort resolves per-Pod, which lets one Service front Pods whose container ports differ. A typo in any of the three produces a Service with endpoints that refuses connections — a distinct signature from empty endpoints."]},
-    {"type":"component_conversation","title":"A readiness flap, traced","conceptual_notice":"This dialogue compresses watch events and rule programming into single lines.","lines":[{"speaker":"Pod api-6f9-x2l","line":"My readiness probe just failed three times; Ready=False."},{"speaker":"EndpointSlice controller","line":"Removing 10.244.1.9 from the api slice's ready endpoints."},{"speaker":"kube-proxy (every node)","line":"Slice changed; local rules for api's ClusterIP now exclude 10.244.1.9."},{"speaker":"Client Pods","line":"Our connections keep succeeding — they land on the remaining ready endpoints."},{"speaker":"Pod api-6f9-x2l","line":"Probe passing again; Ready=True — and the same machinery adds me back."}],"precise_model":"Traffic membership is data flowing through two watch loops (controller → slices, kube-proxy → rules), not configuration anyone edits. Latency between readiness change and cluster-wide rule updates is seconds, not instants — visible during very fast rollouts."},
-    {"type":"contrast_desk","title":"Service and EndpointSlice","left_label":"Service","left_text":"Stable intent: name, ClusterIP, ports, selector. The address clients keep using across every deploy.","right_label":"EndpointSlice","right_text":"Live report: which ready Pod addresses back that intent right now. Rewritten continuously by the controller.","test":"After a rolling update completes, which object is byte-for-byte unchanged, and which has replaced every address it contained?"},
-    {"type":"wrong_turn","title":"The Service is down — restart it","claim":"Clients get connection refused on the Service, so delete and recreate the Service object to reset it.","why_plausible":"Recreating things fixes stateful software daily, and the Service is the name in every error message, so it draws the blame.","accurate_part":"Service object corruption is conceivable — a selector edited wrong, ports changed in a bad release — and recreating from a known-good manifest does fix a mis-specified Service. The manifest fix is right; the 'reset' framing is wrong.","correction":"A Service has no runtime state to reset — it is rows of intent. Connection refused with a Service in hand means: no ready endpoints (check the slices), a port mapping mismatch (compare port/targetPort with the real listener), or the application refusing. Read the slice first: empty points to selector or readiness; populated points to ports or the app. Deleting the Service meanwhile briefly releases its ClusterIP and, if recreated, may change it — adding a new failure while fixing nothing.","operational_consequence":"Service delete/recreate during an incident risks a changed ClusterIP breaking cached resolutions, destroys the timeline evidence, and postpones the two comparisons that would have found the selector typo in ninety seconds."},
-    {"type":"prose","title":"Headless: when you want the members, not a front","paragraphs":["Setting clusterIP: None removes the virtual IP and the forwarding fiction entirely: DNS for a headless Service returns the ready Pods' own addresses, and with a StatefulSet each member also gets its stable individual record (member-0.member...). Clients that must choose their peer — database drivers, quorum systems, anything topology-aware — want exactly this.","The trade is explicit: no virtual IP means no dataplane balancing and no stable single address; clients own their peer selection and its failure handling. Phase 3's StatefulSet identity story and this mechanism are two halves of the same design."]},
-    {"type":"evidence_desk","title":"The empty-endpoints investigation","prompt":"Run these comparisons in order; each one either ends the investigation or bounds the next.","items":["The Service's selector, verbatim","Pods matching that selector with their exact labels — the selector-versus-labels diff is the most common cause","Those Pods' readiness conditions — the second most common cause","Port, targetPort, and the container's actual listening port — for the endpoints-exist-but-refused variant","The EndpointSlice itself: addresses and ready conditions, as the arbiter","One direct Pod-IP request, exonerating or implicating the application"]},
-    {"type":"say_it_precisely","title":"Down is five different sentences","avoid":"The payments Service is down.","prefer":"payments resolves correctly to 10.96.14.3 and its EndpointSlice is empty: the release changed the Pod label from app=payments to app=payment, so the selector matches nothing. Pods are Running and ready under the new label; a one-line selector or label fix restores endpoints. No dataplane or DNS issue.","why":"The precise version names the failing hop, the exact diff that caused it, the healthy layers, and the minimal fix — converting a war-room mystery into a review comment."},
-    {"type":"production_reality","title":"The abstraction under load","paragraphs":["At production scale the same model gains knobs with consequences: topology-aware routing keeps traffic zonal until it can't; session affinity pins clients at the cost of balance; meshes replace kube-proxy's rules with sidecar or node proxies while consuming the same EndpointSlices. Engineers who know which object holds intent versus report debug all of these with the same three-column reconciliation.","The empty-endpoints investigation is genuinely a weekly event in support roles — a label renamed in a chart, a readiness probe tightened, a targetPort typo. Teams measure senior-ness by whether the engineer reads the slice or restarts things."]},
-    {"type":"interview_loop","title":"The curl question, hop by hop","prompt":"Narrate 'client curls http://api.team-a' completely, then take the failure variant.","items":["Name resolution to the ClusterIP (next lesson owns the detail)","ClusterIP as forwarding fiction; who programmed the rules","Endpoint choice from ready EndpointSlice members","Pod networking delivery and the real listener","Readiness gating and rollout behavior","Empty-endpoints investigation, in evidence order","Headless variant and who wants it"]},
-    {"type":"completion_gate","title":"Lesson gate","prompt":"Use one Service you can observe or fully invent.","items":["Reconcile spec, slices, and Pods in three columns by hand.","Explain the ClusterIP with the word 'listener' used correctly.","Narrate the readiness-flap sequence through both watch loops.","Diagnose one empty-endpoint and one refused-with-endpoints case.","State the headless trade-off in two sentences."],"redact":["ClusterIPs, endpoint addresses, internal service names, and selector conventions from real systems"]}
+  "schema_version": 1,
+  "kind": "lesson",
+  "id": "lesson-services-endpointslices",
+  "title": "Services and EndpointSlices: a stable name for a moving target",
+  "slug": "services-endpointslices",
+  "summary": "Understand the Service abstraction end to end: the virtual ClusterIP nothing listens on, the selector loop that publishes ready Pods into EndpointSlices, the per-node dataplane that forwards connections, headless Services — and the empty-endpoints investigation every support engineer runs weekly.",
+  "status": "implemented",
+  "source_ids": [
+    "source-kubernetes-services",
+    "source-kubernetes-endpointslices",
+    "source-kubernetes-labels"
+  ],
+  "attribution_status": "reviewed-original",
+  "review": {
+    "last_technical_review": "2026-07-10",
+    "reviewer": "Clusterwise maintainers",
+    "tested_environments": [
+      "Official v1.36 documentation review; associated service lab not executed in this authoring environment"
+    ],
+    "kubernetes_versions": [
+      "v1.32–v1.36; v1.36 docs reviewed"
+    ]
+  },
+  "phase_id": "phase-4",
+  "module_id": "module-services",
+  "lesson_type": "concept",
+  "difficulty": "intermediate",
+  "estimated_effort": "75–95 minutes",
+  "prerequisite_lessons": [
+    "lesson-pod-network-model"
+  ],
+  "prerequisite_capabilities": [
+    "Explain Pod network identity, label selection, and readiness semantics."
+  ],
+  "learning_outcomes": [
+    "Explain why Pod IPs cannot be the integration surface and what the Service abstraction replaces them with.",
+    "Describe the ClusterIP honestly: a virtual address answered by per-node forwarding rules, with no listener anywhere.",
+    "Trace the control loop: selector → ready Pods → EndpointSlices → dataplane programming on every node.",
+    "Explain how readiness gates endpoint membership and what that means during rollouts and incidents.",
+    "Run the empty-endpoints investigation: selector versus labels, readiness, ports — in order, with evidence.",
+    "Explain headless Services and when per-Pod identity beats virtual-IP load distribution."
+  ],
+  "concepts_introduced": [
+    "concept-service-abstraction"
+  ],
+  "concepts_reinforced": [
+    "concept-pod-network-identity",
+    "concept-label-selection",
+    "concept-workload-health"
+  ],
+  "vocabulary_introduced": [
+    "term-cluster-ip",
+    "term-endpointslice",
+    "term-kube-proxy"
+  ],
+  "vocabulary_reinforced": [
+    "term-selector",
+    "term-readiness",
+    "term-listener"
+  ],
+  "contrast_pairs": [
+    "contrast-service-endpoints",
+    "contrast-service-application"
+  ],
+  "common_misconception": "A Service is a running proxy you could restart, its ClusterIP is an address something listens on, and 'the Service is down' is a meaningful diagnosis.",
+  "required_visual": "service-endpointslice-path.svg",
+  "required_patterns": [
+    "brain_check",
+    "diagram",
+    "wrong_turn",
+    "evidence_desk",
+    "completion_gate"
+  ],
+  "guided_activity": {
+    "title": "Reconcile one Service by hand",
+    "description": "For one Service, write three columns — spec selector and ports; EndpointSlice addresses and conditions; Pods with labels and readiness — and draw the arrows that make each column produce the next.",
+    "outcome_ids": [
+      "outcome-service-path"
+    ]
+  },
+  "external_lab_ids": [
+    "lab-trace-service-request"
+  ],
+  "failure_exercise": {
+    "title": "Zero endpoints at noon",
+    "description": "A Service that worked at 09:00 has no endpoints at 12:00 after a release. List the three spec-or-state changes that empty an endpoint set, and the single kubectl comparison that identifies which one happened.",
+    "outcome_ids": [
+      "outcome-endpoints-recovery"
+    ]
+  },
+  "communication_exercise": {
+    "title": "Five-layer service update",
+    "description": "Write an update for 'the API is down' that reports resolution, forwarding, endpoint membership, readiness, and application behavior as five separately-tested claims.",
+    "outcome_ids": [
+      "outcome-service-update"
+    ]
+  },
+  "interview_connection": "Answer 'what happens when a client curls a Service name?' hop by hop, then investigate 'the Service is down' out loud — the two most common Kubernetes networking interview sequences.",
+  "production_translation": "Production layers topology-aware routing, session affinity, internal load balancers, and service meshes (which replace the dataplane while keeping the selector/endpoint model) on this abstraction; the reconciliation you do by hand here is what those systems automate.",
+  "evidence_ids": [
+    "evidence-kubernetes-networking-record"
+  ],
+  "completion_gate": "Trace name → ClusterIP → dataplane → ready endpoint with an artifact per hop, and identify the cause of one empty-endpoint set from spec/state comparison alone.",
+  "cleanup_requirement": "This lesson changes no cluster state; the associated lab defines namespace-scoped cleanup.",
+  "safety_classification": "read-only",
+  "kubernetes_version_relevance": "Service semantics and EndpointSlices are stable across v1.32–v1.36; kube-proxy modes (iptables/IPVS/nftables) vary by cluster without changing the model. Reviewed at v1.36.",
+  "related_ids": [
+    "module-services",
+    "lab-trace-service-request",
+    "lesson-pod-network-model",
+    "lesson-kubernetes-dns-resolution",
+    "lesson-workload-health-signals",
+    "troubleshooting-kubernetes-networking",
+    "interview-explain-kubernetes-networking",
+    "evidence-kubernetes-networking-record"
+  ],
+  "blocks": [
+    {
+      "type": "brain_check",
+      "title": "Who answers on the ClusterIP?",
+      "prompt": "You curl a Service's ClusterIP and get a response. On which machine did a process accept a connection on that IP?",
+      "answer": "On none, addressed that way. No process anywhere binds the ClusterIP. Per-node dataplane rules (programmed by kube-proxy or its equivalent) rewrite the connection's destination to one ready endpoint — a real Pod IP and port — and that Pod's process accepted it. The ClusterIP is a stable forwarding fiction.",
+      "reasoning": [
+        "This is why you cannot 'restart the Service' — there is nothing running to restart.",
+        "It is also why ping against a ClusterIP proves little: the rules forward specific ports, not ICMP.",
+        "Every service investigation improves the moment this fiction is understood."
+      ]
+    },
+    {
+      "type": "diagram",
+      "title": "The Service path and its control loop",
+      "src": "assets/svg/service-endpointslice-path.svg",
+      "alt": "A client Pod connects to a Service's ClusterIP; per-node dataplane rules forward the connection to one ready Pod chosen from EndpointSlices, while a control loop watches the selector and Pod readiness to keep the slices current.",
+      "long_description": [
+        "A client Pod addresses the Service — by DNS name resolving to the ClusterIP, or the IP directly.",
+        "On the client's own node, dataplane rules programmed by kube-proxy match the ClusterIP and port and rewrite the destination to one endpoint address: a ready Pod's real IP and port.",
+        "The packet then travels ordinary Pod networking from the previous lesson; the chosen Pod's container accepts on its real listener.",
+        "Above the data path, a control loop runs continuously: the EndpointSlice controller evaluates the Service's selector against Pods and their readiness, writing the current ready set into EndpointSlice objects.",
+        "kube-proxy on every node watches those slices and reprograms local rules, so a Pod failing readiness leaves rotation cluster-wide within moments — no traffic component restarts, only data changes."
+      ]
+    },
+    {
+      "type": "prose",
+      "title": "Intent, report, and enforcement",
+      "paragraphs": [
+        "Three kinds of object make the abstraction work, and telling them apart is the whole skill. The Service is intent: name, ClusterIP, ports, and a label selector — it changes only when someone edits it. EndpointSlices are the report: the addresses of Pods that currently match the selector and pass readiness, maintained by a controller — they change with every rollout, scale event, and probe transition. The dataplane is enforcement: rules on every node kept in sync with the slices.",
+        "Readiness gating is where workload health meets traffic: a Pod that fails its readiness probe keeps running but leaves the endpoint set, and rejoins when it passes again. This is the mechanism behind the Phase 3 claim that readiness 'removes you from traffic' — you can now name the objects that implement it, and observe each one.",
+        "Ports deserve one careful sentence: the Service port is what clients address; targetPort is where the Pod actually listens; and a named targetPort resolves per-Pod, which lets one Service front Pods whose container ports differ. A typo in any of the three produces a Service with endpoints that refuses connections — a distinct signature from empty endpoints."
+      ]
+    },
+    {
+      "type": "prose",
+      "title": "A readiness flap, traced",
+      "paragraphs": [
+        "This dialogue compresses watch events and rule programming into single lines.",
+        "Pod api-6f9-x2l: My readiness probe just failed three times; Ready=False.",
+        "EndpointSlice controller: Removing 10.244.1.9 from the api slice's ready endpoints.",
+        "kube-proxy (every node): Slice changed; local rules for api's ClusterIP now exclude 10.244.1.9.",
+        "Client Pods: Our connections keep succeeding — they land on the remaining ready endpoints.",
+        "Pod api-6f9-x2l: Probe passing again; Ready=True — and the same machinery adds me back.",
+        "Traffic membership is data flowing through two watch loops (controller → slices, kube-proxy → rules), not configuration anyone edits. Latency between readiness change and cluster-wide rule updates is seconds, not instants — visible during very fast rollouts."
+      ]
+    },
+    {
+      "type": "prose",
+      "title": "Service and EndpointSlice",
+      "paragraphs": [
+        "Service: Stable intent: name, ClusterIP, ports, selector. The address clients keep using across every deploy.",
+        "EndpointSlice: Live report: which ready Pod addresses back that intent right now. Rewritten continuously by the controller.",
+        "Check: After a rolling update completes, which object is byte-for-byte unchanged, and which has replaced every address it contained?"
+      ]
+    },
+    {
+      "type": "wrong_turn",
+      "title": "The Service is down — restart it",
+      "claim": "Clients get connection refused on the Service, so delete and recreate the Service object to reset it.",
+      "why_plausible": "Recreating things fixes stateful software daily, and the Service is the name in every error message, so it draws the blame.",
+      "accurate_part": "Service object corruption is conceivable — a selector edited wrong, ports changed in a bad release — and recreating from a known-good manifest does fix a mis-specified Service. The manifest fix is right; the 'reset' framing is wrong.",
+      "correction": "A Service has no runtime state to reset — it is rows of intent. Connection refused with a Service in hand means: no ready endpoints (check the slices), a port mapping mismatch (compare port/targetPort with the real listener), or the application refusing. Read the slice first: empty points to selector or readiness; populated points to ports or the app. Deleting the Service meanwhile briefly releases its ClusterIP and, if recreated, may change it — adding a new failure while fixing nothing.",
+      "operational_consequence": "Service delete/recreate during an incident risks a changed ClusterIP breaking cached resolutions, destroys the timeline evidence, and postpones the two comparisons that would have found the selector typo in ninety seconds."
+    },
+    {
+      "type": "prose",
+      "title": "Headless: when you want the members, not a front",
+      "paragraphs": [
+        "Setting clusterIP: None removes the virtual IP and the forwarding fiction entirely: DNS for a headless Service returns the ready Pods' own addresses, and with a StatefulSet each member also gets its stable individual record (member-0.member...). Clients that must choose their peer — database drivers, quorum systems, anything topology-aware — want exactly this.",
+        "The trade is explicit: no virtual IP means no dataplane balancing and no stable single address; clients own their peer selection and its failure handling. Phase 3's StatefulSet identity story and this mechanism are two halves of the same design."
+      ]
+    },
+    {
+      "type": "evidence_desk",
+      "title": "The empty-endpoints investigation",
+      "prompt": "Run these comparisons in order; each one either ends the investigation or bounds the next.",
+      "items": [
+        "The Service's selector, verbatim",
+        "Pods matching that selector with their exact labels — the selector-versus-labels diff is the most common cause",
+        "Those Pods' readiness conditions — the second most common cause",
+        "Port, targetPort, and the container's actual listening port — for the endpoints-exist-but-refused variant",
+        "The EndpointSlice itself: addresses and ready conditions, as the arbiter",
+        "One direct Pod-IP request, exonerating or implicating the application"
+      ]
+    },
+    {
+      "type": "prose",
+      "title": "Down is five different sentences",
+      "paragraphs": [
+        "Avoid: The payments Service is down.",
+        "Prefer: payments resolves correctly to 10.96.14.3 and its EndpointSlice is empty: the release changed the Pod label from app=payments to app=payment, so the selector matches nothing. Pods are Running and ready under the new label; a one-line selector or label fix restores endpoints. No dataplane or DNS issue.",
+        "The precise version names the failing hop, the exact diff that caused it, the healthy layers, and the minimal fix — converting a war-room mystery into a review comment."
+      ]
+    },
+    {
+      "type": "prose",
+      "title": "The abstraction under load",
+      "paragraphs": [
+        "At production scale the same model gains knobs with consequences: topology-aware routing keeps traffic zonal until it can't; session affinity pins clients at the cost of balance; meshes replace kube-proxy's rules with sidecar or node proxies while consuming the same EndpointSlices. Engineers who know which object holds intent versus report debug all of these with the same three-column reconciliation.",
+        "The empty-endpoints investigation is genuinely a weekly event in support roles — a label renamed in a chart, a readiness probe tightened, a targetPort typo. Teams measure senior-ness by whether the engineer reads the slice or restarts things."
+      ]
+    },
+    {
+      "type": "prose",
+      "title": "The curl question, hop by hop",
+      "paragraphs": [
+        "Narrate 'client curls http://api.team-a' completely, then take the failure variant.",
+        "Name resolution to the ClusterIP (next lesson owns the detail)",
+        "ClusterIP as forwarding fiction; who programmed the rules",
+        "Endpoint choice from ready EndpointSlice members",
+        "Pod networking delivery and the real listener",
+        "Readiness gating and rollout behavior",
+        "Empty-endpoints investigation, in evidence order",
+        "Headless variant and who wants it"
+      ]
+    },
+    {
+      "type": "completion_gate",
+      "title": "Lesson gate",
+      "prompt": "Use one Service you can observe or fully invent.",
+      "items": [
+        "Reconcile spec, slices, and Pods in three columns by hand.",
+        "Explain the ClusterIP with the word 'listener' used correctly.",
+        "Narrate the readiness-flap sequence through both watch loops.",
+        "Diagnose one empty-endpoint and one refused-with-endpoints case.",
+        "State the headless trade-off in two sentences."
+      ],
+      "redact": [
+        "ClusterIPs, endpoint addresses, internal service names, and selector conventions from real systems"
+      ]
+    }
   ]
 }

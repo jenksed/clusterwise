@@ -1,25 +1,247 @@
 {
-  "schema_version":1,"kind":"lesson","id":"lesson-network-policy-boundaries","title":"NetworkPolicy: drawing boundaries in a network born open","slug":"network-policy-boundaries","summary":"Learn the isolation model exactly: Pods accept everything until a policy selects them, selection isolates per direction, rules across policies union into an allow-list, nothing can express deny — and none of it is real until the CNI enforces it, which honest engineers verify with traffic.","status":"implemented","source_ids":["source-kubernetes-network-policies","source-kubernetes-namespaces","source-kubernetes-labels"],"attribution_status":"reviewed-original",
-  "review":{"last_technical_review":"2026-07-10","reviewer":"Clusterwise maintainers","tested_environments":["Official v1.36 documentation review; associated policy lab not executed in this authoring environment"],"kubernetes_versions":["v1.32–v1.36; v1.36 docs reviewed"]},
-  "phase_id":"phase-4","module_id":"module-network-policy","lesson_type":"concept","difficulty":"intermediate","estimated_effort":"70–90 minutes","prerequisite_lessons":["lesson-north-south-path"],"prerequisite_capabilities":["Explain Pod network identity, label and namespace selection, and the Service path."],
-  "learning_outcomes":["State the isolation rule precisely: non-isolated by default; selected-for-a-direction means isolated for that direction; then only unioned rule matches pass.","Read any policy: podSelector, policyTypes, ingress/egress rules, and the three peer forms (podSelector, namespaceSelector, ipBlock) with their combination semantics.","Explain why there is no deny rule and how default-deny emerges from an empty selector instead.","Design a least-privilege namespace: default-deny both directions plus explicit allowances, including the DNS egress everyone forgets.","Verify enforcement with traffic tests from both sides, and report an unenforcing CNI as a finding, not a footnote.","Predict a specific Pod's permitted traffic under multiple overlapping policies."],
-  "concepts_introduced":["concept-network-policy-isolation"],"concepts_reinforced":["concept-pod-network-identity","concept-label-selection","concept-namespace-scope"],"vocabulary_introduced":["term-network-policy"],"vocabulary_reinforced":["term-selector","term-namespace","term-cni","term-isolation"],"contrast_pairs":["contrast-nonisolated-isolated","contrast-namespace-isolation"],"common_misconception":"Namespaces isolate traffic on their own, policies can deny specific peers, and an applied policy is an enforced policy on every cluster.",
-  "required_visual":"network-policy-scope.svg","required_patterns":["brain_check","diagram","contrast_desk","wrong_turn","cluster_story","evidence_desk","say_it_precisely","production_reality","interview_loop","completion_gate"],
-  "guided_activity":{"title":"Read three policies against one Pod","description":"Given default-deny-all, allow-from-same-namespace (ingress), and allow-dns-egress applied in one namespace, write for Pod app=web exactly what may reach it and what it may reach, direction by direction, citing the rule that grants each allowance.","outcome_ids":["outcome-policy-reading"]},"external_lab_ids":["lab-expose-and-restrict"],
-  "failure_exercise":{"title":"The policy that did nothing","description":"You applied a default-deny ingress policy to a namespace and a test connection from another namespace still succeeds. Order all four hypotheses — wrong namespace/selector, direction not actually isolated, another policy's union allowing it, CNI not enforcing — and give the discriminating test for each.","outcome_ids":["outcome-policy-verification"]},"communication_exercise":{"title":"Segmentation change update","description":"Write the update for a policy rollout: intended boundary in one sentence, the selectors used, traffic-test evidence from both sides per direction, allowances still open by design, and the CNI enforcement statement.","outcome_ids":["outcome-policy-update"]},
-  "interview_connection":"Answer 'how do you restrict traffic between namespaces?' and the sharper follow-ups: 'can a policy deny one specific Pod?' and 'you applied a policy and nothing changed — why?'","production_translation":"Production segmentation adds cluster-wide admin policies, policy-as-code review pipelines, egress control toward external systems, service-mesh L7 authorization above this L3/L4 layer, and continuous connectivity auditing — all designed on exactly this lesson's isolation semantics.","evidence_ids":["evidence-kubernetes-networking-record"],"completion_gate":"Recite the isolation rule, write default-deny plus DNS and one ingress allowance from memory, predict one Pod's traffic under union, and state the enforcement-verification discipline.",
-  "cleanup_requirement":"This lesson changes no cluster state; the associated lab defines namespace-scoped cleanup and applies policies only inside its disposable namespace.","safety_classification":"read-only","kubernetes_version_relevance":"NetworkPolicy v1 semantics are stable across v1.32–v1.36; enforcement capability depends entirely on the cluster's CNI, and successor APIs (AdminNetworkPolicy) are emerging alongside, not replacing, this model. Reviewed at v1.36.","related_ids":["module-network-policy","lab-expose-and-restrict","lesson-namespaces-scope-not-security","lesson-pod-network-model","lesson-north-south-path","troubleshooting-kubernetes-networking","interview-explain-kubernetes-networking","evidence-kubernetes-networking-record"],
-  "blocks":[
-    {"type":"brain_check","title":"What did selecting the Pod change?","prompt":"Namespace prod has no policies; every Pod accepts everything. You apply one policy: podSelector app=db, policyTypes [Ingress], one rule allowing ingress from app=api. What changed for the db Pods, the api Pods, and everything else in the namespace?","answer":"db Pods became ingress-isolated: they now accept only what some policy allows — here, traffic from api Pods; everything else, including Pods in the same namespace, is dropped toward them. Their egress is untouched (no Egress in policyTypes). api Pods and every other Pod changed not at all — they were not selected, so they remain fully open in both directions.","reasoning":["Isolation attaches to the selected Pods, per direction — not to the namespace, not to the peers.","The rule names who may come in; it grants api nothing about its own exposure.","This asymmetry — selection isolates, rules allow — is the entire model in one example."]},
-    {"type":"diagram","title":"Selection isolates; rules allow","src":"assets/svg/network-policy-scope.svg","alt":"A namespace where unselected Pods remain open in both directions, while a policy's podSelector isolates the db Pods for ingress and its rules admit only traffic from api Pods; a bracket marks that the CNI plugin is what actually enforces the boundary.","long_description":["The namespace starts as the model built it: every Pod open to every peer, drawn as unguarded boxes.","A NetworkPolicy's podSelector matches the db Pods; for the directions named in policyTypes — ingress here — those Pods become isolated: default changes from allow-all to deny-all-but.","The policy's ingress rules punch the allowed holes: traffic from Pods matching app=api passes; everything else toward db is dropped, including same-namespace neighbors.","Unselected Pods in the same namespace are drawn unchanged and fully open — policies never affect Pods they do not select.","An enforcement bracket wraps the whole picture: the API stores these objects for any cluster, but only a NetworkPolicy-capable CNI turns them into dropped packets; without one, the drawing is intent with no teeth."]},
-    {"type":"prose","title":"The grammar: selectors, directions, peers, union","paragraphs":["A policy has four working parts. podSelector chooses whose traffic rules change — an empty selector {} matches every Pod in the namespace, the deliberate syntax behind default-deny. policyTypes names the directions being governed: a Pod selected for Ingress is ingress-isolated, for Egress egress-isolated — independently. The rules then allow: each ingress rule matches peers and ports; peers come as podSelector (same namespace), namespaceSelector (any Pod in matching namespaces), the two combined in one entry (Pods matching both — a frequent misread when written as separate entries, which OR instead of AND), or ipBlock for CIDR ranges.","There is no deny rule, no priority, no ordering. All policies selecting a Pod union: if any rule in any policy allows a flow for an isolated direction, it flows. You cannot write 'block Pod X specifically' — you can only decline to allow it, which requires the Pod to be isolated first and everything legitimate to be explicitly allowed. Least privilege is therefore a construction project, not a single rule.","Two allowances belong in every egress-isolated design before anything else: DNS to the cluster resolver (UDP and TCP 53 toward kube-dns), or every name lookup dies before any allowed connection can be attempted — the single most common self-inflicted policy outage — and whatever health or telemetry paths the platform requires. Connections are tracked stateful: allowing the request direction suffices for its replies."]},
-    {"type":"contrast_desk","title":"Non-isolated and isolated","left_label":"Non-isolated Pod","left_text":"Selected by no policy for that direction: accepts or sends everything, the model's birth state.","right_label":"Isolated Pod","right_text":"Selected by at least one policy for that direction: only the union of all matching rules passes; everything else drops.","test":"A namespace has one policy selecting app=db for ingress. Is a policy 'against' the other Pods needed for them to keep talking to each other — and why is the answer the crux of the whole model?"},
-    {"type":"cluster_story","title":"Default-deny Friday","scenario":"A team hardens their namespace before a compliance review: default-deny both directions, plus an ingress allowance from their own frontend. Ten minutes later every service in the namespace is failing — but not with connection errors. Every failure is a name-resolution timeout.","timeline":["16:02 default-deny-all applied (empty podSelector, both policyTypes).","16:03 allow-frontend-ingress applied; the team tests one frontend request: success. Ship it.","16:09 alerts: all services erroring. Logs show DNS lookup timeouts, not refused connections.","16:20 hypothesis race: 'CoreDNS is down' loses to 'we egress-isolated every Pod and allowed no egress at all'.","16:24 allow-dns-egress applied (UDP/TCP 53 to kube-system's DNS Pods); resolution recovers instantly.","16:40 review: the intended database egress allowance was also missing; added, tested from both sides this time."],"known_facts":["Egress isolation blocks the resolver query, so failures present as DNS timeouts — routinely misread as a CoreDNS outage.","The one test at 16:03 exercised the single flow that had an allowance; every untested flow was broken.","Nothing outside the namespace noticed: policies only changed the selected Pods."],"learner_role":"Write the two-sided test plan that 16:03 skipped: for each direction, one flow that must succeed and one that must fail, and the DNS check that would have caught this in the first minute."},
-    {"type":"wrong_turn","title":"We're isolated — the namespace has policies","claim":"Our namespace has NetworkPolicies applied, so tenant traffic is segmented; the compliance box is checked.","why_plausible":"The objects exist, kubectl shows them, the manifests were reviewed, and on the team's previous cluster the same manifests demonstrably dropped traffic.","accurate_part":"On a cluster whose CNI enforces NetworkPolicy, well-designed applied policies genuinely are the segmentation — the manifests can be correct and sufficient.","correction":"Enforcement is a CNI capability, not a Kubernetes guarantee: the API server stores policy objects on any cluster, including ones whose network plugin ignores them entirely (several common defaults do). The only proof is traffic: from a Pod outside the boundary, attempt a connection that the policy must drop, and watch it fail; from inside, confirm the allowed flows still pass. A policy suite that has never seen a should-fail test is a hypothesis wearing a compliance badge.","operational_consequence":"Unverified segmentation is worse than none: it changes threat-model assumptions, passes audits on paperwork, and is discovered false during the exact incident it existed to contain."},
-    {"type":"evidence_desk","title":"The policy-did-nothing investigation","prompt":"Traffic still flows through your new boundary. Test hypotheses in this order — cheap and common first.","items":["Scope: is the policy in the same namespace as the target Pods, and does its podSelector actually match their labels?","Direction: does policyTypes include the direction you think you isolated?","Union: list every policy selecting the target — does another one's rule allow this flow?","Peer semantics: did a combined namespaceSelector+podSelector get written as two entries (OR) instead of one (AND)?","Enforcement: does this cluster's CNI implement NetworkPolicy at all? One deliberate should-fail test answers it.","Verdict with the evidence line that settles it"]},
-    {"type":"say_it_precisely","title":"Applied, allowed, enforced — three different claims","avoid":"We applied network policies, so the database is locked down.","prefer":"db Pods are ingress-isolated by default-deny; the union of policies allows ingress only from app=api on 5432 and egress only to DNS and the backup target. Verified on this cluster's CNI: a connection from an unselected test Pod is dropped, and the allowed api flow passes. The boundary does not cover cluster-admin hostNetwork Pods, which bypass Pod selection.","why":"The three verbs carry the whole discipline — applied is an object, allowed is the union's content, enforced is observed dropped traffic — and stating the known bypass keeps the security claim honest."},
-    {"type":"production_reality","title":"L3/L4 is the floor, not the building","paragraphs":["Production segmentation programs treat this lesson's mechanics as the foundation layer: cluster-wide admin policies set tenant baselines above namespace-level policies; policy-as-code pipelines review every allowance like a firewall change; egress control extends to external CIDRs and DNS names; and service meshes add L7 authorization — verified identities and per-route rules — that NetworkPolicy's address-level model cannot express.","Support and platform engineers meet policies most often as the invisible suspect: a connection that works in staging and dies in prod, a DNS timeout after a hardening sprint, a should-fail test that passes. The reading order from this lesson — scope, direction, union, semantics, enforcement — is the difference between finding the answer and re-tiling the firewall."]},
-    {"type":"interview_loop","title":"The segmentation answer","prompt":"Answer 'how do you restrict traffic between namespaces?' then survive the follow-ups.","items":["Birth state: the model is open; namespaces alone isolate nothing","Selection isolates per direction; rules allow; policies union","Default-deny as empty selector plus policyTypes","Peer forms and the AND/OR combination trap","Why deny-one-peer cannot be expressed, and what replaces it","The DNS egress allowance, before anything else","Enforcement as CNI capability, proven by a should-fail test","One honest bypass: hostNetwork and node-level paths"]},
-    {"type":"completion_gate","title":"Lesson gate","prompt":"Use one namespace you may isolate completely, drawn or disposable.","items":["State the isolation rule in two sentences from memory.","Write default-deny-all plus DNS egress and one scoped ingress allowance.","Predict one Pod's full permitted traffic under three overlapping policies.","Run the policy-did-nothing investigation on a described failure.","Give the two-sided verification plan and the enforcement statement."],"redact":["Real policy inventories, namespace and label conventions, CIDR ranges, and segmentation designs"]}
+  "schema_version": 1,
+  "kind": "lesson",
+  "id": "lesson-network-policy-boundaries",
+  "title": "NetworkPolicy: drawing boundaries in a network born open",
+  "slug": "network-policy-boundaries",
+  "summary": "Learn the isolation model exactly: Pods accept everything until a policy selects them, selection isolates per direction, rules across policies union into an allow-list, nothing can express deny — and none of it is real until the CNI enforces it, which honest engineers verify with traffic.",
+  "status": "implemented",
+  "source_ids": [
+    "source-kubernetes-network-policies",
+    "source-kubernetes-namespaces",
+    "source-kubernetes-labels"
+  ],
+  "attribution_status": "reviewed-original",
+  "review": {
+    "last_technical_review": "2026-07-10",
+    "reviewer": "Clusterwise maintainers",
+    "tested_environments": [
+      "Official v1.36 documentation review; associated policy lab not executed in this authoring environment"
+    ],
+    "kubernetes_versions": [
+      "v1.32–v1.36; v1.36 docs reviewed"
+    ]
+  },
+  "phase_id": "phase-4",
+  "module_id": "module-network-policy",
+  "lesson_type": "concept",
+  "difficulty": "intermediate",
+  "estimated_effort": "70–90 minutes",
+  "prerequisite_lessons": [
+    "lesson-north-south-path"
+  ],
+  "prerequisite_capabilities": [
+    "Explain Pod network identity, label and namespace selection, and the Service path."
+  ],
+  "learning_outcomes": [
+    "State the isolation rule precisely: non-isolated by default; selected-for-a-direction means isolated for that direction; then only unioned rule matches pass.",
+    "Read any policy: podSelector, policyTypes, ingress/egress rules, and the three peer forms (podSelector, namespaceSelector, ipBlock) with their combination semantics.",
+    "Explain why there is no deny rule and how default-deny emerges from an empty selector instead.",
+    "Design a least-privilege namespace: default-deny both directions plus explicit allowances, including the DNS egress everyone forgets.",
+    "Verify enforcement with traffic tests from both sides, and report an unenforcing CNI as a finding, not a footnote.",
+    "Predict a specific Pod's permitted traffic under multiple overlapping policies."
+  ],
+  "concepts_introduced": [
+    "concept-network-policy-isolation"
+  ],
+  "concepts_reinforced": [
+    "concept-pod-network-identity",
+    "concept-label-selection",
+    "concept-namespace-scope"
+  ],
+  "vocabulary_introduced": [
+    "term-network-policy"
+  ],
+  "vocabulary_reinforced": [
+    "term-selector",
+    "term-namespace",
+    "term-cni",
+    "term-isolation"
+  ],
+  "contrast_pairs": [
+    "contrast-nonisolated-isolated",
+    "contrast-namespace-isolation"
+  ],
+  "common_misconception": "Namespaces isolate traffic on their own, policies can deny specific peers, and an applied policy is an enforced policy on every cluster.",
+  "required_visual": "network-policy-scope.svg",
+  "required_patterns": [
+    "brain_check",
+    "diagram",
+    "wrong_turn",
+    "evidence_desk",
+    "completion_gate"
+  ],
+  "guided_activity": {
+    "title": "Read three policies against one Pod",
+    "description": "Given default-deny-all, allow-from-same-namespace (ingress), and allow-dns-egress applied in one namespace, write for Pod app=web exactly what may reach it and what it may reach, direction by direction, citing the rule that grants each allowance.",
+    "outcome_ids": [
+      "outcome-policy-reading"
+    ]
+  },
+  "external_lab_ids": [
+    "lab-expose-and-restrict"
+  ],
+  "failure_exercise": {
+    "title": "The policy that did nothing",
+    "description": "You applied a default-deny ingress policy to a namespace and a test connection from another namespace still succeeds. Order all four hypotheses — wrong namespace/selector, direction not actually isolated, another policy's union allowing it, CNI not enforcing — and give the discriminating test for each.",
+    "outcome_ids": [
+      "outcome-policy-verification"
+    ]
+  },
+  "communication_exercise": {
+    "title": "Segmentation change update",
+    "description": "Write the update for a policy rollout: intended boundary in one sentence, the selectors used, traffic-test evidence from both sides per direction, allowances still open by design, and the CNI enforcement statement.",
+    "outcome_ids": [
+      "outcome-policy-update"
+    ]
+  },
+  "interview_connection": "Answer 'how do you restrict traffic between namespaces?' and the sharper follow-ups: 'can a policy deny one specific Pod?' and 'you applied a policy and nothing changed — why?'",
+  "production_translation": "Production segmentation adds cluster-wide admin policies, policy-as-code review pipelines, egress control toward external systems, service-mesh L7 authorization above this L3/L4 layer, and continuous connectivity auditing — all designed on exactly this lesson's isolation semantics.",
+  "evidence_ids": [
+    "evidence-kubernetes-networking-record"
+  ],
+  "completion_gate": "Recite the isolation rule, write default-deny plus DNS and one ingress allowance from memory, predict one Pod's traffic under union, and state the enforcement-verification discipline.",
+  "cleanup_requirement": "This lesson changes no cluster state; the associated lab defines namespace-scoped cleanup and applies policies only inside its disposable namespace.",
+  "safety_classification": "read-only",
+  "kubernetes_version_relevance": "NetworkPolicy v1 semantics are stable across v1.32–v1.36; enforcement capability depends entirely on the cluster's CNI, and successor APIs (AdminNetworkPolicy) are emerging alongside, not replacing, this model. Reviewed at v1.36.",
+  "related_ids": [
+    "module-network-policy",
+    "lab-expose-and-restrict",
+    "lesson-namespaces-scope-not-security",
+    "lesson-pod-network-model",
+    "lesson-north-south-path",
+    "troubleshooting-kubernetes-networking",
+    "interview-explain-kubernetes-networking",
+    "evidence-kubernetes-networking-record"
+  ],
+  "blocks": [
+    {
+      "type": "brain_check",
+      "title": "What did selecting the Pod change?",
+      "prompt": "Namespace prod has no policies; every Pod accepts everything. You apply one policy: podSelector app=db, policyTypes [Ingress], one rule allowing ingress from app=api. What changed for the db Pods, the api Pods, and everything else in the namespace?",
+      "answer": "db Pods became ingress-isolated: they now accept only what some policy allows — here, traffic from api Pods; everything else, including Pods in the same namespace, is dropped toward them. Their egress is untouched (no Egress in policyTypes). api Pods and every other Pod changed not at all — they were not selected, so they remain fully open in both directions.",
+      "reasoning": [
+        "Isolation attaches to the selected Pods, per direction — not to the namespace, not to the peers.",
+        "The rule names who may come in; it grants api nothing about its own exposure.",
+        "This asymmetry — selection isolates, rules allow — is the entire model in one example."
+      ]
+    },
+    {
+      "type": "diagram",
+      "title": "Selection isolates; rules allow",
+      "src": "assets/svg/network-policy-scope.svg",
+      "alt": "A namespace where unselected Pods remain open in both directions, while a policy's podSelector isolates the db Pods for ingress and its rules admit only traffic from api Pods; a bracket marks that the CNI plugin is what actually enforces the boundary.",
+      "long_description": [
+        "The namespace starts as the model built it: every Pod open to every peer, drawn as unguarded boxes.",
+        "A NetworkPolicy's podSelector matches the db Pods; for the directions named in policyTypes — ingress here — those Pods become isolated: default changes from allow-all to deny-all-but.",
+        "The policy's ingress rules punch the allowed holes: traffic from Pods matching app=api passes; everything else toward db is dropped, including same-namespace neighbors.",
+        "Unselected Pods in the same namespace are drawn unchanged and fully open — policies never affect Pods they do not select.",
+        "An enforcement bracket wraps the whole picture: the API stores these objects for any cluster, but only a NetworkPolicy-capable CNI turns them into dropped packets; without one, the drawing is intent with no teeth."
+      ]
+    },
+    {
+      "type": "prose",
+      "title": "The grammar: selectors, directions, peers, union",
+      "paragraphs": [
+        "A policy has four working parts. podSelector chooses whose traffic rules change — an empty selector {} matches every Pod in the namespace, the deliberate syntax behind default-deny. policyTypes names the directions being governed: a Pod selected for Ingress is ingress-isolated, for Egress egress-isolated — independently. The rules then allow: each ingress rule matches peers and ports; peers come as podSelector (same namespace), namespaceSelector (any Pod in matching namespaces), the two combined in one entry (Pods matching both — a frequent misread when written as separate entries, which OR instead of AND), or ipBlock for CIDR ranges.",
+        "There is no deny rule, no priority, no ordering. All policies selecting a Pod union: if any rule in any policy allows a flow for an isolated direction, it flows. You cannot write 'block Pod X specifically' — you can only decline to allow it, which requires the Pod to be isolated first and everything legitimate to be explicitly allowed. Least privilege is therefore a construction project, not a single rule.",
+        "Two allowances belong in every egress-isolated design before anything else: DNS to the cluster resolver (UDP and TCP 53 toward kube-dns), or every name lookup dies before any allowed connection can be attempted — the single most common self-inflicted policy outage — and whatever health or telemetry paths the platform requires. Connections are tracked stateful: allowing the request direction suffices for its replies."
+      ]
+    },
+    {
+      "type": "prose",
+      "title": "Non-isolated and isolated",
+      "paragraphs": [
+        "Non-isolated Pod: Selected by no policy for that direction: accepts or sends everything, the model's birth state.",
+        "Isolated Pod: Selected by at least one policy for that direction: only the union of all matching rules passes; everything else drops.",
+        "Check: A namespace has one policy selecting app=db for ingress. Is a policy 'against' the other Pods needed for them to keep talking to each other — and why is the answer the crux of the whole model?"
+      ]
+    },
+    {
+      "type": "prose",
+      "title": "Default-deny Friday",
+      "paragraphs": [
+        "A team hardens their namespace before a compliance review: default-deny both directions, plus an ingress allowance from their own frontend. Ten minutes later every service in the namespace is failing — but not with connection errors. Every failure is a name-resolution timeout.",
+        "16:02 default-deny-all applied (empty podSelector, both policyTypes).",
+        "16:03 allow-frontend-ingress applied; the team tests one frontend request: success. Ship it.",
+        "16:09 alerts: all services erroring. Logs show DNS lookup timeouts, not refused connections.",
+        "16:20 hypothesis race: 'CoreDNS is down' loses to 'we egress-isolated every Pod and allowed no egress at all'.",
+        "16:24 allow-dns-egress applied (UDP/TCP 53 to kube-system's DNS Pods); resolution recovers instantly.",
+        "16:40 review: the intended database egress allowance was also missing; added, tested from both sides this time.",
+        "Egress isolation blocks the resolver query, so failures present as DNS timeouts — routinely misread as a CoreDNS outage.",
+        "The one test at 16:03 exercised the single flow that had an allowance; every untested flow was broken.",
+        "Nothing outside the namespace noticed: policies only changed the selected Pods.",
+        "Write the two-sided test plan that 16:03 skipped: for each direction, one flow that must succeed and one that must fail, and the DNS check that would have caught this in the first minute."
+      ]
+    },
+    {
+      "type": "wrong_turn",
+      "title": "We're isolated — the namespace has policies",
+      "claim": "Our namespace has NetworkPolicies applied, so tenant traffic is segmented; the compliance box is checked.",
+      "why_plausible": "The objects exist, kubectl shows them, the manifests were reviewed, and on the team's previous cluster the same manifests demonstrably dropped traffic.",
+      "accurate_part": "On a cluster whose CNI enforces NetworkPolicy, well-designed applied policies genuinely are the segmentation — the manifests can be correct and sufficient.",
+      "correction": "Enforcement is a CNI capability, not a Kubernetes guarantee: the API server stores policy objects on any cluster, including ones whose network plugin ignores them entirely (several common defaults do). The only proof is traffic: from a Pod outside the boundary, attempt a connection that the policy must drop, and watch it fail; from inside, confirm the allowed flows still pass. A policy suite that has never seen a should-fail test is a hypothesis wearing a compliance badge.",
+      "operational_consequence": "Unverified segmentation is worse than none: it changes threat-model assumptions, passes audits on paperwork, and is discovered false during the exact incident it existed to contain."
+    },
+    {
+      "type": "evidence_desk",
+      "title": "The policy-did-nothing investigation",
+      "prompt": "Traffic still flows through your new boundary. Test hypotheses in this order — cheap and common first.",
+      "items": [
+        "Scope: is the policy in the same namespace as the target Pods, and does its podSelector actually match their labels?",
+        "Direction: does policyTypes include the direction you think you isolated?",
+        "Union: list every policy selecting the target — does another one's rule allow this flow?",
+        "Peer semantics: did a combined namespaceSelector+podSelector get written as two entries (OR) instead of one (AND)?",
+        "Enforcement: does this cluster's CNI implement NetworkPolicy at all? One deliberate should-fail test answers it.",
+        "Verdict with the evidence line that settles it"
+      ]
+    },
+    {
+      "type": "prose",
+      "title": "Applied, allowed, enforced — three different claims",
+      "paragraphs": [
+        "Avoid: We applied network policies, so the database is locked down.",
+        "Prefer: db Pods are ingress-isolated by default-deny; the union of policies allows ingress only from app=api on 5432 and egress only to DNS and the backup target. Verified on this cluster's CNI: a connection from an unselected test Pod is dropped, and the allowed api flow passes. The boundary does not cover cluster-admin hostNetwork Pods, which bypass Pod selection.",
+        "The three verbs carry the whole discipline — applied is an object, allowed is the union's content, enforced is observed dropped traffic — and stating the known bypass keeps the security claim honest."
+      ]
+    },
+    {
+      "type": "prose",
+      "title": "L3/L4 is the floor, not the building",
+      "paragraphs": [
+        "Production segmentation programs treat this lesson's mechanics as the foundation layer: cluster-wide admin policies set tenant baselines above namespace-level policies; policy-as-code pipelines review every allowance like a firewall change; egress control extends to external CIDRs and DNS names; and service meshes add L7 authorization — verified identities and per-route rules — that NetworkPolicy's address-level model cannot express.",
+        "Support and platform engineers meet policies most often as the invisible suspect: a connection that works in staging and dies in prod, a DNS timeout after a hardening sprint, a should-fail test that passes. The reading order from this lesson — scope, direction, union, semantics, enforcement — is the difference between finding the answer and re-tiling the firewall."
+      ]
+    },
+    {
+      "type": "prose",
+      "title": "The segmentation answer",
+      "paragraphs": [
+        "Answer 'how do you restrict traffic between namespaces?' then survive the follow-ups.",
+        "Birth state: the model is open; namespaces alone isolate nothing",
+        "Selection isolates per direction; rules allow; policies union",
+        "Default-deny as empty selector plus policyTypes",
+        "Peer forms and the AND/OR combination trap",
+        "Why deny-one-peer cannot be expressed, and what replaces it",
+        "The DNS egress allowance, before anything else",
+        "Enforcement as CNI capability, proven by a should-fail test",
+        "One honest bypass: hostNetwork and node-level paths"
+      ]
+    },
+    {
+      "type": "completion_gate",
+      "title": "Lesson gate",
+      "prompt": "Use one namespace you may isolate completely, drawn or disposable.",
+      "items": [
+        "State the isolation rule in two sentences from memory.",
+        "Write default-deny-all plus DNS egress and one scoped ingress allowance.",
+        "Predict one Pod's full permitted traffic under three overlapping policies.",
+        "Run the policy-did-nothing investigation on a described failure.",
+        "Give the two-sided verification plan and the enforcement statement."
+      ],
+      "redact": [
+        "Real policy inventories, namespace and label conventions, CIDR ranges, and segmentation designs"
+      ]
+    }
   ]
 }

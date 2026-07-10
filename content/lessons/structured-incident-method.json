@@ -1,0 +1,177 @@
+{
+  "schema_version": 1,
+  "kind": "lesson",
+  "id": "lesson-structured-incident-method",
+  "title": "Structured troubleshooting: reduce uncertainty safely",
+  "slug": "structured-incident-method",
+  "summary": "Turn accumulated Kubernetes models into an incident loop of impact, scope, competing hypotheses, discriminating tests, mitigation, source correction, and layered verification.",
+  "status": "implemented",
+  "source_ids": [
+    "source-kubernetes-debug-pods",
+    "source-kubernetes-observability"
+  ],
+  "attribution_status": "reviewed-original",
+  "review": {
+    "last_technical_review": "2026-07-10",
+    "reviewer": "Clusterwise maintainers",
+    "tested_environments": [
+      "Kustomize render and command review; live Kind execution blocked after the approval service reached its usage limit on 2026-07-10"
+    ],
+    "kubernetes_versions": [
+      "v1.32–v1.36; v1.36 docs reviewed"
+    ]
+  },
+  "phase_id": "phase-9",
+  "module_id": "module-troubleshooting-method",
+  "lesson_type": "concept",
+  "difficulty": "intermediate",
+  "estimated_effort": "55–75 minutes",
+  "prerequisite_lessons": [
+    "lesson-observability-evidence-model"
+  ],
+  "prerequisite_capabilities": [
+    "Choose and bound events, conditions, logs, object state, and user-path evidence."
+  ],
+  "learning_outcomes": [
+    "Run a consistent first-response loop without jumping from symptom to change.",
+    "Separate mitigation, correction, and verification.",
+    "Write a handoff another engineer can continue."
+  ],
+  "concepts_introduced": [],
+  "concepts_reinforced": [
+    "concept-evidence-boundary",
+    "concept-observed-state",
+    "concept-workload-health"
+  ],
+  "vocabulary_introduced": [],
+  "vocabulary_reinforced": [
+    "term-hypothesis",
+    "term-mitigation",
+    "term-remediation",
+    "term-scope"
+  ],
+  "contrast_pairs": [
+    "contrast-mitigation-remediation",
+    "contrast-observation-hypothesis"
+  ],
+  "common_misconception": "Senior troubleshooting means knowing the right command immediately or changing the most suspicious component first.",
+  "required_visual": "No additional visual required; the evidence table is the primary representation.",
+  "required_patterns": [
+    "brain_check",
+    "evidence_desk",
+    "completion_gate"
+  ],
+  "guided_activity": {
+    "title": "Rank and discriminate",
+    "description": "Given a Field Notes outage, rank three plausible causes and choose one read-only test whose outcomes separate them.",
+    "outcome_ids": [
+      "outcome-structured-incident-method"
+    ]
+  },
+  "external_lab_ids": [
+    "lab-field-notes-observability-incident"
+  ],
+  "failure_exercise": {
+    "title": "The first hypothesis is plausible but wrong",
+    "description": "Preserve two alternatives, update confidence from evidence, and avoid changing healthy shared components.",
+    "outcome_ids": [
+      "outcome-structured-incident-method-failure"
+    ]
+  },
+  "communication_exercise": {
+    "title": "Bounded operational update",
+    "description": "Produce initial, mitigation, recovery, and handoff updates with confidence and remaining uncertainty.",
+    "outcome_ids": [
+      "outcome-structured-incident-method-update"
+    ]
+  },
+  "interview_connection": "Walk through an unfamiliar Kubernetes incident without a command dump.",
+  "production_translation": "Production response adds incident roles, severity, change authority, escalation, and communication cadence; the reasoning loop remains the same.",
+  "evidence_ids": [
+    "evidence-observability-record"
+  ],
+  "completion_gate": "Resolve one unfamiliar symptom with competing hypotheses and separate mitigation, source correction, and verification.",
+  "cleanup_requirement": "This lesson changes no state; the related lab owns namespace-scoped reset and cleanup.",
+  "safety_classification": "read-only",
+  "kubernetes_version_relevance": "Core behavior is stable across v1.32–v1.36; implementation-specific details are identified in the lesson.",
+  "related_ids": [
+    "lab-field-notes-observability-incident",
+    "evidence-observability-record"
+  ],
+  "blocks": [
+    {
+      "type": "prose",
+      "title": "Evidence needs a decision method",
+      "paragraphs": [
+        "Collecting every artifact is not troubleshooting. The learner now needs a loop that spends attention where evidence can reduce uncertainty and risk.",
+        "Begin with impact and scope, then choose hypotheses from the system model. A command is useful only when its possible results change the next decision."
+      ]
+    },
+    {
+      "type": "prose",
+      "title": "Impact → hypotheses → discriminating test → safe action",
+      "paragraphs": [
+        "Mitigation reduces current impact. Correction removes the evidenced cause at source. Verification tests convergence and the reported user path. These are separate states even when one command contributes to more than one.",
+        "Preserve evidence before destructive changes, especially restarts, reruns, Pod deletion, and claim deletion."
+      ]
+    },
+    {
+      "type": "brain_check",
+      "title": "Which test earns the next action?",
+      "prompt": "The Service request fails, the Pod is Running, and a release occurred. Hypotheses are empty endpoints, wrong targetPort, and application failure. What cheap pair separates them?",
+      "answer": "Inspect EndpointSlice membership/ports and request the Pod IP:container port directly from the client position.",
+      "reasoning": [
+        "Empty membership identifies selection/readiness.",
+        "Populated endpoints plus direct success points toward Service port/dataplane.",
+        "Direct failure keeps application or Pod reachability plausible."
+      ]
+    },
+    {
+      "type": "prose",
+      "title": "Apply the model to Field Notes",
+      "paragraphs": [
+        "The lab begins with a dependency-induced readiness failure, but the learner is not told to start at probes. They must establish impact, inspect eligibility, and use application evidence to localize the external dependency.",
+        "Guidance ends at targets and safety boundaries. The integrated capstone later changes the cause to a Service target-port defect."
+      ]
+    },
+    {
+      "type": "evidence_desk",
+      "title": "Incident record",
+      "prompt": "Preserve decisions, not command volume.",
+      "items": [
+        "Impact and time window",
+        "Scope and healthy comparison",
+        "Three hypotheses with predicted evidence",
+        "Chosen discriminating test",
+        "Mitigation and authority",
+        "Source correction",
+        "Controller and user-path verification",
+        "Remaining uncertainty and handoff"
+      ]
+    },
+    {
+      "type": "prose",
+      "title": "Operational boundary and transfer",
+      "paragraphs": [
+        "Production change itself can create incidents. The next sequence applies this method before, during, and after a controlled rollout.",
+        "The learner will have explicit rollback criteria instead of deciding under pressure."
+      ]
+    },
+    {
+      "type": "completion_gate",
+      "title": "Lesson gate",
+      "prompt": "Resolve one unfamiliar symptom with competing hypotheses and separate mitigation, source correction, and verification.",
+      "items": [
+        "State impact before root cause.",
+        "Use competing hypotheses.",
+        "Choose a discriminating test.",
+        "Separate mitigation and correction.",
+        "Verify system and user path.",
+        "Write a handoff."
+      ],
+      "redact": [
+        "Credentials, tokens, private endpoints, internal names, and unnecessary infrastructure identifiers"
+      ]
+    }
+  ]
+}

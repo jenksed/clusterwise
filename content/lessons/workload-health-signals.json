@@ -1,26 +1,255 @@
 {
-  "schema_version":1,"kind":"lesson","id":"lesson-workload-health-signals","title":"Workload health signals: four questions probes must not confuse","slug":"workload-health-signals","summary":"Separate startup, readiness, liveness, graceful termination, and independent user verification into distinct operational decisions, choose probe mechanisms and timing deliberately, and recognize how a well-meaning probe becomes the outage.","status":"implemented","source_ids":["source-kubernetes-probes","source-kubernetes-pod-lifecycle","source-kubernetes-deployments"],"attribution_status":"reviewed-original",
-  "review":{"last_technical_review":"2026-07-10","reviewer":"Clusterwise maintainers","tested_environments":["Official v1.36 documentation review; associated probe lab not executed in this authoring environment"],"kubernetes_versions":["v1.32–v1.36; v1.36 docs reviewed"]},
-  "phase_id":"phase-3","module_id":"module-workload-health","lesson_type":"concept","difficulty":"intermediate","estimated_effort":"70–90 minutes","prerequisite_lessons":["lesson-controllers-rollouts"],"prerequisite_capabilities":["Operate Deployment rollout evidence and interpret Pod conditions and container states."],
-  "learning_outcomes":["State the distinct question each of startup, readiness, and liveness answers and the distinct action each failure triggers.","Choose among exec, HTTP, TCP, and gRPC probe mechanisms with awareness of what each can and cannot observe.","Reason about initialDelaySeconds, periodSeconds, timeoutSeconds, failureThreshold, and successThreshold as a detection-versus-flapping trade.","Explain graceful termination: SIGTERM, preStop, terminationGracePeriodSeconds, and traffic draining order.","Identify dependency-checking liveness probes as a restart-cascade risk and place dependency health where it belongs."],
-  "concepts_introduced":["concept-workload-health"],"concepts_reinforced":["concept-pod-lifecycle","concept-controller-ownership","concept-network-path"],"vocabulary_introduced":["term-readiness","term-liveness"],"vocabulary_reinforced":["term-verification","term-listener","term-timeout"],"contrast_pairs":["contrast-readiness-liveness","contrast-service-application"],"common_misconception":"Readiness and liveness are interchangeable health checks, and checking more dependencies in a probe always makes the workload safer.",
-  "required_visual":"workload-health-signals.svg","required_patterns":["brain_check","diagram","contrast_desk","wrong_turn","cluster_story","evidence_desk","say_it_precisely","production_reality","interview_loop","completion_gate"],
-  "guided_activity":{"title":"Classify ten checks","description":"Given ten candidate health checks (process up, port open, HTTP 200 on /healthz, database reachable, cache warm, queue depth, disk space, config loaded, migrations applied, login flow works), assign each to startup, readiness, liveness, external verification, or none — and defend two assignments.","outcome_ids":["outcome-health-signals"]},"external_lab_ids":["lab-rollout-probe-recovery"],
-  "failure_exercise":{"title":"The probe that ate the platform","description":"Every replica of a service restarts roughly every ninety seconds while a shared database is degraded. Reconstruct the probe configuration that produces this behavior and redesign it so the same database degradation produces reduced availability instead of restart churn.","outcome_ids":["outcome-probe-recovery"]},"communication_exercise":{"title":"Health-signal incident update","description":"Write an update that separates process state, probe results, traffic eligibility, and user impact for one degraded service, and states which of the four layers your correction targets.","outcome_ids":["outcome-health-update"]},
-  "interview_connection":"Explain readiness versus liveness with the standard follow-up — 'what happens if you put a database check in the liveness probe?' — and describe safe probe timing for a slow-starting service.","production_translation":"Production health design starts from measured startup distributions and SLOs: startup probes sized from real cold-start data, readiness tied to actual serving ability, liveness restricted to unrecoverable local states, plus load-balancer drain delays, PodDisruptionBudgets, and synthetic user checks that no kubelet probe replaces.","evidence_ids":["evidence-workloads-scheduling-record"],"completion_gate":"Assign the four questions to their four mechanisms without notes, size a probe for a service with a 40-second cold start, and explain the dependency-liveness cascade and its fix.",
-  "cleanup_requirement":"This lesson changes no cluster state; the associated lab defines namespace-scoped cleanup.","safety_classification":"read-only","kubernetes_version_relevance":"Probe types, fields, and restart semantics are stable across v1.32–v1.36; gRPC probes are stable in this range and documentation wording was reviewed at v1.36.","related_ids":["module-workload-health","lab-rollout-probe-recovery","lesson-controllers-rollouts","lesson-jobs-completion-semantics","troubleshooting-workloads-scheduling","interview-explain-workloads-scheduling","evidence-workloads-scheduling-record"],
-  "blocks":[
-    {"type":"brain_check","title":"Restart or remove from traffic?","prompt":"A replica returns errors because a downstream dependency it needs is briefly unavailable. The process itself is healthy and will recover the moment the dependency does. Which signal should fail?","answer":"Readiness. The replica should stop receiving traffic it cannot serve, then return when the dependency recovers. Liveness should keep passing: restarting the container cannot repair a remote dependency and only adds churn.","reasoning":["Liveness failure triggers a restart; a restart only helps when the fault is local and unrecoverable in-process.","Readiness failure removes the Pod from Service endpoints without destroying state or evidence.","This one distinction prevents the most common self-inflicted probe outage."]},
-    {"type":"diagram","title":"Four questions, four consumers","src":"assets/svg/workload-health-signals.svg","alt":"Timeline of a container from start: startup probe gates other probes, readiness gates Service traffic, liveness triggers kubelet restarts, and external verification checks the user path from outside the cluster.","long_description":["A container timeline runs from start through initialization to serving.","The startup probe covers initialization: while it runs, readiness and liveness are held back so a slow start is not mistaken for a dead process.","The readiness probe answers whether this replica should receive traffic now; its consumer is the Service/EndpointSlice machinery and rollout availability.","The liveness probe answers whether the kubelet should restart the container; its consumer is the kubelet's restart action, governed by the restart policy.","Independent verification sits outside the Pod entirely: a request through the real user path, answering the question no kubelet probe can — is the intended behavior actually available?"]},
-    {"type":"prose","title":"Each signal has one consumer and one action","paragraphs":["The kubelet runs probes; different machinery consumes each result. A failing readiness probe marks the Pod not-ready: endpoints drop it, rollouts stop counting it as available. A failing liveness probe (past its failure threshold) makes the kubelet kill and restart the container under the Pod's restart policy. A startup probe suspends the other two until the application finishes initializing, replacing the old habit of huge initialDelaySeconds values.","Probe mechanisms trade observability for cost. TCP proves a listener accepts connections and nothing more. HTTP proves the process can serve one specific path — make it a cheap, dependency-free handler. Exec proves whatever the command proves, at the cost of spawning a process per period inside the container. gRPC uses the standard health-checking protocol for gRPC services. None of them observe the user path end to end.","Timing is a detection-speed versus flapping trade. failureThreshold × periodSeconds is roughly your detection window; timeoutSeconds must exceed the check's honest worst case under load, because a slow-but-correct answer that times out counts as failure. Readiness successThreshold above one damps flapping; liveness successThreshold must be one."]},
-    {"type":"contrast_desk","title":"Readiness and liveness","left_label":"Readiness","left_text":"May I serve traffic right now? Failure removes the endpoint; recovery adds it back. Safe to fail during temporary dependency trouble.","right_label":"Liveness","right_text":"Is restarting me the correct recovery? Failure kills the container. Only correct for unrecoverable local states like a deadlocked event loop.","test":"A replica's database connection pool is exhausted because the database is slow. Which probe failing would make the incident worse, and why?"},
-    {"type":"cluster_story","title":"The synchronized restart storm","scenario":"A shared database undergoes a 4-minute failover. Every replica of six unrelated services restarts continuously for twenty minutes afterward, turning a database blip into a platform incident.","timeline":["02:10 database failover begins; queries stall.","02:11 liveness probes that query the database start failing across services.","02:12 kubelets restart containers; cold starts add load to the recovering database.","02:14 database completes failover, but restart storms keep connection counts spiking.","02:30 engineers disable liveness on one service; its replicas stabilize immediately; others follow."],"known_facts":["Each service's liveness probe performed a database round trip.","Restart back-off slowed but never broke the loop while probes kept failing.","Services with TCP-only liveness probes were unaffected."],"learner_role":"Explain the mechanism to the service teams and propose the probe redesign: what moves to readiness, what liveness may check, and what belongs in application-level and synthetic monitoring instead."},
-    {"type":"wrong_turn","title":"Make the health check thorough","claim":"Our /healthz should verify the database, the cache, object storage, and the message queue — a deep check proves the service really works.","why_plausible":"Deep checks do detect real user-impacting failures, and a shallow 200-OK can look green while users see errors.","accurate_part":"Something should verify the full dependency chain — that is what readiness (partially) and independent synthetic checks (properly) are for.","correction":"Depth must match the consumer's action. Liveness gets the shallowest possible local check, because its action is a restart that fixes only local problems. Readiness may consult hard dependencies, accepting that a dependency outage will empty the endpoint set — sometimes correct, sometimes itself an outage amplifier for partial degradation. Full-chain verification belongs in monitoring that alerts humans rather than triggering automatic restarts.","operational_consequence":"A deep liveness check converts every shared-dependency degradation into a fleet-wide restart storm, extends incidents past dependency recovery, and points on-call at the wrong layer."},
-    {"type":"prose","title":"Ending well: graceful termination","paragraphs":["Health signals also govern the exit. On Pod deletion the Pod is marked terminating and removed from endpoints, the preStop hook runs if defined, then the container receives SIGTERM; after terminationGracePeriodSeconds (30 by default) anything still running gets SIGKILL. Endpoint removal and SIGTERM propagate concurrently through different systems, so well-run services keep serving briefly after SIGTERM — a short preStop sleep is a common, honest bridge for load balancers that drain slowly.","During rollouts, termination behavior is half of availability arithmetic: maxUnavailable assumes old replicas drain cleanly. A service that dies instantly on SIGTERM produces user-visible errors during every ordinary deploy, which surfaces as a mysterious deploy-time error spike that no readiness probe explains."]},
-    {"type":"evidence_desk","title":"Health evidence, layer by layer","prompt":"For one degraded workload, collect exactly one item per layer before proposing a fix.","items":["Process/container: state, last termination reason, restart count","Probe: which probe fails, with what message, since when","Traffic: Pod readiness and presence in EndpointSlice endpoints","Controller: available replicas versus desired during the incident","User: one request through the real user path with a timestamp"]},
-    {"type":"say_it_precisely","title":"Not ready is not down","avoid":"Half the Pods are down, we're at 50% capacity.","prefer":"All six Pods are Running with zero restarts; three fail the readiness probe on /healthz and are out of the endpoint set, so serving capacity is three of six replicas. Liveness is passing, so nothing is restarting.","why":"Running-but-not-ready, crash-looping, and terminated are different failure states with different fixes; a report that distinguishes them lets the next engineer skip an hour of rediscovery."},
-    {"type":"production_reality","title":"Probes are tuned from data, not defaults","paragraphs":["Mature teams size startup probes from measured cold-start distributions (p99 plus margin, not guesses), keep readiness aligned with actual serving ability, restrict liveness to deadlock-class failures, and codify the settings in reviewed templates so a new service inherits sane behavior.","Support and platform engineers earn trust in this territory: 'your liveness probe is querying the database' is one of the highest-value findings a support engineer can hand a development team, because it converts a recurring 2 a.m. page into a one-line manifest fix."]},
-    {"type":"interview_loop","title":"The probe question, completely","prompt":"Answer as if asked 'explain readiness versus liveness' with follow-ups.","items":["The question each probe answers and who consumes the result","The action each failure triggers","Startup probes and slow initialization","Mechanism choice: TCP, HTTP, exec, gRPC","Timing arithmetic: period, timeout, thresholds","The dependency-in-liveness cascade and its fix","Graceful termination and deploy-time error spikes","What only external verification can prove"]},
-    {"type":"completion_gate","title":"Lesson gate","prompt":"Use one service you know well, real or invented.","items":["Write its four health layers as four one-line questions.","Choose mechanism and timing for each probe and justify the numbers.","State what fails and what must not fail during a dependency outage.","Describe its termination sequence against a slow load balancer.","Name the check that lives outside the cluster and why."],"redact":["Internal health endpoints, dependency hostnames, timing data from private systems, and application logs"]}
+  "schema_version": 1,
+  "kind": "lesson",
+  "id": "lesson-workload-health-signals",
+  "title": "Readiness controls traffic eligibility, not application truth",
+  "slug": "workload-health-signals",
+  "summary": "Follow Field Notes readiness from kubelet probe result to Pod condition, EndpointSlice eligibility, and Deployment availability while keeping process, controller, and user-path health separate.",
+  "status": "implemented",
+  "source_ids": [
+    "source-kubernetes-probes",
+    "source-kubernetes-deployments",
+    "source-kubernetes-deployment-api",
+    "source-kubernetes-endpointslices"
+  ],
+  "attribution_status": "reviewed-original",
+  "review": {
+    "last_technical_review": "2026-07-10",
+    "reviewer": "Clusterwise maintainers",
+    "tested_environments": [
+      "Official v1.36 primary-source review and local manifest/kustomize render validation; live Kubernetes sequence not executed because the available container runtime required an escalation that became unavailable"
+    ],
+    "kubernetes_versions": [
+      "v1.32–v1.36; claims reviewed against v1.36"
+    ]
+  },
+  "phase_id": "phase-3",
+  "module_id": "module-workload-health",
+  "lesson_type": "concept",
+  "difficulty": "intermediate",
+  "estimated_effort": "45–60 minutes",
+  "prerequisite_lessons": [
+    "lesson-controllers-rollouts"
+  ],
+  "prerequisite_capabilities": [
+    "Trace Deployment to ReplicaSet to Pod ownership and interpret desired, updated, ready, and available replica evidence."
+  ],
+  "learning_outcomes": [
+    "Explain how a readiness probe result affects Pod Ready, EndpointSlice ready, and Deployment availability.",
+    "Distinguish container Running, Pod Ready, Deployment Available, endpoint eligibility, and a successful Field Notes request.",
+    "Explain why a new Running-but-not-Ready Pod can stall a rollout while old Pods continue serving.",
+    "Use rollout status and Deployment conditions to distinguish progressing, stalled, and completed states.",
+    "Keep liveness and startup actions separate from readiness without memorizing every probe option."
+  ],
+  "concepts_introduced": [
+    "concept-workload-health"
+  ],
+  "concepts_reinforced": [
+    "concept-controller-ownership",
+    "concept-pod-lifecycle",
+    "concept-network-path",
+    "concept-evidence-boundary"
+  ],
+  "vocabulary_introduced": [
+    "term-readiness",
+    "term-liveness"
+  ],
+  "vocabulary_reinforced": [
+    "term-verification",
+    "term-listener",
+    "term-timeout",
+    "term-rollout"
+  ],
+  "contrast_pairs": [
+    "contrast-readiness-liveness",
+    "contrast-service-application"
+  ],
+  "common_misconception": "A Running container is ready for traffic, a Ready Pod proves the application works for users, and a failed readiness probe restarts the container.",
+  "required_visual": "workload-health-signals.svg",
+  "required_patterns": [
+    "brain_check",
+    "diagram",
+    "command",
+    "output",
+    "wrong_turn",
+    "retrieval_check",
+    "completion_gate"
+  ],
+  "guided_activity": {
+    "title": "Trace one readiness result to its consumers",
+    "description": "Given a Field Notes candidate Pod whose process runs but readiness fails, predict Pod, EndpointSlice, Deployment, old-ReplicaSet, and user-path evidence before revealing the observed shape.",
+    "outcome_ids": [
+      "outcome-health-signals"
+    ]
+  },
+  "external_lab_ids": [
+    "lab-rollout-probe-recovery",
+    "lab-controller-transfer-challenge"
+  ],
+  "failure_exercise": {
+    "title": "The candidate revision never becomes available",
+    "description": "Distinguish probe failure, image failure, scheduling failure, and application-path failure using the cheapest evidence that separates them.",
+    "outcome_ids": [
+      "outcome-probe-recovery"
+    ]
+  },
+  "communication_exercise": {
+    "title": "Separate old-version availability from candidate readiness",
+    "description": "Write an update naming the stalled candidate, old-version availability, current Service endpoint set, request result, supported cause, and remaining unknown.",
+    "outcome_ids": [
+      "outcome-health-update"
+    ]
+  },
+  "interview_connection": "Explain readiness versus liveness through their consumers and actions, then explain why neither replaces a request through the actual user path.",
+  "production_translation": "Production probe timing should come from measured startup and failure behavior. This sequence keeps startup and liveness subordinate so the learner can first master the rollout-critical path from readiness to traffic eligibility and availability.",
+  "evidence_ids": [
+    "evidence-controllers-workload-lifecycle-record"
+  ],
+  "completion_gate": "Given a Running-but-not-Ready candidate, predict the Pod, EndpointSlice, Deployment, rollout, old-version, and user-path evidence and choose the next discriminating check.",
+  "cleanup_requirement": "This lesson changes no cluster state; the associated labs define recovery and cleanup.",
+  "safety_classification": "read-only",
+  "kubernetes_version_relevance": "Readiness, Pod Ready, EndpointSlice readiness, Deployment availability, progress deadlines, and core probe actions are stable across v1.32–v1.36.",
+  "related_ids": [
+    "lesson-controllers-rollouts",
+    "lab-rollout-probe-recovery",
+    "lab-controller-transfer-challenge",
+    "evidence-controllers-workload-lifecycle-record"
+  ],
+  "blocks": [
+    {
+      "type": "prose",
+      "title": "The controller needs a traffic-eligibility signal",
+      "paragraphs": [
+        "You can now trace who owns a Field Notes Pod and why a new ReplicaSet exists. A rolling update still needs a rule for when a candidate Pod is safe to count toward the handover. Process existence is too weak: Python can be running while the application is still initializing or unable to serve its configured dependency.",
+        "Readiness answers one operational question: should this Pod receive normal Service traffic now? It does not ask whether restarting would help, and it does not prove the whole user path."
+      ]
+    },
+    {
+      "type": "diagram",
+      "title": "One signal travels to several consumers",
+      "src": "assets/svg/workload-health-signals.svg",
+      "alt": "Startup gates other probes, readiness controls Service endpoint eligibility and Deployment availability, liveness can restart a container, and independent verification tests the real Field Notes user path.",
+      "long_description": [
+        "A startup probe, when configured, delays readiness and liveness evaluation until initialization succeeds.",
+        "A readiness result contributes to the Pod Ready condition and, for selector-backed Services, maps to endpoint readiness in EndpointSlices.",
+        "Deployment availability depends on Ready Pods remaining ready for minReadySeconds; a failed readiness probe does not restart the container.",
+        "Liveness asks whether kubelet should restart a local container. Independent verification sends a real request through the supported Field Notes path."
+      ]
+    },
+    {
+      "type": "brain_check",
+      "title": "Running, but eligible for what?",
+      "prompt": "A candidate Field Notes container is Running and answers /healthz, but its readiness probe returns HTTP 404. Predict Pod Ready, endpoint readiness, Deployment availability, container restart count, and whether old-version requests can still succeed.",
+      "answer": "The candidate Pod remains not Ready, its normal endpoint is not ready for Service traffic, and it does not add to Deployment available replicas. Readiness failure alone does not restart the container. With maxUnavailable zero, old Ready Pods can remain eligible and continue answering requests while the rollout stalls.",
+      "reasoning": [
+        "Running reports container state, not traffic eligibility.",
+        "Readiness controls Pod and endpoint eligibility without the liveness restart action.",
+        "The rolling strategy can preserve old available replicas until the candidate becomes available."
+      ]
+    },
+    {
+      "type": "prose",
+      "title": "Follow readiness from probe to rollout",
+      "paragraphs": [
+        "Kubelet executes the HTTP readiness probe. Repeated failure keeps the container running but sets the Pod Ready condition false. For a selector-backed Service, the EndpointSlice representation of that Pod maps readiness into endpoint conditions, so normal Service traffic excludes the candidate.",
+        "The Deployment controller observes that the new ReplicaSet has not produced an available replica. It can leave the old ReplicaSet at its safe count and report progress until progressDeadlineSeconds is exceeded. At that point the Progressing condition becomes False with reason ProgressDeadlineExceeded. Kubernetes reports the stall and keeps reconciling; it does not automatically roll back or correct the manifest."
+      ]
+    },
+    {
+      "type": "command",
+      "title": "Compare Pod readiness with endpoint eligibility",
+      "context": {
+        "machine": "Your workstation connected to the disposable Clusterwise context",
+        "user": "Your normal user with namespace read access",
+        "directory": "any directory",
+        "purpose": "Compare candidate Pod Ready conditions with the Service's EndpointSlice conditions",
+        "changes_state": false,
+        "safe_to_rerun": true
+      },
+      "command": "kubectl get pod -n clusterwise-field-notes -l app=field-notes-api -o custom-columns='POD:.metadata.name,REVISION:.metadata.annotations.clusterwise\\.io/revision,PHASE:.status.phase,READY:.status.conditions[?(@.type==\"Ready\")].status,RESTARTS:.status.containerStatuses[0].restartCount' && kubectl get endpointslice -n clusterwise-field-notes -l kubernetes.io/service-name=field-notes-api -o jsonpath='{range .items[*].endpoints[*]}{.targetRef.name}{\" ready=\"}{.conditions.ready}{\" serving=\"}{.conditions.serving}{\" terminating=\"}{.conditions.terminating}{\"\\n\"}{end}'",
+      "explanation": "The first view asks kubelet-reported Pod state; the second asks what the Service endpoint controller published. Match by Pod name rather than assuming every Running Pod is eligible.",
+      "expected_state": "Healthy old Pods show Ready True and ready endpoints. A failing candidate can show phase Running, Ready False, restart count 0, and no ready endpoint entry for normal traffic."
+    },
+    {
+      "type": "output",
+      "title": "A candidate can run without joining traffic",
+      "output": "POD                                  REVISION          PHASE     READY   RESTARTS\nfield-notes-api-6f8c7c9d8b-a1b2c  healthy-baseline  Running   True    0\nfield-notes-api-6f8c7c9d8b-d3e4f  healthy-baseline  Running   True    0\nfield-notes-api-79b5486b96-g5h6j  candidate-a       Running   False   0\n\nfield-notes-api-6f8c7c9d8b-a1b2c ready=true serving=true terminating=false\nfield-notes-api-6f8c7c9d8b-d3e4f ready=true serving=true terminating=false",
+      "interpretation": "The candidate process runs and has not restarted, but readiness excludes it from normal Service traffic. Two old Pods remain eligible. This explains how a rollout can stall without making the currently served version unavailable.",
+      "variability_note": "Hashes, suffixes, endpoint order, and empty condition rendering vary. Some tools may display a not-ready endpoint explicitly; the claim to preserve is whether the candidate is eligible for normal Service traffic."
+    },
+    {
+      "type": "wrong_turn",
+      "title": "Make readiness and liveness identical",
+      "claim": "If the readiness check is important, use it for liveness too so Kubernetes restarts the Pod until it becomes healthy.",
+      "why_plausible": "Both probes can use the same HTTP mechanism, and restart sometimes clears a local deadlock.",
+      "accurate_part": "A narrowly local, unrecoverable process failure can justify liveness restart after an appropriate threshold.",
+      "correction": "Choose by action, not by syntax. Readiness removes traffic eligibility. Liveness asks kubelet to kill and restart the container. A dependency-sensitive readiness check copied into liveness can turn a shared dependency failure into a restart storm.",
+      "operational_consequence": "Restart churn erases evidence, adds load, and can remove every otherwise recoverable replica at once."
+    },
+    {
+      "type": "prose",
+      "title": "Read rollout state as a changing observation",
+      "paragraphs": [
+        "kubectl rollout status watches the current rollout. A waiting message is not a diagnosis. If the progress deadline is exceeded, the command returns non-zero and the Deployment condition records ProgressDeadlineExceeded. That proves the controller did not observe sufficient progress within the declared deadline; it does not prove why.",
+        "Use ReplicaSet counts to find the candidate generation, Pod conditions to locate readiness, events to see probe results or scheduling/image failures, logs only when application behavior is implicated, and EndpointSlices plus a real request to separate candidate eligibility from current user impact."
+      ]
+    },
+    {
+      "type": "command",
+      "title": "Ask whether the controller is progressing, stalled, or complete",
+      "context": {
+        "machine": "Your workstation connected to the disposable Clusterwise context",
+        "user": "Your normal user with namespace read access",
+        "directory": "any directory",
+        "purpose": "Read rollout watch result and bounded Deployment conditions",
+        "changes_state": false,
+        "safe_to_rerun": true
+      },
+      "command": "kubectl rollout status deployment/field-notes-api -n clusterwise-field-notes --timeout=25s; kubectl get deployment field-notes-api -n clusterwise-field-notes -o jsonpath='{range .status.conditions[*]}{.type}{\"=\"}{.status}{\" reason=\"}{.reason}{\" message=\"}{.message}{\"\\n\"}{end}'",
+      "explanation": "The bounded timeout prevents an endless watch. Treat a non-zero exit as a reason to inspect conditions and lower-level evidence, not as the diagnosis itself.",
+      "expected_state": "Healthy source completes with exit 0 and NewReplicaSetAvailable. The seeded candidate exceeds its progress deadline and reports Progressing=False reason=ProgressDeadlineExceeded while Available may remain True because old Pods still satisfy minimum availability."
+    },
+    {
+      "type": "output",
+      "title": "Stalled and available can both be true",
+      "output": "error: deployment \"field-notes-api\" exceeded its progress deadline\nAvailable=True reason=MinimumReplicasAvailable message=Deployment has minimum availability.\nProgressing=False reason=ProgressDeadlineExceeded message=ReplicaSet \"field-notes-api-79b5486b96\" has timed out progressing.",
+      "interpretation": "The candidate failed to progress within the deadline, while the Deployment still has minimum availability from old replicas. This is a stalled rollout, not enough evidence to call the current user path down.",
+      "variability_note": "Condition order and exact messages vary. Preserve type, status, reason, relevant ReplicaSet, current counts, and the independent request result."
+    },
+    {
+      "type": "retrieval_check",
+      "title": "Choose the next discriminating evidence",
+      "paragraphs": [
+        "The candidate is Pending. Explain why readiness events are not the first evidence.",
+        "The candidate is Running, Ready False, restart count 0. Name the next two observations that distinguish probe declaration from application behavior.",
+        "The candidate is Ready and in the EndpointSlice, but the real Field Notes request fails. Explain which controller claims succeeded and which path remains broken.",
+        "Available=True and Progressing=False. Explain how both can be accurate at the same time."
+      ]
+    },
+    {
+      "type": "prose",
+      "title": "The failure lab begins with conflicting healthy-looking signals",
+      "paragraphs": [
+        "You will apply a candidate source, observe a non-converging rollout, and decide what to inspect next from the evidence in front of you. The title and opening do not name the seeded defect. Recovery must correct the declared source, converge a new revision, restore endpoint eligibility, and pass the same Field Notes request users depend on."
+      ]
+    },
+    {
+      "type": "completion_gate",
+      "title": "Readiness and rollout gate",
+      "prompt": "Explain the complete chain without turning any one signal into application truth.",
+      "items": [
+        "Trace readiness from kubelet probe to Pod Ready, EndpointSlice eligibility, and Deployment availability.",
+        "Explain why readiness failure alone does not restart a container.",
+        "Explain how old replicas can keep serving during a stalled candidate rollout.",
+        "Interpret Available=True with Progressing=False.",
+        "Choose the next evidence for Pending, Running-not-Ready, and Ready-but-request-failing candidates."
+      ],
+      "redact": [
+        "Kubeconfig data",
+        "private endpoints",
+        "tokens",
+        "unrelated events"
+      ]
+    }
   ]
 }

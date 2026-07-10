@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en" class="no-js">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Place admission after authorization, then read the Field Notes security context as enforceable process constraints rather than decorative YAML.">
+  <meta name="generator" content="Clusterwise standard-library static generator">
+  <meta name="clusterwise-route" content="lessons/admission-workload-security/index.html">
+  <title>Admission and workload security: allowed request, constrained object · Clusterwise</title>
+  <meta property="og:title" content="Admission and workload security: allowed request, constrained object · Clusterwise">
+  <meta property="og:description" content="Place admission after authorization, then read the Field Notes security context as enforceable process constraints rather than decorative YAML.">
+  <meta property="og:type" content="article">
+  <meta property="og:image" content="../../assets/brand/social-card-1200x630.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="../../assets/brand/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="icon" href="../../assets/brand/favicon-64.png" sizes="64x64" type="image/png">
+  <link rel="apple-touch-icon" href="../../assets/brand/app-icon-512.png">
+  <link rel="stylesheet" href="../../assets/css/fonts.css">
+  <link rel="stylesheet" href="../../assets/css/tokens.css">
+  <link rel="stylesheet" href="../../assets/css/base.css">
+  <link rel="stylesheet" href="../../assets/css/layout.css">
+  <link rel="stylesheet" href="../../assets/css/typography.css">
+  <link rel="stylesheet" href="../../assets/css/patterns.css">
+  <link rel="stylesheet" href="../../assets/css/code.css">
+  <link rel="stylesheet" href="../../assets/css/navigation.css">
+  <link rel="stylesheet" href="../../assets/css/diagrams.css">
+  <link rel="stylesheet" href="../../assets/css/utilities.css">
+  <link rel="stylesheet" href="../../assets/css/print.css" media="print">
+  <script defer src="../../assets/js/navigation.js"></script>
+  <script defer src="../../assets/js/copy.js"></script>
+  <script defer src="../../assets/js/progress.js"></script>
+
+</head>
+<body class="page-lesson">
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+  <header class="site-header">
+    <div class="site-header__inner">
+      <a class="brand" href="../../index.html" aria-label="Clusterwise home">
+        <img class="brand__mark" src="../../assets/brand/otto-icon.svg" alt="" width="46" height="40">
+        <span><strong>clusterwise</strong><small>Kubernetes, understood.</small></span>
+      </a>
+      <button class="nav-toggle js-only" type="button" aria-expanded="false" aria-controls="primary-navigation">Menu</button>
+      <nav id="primary-navigation" class="primary-nav" aria-label="Primary navigation">
+        <ul class="primary-nav__list"><li><a href="../../start-here/index.html">Start here</a></li><li><a href="../../path/index.html">Learning path</a></li><li><a href="../../curriculum/index.html">Curriculum</a></li><li><a href="../../labs/index.html">Labs</a></li><li><a href="../../vocabulary/index.html">Vocabulary</a></li><li><a href="../../troubleshooting/index.html">Troubleshooting</a></li><li><a href="../../search/index.html">Search</a></li></ul>
+      </nav>
+    </div>
+  </header>
+  <nav class="breadcrumbs" aria-label="Breadcrumb"><ol><li><a href="../../index.html">Home</a></li><li><a href="../../path/index.html">Learning path</a></li><li><a href="../../path/index.html">Enforce security and access</a></li><li aria-current="page">Admission and workload security: allowed request, constrained object</li></ol></nav>
+  <main id="main-content" tabindex="-1">
+    <aside class="learning-context" aria-label="Learning location" data-path-step="lesson-admission-workload-security" data-path-title="Full Kubernetes apprenticeship" data-sequence-title="Enforce security and access" data-step-position="2" data-step-total="5"><div class="learning-context__location"><p class="learning-context__path">Enforce security and access <span>Step 2 of 5</span></p><p>Identity and policy become meaningful after learners can trace the objects, workloads, traffic, configuration, and data they protect.</p></div><dl><div><dt>Bring</dt><dd>Inspect peer identity and trust; Reason about selectors and scope; Manage configuration and storage</dd></div><div><dt>Building</dt><dd>Enforce identity and access</dd></div></dl><a href="../../path/index.html#sequence-security-access">View this sequence</a></aside><div class="page-shell"><article class="lesson-content"><header class="page-intro"><p class="eyebrow">Concept lesson</p><h1>Admission and workload security: allowed request, constrained object</h1><p class="lede">Place admission after authorization, then read the Field Notes security context as enforceable process constraints rather than decorative YAML.</p><details class="page-meta"><summary>Scope, effort, and review boundary</summary><dl class="meta-list"><div><dt>Content type</dt><dd>Concept lesson</dd></div><div><dt>Review stage</dt><dd>editorially-reviewed</dd></div><div><dt>Difficulty</dt><dd>intermediate</dd></div><div><dt>Estimated effort</dt><dd>55–75 minutes</dd></div><div><dt>Technical review</dt><dd>2026-07-10</dd></div><div><dt>Kubernetes scope</dt><dd>v1.32–v1.36; v1.36 docs reviewed</dd></div></dl></details></header><section id="authorization-is-necessary-not-sufficient" class="content-section"><h2>Authorization is necessary, not sufficient</h2><p>RBAC can allow a controller to create a Pod whose specification is still invalid or violates policy. Admission evaluates the object after authorization and before persistence.</p><p>After persistence, scheduler, kubelet, runtime, and network implementation enforce different parts. Keep those owners separate.</p></section><section id="request-time-policy-versus-runtime-constraint" class="content-section"><h2>Request-time policy versus runtime constraint</h2><p>Admission may default, mutate, validate, or reject an object. It does not continuously police a running process. The kubelet and runtime apply runAsNonRoot, seccomp, dropped capabilities, and privilege-escalation settings when creating containers.</p><p>NetworkPolicy governs selected traffic where a supporting CNI enforces it. It does not replace API authorization or process isolation.</p></section><section id="what-does-runasnonroot-prove" class="pattern pattern--brain_check"><p class="pattern__label">Brain Check</p><h2>What does runAsNonRoot prove?</h2><p class="pattern__prompt">The Pod spec sets runAsNonRoot and the container starts. Can you conclude the ServiceAccount cannot read Secrets?</p><details><summary>Compare your prediction</summary><p><strong>Answer:</strong> No. Process user constraints and API authorization are different boundaries. Inspect RBAC for Secret access.</p><ul><li>SecurityContext affects runtime process creation.</li><li>ServiceAccount and RBAC affect API requests.</li><li>One successful control cannot stand in for the other.</li></ul></details></section><section id="apply-the-model-to-field-notes" class="content-section"><h2>Apply the model to Field Notes</h2><p>Field Notes runs as UID 10001, drops all capabilities, disables privilege escalation, and uses RuntimeDefault seccomp. The lab inspects those declared constraints and verifies the process UID without exposing credentials.</p><p>The next sequence needs evidence from several layers to decide whether a failure is identity, policy, runtime, application, or dependency.</p></section><section id="security-boundary-map" class="pattern pattern--evidence_desk"><p class="pattern__label">Evidence Desk</p><h2>Security boundary map</h2><p class="pattern__prompt">Assign each claim to its owner.</p><ul><li>Authentication: principal</li><li>Authorization: RBAC tuple</li><li>Admission: allowed or rejected object</li><li>Runtime: UID, capabilities, seccomp, privilege escalation</li><li>Network: selected traffic policy and implementation</li><li>Application: credential use and user-path behavior</li></ul></section><section id="operational-boundary-and-transfer" class="content-section"><h2>Operational boundary and transfer</h2><p>A managed platform may add provider admission and workload identity. The diagnostic method still asks which component made the decision and what artifact records it.</p><p>Observability becomes the method for combining these bounded signals without treating any one as the whole truth.</p></section><section id="lesson-gate" class="pattern pattern--completion_gate"><p class="pattern__label">Completion Gate</p><h2>Lesson gate</h2><p class="pattern__prompt">Trace one Pod create request end to end and connect each securityContext field to a runtime constraint.</p><ul><li>Order the API request stages.</li><li>Explain three securityContext controls.</li><li>Separate RBAC, admission, runtime, and network policy.</li><li>Name evidence for each.</li><li>Bridge to multi-signal investigation.</li></ul><h3>Redact or protect</h3><ul><li>Credentials, tokens, private endpoints, internal names, and unnecessary infrastructure identifiers</li></ul><div class="progress-control"><label><input type="checkbox" data-progress-id="lesson-admission-workload-security:completion"> Mark locally after you can prove this gate</label><p class="progress-note">Stored only in this browser when local storage is available. This check does not grade or verify your work.</p></div></section><section class="next-action"><p class="pattern__label">Primary continuation</p><h2>Next: Lab: prove Field Notes identity and access boundaries</h2><p>Use competing hypotheses to investigate a realistic failure.</p><a class="button" href="../../labs/field-notes-access-boundaries/index.html">Continue in Enforce security and access</a></section><details class="related"><summary>Explore nearby resources</summary><ul><li><a href="../../labs/field-notes-access-boundaries/index.html">Lab: prove Field Notes identity and access boundaries</a></li><li><a href="../../portfolio/security-access-record/index.html">Evidence gate: workload identity and access</a></li></ul></details><section id="sources" class="source-notes"><h2>Sources and review boundary</h2><p>Sources support technical traceability. Clusterwise explanations and examples are original unless stated otherwise.</p><ul><li><a href="https://kubernetes.io/docs/reference/access-authn-authz/admission-controllers/">Admission Control</a><span>v1.36 documentation served 2026-07-10 · reviewed 2026-07-10</span></li><li><a href="https://kubernetes.io/docs/concepts/security/service-accounts/">Service Accounts</a><span>v1.36 documentation served 2026-07-10 · reviewed 2026-07-10</span></li><li><a href="https://kubernetes.io/docs/concepts/workloads/pods/">Pods</a><span>v1.36 documentation served 2026-07-10 · reviewed 2026-07-10</span></li></ul></section></article><aside class="toc-rail"><nav class="page-toc" aria-label="On this page"><h2>On this page</h2><ol><li><a href="#authorization-is-necessary-not-sufficient">Authorization is necessary, not sufficient</a></li><li><a href="#request-time-policy-versus-runtime-constraint">Request-time policy versus runtime constraint</a></li><li><a href="#apply-the-model-to-field-notes">Apply the model to Field Notes</a></li><li><a href="#operational-boundary-and-transfer">Operational boundary and transfer</a></li><li><a href="#lesson-gate">Lesson gate</a></li><li><a href="#sources">Sources</a></li></ol></nav></aside></div>
+  </main>
+  <footer class="site-footer">
+    <div class="site-footer__inner">
+      <p><strong>Clusterwise</strong> is an original, offline-capable Kubernetes apprenticeship.</p>
+      <p>Foundation release 0.1.0 · No analytics · Progress stays in your browser.</p>
+      <nav aria-label="Project links">
+        <a href="../../path/index.html">Learning path</a>
+        <a href="../../curriculum/index.html">Curriculum</a>
+        <a href="../../portfolio/index.html">Evidence</a>
+        <a href="../../search/index.html">Search</a>
+      </nav>
+    </div>
+  </footer>
+  <div id="global-status" class="visually-hidden" aria-live="polite"></div>
+</body>
+</html>

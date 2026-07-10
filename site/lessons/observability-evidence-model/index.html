@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en" class="no-js">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Combine events, conditions, logs, status, EndpointSlices, and user requests into a timeline without asking one signal to prove the whole incident.">
+  <meta name="generator" content="Clusterwise standard-library static generator">
+  <meta name="clusterwise-route" content="lessons/observability-evidence-model/index.html">
+  <title>Observability: signals are witnesses, not verdicts · Clusterwise</title>
+  <meta property="og:title" content="Observability: signals are witnesses, not verdicts · Clusterwise">
+  <meta property="og:description" content="Combine events, conditions, logs, status, EndpointSlices, and user requests into a timeline without asking one signal to prove the whole incident.">
+  <meta property="og:type" content="article">
+  <meta property="og:image" content="../../assets/brand/social-card-1200x630.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="../../assets/brand/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="icon" href="../../assets/brand/favicon-64.png" sizes="64x64" type="image/png">
+  <link rel="apple-touch-icon" href="../../assets/brand/app-icon-512.png">
+  <link rel="stylesheet" href="../../assets/css/fonts.css">
+  <link rel="stylesheet" href="../../assets/css/tokens.css">
+  <link rel="stylesheet" href="../../assets/css/base.css">
+  <link rel="stylesheet" href="../../assets/css/layout.css">
+  <link rel="stylesheet" href="../../assets/css/typography.css">
+  <link rel="stylesheet" href="../../assets/css/patterns.css">
+  <link rel="stylesheet" href="../../assets/css/code.css">
+  <link rel="stylesheet" href="../../assets/css/navigation.css">
+  <link rel="stylesheet" href="../../assets/css/diagrams.css">
+  <link rel="stylesheet" href="../../assets/css/utilities.css">
+  <link rel="stylesheet" href="../../assets/css/print.css" media="print">
+  <script defer src="../../assets/js/navigation.js"></script>
+  <script defer src="../../assets/js/copy.js"></script>
+  <script defer src="../../assets/js/progress.js"></script>
+
+</head>
+<body class="page-lesson">
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+  <header class="site-header">
+    <div class="site-header__inner">
+      <a class="brand" href="../../index.html" aria-label="Clusterwise home">
+        <img class="brand__mark" src="../../assets/brand/otto-icon.svg" alt="" width="46" height="40">
+        <span><strong>clusterwise</strong><small>Kubernetes, understood.</small></span>
+      </a>
+      <button class="nav-toggle js-only" type="button" aria-expanded="false" aria-controls="primary-navigation">Menu</button>
+      <nav id="primary-navigation" class="primary-nav" aria-label="Primary navigation">
+        <ul class="primary-nav__list"><li><a href="../../start-here/index.html">Start here</a></li><li><a href="../../path/index.html">Learning path</a></li><li><a href="../../curriculum/index.html">Curriculum</a></li><li><a href="../../labs/index.html">Labs</a></li><li><a href="../../vocabulary/index.html">Vocabulary</a></li><li><a href="../../troubleshooting/index.html">Troubleshooting</a></li><li><a href="../../search/index.html">Search</a></li></ul>
+      </nav>
+    </div>
+  </header>
+  <nav class="breadcrumbs" aria-label="Breadcrumb"><ol><li><a href="../../index.html">Home</a></li><li><a href="../../path/index.html">Learning path</a></li><li><a href="../../path/index.html">Observe and troubleshoot the whole system</a></li><li aria-current="page">Observability: signals are witnesses, not verdicts</li></ol></nav>
+  <main id="main-content" tabindex="-1">
+    <aside class="learning-context" aria-label="Learning location" data-path-step="lesson-observability-evidence-model" data-path-title="Full Kubernetes apprenticeship" data-sequence-title="Observe and troubleshoot the whole system" data-step-position="1" data-step-total="5"><div class="learning-context__location"><p class="learning-context__path">Observe and troubleshoot the whole system <span>Step 1 of 5</span></p><p>The learner now has mechanisms to observe; telemetry can be introduced as bounded evidence rather than as dashboards detached from system behavior.</p></div><dl><div><dt>Bring</dt><dd>Investigate with competing hypotheses; Trace a Service request; Enforce identity and access</dd></div><div><dt>Building</dt><dd>Observe a distributed system</dd></div></dl><a href="../../path/index.html#sequence-observability-troubleshooting">View this sequence</a></aside><div class="page-shell"><article class="lesson-content"><header class="page-intro"><p class="eyebrow">Concept lesson</p><h1>Observability: signals are witnesses, not verdicts</h1><p class="lede">Combine events, conditions, logs, status, EndpointSlices, and user requests into a timeline without asking one signal to prove the whole incident.</p><details class="page-meta"><summary>Scope, effort, and review boundary</summary><dl class="meta-list"><div><dt>Content type</dt><dd>Concept lesson</dd></div><div><dt>Review stage</dt><dd>editorially-reviewed</dd></div><div><dt>Difficulty</dt><dd>intermediate</dd></div><div><dt>Estimated effort</dt><dd>55–75 minutes</dd></div><div><dt>Technical review</dt><dd>2026-07-10</dd></div><div><dt>Kubernetes scope</dt><dd>v1.32–v1.36; v1.36 docs reviewed</dd></div></dl></details></header><section id="more-layers-create-more-plausible-stories" class="content-section"><h2>More layers create more plausible stories</h2><p>The learner can now name every major boundary around Field Notes. That makes guessing easier, not safer: many layers can produce the same timeout or unavailable symptom.</p><p>Observability is the discipline of choosing witnesses. Each signal saw a different boundary, over a different time window, with different retention.</p></section><section id="question-witness-boundary-timestamp" class="content-section"><h2>Question, witness, boundary, timestamp</h2><p>Events report discrete Kubernetes observations and may expire. Conditions summarize current controller or object judgments. Logs record process output. Metrics aggregate numeric behavior. Traces follow instrumented requests. A user-path check observes an outcome.</p><p>A strong investigation begins with impact and a time window, ranks hypotheses, then selects the cheapest signal that makes those hypotheses predict different results.</p></section><section id="readiness-falls-what-disappears-next" class="pattern pattern--brain_check"><p class="pattern__label">Brain Check</p><h2>Readiness falls; what disappears next?</h2><p class="pattern__prompt">Field Notes readiness checks an unreachable dependency. The process remains alive. Predict liveness, Pod Ready, EndpointSlice ready membership, and direct /healthz.</p><details><summary>Compare your prediction</summary><p><strong>Answer:</strong> Liveness remains healthy, Pod Ready becomes false, the endpoint becomes ineligible for ordinary Service traffic, and direct /healthz still returns success.</p><ul><li>The process and handler are alive.</li><li>Readiness owns traffic eligibility, not process restart.</li><li>The dependency evidence should appear in /readyz and application status/log context.</li></ul></details></section><section id="apply-the-model-to-field-notes" class="content-section"><h2>Apply the model to Field Notes</h2><p>The observability lab applies a dependency-outage overlay, captures the five-source timeline, then restores the base and verifies endpoint and user-path recovery.</p><p>No metrics server or external log backend is assumed. The lesson explicitly states that native evidence is sufficient for this bounded incident but not a production observability platform.</p></section><section id="signal-selection-matrix" class="pattern pattern--evidence_desk"><p class="pattern__label">Evidence Desk</p><h2>Signal selection matrix</h2><p class="pattern__prompt">For each question, choose the witness.</p><ul><li>User impact: original request</li><li>Controller progress: Deployment conditions</li><li>Eligibility: Pod Ready and EndpointSlice conditions</li><li>Mechanism: readiness response and application logs</li><li>Cluster action: events</li><li>Recovery: conditions plus original request</li></ul></section><section id="operational-boundary-and-transfer" class="content-section"><h2>Operational boundary and transfer</h2><p>The same method applies to storage, access, and node incidents: change the witnesses, keep the hypothesis discipline.</p><p>The next lesson turns the method into a repeatable incident loop that reduces guidance.</p></section><section id="lesson-gate" class="pattern pattern--completion_gate"><p class="pattern__label">Completion Gate</p><h2>Lesson gate</h2><p class="pattern__prompt">Build a bounded timeline and defend why each signal was selected.</p><ul><li>Bound six signal types.</li><li>Predict the readiness cascade.</li><li>Build a timeline.</li><li>Name missing telemetry honestly.</li><li>Bridge to independent troubleshooting.</li></ul><h3>Redact or protect</h3><ul><li>Credentials, tokens, private endpoints, internal names, and unnecessary infrastructure identifiers</li></ul><div class="progress-control"><label><input type="checkbox" data-progress-id="lesson-observability-evidence-model:completion"> Mark locally after you can prove this gate</label><p class="progress-note">Stored only in this browser when local storage is available. This check does not grade or verify your work.</p></div></section><section class="next-action"><p class="pattern__label">Primary continuation</p><h2>Next: Structured troubleshooting: reduce uncertainty safely</h2><p>Build the next part of the model.</p><a class="button" href="../structured-incident-method/index.html">Continue in Observe and troubleshoot the whole system</a></section><details class="related"><summary>Explore nearby resources</summary><ul><li><a href="../../labs/field-notes-observability-incident/index.html">Lab: investigate a readiness and dependency incident</a></li><li><a href="../../portfolio/observability-record/index.html">Evidence gate: observability and structured investigation</a></li></ul></details><section id="sources" class="source-notes"><h2>Sources and review boundary</h2><p>Sources support technical traceability. Clusterwise explanations and examples are original unless stated otherwise.</p><ul><li><a href="https://kubernetes.io/docs/concepts/cluster-administration/observability/">Observability</a><span>v1.36 documentation served 2026-07-10 · reviewed 2026-07-10</span></li><li><a href="https://kubernetes.io/docs/concepts/cluster-administration/logging/">Logging Architecture</a><span>v1.36 documentation served 2026-07-10 · reviewed 2026-07-10</span></li><li><a href="https://kubernetes.io/docs/tasks/debug/debug-application/debug-pods/">Debug Pods</a><span>v1.36 documentation served 2026-07-09 · reviewed 2026-07-09</span></li></ul></section></article><aside class="toc-rail"><nav class="page-toc" aria-label="On this page"><h2>On this page</h2><ol><li><a href="#more-layers-create-more-plausible-stories">More layers create more plausible stories</a></li><li><a href="#question-witness-boundary-timestamp">Question, witness, boundary, timestamp</a></li><li><a href="#apply-the-model-to-field-notes">Apply the model to Field Notes</a></li><li><a href="#operational-boundary-and-transfer">Operational boundary and transfer</a></li><li><a href="#lesson-gate">Lesson gate</a></li><li><a href="#sources">Sources</a></li></ol></nav></aside></div>
+  </main>
+  <footer class="site-footer">
+    <div class="site-footer__inner">
+      <p><strong>Clusterwise</strong> is an original, offline-capable Kubernetes apprenticeship.</p>
+      <p>Foundation release 0.1.0 · No analytics · Progress stays in your browser.</p>
+      <nav aria-label="Project links">
+        <a href="../../path/index.html">Learning path</a>
+        <a href="../../curriculum/index.html">Curriculum</a>
+        <a href="../../portfolio/index.html">Evidence</a>
+        <a href="../../search/index.html">Search</a>
+      </nav>
+    </div>
+  </footer>
+  <div id="global-status" class="visually-hidden" aria-live="polite"></div>
+</body>
+</html>

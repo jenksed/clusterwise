@@ -18,6 +18,7 @@ from search_index import build_index
 INDEX_ROUTES = {
     "home": Path("index.html"),
     "start-here": Path("start-here/index.html"),
+    "path": Path("path/index.html"),
     "curriculum": Path("curriculum/index.html"),
     "phases": Path("curriculum/phases/index.html"),
     "modules": Path("curriculum/modules/index.html"),
@@ -50,7 +51,7 @@ def simple_crumbs(route: Path, title: str, parent: tuple[str, Path] | None = Non
 
 def home_main(project: Project, route: Path) -> str:
     lesson = project.documents_by_id["lesson-learning-from-evidence"]
-    published_count = sum(1 for module in project.registries["modules"] if module["id"] in project.documents_by_id)
+    published_count = sum(1 for sequence in project.registries["path"]["sequences"] if sequence["status"] == "available")
     return f'''
 <section class="hero">
   <div class="hero__content">
@@ -59,7 +60,7 @@ def home_main(project: Project, route: Path) -> str:
     <p class="hero__lede">Learn to observe Kubernetes, investigate failures from evidence, explain findings precisely, and preserve credible proof of what you can do.</p>
     <div class="hero__actions">
       <a class="button" href="{e(href(route, INDEX_ROUTES['start-here']))}">Start here</a>
-      <a class="text-link" href="{e(href(route, lesson.route))}">Begin the first lesson</a>
+      <a class="text-link" href="{e(href(route, INDEX_ROUTES['path']))}">See the full learning path</a>
     </div>
     <p class="hero__scope">New here? <a href="{e(href(route, INDEX_ROUTES['start-here']))}">Start here</a> explains who this is for, what you need, and the exact order to follow.</p>
   </div>
@@ -67,9 +68,15 @@ def home_main(project: Project, route: Path) -> str:
     <img class="hero__otto" src="{e(href(route, Path('assets/brand/otto-primary.svg')))}" alt="" width="132" height="115">
     <p class="pattern__label">Foundation release · v0.1</p>
     <h2>Foundations before orchestration</h2>
-    <p>{published_count} of 76 modules are published today: learning and career orientation, systems foundations, the first Kubernetes sequence, and the complete workloads-and-scheduling and networking phases. Every unexecuted lab remains visibly below validated status.</p>
+    <p>{published_count} of 15 capability sequences are available today, from evidence and machine foundations through Kubernetes traffic. Every unexecuted lab remains below lab-validated, and no page is labeled learner-tested or stable.</p>
     <a href="{e(href(route, INDEX_ROUTES['curriculum']))}">See what is published and what is planned</a>
   </aside>
+</section>
+<section class="home-section resume-panel" data-resume-panel hidden aria-labelledby="resume-heading">
+  <p class="eyebrow">Continue where you stopped</p>
+  <h2 id="resume-heading" data-resume-title>Your last learning step</h2>
+  <p data-resume-context></p>
+  <a class="button" data-resume-link href="{e(href(route, lesson.route))}">Continue</a>
 </section>
 <section class="home-section">
   <p class="eyebrow">The learning cycle</p>
@@ -101,6 +108,52 @@ def home_main(project: Project, route: Path) -> str:
   </div>
 </section>
 '''
+
+
+def canonical_start_here_main(project: Project, route: Path) -> str:
+    first_sequence = project.registries["path"]["sequences"][0]
+    first_doc = project.documents_by_id[first_sequence["steps"][0]["content_id"]]
+    return f'''<div class="index-shell start-here">
+  <header class="index-intro index-intro--otto">
+    <img class="intro-otto" src="{e(href(route, Path('assets/brand/otto-primary.svg')))}" alt="Otto, the Clusterwise octopus learning companion, holding a terminal, a magnifying glass, and a YAML file" width="184" height="160">
+    <div><p class="eyebrow">Start here</p><h1>One route. Evidence at every boundary.</h1>
+    <p class="lede">Clusterwise begins with the machine beneath Kubernetes, then reuses the same evidence discipline across objects, controllers, scheduling, and traffic.</p>
+    <div class="index-actions"><a class="button" href="{e(href(route, first_doc.route))}">Begin the first sequence</a><a class="text-link" href="{e(href(route, INDEX_ROUTES['path']))}">Open the 15-sequence map</a></div></div>
+  </header>
+  <section class="start-block"><h2>What you need</h2><p>You should be comfortable typing commands in a terminal and willing to inspect their output. Kubernetes knowledge is not required. Later labs name their own disposable Linux, container, or cluster environment; Clusterwise never needs your credentials.</p></section>
+  <section class="start-block"><h2>How to work</h2><div class="contrast-grid"><article><h3>Learn before changing state</h3><p>Lessons and worked incidents build the model. Commands answer explicit questions and show what their output proves and does not prove.</p></article><article><h3>Run only bounded labs</h3><p>Labs name the machine, user, state change, safety boundary, expected evidence, reset, and cleanup. An unexecuted lab is labeled honestly.</p></article></div></section>
+  <section class="start-block"><h2>Keep one private evidence journal</h2><p>For each meaningful step, record the question, prediction, selected evidence, interpretation, remaining unknown, correction, verification, and any redaction. Page completion is a convenience; capability proof is the goal.</p></section>
+  <section class="start-block"><h2>Career material waits for evidence</h2><p>Role mapping, interview practice, and portfolio work remain available, but the required path does not ask you to manufacture professional claims before you have technical work to discuss.</p></section>
+  <section class="start-block"><h2>Begin with the learning method</h2><p>{e(first_sequence['why_now'])}</p><p><a class="button" href="{e(href(route, first_doc.route))}">Start: {e(first_doc.title)}</a></p></section>
+</div>'''
+
+
+def path_main(project: Project, route: Path) -> str:
+    docs = project.documents_by_id
+    capability_map = {record["id"]: record["title"] for record in project.registries["capabilities"]}
+    sections = []
+    for sequence in project.registries["path"]["sequences"]:
+        capability_summary = "".join(
+            f'<div><dt>{label}</dt><dd>{e("; ".join(capability_map[item] for item in sequence[field])) if sequence[field] else "None yet"}</dd></div>'
+            for label, field in (("Requires", "requires"), ("Builds", "teaches"), ("Proves", "proves"), ("Unlocks", "unlocks"))
+        )
+        if sequence["steps"]:
+            steps = []
+            for index, step in enumerate(sequence["steps"], 1):
+                doc = docs[step["content_id"]]
+                requirement = "Required" if step["required"] else "Optional retrieval"
+                steps.append(
+                    f'<li data-path-map-id="{e(doc.id)}"><span class="path-step__index">{index}</span><div><p class="path-step__kind">{e(step["mode"].title())} · {requirement}</p>'
+                    f'<h3><a href="{e(href(route, doc.route))}">{e(doc.title)}</a></h3><p>{e(doc.data["summary"])}</p></div></li>'
+                )
+            step_html = '<ol class="path-steps path-steps--sequence">' + "".join(steps) + '</ol>'
+        else:
+            step_html = '<p class="planned-sequence">This sequence is designed but has no published teaching pages. Planned material is not counted as learner-ready.</p>'
+        sections.append(
+            f'<section id="{e(sequence["id"])}" class="sequence-map sequence-map--{e(sequence["status"])}"><header><p class="phase-number">Sequence {sequence["order"]} · {e(sequence["status"])}</p>'
+            f'<h2>{e(sequence["title"])}</h2><p>{e(sequence["why_now"])}</p></header><dl class="sequence-capabilities">{capability_summary}</dl>{step_html}</section>'
+        )
+    return f'''<div class="index-shell path-map"><header class="index-intro"><p class="eyebrow">Canonical apprenticeship</p><h1>{e(project.registries['path']['title'])}</h1><p class="lede">{e(project.registries['path']['summary'])}</p><p>Follow required steps in order. Optional retrieval can wait. Planned sequences show the intended destination without pretending unfinished content is available.</p></header>{''.join(sections)}</div>'''
 
 
 def start_here_main(project: Project, route: Path) -> str:
@@ -359,7 +412,10 @@ def build_site(output: Path, root: Path = ROOT) -> int:
 
     route = INDEX_ROUTES["start-here"]
     start_here_summary = "New to Clusterwise? The recommended order, what you need, the difference between lessons and labs, and where to begin."
-    write_page(output, route, render_page(template, route, "Start here", start_here_summary, start_here_main(project, route), simple_crumbs(route, "Start here"), "page-index"))
+    write_page(output, route, render_page(template, route, "Start here", start_here_summary, canonical_start_here_main(project, route), simple_crumbs(route, "Start here"), "page-index"))
+
+    route = INDEX_ROUTES["path"]
+    write_page(output, route, render_page(template, route, "Learning path", project.registries["path"]["summary"], path_main(project, route), simple_crumbs(route, "Learning path"), "page-index"))
 
     route = INDEX_ROUTES["curriculum"]
     write_page(output, route, render_page(template, route, "Curriculum overview", "Explore all 13 Clusterwise learning phases and 76 modules.", curriculum_main(project, route), simple_crumbs(route, "Curriculum overview"), "page-index"))
@@ -406,6 +462,7 @@ def build_site(output: Path, root: Path = ROOT) -> int:
     shutil.copytree(root / "static" / "js", assets / "js", dirs_exist_ok=True)
     shutil.copytree(root / "static" / "svg", assets / "svg", dirs_exist_ok=True)
     shutil.copytree(root / "static" / "downloads", assets / "downloads", dirs_exist_ok=True)
+    shutil.copytree(root / "lab-system", assets / "lab-system", dirs_exist_ok=True, ignore=shutil.ignore_patterns("__pycache__", "*.pyc"))
     shutil.copytree(root / "static" / "brand", assets / "brand", dirs_exist_ok=True)
     shutil.copytree(root / "static" / "fonts", assets / "fonts", dirs_exist_ok=True)
     build_index(assets / "search" / "index.json", root)

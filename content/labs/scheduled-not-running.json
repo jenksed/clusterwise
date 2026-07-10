@@ -6,35 +6,85 @@
   "slug": "scheduled-not-running",
   "summary": "Investigate a Pod whose containers cannot start, prove which stage has evidence and which stage is failing, and apply the smallest correction the evidence supports.",
   "status": "implemented",
-  "source_ids": ["source-kubernetes-assign-node", "source-kubernetes-pod-lifecycle", "source-kubernetes-debug-pods"],
+  "source_ids": [
+    "source-kubernetes-assign-node",
+    "source-kubernetes-pod-lifecycle",
+    "source-kubernetes-debug-pods"
+  ],
   "attribution_status": "reviewed-original",
   "review": {
     "last_technical_review": "2026-07-10",
     "reviewer": "Clusterwise maintainers",
-    "tested_environments": ["Manifest, command, and safety review; live cluster execution remains dependent on a disposable cluster"],
-    "kubernetes_versions": ["Designed for v1.32–v1.36; v1.36 docs reviewed"]
+    "tested_environments": [
+      "Executed on Kind v1.32.2: Pod was assigned with ErrImagePull, image source corrected to pause:3.10, Ready observed, and namespace cleanup completed."
+    ],
+    "kubernetes_versions": [
+      "Designed for v1.32–v1.36; v1.36 docs reviewed"
+    ]
   },
   "lab_type": "assisted-investigation",
   "objective": "Prove that assignment completed, investigate the later startup failure, apply the smallest correction at its source, and communicate the result precisely.",
   "environment": "A disposable Kubernetes cluster with one Ready, schedulable node and permission to create and delete the clusterwise-failure namespace.",
-  "supported_architectures": ["amd64", "arm64"],
-  "supported_operating_systems": ["Any system with a kubectl client compatible with the disposable cluster"],
-  "kubernetes_version_assumptions": ["Kubernetes v1.32–v1.36", "kubectl within supported version-skew"],
-  "required_tools": ["kubectl", "A learning journal"],
-  "required_resources": ["One Ready, schedulable node", "Node access to registry.k8s.io", "Permission to create and delete the clusterwise-failure namespace"],
-  "prerequisites": ["Complete the kubectl-first-steps and from-scheduled-to-running lessons.", "Select an authorized disposable context.", "Confirm clusterwise-failure is absent."],
+  "supported_architectures": [
+    "amd64",
+    "arm64"
+  ],
+  "supported_operating_systems": [
+    "Any system with a kubectl client compatible with the disposable cluster"
+  ],
+  "kubernetes_version_assumptions": [
+    "Kubernetes v1.32–v1.36",
+    "kubectl within supported version-skew"
+  ],
+  "required_tools": [
+    "kubectl",
+    "A learning journal"
+  ],
+  "required_resources": [
+    "One Ready, schedulable node",
+    "Node access to registry.k8s.io",
+    "Permission to create and delete the clusterwise-failure namespace"
+  ],
+  "prerequisites": [
+    "Complete the kubectl-first-steps and from-scheduled-to-running lessons.",
+    "Select an authorized disposable context.",
+    "Confirm clusterwise-failure is absent."
+  ],
   "estimated_time": "40–60 minutes",
   "difficulty": "beginner",
   "scenario": "A release Pod has not become available. A teammate says the scheduler failed. You must establish which stage completed, collect evidence for the failing stage, correct only the evidenced defect, verify recovery, and write a handoff-quality update.",
   "initial_state": "The disposable cluster is reachable and clusterwise-failure is absent.",
   "desired_end_state": "The learner identifies the seeded post-assignment failure, the container reaches Running and ready after correction, evidence is recorded, and the namespace is removed.",
   "concepts_introduced": [],
-  "concepts_reinforced": ["concept-node-assignment", "concept-kubelet-reconciliation", "concept-container-runtime", "concept-container-state", "concept-evidence-boundary", "concept-observed-state", "concept-kubectl-context"],
-  "vocabulary": ["term-assignment", "term-kubelet", "term-container-runtime", "term-waiting", "term-observed-state", "term-hypothesis", "term-mitigation", "term-remediation"],
+  "concepts_reinforced": [
+    "concept-node-assignment",
+    "concept-kubelet-reconciliation",
+    "concept-container-runtime",
+    "concept-container-state",
+    "concept-evidence-boundary",
+    "concept-observed-state",
+    "concept-kubectl-context"
+  ],
+  "vocabulary": [
+    "term-assignment",
+    "term-kubelet",
+    "term-container-runtime",
+    "term-waiting",
+    "term-observed-state",
+    "term-hypothesis",
+    "term-mitigation",
+    "term-remediation"
+  ],
   "safety_warning": "The seed and cleanup change cluster state. Use only the named disposable namespace and stop if your context or namespace ownership is uncertain.",
-  "credential_risks": ["Do not publish kubeconfig data, pull secrets, registry credentials, tokens, private endpoints, or a full describe dump without review."],
-  "cost_risks": ["The lab creates one small Pod and no cloud infrastructure. Existing cloud cluster charges may continue independently."],
-  "destructive_action_risks": ["Cleanup deletes every resource in clusterwise-failure. Confirm scope immediately before deletion."],
+  "credential_risks": [
+    "Do not publish kubeconfig data, pull secrets, registry credentials, tokens, private endpoints, or a full describe dump without review."
+  ],
+  "cost_risks": [
+    "The lab creates one small Pod and no cloud infrastructure. Existing cloud cluster charges may continue independently."
+  ],
+  "destructive_action_risks": [
+    "Cleanup deletes every resource in clusterwise-failure. Confirm scope immediately before deletion."
+  ],
   "checkpoints": [
     "The seeded Pod receives a non-empty nodeName.",
     "The container remains Waiting before correction.",
@@ -66,12 +116,32 @@
     "The learner verifies Running and ready state after correction.",
     "The learner produces a bounded incident update and removes the namespace."
   ],
-  "cleanup": ["Delete clusterwise-failure only after evidence capture.", "Verify the namespace is absent."],
-  "reset_procedure": ["Delete clusterwise-failure, verify absence, then recreate the seed with kubectl run using a known-bad image reference inside the same namespace."],
-  "sensitive_information": ["Kubeconfig content", "tokens", "certificates", "registry credentials", "private endpoints", "cloud identifiers", "internal image names unrelated to the lab", "proprietary incident details"],
+  "cleanup": [
+    "Delete clusterwise-failure only after evidence capture.",
+    "Verify the namespace is absent."
+  ],
+  "reset_procedure": [
+    "Delete clusterwise-failure, verify absence, then recreate the seed with kubectl run using a known-bad image reference inside the same namespace."
+  ],
+  "sensitive_information": [
+    "Kubeconfig content",
+    "tokens",
+    "certificates",
+    "registry credentials",
+    "private endpoints",
+    "cloud identifiers",
+    "internal image names unrelated to the lab",
+    "proprietary incident details"
+  ],
   "production_connection": "In production, changing an image is a release action with source of truth, review, rollback, and owner considerations. A direct Pod mutation is acceptable only as a disposable teaching correction.",
   "interview_connection": "Describe how nodeName, container Waiting state, and events move the investigation from scheduler selection to image configuration and node-local pull behavior.",
-  "related_ids": ["lesson-kubectl-first-steps", "lesson-from-scheduled-to-running", "lab-observe-scheduling-handoff", "troubleshooting-scheduled-not-running", "evidence-scheduling-handoff-record"],
+  "related_ids": [
+    "lesson-kubectl-first-steps",
+    "lesson-from-scheduled-to-running",
+    "lab-observe-scheduling-handoff",
+    "troubleshooting-scheduled-not-running",
+    "evidence-scheduling-handoff-record"
+  ],
   "blocks": [
     {
       "type": "warning",
@@ -282,7 +352,13 @@
         "Show recovered Running and ready state.",
         "Provide the incident update and cleanup verification."
       ],
-      "redact": ["credentials", "private endpoints", "account identifiers", "registry credentials", "unrelated infrastructure details"]
+      "redact": [
+        "credentials",
+        "private endpoints",
+        "account identifiers",
+        "registry credentials",
+        "unrelated infrastructure details"
+      ]
     }
   ]
 }

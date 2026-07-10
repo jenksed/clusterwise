@@ -1,0 +1,292 @@
+{
+  "schema_version": 1,
+  "kind": "lab",
+  "id": "lab-observe-field-notes-reconciliation",
+  "title": "Guided lab: establish Field Notes and observe reconciliation",
+  "slug": "observe-field-notes-reconciliation",
+  "summary": "Build the local Field Notes image, establish a healthy disposable workload, trace controller ownership, predict one safe disturbance, and prove replacement without mistaking replacement for repair.",
+  "status": "implemented",
+  "source_ids": [
+    "source-kubernetes-deployments",
+    "source-kubernetes-replicasets",
+    "source-kubernetes-garbage-collection"
+  ],
+  "attribution_status": "reviewed-original",
+  "review": {
+    "last_technical_review": "2026-07-10",
+    "reviewer": "Clusterwise maintainers",
+    "tested_environments": [
+      "Executed on Kind v1.32.2, one Ready control-plane node, containerd 2.0.3, Podman 6.0.1 on macOS arm64: local image build/import, healthy apply, ownership, HTTP 200, Pod deletion, replacement UID, and preserved replica count observed."
+    ],
+    "kubernetes_versions": [
+      "Designed for kind v1.32.2; official behavior reviewed against v1.36 documentation"
+    ]
+  },
+  "lab_type": "guided",
+  "objective": "Establish the reusable Field Notes Kubernetes baseline and demonstrate the Deployment-to-ReplicaSet-to-Pod ownership chain plus one observed reconciliation event.",
+  "environment": "The repository's disposable kind cluster named clusterwise-controllers, using Podman or Docker and the local non-root Field Notes image.",
+  "supported_architectures": [
+    "amd64",
+    "arm64"
+  ],
+  "supported_operating_systems": [
+    "macOS with Podman or Docker",
+    "Linux with Podman or Docker"
+  ],
+  "kubernetes_version_assumptions": [
+    "Kubernetes v1.32 apps/v1 Deployment behavior",
+    "kubectl within supported version skew"
+  ],
+  "required_tools": [
+    "kubectl",
+    "kind",
+    "Podman or Docker",
+    "curl",
+    "POSIX shell",
+    "awk"
+  ],
+  "required_resources": [
+    "Capacity for one kind node and two small Field Notes Pods",
+    "Local access to the repository; no remote application assets"
+  ],
+  "prerequisites": [
+    "Complete the controller mental-model lesson.",
+    "Confirm the container runtime is running.",
+    "Use only the named disposable context."
+  ],
+  "estimated_time": "35–50 minutes",
+  "difficulty": "introductory",
+  "scenario": "Before investigating a rollout, establish what healthy ownership, readiness, and application behavior look like. Then remove one managed instance and compare the controller's response with your prediction.",
+  "initial_state": "No clusterwise-controllers cluster is required to exist; no learner work is stored in clusterwise-field-notes.",
+  "desired_end_state": "The learner captures a healthy baseline, proves ownership and selector evidence separately, observes a replacement Pod with a new UID under the same ReplicaSet, verifies the Field Notes request path, and cleans up.",
+  "concepts_introduced": [],
+  "concepts_reinforced": [
+    "concept-controller-ownership",
+    "concept-declarative-reconciliation",
+    "concept-pod-lifecycle",
+    "concept-workload-health"
+  ],
+  "vocabulary": [
+    "term-controller",
+    "term-replica",
+    "term-observed-state",
+    "term-readiness",
+    "term-verification"
+  ],
+  "safety_warning": "The scripts refuse any current context except kind-clusterwise-controllers by default. Do not override that guard for a shared or production cluster.",
+  "credential_risks": [
+    "Do not capture kubeconfig contents, tokens, certificates, or private registry data."
+  ],
+  "cost_risks": [
+    "The local cluster uses workstation CPU, memory, and disk; it creates no cloud resources."
+  ],
+  "destructive_action_risks": [
+    "The cleanup script deletes clusterwise-field-notes. The observation script deletes one managed Field Notes Pod only after the learner confirms scope."
+  ],
+  "checkpoints": [
+    "The local image is loaded into the named kind cluster.",
+    "The Deployment reports two updated, Ready, and Available replicas.",
+    "Owner references prove Deployment to ReplicaSet to Pod.",
+    "The supported Service request returns Field Notes status JSON.",
+    "A deleted Pod is replaced with a different UID under the same ReplicaSet.",
+    "Cleanup verifies the namespace is absent."
+  ],
+  "common_failure_signals": [
+    "A context-refusal message means the safety boundary is working; select the named disposable context.",
+    "ImagePullBackOff means the local image was not loaded into the kind node.",
+    "A baseline rollout timeout is an environment failure, not the reconciliation exercise."
+  ],
+  "investigation_guidance": [
+    "Establish baseline controller and user-path evidence before changing state.",
+    "Write the expected owner, UID change, ReplicaSet count, and user impact before deleting anything.",
+    "If observation differs, inspect current counts and events before rerunning a command."
+  ],
+  "evidence_requirements": [
+    "Runtime, architecture, kubectl, and Kubernetes versions.",
+    "Healthy Deployment counts and conditions.",
+    "Owner-reference and selector output.",
+    "Successful Field Notes Service response.",
+    "Before and after Pod names, UIDs, owners, and Ready conditions.",
+    "Cleanup verification."
+  ],
+  "completion_criteria": [
+    "The learner distinguishes ownership from label selection.",
+    "The learner predicts and observes a replacement under the same ReplicaSet.",
+    "The learner explains why replacement did not repair declared application behavior.",
+    "The learner verifies both controller state and the real Field Notes path.",
+    "Cleanup succeeds."
+  ],
+  "cleanup": [
+    "Run the repository cleanup script and verify clusterwise-field-notes is absent.",
+    "The kind cluster may be retained for the next required lab."
+  ],
+  "reset_procedure": [
+    "Run cleanup.sh, then apply-healthy.sh. Rebuild and reload the image first if its source changed."
+  ],
+  "sensitive_information": [
+    "Kubeconfig content",
+    "tokens",
+    "certificates",
+    "private registry identifiers",
+    "unrelated cluster inventory"
+  ],
+  "production_connection": "Production support uses the same ownership and reconciliation evidence, but Pod deletion requires a change boundary and should never substitute for correcting a faulty template.",
+  "interview_connection": "Use the captured before-and-after UIDs to explain what a ReplicaSet does when a managed Pod disappears and what that observation does not prove.",
+  "related_ids": [
+    "lesson-controllers-rollouts",
+    "lesson-workload-health-signals",
+    "lab-rollout-probe-recovery",
+    "evidence-controllers-workload-lifecycle-record"
+  ],
+  "blocks": [
+    {
+      "type": "warning",
+      "severity": "danger",
+      "title": "Keep the safety guard intact",
+      "text": "Use the named disposable context only. The state-changing scripts stop when the current context does not match."
+    },
+    {
+      "type": "command",
+      "title": "Create the disposable cluster",
+      "context": {
+        "machine": "workstation",
+        "user": "normal user",
+        "directory": "The site directory in your cloned Clusterwise repository",
+        "purpose": "Create or reuse the named one-node learning cluster",
+        "changes_state": true,
+        "safe_to_rerun": true,
+        "risk": "Starts a local cluster and may pull the pinned kind node image.",
+        "recovery": "Delete the named kind cluster after the sequence if you no longer need it.",
+        "verification": "kubectl cluster-info --context kind-clusterwise-controllers succeeds."
+      },
+      "command": "assets/lab-system/k8s/scripts/create-cluster.sh",
+      "explanation": "The script uses the established local runtime and a pinned Kubernetes node version; if the cluster exists, it leaves it unchanged.",
+      "expected_state": "The named cluster exists and its context is available."
+    },
+    {
+      "type": "command",
+      "title": "Build and load the local Field Notes image",
+      "context": {
+        "machine": "workstation",
+        "user": "normal user",
+        "directory": "The site directory in your cloned Clusterwise repository",
+        "purpose": "Make the existing non-root Field Notes application available inside kind",
+        "changes_state": true,
+        "safe_to_rerun": true,
+        "risk": "Builds a local image and copies it into the named cluster node.",
+        "recovery": "Remove the local image or delete the kind cluster when the sequence is complete.",
+        "verification": "The script reports localhost/clusterwise/field-notes:local loaded into clusterwise-controllers."
+      },
+      "command": "assets/lab-system/k8s/scripts/build-load-image.sh",
+      "explanation": "The explicit localhost prefix matches Podman's local-image naming. imagePullPolicy Never prevents Kubernetes from silently replacing the course application with a remote image.",
+      "expected_state": "The local image build and kind load both succeed."
+    },
+    {
+      "type": "command",
+      "title": "Apply and wait for the healthy declaration",
+      "context": {
+        "machine": "workstation",
+        "user": "normal user",
+        "directory": "The site directory in your cloned Clusterwise repository",
+        "purpose": "Create Field Notes and wait on controller and Pod readiness conditions",
+        "changes_state": true,
+        "safe_to_rerun": true,
+        "risk": "Creates or updates resources in clusterwise-field-notes.",
+        "recovery": "Run assets/lab-system/k8s/scripts/cleanup.sh.",
+        "verification": "rollout status completes and all selected Pods are Ready."
+      },
+      "command": "assets/lab-system/k8s/scripts/apply-healthy.sh",
+      "explanation": "The script applies the reusable base and waits on Kubernetes conditions rather than sleeping for an assumed duration.",
+      "expected_state": "The Deployment rollout completes with two Ready Pods."
+    },
+    {
+      "type": "command",
+      "title": "Trace ownership and then test the supported path",
+      "context": {
+        "machine": "workstation",
+        "user": "normal user",
+        "directory": "The site directory in your cloned Clusterwise repository",
+        "purpose": "Separate controller relationships from application behavior",
+        "changes_state": false,
+        "safe_to_rerun": true
+      },
+      "command": "assets/lab-system/k8s/scripts/verify-ownership.sh && assets/lab-system/k8s/scripts/smoke-test.sh",
+      "explanation": "Owner references establish controller responsibility; the HTTP response independently establishes that the Service-backed Field Notes path works. Neither result substitutes for the other.",
+      "expected_state": "The ownership chain and selector labels print, then /api/status returns HTTP 200 content."
+    },
+    {
+      "type": "brain_check",
+      "title": "Predict before removing one instance",
+      "prompt": "If one of two Ready Pods is deleted, what should change about its UID, ReplicaSet owner, Deployment revision, and the Field Notes path?",
+      "answer": "The ReplicaSet should create a Pod with a new UID from the same template. Its immediate owner stays the same active ReplicaSet, no new Deployment revision is required, and the remaining ready replica should preserve the supported request path.",
+      "reasoning": [
+        "ReplicaSets maintain a desired Pod count.",
+        "Deletion changes observed instances, not the Deployment Pod template.",
+        "The second ready replica provides capacity while replacement converges."
+      ]
+    },
+    {
+      "type": "command",
+      "title": "Observe the controlled reconciliation",
+      "context": {
+        "machine": "workstation",
+        "user": "normal user",
+        "directory": "The site directory in your cloned Clusterwise repository",
+        "purpose": "Delete one scoped managed Pod and wait for a distinct Ready replacement",
+        "changes_state": true,
+        "safe_to_rerun": true,
+        "risk": "Deletes one Field Notes Pod; the active ReplicaSet creates a replacement.",
+        "recovery": "Reapply the healthy source or run cleanup if the controller does not restore the declared count.",
+        "verification": "The output shows two Ready Pods, no old UID, and the same ReplicaSet owner."
+      },
+      "command": "assets/lab-system/k8s/scripts/observe-reconciliation.sh",
+      "explanation": "The script captures identity before deletion and condition-polls until two Ready Pods with replacement identities exist. Compare the output with your written prediction.",
+      "expected_state": "A new Pod UID appears under the same ReplicaSet and both replicas become Ready."
+    },
+    {
+      "type": "wrong_turn",
+      "title": "Call replacement a fix",
+      "claim": "Deleting the Pod fixed Field Notes.",
+      "why_plausible": "The desired replica count returns and requests may still succeed.",
+      "accurate_part": "Deletion can remove a single damaged instance and is sometimes a bounded diagnostic action.",
+      "correction": "Say that the controller replaced an instance from unchanged source. Only corrected source can repair a reproducible image, command, configuration, or probe defect.",
+      "operational_consequence": "Calling replacement a repair hides declared defects and encourages evidence-destroying churn."
+    },
+    {
+      "type": "command",
+      "title": "Verify behavior after convergence and clean up",
+      "context": {
+        "machine": "workstation",
+        "user": "normal user",
+        "directory": "The site directory in your cloned Clusterwise repository",
+        "purpose": "Confirm the real request path, then remove namespace-scoped lab state",
+        "changes_state": true,
+        "safe_to_rerun": true,
+        "risk": "Cleanup deletes every resource in clusterwise-field-notes.",
+        "recovery": "Deletion is not undo; recreate only from the repository source.",
+        "verification": "The request succeeds before deletion and cleanup confirms the namespace is absent."
+      },
+      "command": "assets/lab-system/k8s/scripts/smoke-test.sh && assets/lab-system/k8s/scripts/cleanup.sh",
+      "explanation": "A healthy controller count is not an application request. Verify the supported path first, capture evidence, then remove the scoped state.",
+      "expected_state": "Field Notes returns HTTP 200 and cleanup verifies namespace absence."
+    },
+    {
+      "type": "completion_gate",
+      "title": "Reconciliation observation gate",
+      "prompt": "Continue only with evidence for the declaration, controller response, and user path.",
+      "items": [
+        "Healthy Deployment counts and ownership chain",
+        "Successful Field Notes response before disturbance",
+        "Written prediction",
+        "Different Pod UID under the same ReplicaSet",
+        "Two Ready replicas after convergence",
+        "Successful post-change request and cleanup verification"
+      ],
+      "redact": [
+        "credentials",
+        "private endpoints",
+        "unrelated cluster objects"
+      ]
+    }
+  ]
+}

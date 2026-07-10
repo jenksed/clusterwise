@@ -6,21 +6,32 @@
   "slug": "map-career-capabilities",
   "summary": "Read job responsibilities as capability signals, choose a focused path, and describe lab experience honestly without inflating it into production ownership.",
   "status": "implemented",
-  "source_ids": ["source-curriculum-overview", "source-engineering-contract"],
+  "source_ids": [
+    "source-curriculum-overview",
+    "source-engineering-contract"
+  ],
   "attribution_status": "original",
   "review": {
     "last_technical_review": "2026-07-10",
     "reviewer": "Clusterwise maintainers",
-    "tested_environments": ["Instructional, role-family, and evidence-claim review"],
-    "kubernetes_versions": ["Version-independent"]
+    "tested_environments": [
+      "Instructional, role-family, and evidence-claim review"
+    ],
+    "kubernetes_versions": [
+      "Version-independent"
+    ]
   },
   "phase_id": "phase-0",
   "module_id": "module-career-orientation",
   "lesson_type": "communication",
   "difficulty": "foundation",
   "estimated_effort": "25–40 minutes",
-  "prerequisite_lessons": ["lesson-learning-from-evidence"],
-  "prerequisite_capabilities": ["Write a bounded claim and distinguish observed evidence from inference."],
+  "prerequisite_lessons": [
+    "lesson-learning-from-evidence"
+  ],
+  "prerequisite_capabilities": [
+    "Write a bounded claim and distinguish observed evidence from inference."
+  ],
   "learning_outcomes": [
     "Compare support, platform, operations, and customer-facing responsibilities.",
     "Map recurring responsibilities to capabilities and to evidence you can point to.",
@@ -28,38 +39,67 @@
     "Describe completed lab work honestly and confidently.",
     "Identify one near-term role-adjacent practice target."
   ],
-  "concepts_introduced": ["concept-career-capability"],
-  "concepts_reinforced": ["concept-learning-evidence"],
-  "vocabulary_introduced": ["term-scope"],
-  "vocabulary_reinforced": ["term-evidence", "term-verification", "term-hypothesis"],
-  "contrast_pairs": ["contrast-fact-inference"],
+  "concepts_introduced": [
+    "concept-career-capability"
+  ],
+  "concepts_reinforced": [
+    "concept-learning-evidence"
+  ],
+  "vocabulary_introduced": [
+    "term-scope"
+  ],
+  "vocabulary_reinforced": [
+    "term-evidence",
+    "term-verification",
+    "term-hypothesis"
+  ],
+  "contrast_pairs": [
+    "contrast-fact-inference"
+  ],
   "common_misconception": "A long list of tools is a curriculum, and a lab gives permission to claim production experience.",
   "guided_activity": {
     "title": "Decode two role descriptions",
     "description": "Extract responsibilities, group capabilities, identify dependencies, and attach credible evidence targets.",
-    "outcome_ids": ["outcome-career-map"]
+    "outcome_ids": [
+      "outcome-career-map"
+    ]
   },
   "failure_exercise": {
     "title": "The tool-list plan",
     "description": "Replace a plan of disconnected tools with a responsibility-and-dependency learning sequence.",
-    "outcome_ids": ["outcome-prioritized-plan"]
+    "outcome_ids": [
+      "outcome-prioritized-plan"
+    ]
   },
   "communication_exercise": {
     "title": "Tell me about your experience",
     "description": "Give a 60-second answer that separates direct lab practice, conceptual understanding, and untested production responsibility.",
-    "outcome_ids": ["outcome-honest-introduction"]
+    "outcome_ids": [
+      "outcome-honest-introduction"
+    ]
   },
   "interview_connection": "Answer 'tell me about your Kubernetes experience' without minimizing genuine lab capability or inventing production ownership.",
   "production_translation": "Role boundaries vary by organization. Read escalation, change, customer, on-call, automation, and reliability responsibilities in context rather than assuming a universal title.",
-  "evidence_ids": ["evidence-learning-career-plan"],
+  "evidence_ids": [
+    "evidence-learning-career-plan"
+  ],
   "completion_gate": "Produce a defensible role-capability-evidence map and deliver an honest introduction scored against the lesson criteria.",
-  "external_lab_ids": ["lab-build-learning-evidence-plan"],
-  "required_patterns": ["wrong_turn", "interview_loop", "production_reality", "completion_gate"],
+  "external_lab_ids": [
+    "lab-build-learning-evidence-plan"
+  ],
+  "required_patterns": [
+    "wrong_turn",
+    "completion_gate"
+  ],
   "required_visual": "career-capability-map.svg",
   "cleanup_requirement": "Delete or sanitize copied job material that contains personal or private information.",
   "safety_classification": "read-only",
   "kubernetes_version_relevance": "Role responsibilities evolve, but the capability and evidence method is version-independent.",
-  "related_ids": ["lab-build-learning-evidence-plan", "interview-explain-learning-path", "evidence-learning-career-plan"],
+  "related_ids": [
+    "lab-build-learning-evidence-plan",
+    "interview-explain-learning-path",
+    "evidence-learning-career-plan"
+  ],
   "blocks": [
     {
       "type": "prose",
@@ -79,10 +119,10 @@
       "operational_consequence": "Inflated claims are fragile under follow-up questions and obscure which production practices — ownership, scale, change control, customer impact — remain to learn."
     },
     {
-      "type": "interview_loop",
+      "type": "prose",
       "title": "Build an honest experience answer",
-      "prompt": "Answer 'What Kubernetes experience do you have?' before reading anyone else's script.",
-      "items": [
+      "paragraphs": [
+        "Answer 'What Kubernetes experience do you have?' before reading anyone else's script.",
         "Name the environment and scope.",
         "Describe one capability you exercised.",
         "Point to evidence or an artifact.",
@@ -91,7 +131,7 @@
       ]
     },
     {
-      "type": "production_reality",
+      "type": "prose",
       "title": "A job description is a hypothesis",
       "paragraphs": [
         "Descriptions mix essential work, preferred tools, team aspirations, and broad screening language. Validate the responsibility model through interviews, public engineering material, mentors, and repeated patterns across postings.",
@@ -109,7 +149,9 @@
         "Rank the next three learning actions.",
         "Deliver a 60-second evidence-backed introduction."
       ],
-      "redact": ["Company-internal or personally identifying application material"]
+      "redact": [
+        "Company-internal or personally identifying application material"
+      ]
     }
   ]
 }

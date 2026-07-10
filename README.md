@@ -16,7 +16,7 @@ python3 -m http.server -d site 8080
 
 Open `http://localhost:8080`. After cloning or extracting a release, core reading, diagrams, navigation, and search work without an internet connection. JavaScript improves search, copying, narrow-screen navigation, and optional local progress; the curriculum remains readable and navigable without it.
 
-The current repository publishes the learner path through orientation, systems foundations, and the first Kubernetes component-responsibility sequence. It is not yet the complete 13-phase curriculum; every module index distinguishes available content from planned work, and every lab records its execution status.
+The repository publishes all fifteen canonical capability sequences, from evidence and machine foundations through configuration, storage, access, observability, production change, and an integrated Field Notes incident. The lifecycle registry distinguishes technical review, executed labs, editorial review, learner testing, and stability; publication alone does not imply live validation or learner testing.
 
 ## What Clusterwise is—and is not
 
@@ -37,9 +37,9 @@ make serve
 make release
 ```
 
-Source lives in `curriculum/`, `content/`, `templates/`, `styles/`, and `static/`. `site/` is generated, committed output. Never edit `site/` by hand; change source, run `make build`, and review both the source and generated diff.
+Source lives in `curriculum/`, `content/`, `lab-system/`, `templates/`, `styles/`, and `static/`. `site/` is generated, committed output. Never edit `site/` by hand; change source, refresh the audit/lifecycle snapshot when content changed, run `make build`, and review both the source and generated diff.
 
-Read [CONTRIBUTING.md](CONTRIBUTING.md), the [architecture proposal](docs/foundation/02-architecture-proposal.md), [content contracts](docs/foundation/04-content-contracts.md), and [authoring guide](docs/authoring-guide.md) before adding material.
+Read [CONTRIBUTING.md](CONTRIBUTING.md), [curriculum architecture](docs/curriculum-architecture.md), the [editorial standard](docs/editorial-standard.md), [content contracts](docs/foundation/04-content-contracts.md), and [authoring guide](docs/authoring-guide.md) before adding material.
 
 ## Project standards
 

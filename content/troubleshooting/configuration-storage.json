@@ -1,0 +1,148 @@
+{
+  "schema_version": 1,
+  "kind": "troubleshooting",
+  "id": "troubleshooting-configuration-storage",
+  "title": "Configuration and storage first response",
+  "slug": "configuration-storage",
+  "summary": "Localize stale configuration, Secret exposure, Pending claims, mount failures, and lost application state without collapsing them into a Pod restart.",
+  "status": "implemented",
+  "source_ids": [
+    "source-kubernetes-configmaps",
+    "source-kubernetes-secrets",
+    "source-kubernetes-persistent-volumes"
+  ],
+  "attribution_status": "reviewed-original",
+  "review": {
+    "last_technical_review": "2026-07-10",
+    "reviewer": "Clusterwise maintainers",
+    "tested_environments": [
+      "Kustomize render and command review; live Kind execution blocked after the approval service reached its usage limit on 2026-07-10"
+    ],
+    "kubernetes_versions": [
+      "v1.32–v1.36; v1.36 docs reviewed"
+    ]
+  },
+  "phase_id": "phase-6",
+  "module_id": "module-persistent-volumes",
+  "symptoms": [
+    "API object updated but application behavior is unchanged.",
+    "Pod is Pending with an unbound PVC.",
+    "Pod is assigned but reports mount failures.",
+    "Replacement Pod starts with missing application data."
+  ],
+  "scope_questions": [
+    "Which value or data path is affected?",
+    "Which Pods and generations consume it?",
+    "Is the claim Pending, bound, or mounted?"
+  ],
+  "impact_questions": [
+    "Is traffic healthy but behavior stale?",
+    "Is data unavailable or at risk?",
+    "Would restart or claim deletion destroy evidence or data?"
+  ],
+  "evidence_to_collect": [
+    "Repository source and object resourceVersion",
+    "Pod template references and UID",
+    "Application-reported non-sensitive value",
+    "PVC/PV phase, StorageClass, access mode, and events",
+    "Mount events and application-level data check"
+  ],
+  "hypotheses": [
+    "Environment value is stale because no replacement occurred.",
+    "Mounted projection updated but application did not reread.",
+    "PVC cannot bind to available storage.",
+    "Volume bound but node-side mount failed.",
+    "Application wrote to ephemeral rather than mounted path."
+  ],
+  "safe_tests": [
+    "Compare object value with /api/status.",
+    "Inspect Pod UID and start time.",
+    "Describe PVC before deleting or resizing anything.",
+    "Compare volumeMount path with application data path."
+  ],
+  "mitigations": [
+    "Hold rollout while source and consumer semantics are confirmed.",
+    "Restore service from a known-good configuration.",
+    "Protect the claim and stop destructive retries when data may be at risk."
+  ],
+  "remediation": [
+    "Correct source and perform an explicit rollout where required.",
+    "Correct StorageClass, access mode, topology, or mount path.",
+    "Restore from a verified backup when data is actually lost."
+  ],
+  "verification": [
+    "Object and process agree.",
+    "Claim is Bound and mount events are clean.",
+    "Replacement reads expected application data.",
+    "User path succeeds.",
+    "Backup/restore limitations are recorded."
+  ],
+  "communication_prompt": "State affected value or data, impact, object/claim evidence, consumer boundary, safe action, verification, and remaining data risk.",
+  "related_ids": [
+    "lesson-config-delivery-boundaries",
+    "lesson-persistent-data-lifecycle",
+    "lab-field-notes-config-persistence",
+    "evidence-configuration-storage-record"
+  ],
+  "blocks": [
+    {
+      "type": "prose",
+      "title": "The object is current; the process is not",
+      "paragraphs": [
+        "Field Notes reports blue while the ConfigMap says green. Restarting blindly may work, but it would skip the mechanism: environment capture happened at process start.",
+        "A second alert says the task count reset. Before attributing both symptoms to configuration, inspect whether /data is the PVC mount and whether the same claim remained bound."
+      ]
+    },
+    {
+      "type": "brain_check",
+      "title": "Choose the discriminating test",
+      "prompt": "Which single observation separates stale environment from failed ConfigMap update?",
+      "answer": "Compare the ConfigMap value with the value reported by the existing process and record the Pod UID/start time.",
+      "reasoning": [
+        "Different values prove delivery/refresh lag after object update.",
+        "The same values redirect the investigation to application logic.",
+        "A restart is then a tested correction, not exploration."
+      ]
+    },
+    {
+      "type": "evidence_desk",
+      "title": "Evidence order",
+      "prompt": "Collect the smallest set that separates the plausible mechanisms.",
+      "items": [
+        "Repository source and object resourceVersion",
+        "Pod template references and UID",
+        "Application-reported non-sensitive value",
+        "PVC/PV phase, StorageClass, access mode, and events",
+        "Mount events and application-level data check"
+      ]
+    },
+    {
+      "type": "incident_desk",
+      "title": "First operational update",
+      "prompt": "Communicate before certainty becomes perfect.",
+      "items": [
+        "Impact and scope",
+        "Confirmed evidence and its boundary",
+        "Ranked hypotheses",
+        "Safe action taken or proposed",
+        "Verification still owed",
+        "Next owner and update point"
+      ]
+    },
+    {
+      "type": "completion_gate",
+      "title": "Troubleshooting gate",
+      "prompt": "Resolve a changed-object/unchanged-process case and a storage-lifecycle case without deleting the claim.",
+      "items": [
+        "Object and process agree.",
+        "Claim is Bound and mount events are clean.",
+        "Replacement reads expected application data.",
+        "User path succeeds.",
+        "Backup/restore limitations are recorded."
+      ],
+      "redact": [
+        "Credentials, private addresses, internal names, and customer data"
+      ]
+    }
+  ]
+}

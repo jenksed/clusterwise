@@ -6,13 +6,20 @@
   "slug": "learning-from-evidence",
   "summary": "Practice the clusterwise cycle: predict, observe, interpret, retrieve, communicate, and preserve proof. The page is the entry point, not the unit of progress.",
   "status": "implemented",
-  "source_ids": ["source-engineering-contract", "source-curriculum-overview"],
+  "source_ids": [
+    "source-engineering-contract",
+    "source-curriculum-overview"
+  ],
   "attribution_status": "original",
   "review": {
     "last_technical_review": "2026-07-10",
     "reviewer": "Clusterwise maintainers",
-    "tested_environments": ["Instructional review and generated-page inspection"],
-    "kubernetes_versions": ["Version-independent"]
+    "tested_environments": [
+      "Instructional review and generated-page inspection"
+    ],
+    "kubernetes_versions": [
+      "Version-independent"
+    ]
   },
   "phase_id": "phase-0",
   "module_id": "module-learning-clusterwise",
@@ -20,7 +27,9 @@
   "difficulty": "foundation",
   "estimated_effort": "30–45 minutes",
   "prerequisite_lessons": [],
-  "prerequisite_capabilities": ["Type short notes. Distinguish what you observed from what you were told."],
+  "prerequisite_capabilities": [
+    "Type short notes. Distinguish what you observed from what you were told."
+  ],
   "learning_outcomes": [
     "Use prediction to expose the current mental model before reading more.",
     "Separate observation, inference, hypothesis, and established cause.",
@@ -29,40 +38,69 @@
     "Preserve a sanitized learning record that another reviewer can follow.",
     "Recognize when reading alone is not enough and an observation is required."
   ],
-  "concepts_introduced": ["concept-learning-evidence"],
-  "concepts_reinforced": ["concept-evidence-boundary"],
-  "vocabulary_introduced": ["term-symptom", "term-evidence", "term-verification"],
-  "vocabulary_reinforced": ["term-hypothesis"],
-  "contrast_pairs": ["contrast-symptom-root-cause", "contrast-fact-inference"],
+  "concepts_introduced": [
+    "concept-learning-evidence"
+  ],
+  "concepts_reinforced": [
+    "concept-evidence-boundary"
+  ],
+  "vocabulary_introduced": [
+    "term-symptom",
+    "term-evidence",
+    "term-verification"
+  ],
+  "vocabulary_reinforced": [
+    "term-hypothesis"
+  ],
+  "contrast_pairs": [
+    "contrast-symptom-root-cause",
+    "contrast-fact-inference"
+  ],
   "common_misconception": "Recognizing the wording of an explanation is the same as being able to use the explanation.",
   "guided_activity": {
     "title": "Repair a technical claim",
     "description": "Rewrite a confident-sounding conclusion so observation, inference, limitation, and verification are explicit.",
-    "outcome_ids": ["outcome-bounded-claim"]
+    "outcome_ids": [
+      "outcome-bounded-claim"
+    ]
   },
-  "external_lab_ids": ["lab-build-learning-evidence-plan"],
-  "required_patterns": ["brain_check", "wrong_turn", "retrieval_check", "completion_gate"],
+  "external_lab_ids": [
+    "lab-build-learning-evidence-plan"
+  ],
+  "required_patterns": [
+    "brain_check",
+    "wrong_turn",
+    "completion_gate"
+  ],
   "required_visual": "learning-evidence-cycle.svg",
   "failure_exercise": {
     "title": "The green command fallacy",
     "description": "A command exits successfully but the intended behavior is unverified. Design the missing check.",
-    "outcome_ids": ["outcome-verification"]
+    "outcome_ids": [
+      "outcome-verification"
+    ]
   },
   "communication_exercise": {
     "title": "Future-you handoff",
     "description": "Write the current model, strongest evidence, uncertainty, and the next retrieval prompt.",
-    "outcome_ids": ["outcome-learning-handoff"]
+    "outcome_ids": [
+      "outcome-learning-handoff"
+    ]
   },
   "interview_connection": "Describe how you approach an unfamiliar system and how evidence changes your confidence.",
   "production_translation": "Runbooks and automation accelerate known actions, but production engineers still predict risk, inspect evidence, bound conclusions, verify outcomes, and communicate uncertainty.",
-  "evidence_ids": ["evidence-learning-career-plan"],
+  "evidence_ids": [
+    "evidence-learning-career-plan"
+  ],
   "completion_gate": "Apply the full cycle to a fresh technical claim without copying the lesson wording.",
-  "required_patterns": ["brain_check", "wrong_turn", "retrieval_check", "completion_gate"],
-  "required_visual": "learning-evidence-cycle.svg",
   "cleanup_requirement": "This lesson changes no system state. Remove any sensitive values from notes created during practice.",
   "safety_classification": "read-only",
   "kubernetes_version_relevance": "The learning method is version-independent and is applied to versioned technical behavior throughout the course.",
-  "related_ids": ["lab-build-learning-evidence-plan", "lesson-how-to-read-a-machine", "evidence-learning-career-plan"],
+  "related_ids": [
+    "lab-build-learning-evidence-plan",
+    "lesson-how-to-read-a-machine",
+    "evidence-learning-career-plan"
+  ],
   "blocks": [
     {
       "type": "prose",
@@ -101,7 +139,7 @@
       "operational_consequence": "Familiarity can collapse under incident pressure, unfamiliar output, or interview follow-up questions."
     },
     {
-      "type": "retrieval_check",
+      "type": "prose",
       "title": "Close the page",
       "paragraphs": [
         "Without looking back, name the four columns you would write for any observation.",
@@ -120,7 +158,13 @@
         "Design or perform verification.",
         "Retrieve the model after a delay and explain it aloud."
       ],
-      "redact": ["Credentials", "private endpoints", "employer or customer details", "personal paths", "unnecessary screenshots"]
+      "redact": [
+        "Credentials",
+        "private endpoints",
+        "employer or customer details",
+        "personal paths",
+        "unnecessary screenshots"
+      ]
     }
   ]
 }

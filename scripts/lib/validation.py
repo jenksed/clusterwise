@@ -16,6 +16,114 @@ DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 PLACEHOLDER_RE = re.compile(r"\b(?:TODO|TBD|FIXME|XXX|lorem ipsum|replace me)\b", re.IGNORECASE)
 FULL_SHA_RE = re.compile(r"^[0-9a-f]{40}$")
 
+UNEXECUTED_REVIEW_MARKERS = (
+    "not executed",
+    "no live",
+    "not run",
+    "execution blocked",
+)
+
+EXTERNAL_BLOCKER_MARKERS = (
+    "approval service",
+    "approval-usage limit",
+)
+
+CONTROLLER_SEQUENCE_REQUIRED_STEPS = [
+    "lesson-controllers-rollouts",
+    "lab-observe-field-notes-reconciliation",
+    "lesson-workload-health-signals",
+    "lab-rollout-probe-recovery",
+    "lab-controller-transfer-challenge",
+    "evidence-controllers-workload-lifecycle-record",
+]
+
+SCHEDULING_SEQUENCE_REQUIRED_STEPS = [
+    "lesson-scheduling-constraints",
+    "lesson-requests-limits-pressure",
+    "lab-scheduling-resource-pressure",
+    "troubleshooting-workloads-scheduling",
+    "evidence-workloads-scheduling-record",
+]
+
+SERVICE_TRAFFIC_SEQUENCE_REQUIRED_STEPS = [
+    "lesson-pod-network-model",
+    "lesson-services-endpointslices",
+    "lab-trace-service-request",
+    "lesson-kubernetes-dns-resolution",
+    "lab-resolve-service-names",
+    "lesson-north-south-path",
+    "lesson-network-policy-boundaries",
+    "lab-expose-and-restrict",
+    "troubleshooting-kubernetes-networking",
+    "evidence-kubernetes-networking-record",
+]
+
+ADVANCED_SEQUENCE_REQUIRED_STEPS = {
+    "sequence-configuration-storage": [
+        "lesson-config-delivery-boundaries",
+        "lesson-persistent-data-lifecycle",
+        "lab-field-notes-config-persistence",
+        "troubleshooting-configuration-storage",
+        "evidence-configuration-storage-record",
+    ],
+    "sequence-security-access": [
+        "lesson-workload-identity-rbac",
+        "lesson-admission-workload-security",
+        "lab-field-notes-access-boundaries",
+        "troubleshooting-access-denied",
+        "evidence-security-access-record",
+    ],
+    "sequence-observability-troubleshooting": [
+        "lesson-observability-evidence-model",
+        "lesson-structured-incident-method",
+        "lab-field-notes-observability-incident",
+        "troubleshooting-integrated-evidence",
+        "evidence-observability-record",
+    ],
+    "sequence-production-operations": [
+        "lesson-controlled-production-change",
+        "lesson-production-responsibility-boundaries",
+        "lab-field-notes-controlled-change",
+        "troubleshooting-change-recovery",
+        "evidence-production-change-record",
+    ],
+    "sequence-integrated-proof": [
+        "lesson-integrated-kubernetes-operations",
+        "lab-field-notes-integrated-incident",
+        "troubleshooting-integrated-incident",
+        "evidence-integrated-incident-record",
+    ],
+}
+
+OPERATIONS_SEQUENCE_ASSETS = [
+    "lab-system/k8s/operations/base/kustomization.yaml",
+    "lab-system/k8s/operations/base/operations.yaml",
+    "lab-system/k8s/operations/scenarios/config-green/kustomization.yaml",
+    "lab-system/k8s/operations/scenarios/dependency-outage/kustomization.yaml",
+    "lab-system/k8s/operations/scenarios/release-2/kustomization.yaml",
+    "lab-system/k8s/operations/scenarios/integrated-port-failure/kustomization.yaml",
+]
+
+CONTROLLER_SEQUENCE_ASSETS = [
+    "lab-system/k8s/base/kustomization.yaml",
+    "lab-system/k8s/base/workload.yaml",
+    "lab-system/k8s/scenarios/readiness-stall/kustomization.yaml",
+    "lab-system/k8s/scenarios/readiness-stall/deployment-patch.yaml",
+    "lab-system/k8s/scenarios/recovered/kustomization.yaml",
+    "lab-system/k8s/scenarios/recovered/deployment-patch.yaml",
+    "lab-system/k8s/scenarios/transfer-a/kustomization.yaml",
+    "lab-system/k8s/scenarios/transfer-a/deployment-patch.yaml",
+    "lab-system/k8s/scripts/create-cluster.sh",
+    "lab-system/k8s/scripts/build-load-image.sh",
+    "lab-system/k8s/scripts/apply-healthy.sh",
+    "lab-system/k8s/scripts/observe-reconciliation.sh",
+    "lab-system/k8s/scripts/arm-readiness-stall.sh",
+    "lab-system/k8s/scripts/recover-rollout.sh",
+    "lab-system/k8s/scripts/arm-transfer-a.sh",
+    "lab-system/k8s/scripts/verify-convergence.sh",
+    "lab-system/k8s/scripts/cleanup.sh",
+]
+
 REFERENCE_FIELDS = {
     "phase_id": "phase",
     "module_id": "module",
@@ -160,6 +268,179 @@ def _validate_registry_integrity(project: Project, result: ValidationResult) -> 
     actual_count = len(project.registries["modules"])
     if declared_count != actual_count:
         result.error("curriculum/curriculum.json", f"module_count is {declared_count!r}; registry contains {actual_count}")
+
+
+def _validate_learning_architecture(project: Project, result: ValidationResult) -> None:
+    capabilities = project.registries["capabilities"]
+    capability_ids: set[str] = set()
+    for index, capability in enumerate(capabilities):
+        location = f"curriculum/capabilities.json[{index}]"
+        capability_id = capability.get("id")
+        if not isinstance(capability_id, str) or not ID_RE.match(capability_id):
+            result.error(location, f"invalid capability ID {capability_id!r}")
+        if capability_id in capability_ids:
+            result.error(location, f"duplicate capability ID {capability_id!r}")
+        capability_ids.add(capability_id)
+        for field_name in ("title", "definition", "status"):
+            if _is_empty(capability.get(field_name)):
+                result.error(location, f"missing capability field {field_name!r}")
+        if capability.get("status") not in {"available", "planned"}:
+            result.error(location, f"invalid capability status {capability.get('status')!r}")
+
+    path = project.registries["path"]
+    sequences = path.get("sequences", [])
+    expected_orders = list(range(1, len(sequences) + 1))
+    actual_orders = [sequence.get("order") for sequence in sequences]
+    if actual_orders != expected_orders:
+        result.error("curriculum/path.json", f"sequence orders must be contiguous and sorted: expected {expected_orders}, got {actual_orders}")
+    seen_sequences: set[str] = set()
+    seen_steps: dict[str, str] = {}
+    used_capabilities: set[str] = set()
+    available_sequences = 0
+    for index, sequence in enumerate(sequences):
+        location = f"curriculum/path.json.sequences[{index}]"
+        sequence_id = sequence.get("id")
+        if not isinstance(sequence_id, str) or not ID_RE.match(sequence_id):
+            result.error(location, f"invalid sequence ID {sequence_id!r}")
+        if sequence_id in seen_sequences:
+            result.error(location, f"duplicate sequence ID {sequence_id!r}")
+        seen_sequences.add(sequence_id)
+        for field_name in ("title", "status", "why_now", "requires", "teaches", "applies", "proves", "unlocks", "steps"):
+            if field_name not in sequence:
+                result.error(location, f"missing sequence field {field_name!r}")
+        status = sequence.get("status")
+        if status not in {"available", "planned"}:
+            result.error(location, f"invalid sequence status {status!r}")
+        steps = sequence.get("steps", [])
+        if status == "available":
+            available_sequences += 1
+            if not steps:
+                result.error(location, "available sequence has no steps")
+            if not sequence.get("teaches") or not sequence.get("proves"):
+                result.error(location, "available sequence must teach and prove at least one capability")
+        if status == "planned" and steps:
+            result.error(location, "planned sequence cannot contain published steps")
+        for field_name in ("requires", "teaches", "applies", "proves", "unlocks"):
+            for capability_id in sequence.get(field_name, []):
+                used_capabilities.add(capability_id)
+                if capability_id not in capability_ids:
+                    result.error(location, f"{field_name} references unknown capability {capability_id!r}")
+        for step_index, step in enumerate(steps):
+            step_location = f"{location}.steps[{step_index}]"
+            content_id = step.get("content_id")
+            if content_id not in project.documents_by_id:
+                result.error(step_location, f"unknown content ID {content_id!r}")
+            if content_id in seen_steps:
+                result.error(step_location, f"content {content_id!r} already appears in {seen_steps[content_id]}")
+            seen_steps[content_id] = sequence_id
+            if step.get("mode") not in {"learn", "practice", "investigate", "integrate", "explain", "prove"}:
+                result.error(step_location, f"invalid learning mode {step.get('mode')!r}")
+            if not isinstance(step.get("required"), bool):
+                result.error(step_location, "required must be boolean")
+    if available_sequences == 0:
+        result.error("curriculum/path.json", "canonical path has no available sequences")
+    for content_id in path.get("optional_after_evidence", []):
+        if content_id not in project.documents_by_id:
+            result.error("curriculum/path.json.optional_after_evidence", f"unknown content ID {content_id!r}")
+        if content_id in seen_steps:
+            result.error("curriculum/path.json.optional_after_evidence", f"content {content_id!r} is both a primary step and optional")
+
+    controller_sequence = next((item for item in sequences if item.get("id") == "sequence-controllers-workloads"), None)
+    if controller_sequence is None:
+        result.error("curriculum/path.json", "missing required controllers and workload lifecycle sequence")
+    else:
+        required_steps = [step.get("content_id") for step in controller_sequence.get("steps", []) if step.get("required")]
+        if required_steps != CONTROLLER_SEQUENCE_REQUIRED_STEPS:
+            result.error(
+                "curriculum/path.json.sequence-controllers-workloads",
+                f"required controller sequence order must be {CONTROLLER_SEQUENCE_REQUIRED_STEPS!r}; got {required_steps!r}",
+            )
+        evidence = project.documents_by_id.get("evidence-controllers-workload-lifecycle-record")
+        if evidence is None or not any(block.get("type") == "completion_gate" for block in evidence.data.get("blocks", [])):
+            result.error(
+                "content/portfolio/controllers-workload-lifecycle-record.json",
+                "controller sequence evidence record must end in a completion_gate",
+            )
+    for relative_path in CONTROLLER_SEQUENCE_ASSETS:
+        if not (project.root / relative_path).is_file():
+            result.error(relative_path, "required controller sequence asset is missing")
+    for sequence_id, expected_steps, required_capability in (
+        ("sequence-scheduling-resources", SCHEDULING_SEQUENCE_REQUIRED_STEPS, "cap-interpret-workload-health"),
+        ("sequence-service-traffic", SERVICE_TRAFFIC_SEQUENCE_REQUIRED_STEPS, "cap-interpret-workload-health"),
+    ):
+        sequence = next((item for item in sequences if item.get("id") == sequence_id), None)
+        if sequence is None:
+            result.error("curriculum/path.json", f"missing required {sequence_id} sequence")
+            continue
+        required_steps = [step.get("content_id") for step in sequence.get("steps", []) if step.get("required")]
+        if required_steps != expected_steps:
+            result.error(
+                f"curriculum/path.json.{sequence_id}",
+                f"required sequence order must be {expected_steps!r}; got {required_steps!r}",
+            )
+        if required_capability not in sequence.get("requires", []):
+            result.error(
+                f"curriculum/path.json.{sequence_id}",
+                f"must retrieve {required_capability} before asking learners to interpret readiness-dependent behavior",
+            )
+    for sequence_id, expected_steps in ADVANCED_SEQUENCE_REQUIRED_STEPS.items():
+        sequence = next((item for item in sequences if item.get("id") == sequence_id), None)
+        if sequence is None:
+            result.error("curriculum/path.json", f"missing required {sequence_id} sequence")
+            continue
+        if sequence.get("status") != "available":
+            result.error(f"curriculum/path.json.{sequence_id}", "completed required sequence must remain available")
+        required_steps = [step.get("content_id") for step in sequence.get("steps", []) if step.get("required")]
+        if required_steps != expected_steps:
+            result.error(
+                f"curriculum/path.json.{sequence_id}",
+                f"required advanced sequence order must be {expected_steps!r}; got {required_steps!r}",
+            )
+        final = project.documents_by_id.get(expected_steps[-1])
+        if final is None or not any(block.get("type") == "completion_gate" for block in final.data.get("blocks", [])):
+            result.error(f"curriculum/path.json.{sequence_id}", "advanced sequence must end in an evidence completion gate")
+    for relative_path in OPERATIONS_SEQUENCE_ASSETS:
+        if not (project.root / relative_path).is_file():
+            result.error(relative_path, "required operations sequence asset is missing")
+    unused_available = sorted(capability_id for capability_id in capability_ids if capability_id not in used_capabilities and next(item for item in capabilities if item["id"] == capability_id)["status"] == "available")
+    if unused_available:
+        result.error("curriculum/capabilities.json", f"available capabilities are not used by the path: {', '.join(unused_available)}")
+
+    content_ids = set(project.documents_by_id)
+    audit = project.registries["audit"]
+    audit_records = audit.get("records", [])
+    audit_ids = [record.get("content_id") for record in audit_records]
+    if set(audit_ids) != content_ids or len(audit_ids) != len(content_ids):
+        missing = sorted(content_ids - set(audit_ids))
+        extra = sorted(set(audit_ids) - content_ids)
+        result.error("curriculum/audit.json", f"audit must cover every content document exactly once; missing={missing}, extra={extra}")
+    allowed_classifications = {"Keep", "Tighten", "Expand", "Rebuild", "Split", "Merge", "Move", "Make optional", "Replace", "Remove"}
+    for index, record in enumerate(audit_records):
+        if record.get("classification") not in allowed_classifications:
+            result.error(f"curriculum/audit.json.records[{index}]", f"invalid classification {record.get('classification')!r}")
+
+    lifecycle = project.registries["lifecycle"]
+    lifecycle_records = lifecycle.get("records", [])
+    lifecycle_ids = [record.get("content_id") for record in lifecycle_records]
+    if set(lifecycle_ids) != content_ids or len(lifecycle_ids) != len(content_ids):
+        missing = sorted(content_ids - set(lifecycle_ids))
+        extra = sorted(set(lifecycle_ids) - content_ids)
+        result.error("curriculum/lifecycle.json", f"lifecycle must cover every content document exactly once; missing={missing}, extra={extra}")
+    allowed_stages = set(lifecycle.get("stages", []))
+    for index, record in enumerate(lifecycle_records):
+        location = f"curriculum/lifecycle.json.records[{index}]"
+        if record.get("stage") not in allowed_stages:
+            result.error(location, f"invalid lifecycle stage {record.get('stage')!r}")
+        if record.get("stage") in {"learner-tested", "stable"} and record.get("learner_tested") != "yes":
+            result.error(location, "learner-tested and stable content require learner_tested='yes'")
+        doc = project.documents_by_id.get(record.get("content_id"))
+        if doc and doc.kind == "lab" and not tested_live_review(doc) and record.get("stage") in {"lab-validated", "editorially-reviewed", "learner-tested", "stable"}:
+            result.error(location, "an unexecuted lab cannot advance beyond technically-reviewed")
+
+
+def tested_live_review(doc: Any) -> bool:
+    text = " ".join(doc.data.get("review", {}).get("tested_environments", [])).lower()
+    return not any(marker in text for marker in UNEXECUTED_REVIEW_MARKERS)
 
 
 def _validate_document_shape(project: Project, result: ValidationResult) -> None:
@@ -396,6 +677,7 @@ def _validate_kth(project: Project, result: ValidationResult) -> None:
 def validate_project(project: Project) -> ValidationResult:
     result = ValidationResult()
     _validate_registry_integrity(project, result)
+    _validate_learning_architecture(project, result)
     _validate_document_shape(project, result)
     _validate_references(project, result)
     _validate_prerequisites(project, result)
@@ -403,10 +685,27 @@ def validate_project(project: Project) -> ValidationResult:
     _validate_kth(project, result)
 
     for doc in project.documents:
-        if doc.data.get("status") in {"implemented", "validated"}:
+        if doc.kind == "lab" and doc.data.get("status") in {"implemented", "validated"}:
             tested = " ".join(doc.data.get("review", {}).get("tested_environments", [])).lower()
-            if "not executed" in tested or "no live" in tested:
+            if any(marker in tested for marker in UNEXECUTED_REVIEW_MARKERS) and not any(marker in tested for marker in EXTERNAL_BLOCKER_MARKERS):
                 result.warn(str(doc.path.relative_to(project.root)), "implemented content declares an unexecuted live-environment procedure; keep status below validated and report the limitation")
+        if doc.kind == "lesson":
+            block_types = [block.get("type") for block in doc.data.get("blocks", [])]
+            visible_callouts = sum(block_type in {
+                "brain_check", "wrong_turn", "evidence_desk", "incident_desk", "interview_loop",
+                "prove_it", "completion_gate", "contrast_desk", "production_reality",
+                "say_it_precisely", "component_conversation", "cluster_story", "warning",
+            } for block_type in block_types)
+            if visible_callouts > 4:
+                result.warn(str(doc.path.relative_to(project.root)), f"lesson uses {visible_callouts} visible callouts; the component policy budget is four")
+            ordinary = {"prose", "heading", "list", "command", "output", "diagram"}
+            longest_run = 0
+            current_run = 0
+            for block_type in block_types:
+                current_run = 0 if block_type in ordinary else current_run + 1
+                longest_run = max(longest_run, current_run)
+            if longest_run > 2:
+                result.warn(str(doc.path.relative_to(project.root)), "lesson stacks three or more visible callouts without main-flow instruction between them")
     return result
 
 

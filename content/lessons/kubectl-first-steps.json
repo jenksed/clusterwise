@@ -6,20 +6,31 @@
   "slug": "kubectl-first-steps",
   "summary": "Before any cluster investigation, learn what kubectl context is, what namespace means on the command line, how to read `kubectl get` output, and how `kubectl describe` adds conditions and events.",
   "status": "implemented",
-  "source_ids": ["source-kubernetes-components", "source-kubernetes-objects", "source-kubernetes-debug-pods"],
+  "source_ids": [
+    "source-kubernetes-components",
+    "source-kubernetes-objects",
+    "source-kubernetes-debug-pods"
+  ],
   "attribution_status": "reviewed-original",
   "review": {
     "last_technical_review": "2026-07-10",
     "reviewer": "Clusterwise maintainers",
-    "tested_environments": ["kubectl v1.30+ command and output review; lab execution remains dependent on a disposable cluster"],
-    "kubernetes_versions": ["v1.32–v1.36"]
+    "tested_environments": [
+      "kubectl v1.30+ command and output review; lab execution remains dependent on a disposable cluster"
+    ],
+    "kubernetes_versions": [
+      "v1.32–v1.36"
+    ]
   },
   "phase_id": "phase-2",
   "module_id": "module-first-cluster",
   "lesson_type": "concept",
   "difficulty": "beginner",
   "estimated_effort": "50–70 minutes",
-  "prerequisite_lessons": ["lesson-how-to-read-a-machine", "lesson-processes-execution-context"],
+  "prerequisite_lessons": [
+    "lesson-how-to-read-a-machine",
+    "lesson-processes-execution-context"
+  ],
   "prerequisite_capabilities": [
     "Open a terminal, identify the kernel and user, and run a command with output.",
     "Recognize a process, a service, a listener, and a TLS identity check."
@@ -31,38 +42,76 @@
     "Use kubectl describe to read conditions, events, and detailed container state.",
     "Predict which kubectl command answers a specific question before running it."
   ],
-  "concepts_introduced": ["concept-kubectl-context"],
-  "concepts_reinforced": ["concept-observed-state", "concept-evidence-boundary"],
-  "vocabulary_introduced": ["term-context", "term-namespace"],
-  "vocabulary_reinforced": ["term-evidence", "term-verification", "term-observed-state"],
-  "contrast_pairs": ["contrast-default-namespace-explicit-namespace"],
+  "concepts_introduced": [
+    "concept-kubectl-context"
+  ],
+  "concepts_reinforced": [
+    "concept-observed-state",
+    "concept-evidence-boundary"
+  ],
+  "vocabulary_introduced": [
+    "term-context",
+    "term-namespace"
+  ],
+  "vocabulary_reinforced": [
+    "term-evidence",
+    "term-verification",
+    "term-observed-state"
+  ],
+  "contrast_pairs": [
+    "contrast-default-namespace-explicit-namespace"
+  ],
   "common_misconception": "kubectl is a shell into the cluster, so running a kubectl command acts on whatever cluster you happen to be thinking about.",
   "guided_activity": {
     "title": "Read kubectl output as evidence, not magic",
     "description": "Inspect a node and a Pod on the disposable cluster and explain what each column and each describe section proves.",
-    "outcome_ids": ["outcome-kubectl-output-reading"]
+    "outcome_ids": [
+      "outcome-kubectl-output-reading"
+    ]
   },
-  "external_lab_ids": ["lab-kubectl-first-steps"],
+  "external_lab_ids": [
+    "lab-kubectl-first-steps"
+  ],
   "failure_exercise": {
     "title": "Pods exist but my kubectl says 'not found'",
     "description": "Diagnose wrong context or wrong namespace before recreating anything.",
-    "outcome_ids": ["outcome-scope-recovery"]
+    "outcome_ids": [
+      "outcome-scope-recovery"
+    ]
   },
   "communication_exercise": {
     "title": "Write the kubectl context receipt",
     "description": "Record cluster, context, namespace, kubectl version, and one bounded observation as the first line of any investigation note.",
-    "outcome_ids": ["outcome-context-receipt"]
+    "outcome_ids": [
+      "outcome-context-receipt"
+    ]
   },
   "interview_connection": "Every Kubernetes investigation begins with confirming cluster, context, and namespace. Saying so up front is how an experienced engineer signals discipline.",
   "production_translation": "kubectl is the same client against managed Kubernetes providers. The output fields look identical; the access path and the set of objects you can read change with RBAC.",
-  "evidence_ids": ["evidence-scheduling-handoff-record"],
+  "evidence_ids": [
+    "evidence-scheduling-handoff-record"
+  ],
   "completion_gate": "Predict the kubectl command that answers a question before running it, and read the resulting columns and describe sections as bounded evidence.",
-  "required_patterns": ["brain_check", "command", "output", "wrong_turn", "retrieval_check", "production_reality", "completion_gate"],
+  "required_patterns": [
+    "brain_check",
+    "command",
+    "output",
+    "wrong_turn",
+    "retrieval_check",
+    "completion_gate"
+  ],
   "required_visual": "kubectl-context-and-namespace.svg",
   "cleanup_requirement": "The lesson reads state only. Follow the lab's namespace-scoped cleanup before leaving the lab environment.",
   "safety_classification": "read-only",
   "kubernetes_version_relevance": "kubectl client/server version skew is documented; stay within one minor version for predictable output formatting.",
-  "related_ids": ["lesson-from-scheduled-to-running", "lesson-desired-state-reconciliation", "lesson-pods-lifecycle-boundaries", "lab-observe-scheduling-handoff", "lab-apply-observe-pod-state", "lab-repair-selector-scope"],
+  "related_ids": [
+    "lesson-from-scheduled-to-running",
+    "lesson-desired-state-reconciliation",
+    "lesson-pods-lifecycle-boundaries",
+    "lab-observe-scheduling-handoff",
+    "lab-apply-observe-pod-state",
+    "lab-repair-selector-scope"
+  ],
   "blocks": [
     {
       "type": "prose",
@@ -199,11 +248,11 @@
       ]
     },
     {
-      "type": "brain_check",
+      "type": "prose",
       "title": "Pick the right kubectl command",
-      "prompt": "You see a Pod named `api-7f9c8b6d4` reporting STATUS=CrashLoopBackOff. Which kubectl command most directly tells you why the container is crashing?",
-      "answer": "`kubectl logs api-7f9c8b6d4 --previous` reads the previous container's logs. `kubectl describe pod api-7f9c8b6d4` shows the container's last termination reason and message. Both are more useful than `kubectl get pod` for this question.",
-      "reasoning": [
+      "paragraphs": [
+        "Question: You see a Pod named `api-7f9c8b6d4` reporting STATUS=CrashLoopBackOff. Which kubectl command most directly tells you why the container is crashing?",
+        "Answer: `kubectl logs api-7f9c8b6d4 --previous` reads the previous container's logs. `kubectl describe pod api-7f9c8b6d4` shows the container's last termination reason and message. Both are more useful than `kubectl get pod` for this question.",
         "CrashLoopBackOff is application-level evidence; logs and detailed state explain it.",
         "The --previous flag reads the logs from the previous container instance, which usually contains the crash.",
         "`kubectl get` will print CrashLoopBackOff but not why."
@@ -221,7 +270,7 @@
       ]
     },
     {
-      "type": "production_reality",
+      "type": "prose",
       "title": "kubectl is the same client against every cluster",
       "paragraphs": [
         "The kubectl binary talks to whatever cluster the active context names. A self-managed cluster and a managed cluster both respond to the same verbs. The fields look identical.",
@@ -239,7 +288,13 @@
         "Run kubectl describe on one Pod and explain one condition and one event.",
         "Predict the right kubectl command before running it for a Pod that is CrashLoopBackOff."
       ],
-      "redact": ["kubeconfig paths", "internal endpoints", "usernames", "tokens", "private image names"]
+      "redact": [
+        "kubeconfig paths",
+        "internal endpoints",
+        "usernames",
+        "tokens",
+        "private image names"
+      ]
     }
   ]
 }

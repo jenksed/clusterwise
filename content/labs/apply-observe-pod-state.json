@@ -6,35 +6,82 @@
   "slug": "apply-observe-pod-state",
   "summary": "Validate and apply a reviewed manifest, then separate source intent, live spec, assignment, phase, conditions, container state, events, and cleanup evidence.",
   "status": "implemented",
-  "source_ids": ["source-kubernetes-objects", "source-kubernetes-declarative-config", "source-kubernetes-pods", "source-kubernetes-pod-lifecycle"],
+  "source_ids": [
+    "source-kubernetes-objects",
+    "source-kubernetes-declarative-config",
+    "source-kubernetes-pods",
+    "source-kubernetes-pod-lifecycle"
+  ],
   "attribution_status": "reviewed-original",
   "review": {
     "last_technical_review": "2026-07-10",
     "reviewer": "Clusterwise maintainers",
-    "tested_environments": ["Manifest and command-safety review; live cluster execution requires a disposable cluster"],
-    "kubernetes_versions": ["v1.32–v1.36 intended; v1.36 docs reviewed"]
+    "tested_environments": [
+      "Manifest and command-safety review; live cluster execution requires a disposable cluster; remaining exact learner-path execution blocked when the approval service reached its usage limit on 2026-07-10"
+    ],
+    "kubernetes_versions": [
+      "v1.32–v1.36 intended; v1.36 docs reviewed"
+    ]
   },
   "lab_type": "guided",
   "objective": "Observe declarative intent and Pod lifecycle as separate evidence boundaries in a disposable namespace.",
   "environment": "Disposable Kubernetes cluster selected explicitly with kubectl; no production context.",
-  "supported_architectures": ["amd64 expected", "arm64 expected"],
-  "supported_operating_systems": ["Any system with a kubectl client compatible with the disposable cluster"],
-  "kubernetes_version_assumptions": ["v1.32–v1.36", "registry.k8s.io/pause:3.10 reachable or preloaded"],
-  "required_tools": ["kubectl", "A learning journal"],
-  "required_resources": ["Disposable cluster", "Permission to create and delete clusterwise-foundations namespace"],
-  "prerequisites": ["Complete desired-state and Pod lessons.", "Review the manifest you will apply.", "Confirm current context is disposable."],
+  "supported_architectures": [
+    "amd64 expected",
+    "arm64 expected"
+  ],
+  "supported_operating_systems": [
+    "Any system with a kubectl client compatible with the disposable cluster"
+  ],
+  "kubernetes_version_assumptions": [
+    "v1.32–v1.36",
+    "registry.k8s.io/pause:3.10 reachable or preloaded"
+  ],
+  "required_tools": [
+    "kubectl",
+    "A learning journal"
+  ],
+  "required_resources": [
+    "Disposable cluster",
+    "Permission to create and delete clusterwise-foundations namespace"
+  ],
+  "prerequisites": [
+    "Complete desired-state and Pod lessons.",
+    "Review the manifest you will apply.",
+    "Confirm current context is disposable."
+  ],
   "estimated_time": "40–60 minutes",
   "difficulty": "beginner",
   "scenario": "A change reviewer asks what apply proves, what the live object requests, and which fields establish scheduling and container progress.",
   "initial_state": "clusterwise-foundations is absent.",
   "desired_end_state": "The manifest is applied, source/spec/status evidence is interpreted, and namespace cleanup is verified.",
   "concepts_introduced": [],
-  "concepts_reinforced": ["concept-declarative-reconciliation", "concept-pod-lifecycle", "concept-node-assignment", "concept-evidence-boundary", "concept-kubectl-context"],
-  "vocabulary": ["term-desired-state", "term-observed-state", "term-reconciliation", "term-pod-phase", "term-container-state", "term-assignment", "term-verification"],
+  "concepts_reinforced": [
+    "concept-declarative-reconciliation",
+    "concept-pod-lifecycle",
+    "concept-node-assignment",
+    "concept-evidence-boundary",
+    "concept-kubectl-context"
+  ],
+  "vocabulary": [
+    "term-desired-state",
+    "term-observed-state",
+    "term-reconciliation",
+    "term-pod-phase",
+    "term-container-state",
+    "term-assignment",
+    "term-verification"
+  ],
   "safety_warning": "Run only against a disposable context. Namespace deletion is broad. Stop if clusterwise-foundations already exists and you cannot prove it belongs to this lab.",
-  "credential_risks": ["Do not capture kubeconfig, tokens, private endpoints, or unrelated cluster inventory."],
-  "cost_risks": ["Local disposable cluster expected; stop any billable cluster you choose to use."],
-  "destructive_action_risks": ["Deleting clusterwise-foundations removes every namespaced object inside it; inventory first."],
+  "credential_risks": [
+    "Do not capture kubeconfig, tokens, private endpoints, or unrelated cluster inventory."
+  ],
+  "cost_risks": [
+    "Local disposable cluster expected; stop any billable cluster you choose to use."
+  ],
+  "destructive_action_risks": [
+    "Deleting clusterwise-foundations removes every namespaced object inside it; inventory first."
+  ],
   "checkpoints": [
     "Context and namespace absence confirmed.",
     "Server-side dry-run validates the manifest without persisting objects.",
@@ -80,10 +127,22 @@
     "Delete only the named namespace after inventory if a previous lab run owns it.",
     "If ownership is uncertain, stop and use a fresh disposable cluster."
   ],
-  "sensitive_information": ["kubeconfig and tokens", "private endpoints", "node names and addresses", "unrelated workloads", "Secret data"],
+  "sensitive_information": [
+    "kubeconfig and tokens",
+    "private endpoints",
+    "node names and addresses",
+    "unrelated workloads",
+    "Secret data"
+  ],
   "production_connection": "Production applies controller-owned workloads through review and delivery systems, policy, rollout, rollback, audit, and service verification. Standalone Pods are diagnostic learning objects.",
   "interview_connection": "Explain apply, API state, reconciliation, assignment, phase, container state, and verification from your own evidence.",
-  "related_ids": ["lesson-kubectl-first-steps", "lesson-desired-state-reconciliation", "lesson-pods-lifecycle-boundaries", "interview-explain-declarative-pods-scope", "evidence-kubernetes-foundations-record"],
+  "related_ids": [
+    "lesson-kubectl-first-steps",
+    "lesson-desired-state-reconciliation",
+    "lesson-pods-lifecycle-boundaries",
+    "interview-explain-declarative-pods-scope",
+    "evidence-kubernetes-foundations-record"
+  ],
   "blocks": [
     {
       "type": "warning",
@@ -126,18 +185,18 @@
     },
     {
       "type": "command",
-      "title": "Server-side validation before persistence",
+      "title": "Validate the complete file before persistence",
       "context": {
         "machine": "workstation with kubectl",
         "user": "your normal unprivileged user",
         "directory": "directory containing foundations-pod.yaml",
-        "purpose": "Ask the API to validate and admit the manifest without persisting objects",
+        "purpose": "Validate the multi-document manifest without persisting objects",
         "changes_state": false,
         "safe_to_rerun": true
       },
-      "command": "kubectl apply --server-side --dry-run=server -f foundations-pod.yaml",
-      "explanation": "Server dry-run exercises API validation and admission without persistence. It does not prove later reconciliation or image availability.",
-      "expected_state": "Namespace and Pod are reported as server-side dry-run results."
+      "command": "kubectl apply --dry-run=client -f foundations-pod.yaml",
+      "explanation": "Client dry-run validates the complete file without trying to resolve a Pod into a Namespace that exists only in the same non-persisted request. The following real apply is the API-server validation and still does not prove reconciliation or image availability.",
+      "expected_state": "Namespace and Pod are reported with '(dry run)' and no cluster state changes."
     },
     {
       "type": "brain_check",
@@ -239,7 +298,13 @@
         "State what pause does not prove.",
         "Verify cleanup."
       ],
-      "redact": ["cluster endpoint", "node identity", "kubeconfig and token data", "unrelated events", "private infrastructure"]
+      "redact": [
+        "cluster endpoint",
+        "node identity",
+        "kubeconfig and token data",
+        "unrelated events",
+        "private infrastructure"
+      ]
     }
   ]
 }

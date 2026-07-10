@@ -6,21 +6,33 @@
   "slug": "processes-execution-context",
   "summary": "Watch what happens when the shell turns a typed command into a real process, then inspect identity, parentage, environment, files, resources, and exit without confusing process existence with useful work.",
   "status": "implemented",
-  "source_ids": ["source-linux-man-pages", "source-curriculum-overview"],
+  "source_ids": [
+    "source-linux-man-pages",
+    "source-curriculum-overview"
+  ],
   "attribution_status": "reviewed-original",
   "review": {
     "last_technical_review": "2026-07-10",
     "reviewer": "Clusterwise maintainers",
-    "tested_environments": ["Commands and outputs validated on macOS 26.5.2 arm64; Linux variations documented per step"],
-    "kubernetes_versions": ["Foundational to Kubernetes v1.32–v1.36"]
+    "tested_environments": [
+      "Commands and outputs validated on macOS 26.5.2 arm64; Linux variations documented per step"
+    ],
+    "kubernetes_versions": [
+      "Foundational to Kubernetes v1.32–v1.36"
+    ]
   },
   "phase_id": "phase-1",
   "module_id": "module-computer-systems",
   "lesson_type": "concept",
   "difficulty": "foundation",
   "estimated_effort": "55–70 minutes",
-  "prerequisite_lessons": ["lesson-how-to-read-a-machine"],
-  "prerequisite_capabilities": ["Identify the kernel, the shell, the user, and the working directory on your own host.", "Predict the shape of a command's output before running it."],
+  "prerequisite_lessons": [
+    "lesson-how-to-read-a-machine"
+  ],
+  "prerequisite_capabilities": [
+    "Identify the kernel, the shell, the user, and the working directory on your own host.",
+    "Predict the shape of a command's output before running it."
+  ],
   "learning_outcomes": [
     "Describe the difference between a program, a process, and a thread.",
     "Explain identity (UID, GID, supplementary groups) and what it allows a process to do.",
@@ -30,38 +42,81 @@
     "State what process existence does and does not prove about a workload.",
     "Apply the same mental model to a container process."
   ],
-  "concepts_introduced": ["concept-process-execution"],
-  "concepts_reinforced": ["concept-machine-anatomy", "concept-evidence-boundary"],
-  "vocabulary_introduced": ["term-process", "term-pid", "term-environment", "term-signal", "term-exit-status"],
-  "vocabulary_reinforced": ["term-user", "term-kernel", "term-evidence", "term-verification"],
-  "contrast_pairs": ["contrast-shell-kernel", "contrast-program-process"],
+  "concepts_introduced": [
+    "concept-process-execution"
+  ],
+  "concepts_reinforced": [
+    "concept-machine-anatomy",
+    "concept-evidence-boundary"
+  ],
+  "vocabulary_introduced": [
+    "term-process",
+    "term-pid",
+    "term-environment",
+    "term-signal",
+    "term-exit-status"
+  ],
+  "vocabulary_reinforced": [
+    "term-user",
+    "term-kernel",
+    "term-evidence",
+    "term-verification"
+  ],
+  "contrast_pairs": [
+    "contrast-shell-kernel",
+    "contrast-program-process"
+  ],
   "common_misconception": "A command is an action that behaves the same regardless of who runs it, where, or when.",
   "guided_activity": {
     "title": "Inspect one harmless long-running process",
     "description": "Start sleep 300 in the background, find it by name, read its identity and parent, look at its environment, count its threads, and stop it cleanly.",
-    "outcome_ids": ["outcome-process-context"]
+    "outcome_ids": [
+      "outcome-process-context"
+    ]
   },
-  "external_lab_ids": ["lab-inspect-process-service-boundary"],
+  "external_lab_ids": [
+    "lab-inspect-process-service-boundary"
+  ],
   "failure_exercise": {
     "title": "Permission denied in context",
     "description": "A user reports 'permission denied' on a path that exists. Diagnose the boundary — file existence, traversal, ownership, mode, or policy — without reflexively changing permissions.",
-    "outcome_ids": ["outcome-permission-reasoning"]
+    "outcome_ids": [
+      "outcome-permission-reasoning"
+    ]
   },
   "communication_exercise": {
     "title": "Process evidence note",
     "description": "Write a short handoff naming process identity, owner, parent, state, evidence, and remaining unknowns.",
-    "outcome_ids": ["outcome-process-note"]
+    "outcome_ids": [
+      "outcome-process-note"
+    ]
   },
   "interview_connection": "Explain what a process is, what execution context includes, and how you would investigate 'the same command works for me.'",
   "production_translation": "Production adds supervisors, containers, namespaces, cgroups, audit, mandatory access controls, and restricted debugging. Process identity, resources, files, arguments, and parentage remain the same evidence.",
-  "evidence_ids": ["evidence-systems-foundations-casebook"],
+  "evidence_ids": [
+    "evidence-systems-foundations-casebook"
+  ],
   "completion_gate": "Inspect a disposable process, explain five execution-context dimensions, and produce a bounded evidence note without using elevated privileges.",
-  "required_patterns": ["brain_check", "command", "output", "wrong_turn", "retrieval_check", "production_reality", "completion_gate"],
+  "required_patterns": [
+    "brain_check",
+    "command",
+    "output",
+    "wrong_turn",
+    "retrieval_check",
+    "completion_gate"
+  ],
   "required_visual": "process-execution-context.svg",
   "cleanup_requirement": "Stop only the disposable process you started. Confirm it is gone before closing the lesson.",
   "safety_classification": "low-risk",
   "kubernetes_version_relevance": "Process semantics are operating-system foundations. Kubernetes arranges and observes processes through container runtimes.",
-  "related_ids": ["lesson-how-to-read-a-machine", "lab-meet-your-machine", "lab-inspect-process-service-boundary", "lesson-services-lifecycle-evidence", "lesson-containers-are-isolated-processes", "evidence-systems-foundations-casebook"],
+  "related_ids": [
+    "lesson-how-to-read-a-machine",
+    "lab-meet-your-machine",
+    "lab-inspect-process-service-boundary",
+    "lesson-services-lifecycle-evidence",
+    "lesson-containers-are-isolated-processes",
+    "evidence-systems-foundations-casebook"
+  ],
   "blocks": [
     {
       "type": "prose",
@@ -259,7 +314,7 @@
       ]
     },
     {
-      "type": "production_reality",
+      "type": "prose",
       "title": "Containers do not change what a process is",
       "paragraphs": [
         "A container is still a process. The runtime that started it has changed some of what the process sees — the PID it gets inside its own namespace, the network interfaces it can use, the files it can see, the resources it can consume — but it is the host kernel that schedules the process, and the host's ps command can usually see it.",
@@ -278,7 +333,9 @@
         "Predict what would change if the process were started inside a container.",
         "Write a short handoff naming identity, parent, evidence, and one unknown."
       ],
-      "redact": ["Usernames, hostnames, home paths, environment values that contain secrets, and any unrelated process details"]
+      "redact": [
+        "Usernames, hostnames, home paths, environment values that contain secrets, and any unrelated process details"
+      ]
     }
   ]
 }

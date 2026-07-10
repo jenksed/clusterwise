@@ -1,0 +1,156 @@
+{
+  "schema_version": 1,
+  "kind": "troubleshooting",
+  "id": "troubleshooting-integrated-evidence",
+  "title": "Cross-layer Kubernetes first response",
+  "slug": "integrated-evidence",
+  "summary": "Use impact, scope, competing hypotheses, and discriminating tests across workload, traffic, configuration, storage, identity, and dependency boundaries.",
+  "status": "implemented",
+  "source_ids": [
+    "source-kubernetes-observability",
+    "source-kubernetes-debug-pods"
+  ],
+  "attribution_status": "reviewed-original",
+  "review": {
+    "last_technical_review": "2026-07-10",
+    "reviewer": "Clusterwise maintainers",
+    "tested_environments": [
+      "Kustomize render and command review; live Kind execution blocked after the approval service reached its usage limit on 2026-07-10"
+    ],
+    "kubernetes_versions": [
+      "v1.32–v1.36; v1.36 docs reviewed"
+    ]
+  },
+  "phase_id": "phase-9",
+  "module_id": "module-troubleshooting-method",
+  "symptoms": [
+    "Service request fails with Ready Pods.",
+    "Running Pod is absent from ready endpoints.",
+    "Application configuration and API object disagree.",
+    "Authorization denial appears after a release.",
+    "Persistent data appears missing after replacement."
+  ],
+  "scope_questions": [
+    "Which exact user path and client position?",
+    "One Pod, generation, node, namespace, or all?",
+    "Which last known-good checkpoint?"
+  ],
+  "impact_questions": [
+    "Unavailable, degraded, stale, or security boundary working as intended?",
+    "What mitigation is safe and authorized?",
+    "Which evidence could be destroyed by a restart or deletion?"
+  ],
+  "evidence_to_collect": [
+    "Original failing request",
+    "Owner/generation/Pod state",
+    "EndpointSlice membership and ports",
+    "Application status/logs",
+    "Config/Secret/PVC references",
+    "Authorization tuple",
+    "Events and timestamps"
+  ],
+  "hypotheses": [
+    "Controller has not converged.",
+    "Readiness removed endpoints.",
+    "Service selects/ports incorrectly.",
+    "Application or dependency fails.",
+    "Configuration is stale.",
+    "Storage or access boundary blocks behavior."
+  ],
+  "safe_tests": [
+    "Fork on nodeName and Ready.",
+    "Compare Service, EndpointSlice, and direct Pod request.",
+    "Compare object value with process status.",
+    "Check exact auth tuple.",
+    "Inspect PVC phase and mount events."
+  ],
+  "mitigations": [
+    "Route to known-good generation.",
+    "Pause or roll back approved change.",
+    "Protect data and preserve evidence.",
+    "Do not disable security controls broadly."
+  ],
+  "remediation": [
+    "Correct the evidenced source field.",
+    "Restore configuration or dependency.",
+    "Repair minimal RBAC/route/storage relationship.",
+    "Address capacity or runtime mechanism shown by evidence."
+  ],
+  "verification": [
+    "Controller converges.",
+    "Ready endpoints match intended Pods.",
+    "Original request succeeds.",
+    "Should-fail security test remains denied.",
+    "Data and configuration checks pass."
+  ],
+  "communication_prompt": "State impact, last known good, evidence timeline, ranked hypothesis, safe action, correction, verification, remaining uncertainty, and handoff owner.",
+  "related_ids": [
+    "lesson-observability-evidence-model",
+    "lesson-structured-incident-method",
+    "lab-field-notes-observability-incident",
+    "evidence-observability-record"
+  ],
+  "blocks": [
+    {
+      "type": "prose",
+      "title": "Same symptom, different layer",
+      "paragraphs": [
+        "A timeout, refusal, 503, and 403 all reach different boundaries. Preserve the exact symptom and client position before translating it to a generic outage.",
+        "Use the familiar Field Notes object graph to select evidence. The method should now work even when the cause is not announced."
+      ]
+    },
+    {
+      "type": "brain_check",
+      "title": "Choose the discriminating test",
+      "prompt": "Ready endpoints exist and a direct Pod request succeeds, but the Service request is refused. Which hypotheses remain strongest?",
+      "answer": "Service port/targetPort or dataplane handling remain; application and basic Pod reachability are substantially weakened.",
+      "reasoning": [
+        "Ready endpoints prove selection and eligibility.",
+        "Direct success proves the listener and Pod path from that client.",
+        "Inspect Service and EndpointSlice ports before shared-component restarts."
+      ]
+    },
+    {
+      "type": "evidence_desk",
+      "title": "Evidence order",
+      "prompt": "Collect the smallest set that separates the plausible mechanisms.",
+      "items": [
+        "Original failing request",
+        "Owner/generation/Pod state",
+        "EndpointSlice membership and ports",
+        "Application status/logs",
+        "Config/Secret/PVC references",
+        "Authorization tuple",
+        "Events and timestamps"
+      ]
+    },
+    {
+      "type": "incident_desk",
+      "title": "First operational update",
+      "prompt": "Communicate before certainty becomes perfect.",
+      "items": [
+        "Impact and scope",
+        "Confirmed evidence and its boundary",
+        "Ranked hypotheses",
+        "Safe action taken or proposed",
+        "Verification still owed",
+        "Next owner and update point"
+      ]
+    },
+    {
+      "type": "completion_gate",
+      "title": "Troubleshooting gate",
+      "prompt": "Resolve an unfamiliar cross-layer incident while preserving evidence and intended security boundaries.",
+      "items": [
+        "Controller converges.",
+        "Ready endpoints match intended Pods.",
+        "Original request succeeds.",
+        "Should-fail security test remains denied.",
+        "Data and configuration checks pass."
+      ],
+      "redact": [
+        "Credentials, private addresses, internal names, and customer data"
+      ]
+    }
+  ]
+}

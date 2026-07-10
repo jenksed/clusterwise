@@ -1,0 +1,7 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: field-notes-settings
+  namespace: clusterwise-operations
+data:
+  FIELD_NOTES_THEME: green

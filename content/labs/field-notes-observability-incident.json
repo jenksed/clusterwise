@@ -1,0 +1,291 @@
+{
+  "schema_version": 1,
+  "kind": "lab",
+  "id": "lab-field-notes-observability-incident",
+  "title": "Lab: investigate a readiness and dependency incident",
+  "slug": "field-notes-observability-incident",
+  "summary": "Apply an undisclosed dependency outage, build a timeline from readiness, EndpointSlices, events, logs, and user behavior, then restore source and verify recovery.",
+  "status": "implemented",
+  "source_ids": [
+    "source-kubernetes-observability",
+    "source-kubernetes-logging",
+    "source-kubernetes-probes"
+  ],
+  "attribution_status": "reviewed-original",
+  "review": {
+    "last_technical_review": "2026-07-10",
+    "reviewer": "Clusterwise maintainers",
+    "tested_environments": [
+      "Kustomize render and command review; live Kind execution blocked after the approval service reached its usage limit on 2026-07-10"
+    ],
+    "kubernetes_versions": [
+      "v1.32–v1.36; v1.36 docs reviewed"
+    ]
+  },
+  "lab_type": "assisted-investigation",
+  "objective": "Use multiple bounded signals to localize a user-path failure to dependency-driven readiness.",
+  "environment": "Disposable Kind cluster using Kubernetes v1.32.2 and the local Field Notes image",
+  "supported_architectures": [
+    "arm64",
+    "amd64"
+  ],
+  "supported_operating_systems": [
+    "macOS or Linux with a supported local container runtime, Kind, and kubectl"
+  ],
+  "kubernetes_version_assumptions": [
+    "Validated manifests target Kubernetes v1.32–v1.36 APIs",
+    "kubectl is within the supported version-skew range"
+  ],
+  "required_tools": [
+    "kubectl",
+    "Kustomize support built into kubectl",
+    "The local Field Notes image loaded by lab-system/k8s/scripts/build-load-image.sh"
+  ],
+  "required_resources": [
+    "One Ready schedulable node",
+    "A default dynamic StorageClass for the persistence exercise",
+    "Permission to create and delete clusterwise-operations"
+  ],
+  "prerequisites": [
+    "Complete the observability and structured-incident lessons.",
+    "Use the disposable operations checkpoint and local image."
+  ],
+  "estimated_time": "55–75 minutes",
+  "difficulty": "intermediate",
+  "scenario": "Field Notes is unavailable through its Service after a change. The process may be alive, but the team has not established whether selection, routing, application, or dependency behavior is responsible.",
+  "initial_state": "The disposable cluster is reachable; clusterwise-operations is absent; the local Field Notes image is loaded.",
+  "desired_end_state": "The learner localizes the readiness cascade, restores base source, verifies endpoints and user path, writes a handoff, and cleans up.",
+  "concepts_introduced": [],
+  "concepts_reinforced": [
+    "concept-workload-health",
+    "concept-service-abstraction",
+    "concept-evidence-boundary"
+  ],
+  "vocabulary": [
+    "term-readiness",
+    "term-hypothesis",
+    "term-evidence",
+    "term-verification"
+  ],
+  "safety_warning": "This lab creates and deletes clusterwise-operations. Confirm the disposable context and namespace ownership before every state-changing command.",
+  "credential_risks": [
+    "The included Secret contains only a disposable demonstration value; never substitute a workplace credential.",
+    "Do not publish kubeconfig data, tokens, or decoded Secret values."
+  ],
+  "cost_risks": [
+    "The lab creates only small local resources and no cloud load balancer."
+  ],
+  "destructive_action_risks": [
+    "Cleanup deletes every resource in clusterwise-operations after an explicit scope check."
+  ],
+  "checkpoints": [
+    "Healthy baseline request succeeds.",
+    "Dependency outage produces a Running but not Ready API Pod.",
+    "EndpointSlice ready membership falls to zero.",
+    "Health remains alive while readyz reports dependency failure.",
+    "Base source restores readiness, endpoints, and Service request."
+  ],
+  "common_failure_signals": [
+    "Overlay Pod never starts: distinguish image/mount from readiness.",
+    "Endpoints remain ready: inspect readiness condition and EndpointSlice conditions.",
+    "Logs are sparse: use status/readyz response and events; do not invent missing telemetry."
+  ],
+  "investigation_guidance": [
+    "Timestamp every capture.",
+    "Collect one healthy baseline before arming the failure.",
+    "Do not restart CoreDNS, kube-proxy, or the Pod as exploration.",
+    "Restore source only after the evidence argument is written."
+  ],
+  "evidence_requirements": [
+    "Healthy request",
+    "Deployment and Pod conditions",
+    "EndpointSlice conditions",
+    "healthz and readyz contrast",
+    "Application logs/events",
+    "Source diff",
+    "Recovered request and cleanup"
+  ],
+  "completion_criteria": [
+    "Rank at least three hypotheses.",
+    "Use evidence to localize dependency-driven readiness.",
+    "Explain why liveness does not restart the Pod.",
+    "Restore source and verify eligibility plus request.",
+    "Write a bounded handoff."
+  ],
+  "cleanup": [
+    "Delete clusterwise-operations after capturing evidence.",
+    "Verify the namespace returns NotFound."
+  ],
+  "reset_procedure": [
+    "Delete clusterwise-operations, verify absence, then reapply the operations base."
+  ],
+  "sensitive_information": [
+    "Kubeconfig content, tokens, private addresses, real Secret values, and internal infrastructure names."
+  ],
+  "production_connection": "Production would add centralized logs, metrics, traces, and SLOs; the hypothesis method prevents those tools from becoming unstructured dashboards.",
+  "interview_connection": "Use the timeline to explain a Running-but-unavailable incident.",
+  "related_ids": [
+    "lesson-observability-evidence-model",
+    "lesson-structured-incident-method",
+    "evidence-observability-record"
+  ],
+  "blocks": [
+    {
+      "type": "warning",
+      "severity": "danger",
+      "title": "Disposable namespace only",
+      "text": "Confirm the active context is the named disposable cluster and that clusterwise-operations contains no work to preserve."
+    },
+    {
+      "type": "prose",
+      "title": "Question before command",
+      "paragraphs": [
+        "Start with the healthy Service request and record its time. After the overlay, treat Running as one fact only; test readiness, endpoint eligibility, process health, and dependency evidence separately.",
+        "The scenario patch is source. Do not open it before you have a bounded hypothesis."
+      ]
+    },
+    {
+      "type": "brain_check",
+      "title": "Alive, unready, absent from traffic",
+      "prompt": "If only the configured dependency is unreachable, what should remain healthy and what should leave the Service endpoint set?",
+      "answer": "The API process and /healthz remain healthy; readiness becomes false; the API endpoint becomes ineligible; the Service has no ready backend.",
+      "reasoning": [
+        "Liveness tests process/handler health.",
+        "Readiness includes dependency reachability.",
+        "EndpointSlice eligibility consumes Pod readiness."
+      ]
+    },
+    {
+      "type": "command",
+      "title": "Apply the known operations baseline",
+      "context": {
+        "machine": "workstation with kubectl",
+        "user": "your normal user",
+        "directory": "Clusterwise repository root",
+        "purpose": "Create the ConfigMap, Secret, PVC, ServiceAccount, RBAC, Deployment, Service, and client Pod",
+        "changes_state": true,
+        "safe_to_rerun": true,
+        "risk": "Creates small namespace-scoped workloads and storage.",
+        "recovery": "Delete clusterwise-operations.",
+        "verification": "The PVC is Bound and the API and client Pods become Ready."
+      },
+      "command": "kubectl apply -k lab-system/k8s/operations/base && kubectl wait --for=condition=Ready pod --all -n clusterwise-operations --timeout=180s",
+      "explanation": "The common baseline makes every later observation comparable. Wait for readiness before attributing a later change to the scenario.",
+      "expected_state": "The PVC is Bound; field-notes-api and operations-client are Ready."
+    },
+    {
+      "type": "command",
+      "title": "Capture the healthy timeline start",
+      "context": {
+        "machine": "workstation with kubectl",
+        "user": "your normal user",
+        "directory": "Clusterwise repository root",
+        "purpose": "Record user path, Pod condition, and ready endpoints",
+        "changes_state": false,
+        "safe_to_rerun": true
+      },
+      "command": "date -u +'%Y-%m-%dT%H:%M:%SZ'; kubectl exec operations-client -n clusterwise-operations -- wget -q -O- http://field-notes-api/api/status; kubectl get pod,endpointslice -n clusterwise-operations -o wide",
+      "explanation": "The baseline proves the path before the incident and anchors later evidence in time.",
+      "expected_state": "Request succeeds; API Pod is Ready and one endpoint is ready."
+    },
+    {
+      "type": "command",
+      "title": "Arm the dependency outage",
+      "context": {
+        "machine": "workstation with kubectl",
+        "user": "your normal user",
+        "directory": "Clusterwise repository root",
+        "purpose": "Create the ambiguous Running-but-unready state",
+        "changes_state": true,
+        "safe_to_rerun": true,
+        "risk": "Changes only the disposable Field Notes checkpoint.",
+        "recovery": "Reapply lab-system/k8s/operations/base or delete the namespace.",
+        "verification": "Pod is Running with Ready false and EndpointSlice ready membership is empty."
+      },
+      "command": "kubectl apply -k lab-system/k8s/operations/scenarios/dependency-outage && sleep 8",
+      "explanation": "The overlay changes only the API Pod's dependency URL. Do not open the patch until after collecting evidence.",
+      "expected_state": "A replacement API Pod runs but does not become Ready."
+    },
+    {
+      "type": "command",
+      "title": "Collect five witnesses",
+      "context": {
+        "machine": "workstation with kubectl",
+        "user": "your normal user",
+        "directory": "Clusterwise repository root",
+        "purpose": "Build the incident timeline without changing state",
+        "changes_state": false,
+        "safe_to_rerun": true
+      },
+      "command": "date -u +'%Y-%m-%dT%H:%M:%SZ'; kubectl get deployment,pod,endpointslice -n clusterwise-operations -o wide; kubectl describe pod -n clusterwise-operations -l app=field-notes-api; kubectl logs deployment/field-notes-api -n clusterwise-operations --tail=30; kubectl exec deployment/field-notes-api -n clusterwise-operations -- python3 -c 'import urllib.request; print(urllib.request.urlopen(\"http://127.0.0.1:18765/healthz\").read().decode())'; kubectl exec deployment/field-notes-api -n clusterwise-operations -- python3 -c 'import urllib.request; print(urllib.request.urlopen(\"http://127.0.0.1:18765/readyz\").read().decode())' || true",
+      "explanation": "Conditions, endpoint membership, events, logs, health, and readiness observe different boundaries. The expected readiness HTTP failure is retained as evidence.",
+      "expected_state": "Health succeeds; readiness reports unreachable dependency; Ready is false; endpoint is not eligible."
+    },
+    {
+      "type": "command",
+      "title": "Restore source and verify both claims",
+      "context": {
+        "machine": "workstation with kubectl",
+        "user": "your normal user",
+        "directory": "Clusterwise repository root",
+        "purpose": "Remove the dependency override and prove eligibility plus user path",
+        "changes_state": true,
+        "safe_to_rerun": true,
+        "risk": "Changes only the disposable Field Notes checkpoint.",
+        "recovery": "Reapply lab-system/k8s/operations/base or delete the namespace.",
+        "verification": "Ready endpoint and successful original request are captured."
+      },
+      "command": "kubectl apply -k lab-system/k8s/operations/base && kubectl rollout status deployment/field-notes-api -n clusterwise-operations --timeout=120s && kubectl wait --for=condition=Ready pod -l app=field-notes-api -n clusterwise-operations --timeout=120s && kubectl get endpointslice -n clusterwise-operations -o wide && kubectl exec operations-client -n clusterwise-operations -- wget -q -O- http://field-notes-api/api/status",
+      "explanation": "Restoring source is correction. Endpoint membership and the original request are separate verification claims.",
+      "expected_state": "One ready endpoint returns and the Service request succeeds."
+    },
+    {
+      "type": "evidence_desk",
+      "title": "Build the argument",
+      "prompt": "Build a causal timeline rather than a screenshot pile.",
+      "items": [
+        "Healthy baseline",
+        "First unready timestamp",
+        "Process-health evidence",
+        "Dependency-readiness evidence",
+        "Endpoint eligibility change",
+        "Source correction",
+        "Eligibility and user-path recovery",
+        "Missing metrics/traces stated"
+      ]
+    },
+    {
+      "type": "command",
+      "title": "Cleanup and verify absence",
+      "context": {
+        "machine": "workstation with kubectl",
+        "user": "your normal user",
+        "directory": "Clusterwise repository root",
+        "purpose": "Remove every object created by this lab",
+        "changes_state": true,
+        "safe_to_rerun": true,
+        "risk": "Deletes every resource in clusterwise-operations.",
+        "recovery": "Deletion is not undo; reapply the base to begin again.",
+        "verification": "A namespace lookup returns NotFound."
+      },
+      "command": "kubectl delete namespace clusterwise-operations --wait=true && ! kubectl get namespace clusterwise-operations",
+      "explanation": "Cleanup is part of the proof that the lab is repeatable and bounded.",
+      "expected_state": "The namespace is deleted and the final lookup reports NotFound."
+    },
+    {
+      "type": "completion_gate",
+      "title": "Lab gate",
+      "prompt": "Defend the dependency diagnosis and the evidence boundaries.",
+      "items": [
+        "Rank at least three hypotheses.",
+        "Use evidence to localize dependency-driven readiness.",
+        "Explain why liveness does not restart the Pod.",
+        "Restore source and verify eligibility plus request.",
+        "Write a bounded handoff."
+      ],
+      "redact": [
+        "Tokens, Secret values, kubeconfig data, node addresses, and real internal names"
+      ]
+    }
+  ]
+}

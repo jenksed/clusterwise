@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en" class="no-js">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Retrieve workload, scheduling, health, traffic, configuration, storage, identity, security, observability, and change models for one independent incident.">
+  <meta name="generator" content="Clusterwise standard-library static generator">
+  <meta name="clusterwise-route" content="lessons/integrated-kubernetes-operations/index.html">
+  <title>Integrated Kubernetes operations: one system, many bounded claims · Clusterwise</title>
+  <meta property="og:title" content="Integrated Kubernetes operations: one system, many bounded claims · Clusterwise">
+  <meta property="og:description" content="Retrieve workload, scheduling, health, traffic, configuration, storage, identity, security, observability, and change models for one independent incident.">
+  <meta property="og:type" content="article">
+  <meta property="og:image" content="../../assets/brand/social-card-1200x630.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="../../assets/brand/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="icon" href="../../assets/brand/favicon-64.png" sizes="64x64" type="image/png">
+  <link rel="apple-touch-icon" href="../../assets/brand/app-icon-512.png">
+  <link rel="stylesheet" href="../../assets/css/fonts.css">
+  <link rel="stylesheet" href="../../assets/css/tokens.css">
+  <link rel="stylesheet" href="../../assets/css/base.css">
+  <link rel="stylesheet" href="../../assets/css/layout.css">
+  <link rel="stylesheet" href="../../assets/css/typography.css">
+  <link rel="stylesheet" href="../../assets/css/patterns.css">
+  <link rel="stylesheet" href="../../assets/css/code.css">
+  <link rel="stylesheet" href="../../assets/css/navigation.css">
+  <link rel="stylesheet" href="../../assets/css/diagrams.css">
+  <link rel="stylesheet" href="../../assets/css/utilities.css">
+  <link rel="stylesheet" href="../../assets/css/print.css" media="print">
+  <script defer src="../../assets/js/navigation.js"></script>
+  <script defer src="../../assets/js/copy.js"></script>
+  <script defer src="../../assets/js/progress.js"></script>
+
+</head>
+<body class="page-lesson">
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+  <header class="site-header">
+    <div class="site-header__inner">
+      <a class="brand" href="../../index.html" aria-label="Clusterwise home">
+        <img class="brand__mark" src="../../assets/brand/otto-icon.svg" alt="" width="46" height="40">
+        <span><strong>clusterwise</strong><small>Kubernetes, understood.</small></span>
+      </a>
+      <button class="nav-toggle js-only" type="button" aria-expanded="false" aria-controls="primary-navigation">Menu</button>
+      <nav id="primary-navigation" class="primary-nav" aria-label="Primary navigation">
+        <ul class="primary-nav__list"><li><a href="../../start-here/index.html">Start here</a></li><li><a href="../../path/index.html">Learning path</a></li><li><a href="../../curriculum/index.html">Curriculum</a></li><li><a href="../../labs/index.html">Labs</a></li><li><a href="../../vocabulary/index.html">Vocabulary</a></li><li><a href="../../troubleshooting/index.html">Troubleshooting</a></li><li><a href="../../search/index.html">Search</a></li></ul>
+      </nav>
+    </div>
+  </header>
+  <nav class="breadcrumbs" aria-label="Breadcrumb"><ol><li><a href="../../index.html">Home</a></li><li><a href="../../path/index.html">Learning path</a></li><li><a href="../../path/index.html">Resolve and defend an integrated incident</a></li><li aria-current="page">Integrated Kubernetes operations: one system, many bounded claims</li></ol></nav>
+  <main id="main-content" tabindex="-1">
+    <aside class="learning-context" aria-label="Learning location" data-path-step="lesson-integrated-kubernetes-operations" data-path-title="Full Kubernetes apprenticeship" data-sequence-title="Resolve and defend an integrated incident" data-step-position="1" data-step-total="4"><div class="learning-context__location"><p class="learning-context__path">Resolve and defend an integrated incident <span>Step 1 of 4</span></p><p>A capstone should require transfer across the whole system and produce evidence only after the underlying capability exists.</p></div><dl><div><dt>Bring</dt><dd>Operate production change; Investigate with competing hypotheses; Produce a defensible evidence record</dd></div><div><dt>Building</dt><dd>Resolve an integrated incident</dd></div></dl><a href="../../path/index.html#sequence-integrated-proof">View this sequence</a></aside><div class="page-shell"><article class="lesson-content"><header class="page-intro"><p class="eyebrow">Concept lesson</p><h1>Integrated Kubernetes operations: one system, many bounded claims</h1><p class="lede">Retrieve workload, scheduling, health, traffic, configuration, storage, identity, security, observability, and change models for one independent incident.</p><details class="page-meta"><summary>Scope, effort, and review boundary</summary><dl class="meta-list"><div><dt>Content type</dt><dd>Concept lesson</dd></div><div><dt>Review stage</dt><dd>editorially-reviewed</dd></div><div><dt>Difficulty</dt><dd>intermediate</dd></div><div><dt>Estimated effort</dt><dd>55–75 minutes</dd></div><div><dt>Technical review</dt><dd>2026-07-10</dd></div><div><dt>Kubernetes scope</dt><dd>v1.32–v1.36; v1.36 docs reviewed</dd></div></dl></details></header><section id="the-final-capability-is-combination" class="content-section"><h2>The final capability is combination</h2><p>No new Kubernetes object is the center of this sequence. The work is retrieval: choose the right earlier model when several are plausible and guidance is minimal.</p><p>Field Notes now carries configuration, a Secret presence signal, persistent data, a ServiceAccount, RBAC, security context, PVC, readiness, EndpointSlices, Service routing, and a controlled release history.</p></section><section id="operational-graph-not-object-checklist" class="content-section"><h2>Operational graph, not object checklist</h2><p>Start at the reported user path. Walk upstream and downstream through name, Service, endpoint, Pod, listener, process, dependency, config, storage, identity, and owner. At every edge ask what evidence proves the connection.</p><p>Fix source, observe reconciliation, verify the original path, preserve intended denials and data, then communicate remaining uncertainty.</p></section><section id="ready-endpoint-direct-success-service-refusal" class="pattern pattern--brain_check"><p class="pattern__label">Brain Check</p><h2>Ready endpoint, direct success, Service refusal</h2><p class="pattern__prompt">DNS resolves, EndpointSlice lists a ready Pod, and direct Pod-IP:18765 succeeds, but Service port 80 is refused. Which declaration becomes the leading hypothesis?</p><details><summary>Compare your prediction</summary><p><strong>Answer:</strong> The Service port-to-targetPort mapping. Inspect Service and EndpointSlice ports before changing Pods or shared networking.</p><ul><li>DNS, selection, readiness, listener, and basic Pod reachability have positive evidence.</li><li>The failing edge is virtual Service port to backend port.</li><li>A source correction must restore targetPort and preserve the other boundaries.</li></ul></details></section><section id="apply-the-model-to-field-notes" class="content-section"><h2>Apply the model to Field Notes</h2><p>The capstone overlay changes only the Service targetPort to 18799. The learner is not told that in the lab path. Targets, safety boundaries, and success criteria are supplied; command order is not.</p><p>After recovery, the learner rechecks release, PVC, credential-presence signal, RBAC denial, endpoints, and original request so one fix does not hide collateral damage.</p></section><section id="capstone-proof-matrix" class="pattern pattern--evidence_desk"><p class="pattern__label">Evidence Desk</p><h2>Capstone proof matrix</h2><p class="pattern__prompt">Every claim needs a witness and a limit.</p><ul><li>Impact and client position</li><li>Name resolution</li><li>Service and EndpointSlice ports</li><li>Ready membership</li><li>Direct Pod listener test</li><li>Configuration/release status</li><li>PVC/task state</li><li>Identity and preserved denial</li><li>Source diff</li><li>Convergence and original request</li><li>Remaining production limits</li></ul></section><section id="operational-boundary-and-transfer" class="content-section"><h2>Operational boundary and transfer</h2><p>The final record should be usable as a support case, platform handoff, interview story, and portfolio artifact after redaction and actual execution.</p><p>Completion means the method transfers—not that every Kubernetes topic has been exhausted.</p></section><section id="lesson-gate" class="pattern pattern--completion_gate"><p class="pattern__label">Completion Gate</p><h2>Lesson gate</h2><p class="pattern__prompt">Resolve and defend the integrated incident independently, including what the evidence does not prove.</p><ul><li>Draw the graph.</li><li>Rank hypotheses.</li><li>Choose discriminating tests.</li><li>Correct source.</li><li>Verify all preserved boundaries.</li><li>Write handoff and architecture defense.</li></ul><h3>Redact or protect</h3><ul><li>Credentials, tokens, private endpoints, internal names, and unnecessary infrastructure identifiers</li></ul><div class="progress-control"><label><input type="checkbox" data-progress-id="lesson-integrated-kubernetes-operations:completion"> Mark locally after you can prove this gate</label><p class="progress-note">Stored only in this browser when local storage is available. This check does not grade or verify your work.</p></div></section><section class="next-action"><p class="pattern__label">Primary continuation</p><h2>Next: Capstone: resolve an unfamiliar Field Notes incident</h2><p>Use competing hypotheses to investigate a realistic failure.</p><a class="button" href="../../labs/field-notes-integrated-incident/index.html">Continue in Resolve and defend an integrated incident</a></section><details class="related"><summary>Explore nearby resources</summary><ul><li><a href="../../labs/field-notes-integrated-incident/index.html">Capstone: resolve an unfamiliar Field Notes incident</a></li><li><a href="../../portfolio/integrated-incident-record/index.html">Final evidence gate: integrated Kubernetes incident</a></li></ul></details><section id="sources" class="source-notes"><h2>Sources and review boundary</h2><p>Sources support technical traceability. Clusterwise explanations and examples are original unless stated otherwise.</p><ul><li><a href="https://kubernetes.io/docs/concepts/overview/components/">Kubernetes Components</a><span>v1.36 documentation served 2026-07-09 · reviewed 2026-07-09</span></li><li><a href="https://kubernetes.io/docs/tasks/debug/debug-application/debug-pods/">Debug Pods</a><span>v1.36 documentation served 2026-07-09 · reviewed 2026-07-09</span></li><li><a href="https://kubernetes.io/docs/concepts/services-networking/service/">Service</a><span>v1.36 documentation served 2026-07-10 · reviewed 2026-07-10</span></li><li><a href="https://kubernetes.io/docs/concepts/cluster-administration/observability/">Observability</a><span>v1.36 documentation served 2026-07-10 · reviewed 2026-07-10</span></li></ul></section></article><aside class="toc-rail"><nav class="page-toc" aria-label="On this page"><h2>On this page</h2><ol><li><a href="#the-final-capability-is-combination">The final capability is combination</a></li><li><a href="#operational-graph-not-object-checklist">Operational graph, not object checklist</a></li><li><a href="#apply-the-model-to-field-notes">Apply the model to Field Notes</a></li><li><a href="#operational-boundary-and-transfer">Operational boundary and transfer</a></li><li><a href="#lesson-gate">Lesson gate</a></li><li><a href="#sources">Sources</a></li></ol></nav></aside></div>
+  </main>
+  <footer class="site-footer">
+    <div class="site-footer__inner">
+      <p><strong>Clusterwise</strong> is an original, offline-capable Kubernetes apprenticeship.</p>
+      <p>Foundation release 0.1.0 · No analytics · Progress stays in your browser.</p>
+      <nav aria-label="Project links">
+        <a href="../../path/index.html">Learning path</a>
+        <a href="../../curriculum/index.html">Curriculum</a>
+        <a href="../../portfolio/index.html">Evidence</a>
+        <a href="../../search/index.html">Search</a>
+      </nav>
+    </div>
+  </footer>
+  <div id="global-status" class="visually-hidden" aria-live="polite"></div>
+</body>
+</html>
