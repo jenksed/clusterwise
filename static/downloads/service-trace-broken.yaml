@@ -1,0 +1,16 @@
+# Clusterwise lab seed: trace a Service request (seeded selector defect)
+# Replaces ONLY the Service: its selector now matches a label no Pod
+# carries, so the EndpointSlice empties and clients fail. This is the
+# incident you will investigate. Apply over the healthy baseline.
+apiVersion: v1
+kind: Service
+metadata:
+  name: web
+  namespace: clusterwise-services
+spec:
+  selector:
+    app: web-server
+  ports:
+    - name: http
+      port: 80
+      targetPort: 8080

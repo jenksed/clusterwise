@@ -31,11 +31,11 @@ Status meanings:
 | `module-stateful-node-scoped-workloads` | 3 | StatefulSets and DaemonSets | jobs/completion | `content/lessons/stateful-daemon-workloads.json` | workload patterns lab | workload operations record | Content complete | Reviewed | Open | Complete | Complete | Identity/coverage diagnosis | patterns lab unexecuted (no disposable cluster) |
 | `module-scheduling` | 3 | Scheduling | stateful/daemon | `content/lessons/scheduling-constraints.json` | scheduling/resource lab | workload operations record | Content complete | Reviewed | Open | Complete | Complete | FailedScheduling census investigation | scheduling lab unexecuted (no disposable cluster) |
 | `module-resource-management` | 3 | Resource management | scheduling | `content/lessons/requests-limits-pressure.json` | scheduling/resource lab | workload operations record | Content complete | Reviewed | Open | Complete | Complete | Request/limit/QoS/eviction reasoning | resource lab unexecuted (no disposable cluster) |
-| `module-pod-networking` | 4 | Pod networking | systems networking + Pods | planned | planned | planned | Planned | Open | Open | Planned | Planned | Planned | — |
-| `module-services` | 4 | Services | labels + Pod networking | planned | planned | planned | Planned | Open | Open | Planned | Planned | Planned | — |
-| `module-kubernetes-dns` | 4 | DNS in Kubernetes | Services + DNS | planned | planned | planned | Planned | Open | Open | Planned | Planned | Planned | — |
-| `module-north-south-access` | 4 | North-south access | Services | planned | planned | planned | Planned | Open | Open | Planned | Planned | Planned | — |
-| `module-network-policy` | 4 | NetworkPolicy | Pod networking + selectors | planned | planned | planned | Planned | Open | Open | Planned | Planned | Planned | — |
+| `module-pod-networking` | 4 | Pod networking | Phase 3 | `content/lessons/pod-network-model.json` | service trace lab | networking trace record | Content complete | Reviewed | Open | Complete | Complete | Reachability-fork localization | networking labs unexecuted (no disposable cluster) |
+| `module-services` | 4 | Services | Pod network model | `content/lessons/services-endpointslices.json` | service trace lab | networking trace record | Content complete | Reviewed | Open | Complete | Complete | Hop-by-hop trace + empty-endpoints recovery | service lab unexecuted (no disposable cluster) |
+| `module-kubernetes-dns` | 4 | DNS in Kubernetes | Services | `content/lessons/kubernetes-dns-resolution.json` | resolve names lab | networking trace record | Content complete | Reviewed | Open | Complete | Complete | Four-lookup prediction + control-name discipline | DNS lab unexecuted (no disposable cluster) |
+| `module-north-south-access` | 4 | North-south access | DNS + Services | `content/lessons/north-south-path.json` | expose/restrict lab | networking trace record | Content complete | Reviewed | Open | Complete | Complete | Hop walk + symptom mapping | exposure lab unexecuted (no disposable cluster) |
+| `module-network-policy` | 4 | Network policy | north-south path | `content/lessons/network-policy-boundaries.json` | expose/restrict lab | networking trace record | Content complete | Reviewed | Open | Complete | Complete | Boundary design + enforcement verdict | policy lab unexecuted (no disposable cluster) |
 
 ## Phase 0–1 artifact ledger
 
@@ -94,3 +94,22 @@ Phase 2 visuals: `reconciliation-loop.svg`, `pod-lifecycle.svg`, `labels-selecto
 | `evidence-workloads-scheduling-record` | evidence | Content complete | Publication waits for learner execution | evidence table + three updates + validation matrix |
 
 Phase 3 visuals: `deployment-replicaset-revisions.svg`, `workload-health-signals.svg`, `job-cronjob-timeline.svg`, `statefulset-daemonset-patterns.svg`, `scheduler-filter-score.svg`, and `resources-qos-eviction.svg`. Downloads: `rollout-probe-recovery.yaml`, `rollout-probe-broken.yaml`, `workload-patterns.yaml`, and `scheduling-pressure.yaml` (all namespace-scoped, unprivileged, registry.k8s.io images only). Vocabulary introduced/reinforced: replica, rollout, readiness, liveness, retry, constraint, request, limit, throttling, and eviction.
+
+## Phase 4 artifact ledger
+
+| Stable ID | Type | Status | Lab/technical status | Primary completion evidence |
+|---|---|---|---|---|
+| `phase-4` | phase | Content complete | Mixed; labs unexecuted | networking trace record gate |
+| `lesson-pod-network-model` | lesson | Content complete | v1.36 docs reviewed; lab open | two-node model + reachability fork |
+| `lesson-services-endpointslices` | lesson | Content complete | v1.36 docs reviewed; lab open | three-column reconciliation + empty-endpoints method |
+| `lesson-kubernetes-dns-resolution` | lesson | Content complete | v1.36 docs reviewed; lab open | four-lookup prediction + expansion mechanics |
+| `lesson-north-south-path` | lesson | Content complete | v1.36 docs reviewed; lab open | hop list with owners + symptom mapping |
+| `lesson-network-policy-boundaries` | lesson | Content complete | v1.36 docs reviewed; lab open | isolation rule + three-claim verification |
+| `lab-trace-service-request` | investigation lab | Content complete | Unexecuted; no disposable cluster in authoring environment | hop trail + selector-defect recovery |
+| `lab-resolve-service-names` | guided lab | Content complete | Unexecuted; no disposable cluster in authoring environment | predictions + control-name evidence |
+| `lab-expose-and-restrict` | guided lab | Content complete | Unexecuted; no disposable cluster in authoring environment | exposure trace + policy enforcement verdict |
+| `troubleshooting-kubernetes-networking` | troubleshooting | Content complete | Scenario reviewed | two-test fork method |
+| `interview-explain-kubernetes-networking` | interview | Content complete | Rubric reviewed | three rounds incl. rapid distinctions |
+| `evidence-kubernetes-networking-record` | evidence | Content complete | Publication waits for learner execution | trace narrative + three-claim policy record |
+
+Phase 4 visuals: `pod-network-model.svg`, `service-endpointslice-path.svg`, `kubernetes-dns-resolution.svg`, `north-south-path.svg`, and `network-policy-scope.svg`. Downloads: `service-trace.yaml`, `service-trace-broken.yaml`, `dns-lookup.yaml`, `expose-restrict.yaml`, and `expose-restrict-policy.yaml` (all namespace-scoped, unprivileged, registry.k8s.io images only; the policy lab requires a private cluster and records CNI non-enforcement honestly). Vocabulary introduced/reinforced: ClusterIP, EndpointSlice, kube-proxy, CNI, ingress, and NetworkPolicy.

@@ -67,7 +67,7 @@ def home_main(project: Project, route: Path) -> str:
     <img class="hero__otto" src="{e(href(route, Path('assets/brand/otto-primary.svg')))}" alt="" width="132" height="115">
     <p class="pattern__label">Foundation release · v0.1</p>
     <h2>Foundations before orchestration</h2>
-    <p>{published_count} of 76 modules are published today: learning and career orientation, systems foundations, the first Kubernetes sequence, and the complete workloads-and-scheduling phase. Every unexecuted lab remains visibly below validated status.</p>
+    <p>{published_count} of 76 modules are published today: learning and career orientation, systems foundations, the first Kubernetes sequence, and the complete workloads-and-scheduling and networking phases. Every unexecuted lab remains visibly below validated status.</p>
     <a href="{e(href(route, INDEX_ROUTES['curriculum']))}">See what is published and what is planned</a>
   </aside>
 </section>
@@ -160,6 +160,18 @@ def start_here_main(project: Project, route: Path) -> str:
         ("31", "Troubleshooting · read", "read", "troubleshooting-workloads-scheduling", "Apply one first-response method across rollout, probe, batch, pattern, scheduling, and resource failures."),
         ("32", "Interview + evidence · prove", "prove", "evidence-workloads-scheduling-record", "Assemble the workload operations record and practice the full workloads interview loop."),
     ])
+    networking_steps = render_steps([
+        ("33", "Lesson · read", "read", "lesson-pod-network-model", "Build the per-Pod IP model: namespaces, veth, CNI responsibility, and the reachability fork."),
+        ("34", "Lesson · read", "read", "lesson-services-endpointslices", "Trace name, ClusterIP, dataplane, EndpointSlices, and readiness gating as one path."),
+        ("35", "Guided lab · run", "run", "lab-trace-service-request", "Capture the healthy hop-by-hop trail, then diagnose a seeded selector defect from evidence."),
+        ("36", "Lesson · read", "read", "lesson-kubernetes-dns-resolution", "Learn record forms, resolv.conf search expansion, and the control-name discipline."),
+        ("37", "Guided lab · run", "run", "lab-resolve-service-names", "Predict four lookups on paper, watch one fail by design, and explain it from the search list."),
+        ("38", "Lesson · read", "read", "lesson-north-south-path", "Follow external traffic through NodePort, LoadBalancer, and ingress/gateway layers with owners per hop."),
+        ("39", "Lesson · read", "read", "lesson-network-policy-boundaries", "Reason about isolation, additive allow-lists, DNS egress, and the CNI enforcement dependency."),
+        ("40", "Guided lab · run", "run", "lab-expose-and-restrict", "Expose a workload through a NodePort, draw a policy boundary, and verify it with should-fail traffic."),
+        ("41", "Troubleshooting · read", "read", "troubleshooting-kubernetes-networking", "Use the two-test fork and hop walking to localize any connectivity failure to its layer."),
+        ("42", "Interview + evidence · prove", "prove", "evidence-kubernetes-networking-record", "Assemble the networking trace record and practice the end-to-end interview narrative."),
+    ])
 
     careers = [
         ("Kubernetes &amp; cloud support", "Triage, evidence collection, safe mitigation, customer communication, and escalation."),
@@ -218,6 +230,8 @@ def start_here_main(project: Project, route: Path) -> str:
     {cluster_steps}
     <h3>Phase 3 · Operate workloads, placement, and resources</h3>
     {workload_steps}
+    <h3>Phase 4 · Trace the network end to end</h3>
+    {networking_steps}
   </section>
 
   <section class="start-block" aria-labelledby="evidence-heading">
@@ -227,7 +241,7 @@ def start_here_main(project: Project, route: Path) -> str:
 
   <section class="start-block" aria-labelledby="next-heading">
     <h2 id="next-heading">When you finish, and when you return</h2>
-    <p>Finish each module at its evidence-based gate, not when the page ends. The systems casebook, the scheduling investigation record, and the workload operations record are the current path's cumulative proof. Continue through the <a href="{e(href(route, INDEX_ROUTES['curriculum']))}">curriculum overview</a> only where a module is marked available.</p>
+    <p>Finish each module at its evidence-based gate, not when the page ends. The systems casebook, the scheduling investigation record, the workload operations record, and the networking trace record are the current path's cumulative proof. Continue through the <a href="{e(href(route, INDEX_ROUTES['curriculum']))}">curriculum overview</a> only where a module is marked available.</p>
     <p><a class="button" href="{link('lesson-learning-from-evidence')}">Begin step 1 now</a></p>
   </section>
 </div>'''
