@@ -21,8 +21,8 @@
     {
       "content_id": "evidence-controllers-workload-lifecycle-record",
       "stage": "editorially-reviewed",
-      "evidence": "The bounded Field Notes sequence has current primary-source review, an explicit learning arc, evidence boundaries, and editorial review; its Kubernetes labs remain below lab-validated.",
-      "next_action": "Execute the disposable-cluster path, revise from observed output, then conduct target-learner testing.",
+      "evidence": "The bounded Field Notes sequence has current primary-source review, an explicit learning arc, evidence boundaries, editorial review, and live-validated Kubernetes labs.",
+      "next_action": "Conduct target-learner testing before considering stability.",
       "learner_tested": "no"
     },
     {
@@ -146,16 +146,16 @@
     },
     {
       "content_id": "lab-apply-observe-pod-state",
-      "stage": "technically-reviewed",
-      "evidence": "Manifest, command, reset, and safety review passed; live execution is individually blocked by the recorded approval-service limit.",
-      "next_action": "Execute this lab in the named disposable cluster when approval capacity is available; do not infer lab validation from structural checks.",
+      "stage": "lab-validated",
+      "evidence": "The recorded procedure was executed in at least one named supported environment.",
+      "next_action": "Run in a second supported environment and conduct editorial and learner review.",
       "learner_tested": "no"
     },
     {
       "content_id": "lab-build-learning-evidence-plan",
-      "stage": "technically-reviewed",
-      "evidence": "Manifest, command, reset, and safety review passed; live execution is individually blocked by the recorded approval-service limit.",
-      "next_action": "Execute this lab in the named disposable cluster when approval capacity is available; do not infer lab validation from structural checks.",
+      "stage": "lab-validated",
+      "evidence": "The recorded procedure was executed in at least one named supported environment.",
+      "next_action": "Run in a second supported environment and conduct editorial and learner review.",
       "learner_tested": "no"
     },
     {
@@ -167,79 +167,79 @@
     },
     {
       "content_id": "lab-expose-and-restrict",
-      "stage": "technically-reviewed",
-      "evidence": "Manifest, command, reset, and safety review passed; live execution is individually blocked by the recorded approval-service limit.",
-      "next_action": "Execute this lab in the named disposable cluster when approval capacity is available; do not infer lab validation from structural checks.",
+      "stage": "lab-validated",
+      "evidence": "The recorded procedure was executed in at least one named supported environment.",
+      "next_action": "Run in a second supported environment and conduct editorial and learner review.",
       "learner_tested": "no"
     },
     {
       "content_id": "lab-field-notes-access-boundaries",
-      "stage": "technically-reviewed",
-      "evidence": "Manifest, command, reset, and safety review passed; live execution is individually blocked by the recorded approval-service limit.",
-      "next_action": "Execute this lab in the named disposable cluster when approval capacity is available; do not infer lab validation from structural checks.",
+      "stage": "lab-validated",
+      "evidence": "The recorded procedure was executed in at least one named supported environment.",
+      "next_action": "Run in a second supported environment and conduct editorial and learner review.",
       "learner_tested": "no"
     },
     {
       "content_id": "lab-field-notes-config-persistence",
-      "stage": "technically-reviewed",
-      "evidence": "Manifest, command, reset, and safety review passed; live execution is individually blocked by the recorded approval-service limit.",
-      "next_action": "Execute this lab in the named disposable cluster when approval capacity is available; do not infer lab validation from structural checks.",
+      "stage": "lab-validated",
+      "evidence": "The recorded procedure was executed in at least one named supported environment.",
+      "next_action": "Run in a second supported environment and conduct editorial and learner review.",
       "learner_tested": "no"
     },
     {
       "content_id": "lab-field-notes-controlled-change",
-      "stage": "technically-reviewed",
-      "evidence": "Manifest, command, reset, and safety review passed; live execution is individually blocked by the recorded approval-service limit.",
-      "next_action": "Execute this lab in the named disposable cluster when approval capacity is available; do not infer lab validation from structural checks.",
+      "stage": "lab-validated",
+      "evidence": "The recorded procedure was executed in at least one named supported environment.",
+      "next_action": "Run in a second supported environment and conduct editorial and learner review.",
       "learner_tested": "no"
     },
     {
       "content_id": "lab-field-notes-integrated-incident",
-      "stage": "technically-reviewed",
-      "evidence": "Manifest, command, reset, and safety review passed; live execution is individually blocked by the recorded approval-service limit.",
-      "next_action": "Execute this lab in the named disposable cluster when approval capacity is available; do not infer lab validation from structural checks.",
+      "stage": "lab-validated",
+      "evidence": "The recorded procedure was executed in at least one named supported environment.",
+      "next_action": "Run in a second supported environment and conduct editorial and learner review.",
       "learner_tested": "no"
     },
     {
       "content_id": "lab-field-notes-observability-incident",
-      "stage": "technically-reviewed",
-      "evidence": "Manifest, command, reset, and safety review passed; live execution is individually blocked by the recorded approval-service limit.",
-      "next_action": "Execute this lab in the named disposable cluster when approval capacity is available; do not infer lab validation from structural checks.",
+      "stage": "lab-validated",
+      "evidence": "The recorded procedure was executed in at least one named supported environment.",
+      "next_action": "Run in a second supported environment and conduct editorial and learner review.",
       "learner_tested": "no"
     },
     {
       "content_id": "lab-inspect-process-service-boundary",
       "stage": "technically-reviewed",
-      "evidence": "Manifest, command, reset, and safety review passed; live execution is individually blocked by the recorded approval-service limit.",
-      "next_action": "Execute this lab in the named disposable cluster when approval capacity is available; do not infer lab validation from structural checks.",
+      "evidence": "Manifest, command, reset, and safety review passed; exact execution is blocked because the macOS authoring host does not provide the required Linux systemd environment.",
+      "next_action": "Execute the complete procedure on the named Debian 12 systemd environment before lab validation.",
       "learner_tested": "no"
     },
     {
       "content_id": "lab-inspect-tls-identity",
-      "stage": "technically-reviewed",
-      "evidence": "Manifest, command, reset, and safety review passed; live execution is individually blocked by the recorded approval-service limit.",
-      "next_action": "Execute this lab in the named disposable cluster when approval capacity is available; do not infer lab validation from structural checks.",
+      "stage": "lab-validated",
+      "evidence": "The recorded procedure was executed in at least one named supported environment.",
+      "next_action": "Run in a second supported environment and conduct editorial and learner review.",
       "learner_tested": "no"
     },
     {
       "content_id": "lab-kubectl-first-steps",
-      "stage": "technically-reviewed",
-      "evidence": "Manifest, command, reset, and safety review passed; live execution is individually blocked by the recorded approval-service limit.",
-      "next_action": "Execute this lab in the named disposable cluster when approval capacity is available; do not infer lab validation from structural checks.",
+      "stage": "lab-validated",
+      "evidence": "The recorded procedure was executed in at least one named supported environment.",
+      "next_action": "Run in a second supported environment and conduct editorial and learner review.",
       "learner_tested": "no"
     },
     {
       "content_id": "lab-meet-your-machine",
-      "stage": "technically-reviewed",
-      "evidence": "Manifest, command, reset, and safety review passed; live execution is individually blocked by the recorded approval-service limit.",
-      "next_action": "Execute this lab in the named disposable cluster when approval capacity is available; do not infer lab validation from structural checks.",
+      "stage": "lab-validated",
+      "evidence": "The recorded procedure was executed in at least one named supported environment.",
+      "next_action": "Run in a second supported environment and conduct editorial and learner review.",
       "learner_tested": "no"
     },
     {
       "content_id": "lab-observe-container-process-boundary",
-      "stage": "technically-reviewed",
-      "evidence": "Manifest, command, reset, and safety review passed; live execution is individually blocked by the recorded approval-service limit.",
-      "next_action": "Execute this lab in the named disposable cluster when approval capacity is available; do not infer lab validation from structural checks.",
+      "stage": "lab-validated",
+      "evidence": "The recorded procedure was executed in at least one named supported environment.",
+      "next_action": "Run in a second supported environment and conduct editorial and learner review.",
       "learner_tested": "no"
     },
     {
@@ -251,23 +251,23 @@
     },
     {
       "content_id": "lab-observe-scheduling-handoff",
-      "stage": "technically-reviewed",
-      "evidence": "Manifest, command, reset, and safety review passed; live execution is individually blocked by the recorded approval-service limit.",
-      "next_action": "Execute this lab in the named disposable cluster when approval capacity is available; do not infer lab validation from structural checks.",
+      "stage": "lab-validated",
+      "evidence": "The recorded procedure was executed in at least one named supported environment.",
+      "next_action": "Run in a second supported environment and conduct editorial and learner review.",
       "learner_tested": "no"
     },
     {
       "content_id": "lab-observe-workload-patterns",
       "stage": "technically-reviewed",
-      "evidence": "Manifest, command, reset, and safety review passed; live execution is individually blocked by the recorded approval-service limit.",
-      "next_action": "Execute this lab in the named disposable cluster when approval capacity is available; do not infer lab validation from structural checks.",
+      "evidence": "Claims and procedure are recorded, but the authoring record says the live procedure was not executed.",
+      "next_action": "Execute the complete setup, failure, recovery, verification, and reset path.",
       "learner_tested": "no"
     },
     {
       "content_id": "lab-recover-missing-listener",
-      "stage": "technically-reviewed",
-      "evidence": "Manifest, command, reset, and safety review passed; live execution is individually blocked by the recorded approval-service limit.",
-      "next_action": "Execute this lab in the named disposable cluster when approval capacity is available; do not infer lab validation from structural checks.",
+      "stage": "lab-validated",
+      "evidence": "The recorded procedure was executed in at least one named supported environment.",
+      "next_action": "Run in a second supported environment and conduct editorial and learner review.",
       "learner_tested": "no"
     },
     {
@@ -279,9 +279,9 @@
     },
     {
       "content_id": "lab-resolve-service-names",
-      "stage": "technically-reviewed",
-      "evidence": "Manifest, command, reset, and safety review passed; live execution is individually blocked by the recorded approval-service limit.",
-      "next_action": "Execute this lab in the named disposable cluster when approval capacity is available; do not infer lab validation from structural checks.",
+      "stage": "lab-validated",
+      "evidence": "The recorded procedure was executed in at least one named supported environment.",
+      "next_action": "Run in a second supported environment and conduct editorial and learner review.",
       "learner_tested": "no"
     },
     {
@@ -300,16 +300,16 @@
     },
     {
       "content_id": "lab-scheduling-resource-pressure",
-      "stage": "technically-reviewed",
-      "evidence": "Manifest, command, reset, and safety review passed; live execution is individually blocked by the recorded approval-service limit.",
-      "next_action": "Execute this lab in the named disposable cluster when approval capacity is available; do not infer lab validation from structural checks.",
+      "stage": "lab-validated",
+      "evidence": "The recorded procedure was executed in at least one named supported environment.",
+      "next_action": "Run in a second supported environment and conduct editorial and learner review.",
       "learner_tested": "no"
     },
     {
       "content_id": "lab-trace-local-network-request",
-      "stage": "technically-reviewed",
-      "evidence": "Manifest, command, reset, and safety review passed; live execution is individually blocked by the recorded approval-service limit.",
-      "next_action": "Execute this lab in the named disposable cluster when approval capacity is available; do not infer lab validation from structural checks.",
+      "stage": "lab-validated",
+      "evidence": "The recorded procedure was executed in at least one named supported environment.",
+      "next_action": "Run in a second supported environment and conduct editorial and learner review.",
       "learner_tested": "no"
     },
     {
@@ -357,8 +357,8 @@
     {
       "content_id": "lesson-controllers-rollouts",
       "stage": "editorially-reviewed",
-      "evidence": "The bounded Field Notes sequence has current primary-source review, an explicit learning arc, evidence boundaries, and editorial review; its Kubernetes labs remain below lab-validated.",
-      "next_action": "Execute the disposable-cluster path, revise from observed output, then conduct target-learner testing.",
+      "evidence": "The bounded Field Notes sequence has current primary-source review, an explicit learning arc, evidence boundaries, editorial review, and live-validated Kubernetes labs.",
+      "next_action": "Conduct target-learner testing before considering stability.",
       "learner_tested": "no"
     },
     {
@@ -553,8 +553,8 @@
     {
       "content_id": "lesson-workload-health-signals",
       "stage": "editorially-reviewed",
-      "evidence": "The bounded Field Notes sequence has current primary-source review, an explicit learning arc, evidence boundaries, and editorial review; its Kubernetes labs remain below lab-validated.",
-      "next_action": "Execute the disposable-cluster path, revise from observed output, then conduct target-learner testing.",
+      "evidence": "The bounded Field Notes sequence has current primary-source review, an explicit learning arc, evidence boundaries, editorial review, and live-validated Kubernetes labs.",
+      "next_action": "Conduct target-learner testing before considering stability.",
       "learner_tested": "no"
     },
     {
@@ -686,8 +686,8 @@
     {
       "content_id": "module-replicasets-deployments",
       "stage": "editorially-reviewed",
-      "evidence": "The bounded Field Notes sequence has current primary-source review, an explicit learning arc, evidence boundaries, and editorial review; its Kubernetes labs remain below lab-validated.",
-      "next_action": "Execute the disposable-cluster path, revise from observed output, then conduct target-learner testing.",
+      "evidence": "The bounded Field Notes sequence has current primary-source review, an explicit learning arc, evidence boundaries, editorial review, and live-validated Kubernetes labs.",
+      "next_action": "Conduct target-learner testing before considering stability.",
       "learner_tested": "no"
     },
     {
@@ -728,8 +728,8 @@
     {
       "content_id": "module-workload-health",
       "stage": "editorially-reviewed",
-      "evidence": "The bounded Field Notes sequence has current primary-source review, an explicit learning arc, evidence boundaries, and editorial review; its Kubernetes labs remain below lab-validated.",
-      "next_action": "Execute the disposable-cluster path, revise from observed output, then conduct target-learner testing.",
+      "evidence": "The bounded Field Notes sequence has current primary-source review, an explicit learning arc, evidence boundaries, editorial review, and live-validated Kubernetes labs.",
+      "next_action": "Conduct target-learner testing before considering stability.",
       "learner_tested": "no"
     },
     {

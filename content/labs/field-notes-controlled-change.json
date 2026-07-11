@@ -16,7 +16,7 @@
     "last_technical_review": "2026-07-10",
     "reviewer": "Clusterwise maintainers",
     "tested_environments": [
-      "Kustomize render and command review; live Kind execution blocked after the approval service reached its usage limit on 2026-07-10"
+      "Executed end to end on macOS 26.5.2 arm64 with Podman 6.0.1, Kind v0.32.0, and Kubernetes v1.32.2: release 1 was baselined, release-2 intent rendered, the Deployment converged to a new ReplicaSet, the application reported release 2.0, the endpoint remained eligible, and the PVC identity remained Bound"
     ],
     "kubernetes_versions": [
       "v1.32–v1.36; v1.36 docs reviewed"

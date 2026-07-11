@@ -14,7 +14,7 @@
     "last_technical_review": "2026-07-10",
     "reviewer": "Clusterwise maintainers",
     "tested_environments": [
-      "Commands and outputs validated on macOS 26.5.2 arm64 with Apple bash 5.2.37 and BSD userland; Linux variations documented per step; remaining exact learner-path execution blocked when the approval service reached its usage limit on 2026-07-10"
+      "Commands and outputs validated on macOS 26.5.2 arm64 with Apple bash 5.2.37 and BSD userland; Linux variations documented per step"
     ],
     "kubernetes_versions": [
       "Foundational to Kubernetes v1.32–v1.36"

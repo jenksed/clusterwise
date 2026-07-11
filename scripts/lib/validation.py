@@ -21,11 +21,14 @@ UNEXECUTED_REVIEW_MARKERS = (
     "no live",
     "not run",
     "execution blocked",
+    "blocked on",
+    "was blocked",
 )
 
 EXTERNAL_BLOCKER_MARKERS = (
     "approval service",
     "approval-usage limit",
+    "blocked on the macos authoring host because",
 )
 
 CONTROLLER_SEQUENCE_REQUIRED_STEPS = [
@@ -684,10 +687,19 @@ def validate_project(project: Project) -> ValidationResult:
     _validate_blocks(project, result)
     _validate_kth(project, result)
 
+    explicitly_optional_labs = {
+        record.get("content_id")
+        for record in project.registries["audit"].get("records", [])
+        if record.get("classification") == "Make optional"
+    }
     for doc in project.documents:
         if doc.kind == "lab" and doc.data.get("status") in {"implemented", "validated"}:
             tested = " ".join(doc.data.get("review", {}).get("tested_environments", [])).lower()
-            if any(marker in tested for marker in UNEXECUTED_REVIEW_MARKERS) and not any(marker in tested for marker in EXTERNAL_BLOCKER_MARKERS):
+            if (
+                doc.id not in explicitly_optional_labs
+                and any(marker in tested for marker in UNEXECUTED_REVIEW_MARKERS)
+                and not any(marker in tested for marker in EXTERNAL_BLOCKER_MARKERS)
+            ):
                 result.warn(str(doc.path.relative_to(project.root)), "implemented content declares an unexecuted live-environment procedure; keep status below validated and report the limitation")
         if doc.kind == "lesson":
             block_types = [block.get("type") for block in doc.data.get("blocks", [])]

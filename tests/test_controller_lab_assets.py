@@ -100,6 +100,8 @@ class ControllerLabAssetTests(unittest.TestCase):
             rendered[target] = completed.stdout
         self.assertIn("FIELD_NOTES_THEME: green", rendered["scenarios/config-green"])
         self.assertIn("FIELD_NOTES_DEPENDENCY_URL", rendered["scenarios/dependency-outage"])
+        self.assertIn("scenario: dependency-outage", rendered["scenarios/dependency-outage"])
+        self.assertIn("type: Recreate", rendered["scenarios/dependency-outage"])
         self.assertIn('FIELD_NOTES_RELEASE: "2.0"', rendered["scenarios/release-2"])
         self.assertIn("targetPort: 18799", rendered["scenarios/integrated-port-failure"])
 

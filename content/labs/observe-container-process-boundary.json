@@ -15,7 +15,7 @@
     "last_technical_review": "2026-07-10",
     "reviewer": "Clusterwise maintainers",
     "tested_environments": [
-      "Docker commands and outputs documented for Docker Engine 24+; runtime not executed during authoring; remaining exact learner-path execution blocked when the approval service reached its usage limit on 2026-07-10"
+      "Executed, corrected, and rerun on macOS 26.5.2 arm64 with Docker Desktop client/server 28.2.2 and nginx:1.27-alpine digest sha256:65645c7b: loopback-only publication returned HTTP 200, docker top exposed daemon-host nginx processes, the macOS VM PID boundary was documented, and cleanup was verified"
     ],
     "kubernetes_versions": [
       "Container foundations supporting Kubernetes v1.32–v1.36"
@@ -79,7 +79,7 @@
   "checkpoints": [
     "Context is local or disposable.",
     "Image identity is recorded.",
-    "Container Running and host PID are observed.",
+    "Container Running and runtime-visible process identity are observed.",
     "Loopback port responds.",
     "No privileged, mount, or secret configuration is used.",
     "Cleanup removes the container and listener."
@@ -97,14 +97,14 @@
   "evidence_requirements": [
     "Runtime, version, and context",
     "Image reference and digest",
-    "Container state and host PID",
+    "Container state and runtime-visible PID",
     "Process and listener evidence",
     "HTTP verification",
     "Isolation limitation",
     "Cleanup"
   ],
   "completion_criteria": [
-    "You explained the container as a host-kernel process.",
+    "You explained the container as a process on the Docker daemon's Linux host, including the VM boundary on macOS.",
     "Lifecycle and health are separate.",
     "No secret, host mount, or privilege is used.",
     "Cleanup is verified."
@@ -138,13 +138,13 @@
       "type": "warning",
       "severity": "danger",
       "title": "Disposable local runtime only",
-      "text": "Confirm the Docker context is local and disposable. Do not use privileged mode, host mounts, credentials, or a production daemon. The commands below were not executed in this pass because the local daemon was unavailable."
+      "text": "Confirm the Docker context is local and disposable. Do not use privileged mode, host mounts, credentials, or a production daemon. On macOS, the daemon's Linux host is a VM, so its PID is not a macOS host PID."
     },
     {
       "type": "brain_check",
       "title": "Predict what you will see",
       "prompt": "You are about to start an nginx container with -p 127.0.0.1:18767:80. Before running it, predict three pieces of evidence that should appear when it succeeds.",
-      "answer": "A container ID is returned. docker inspect shows state=running with a host PID. curl http://127.0.0.1:18767/ returns HTTP 200.",
+      "answer": "A container ID is returned. docker inspect shows state=running with a PID in the daemon's Linux host, docker top shows nginx processes, and curl http://127.0.0.1:18767/ returns HTTP 200.",
       "reasoning": [
         "Predictions expose the model before observation.",
         "Three independent observations defeat single-source confidence.",
@@ -182,44 +182,44 @@
       },
       "command": "docker run -d --name clusterwise-container -p 127.0.0.1:18767:80 nginx:1.27-alpine",
       "explanation": "The runtime creates container state and a host loopback port mapping. No host path or secret is supplied.",
-      "expected_state": "A container ID is returned. Execution remains unvalidated in this pass."
+      "expected_state": "A container ID is returned."
     },
     {
       "type": "command",
-      "title": "Inspect runtime and host-process identity",
+      "title": "Inspect runtime and daemon-host process identity",
       "context": {
         "machine": "Disposable workstation",
         "user": "normal user authorized for local runtime",
         "directory": "any directory",
-        "purpose": "Correlate runtime state, image, and host PID",
+        "purpose": "Correlate runtime state, image, and the PID namespace of the daemon's Linux host",
         "changes_state": false,
         "safe_to_rerun": true
       },
       "command": "docker inspect --format 'image={{.Image}} state={{.State.Status}} pid={{.State.Pid}}' clusterwise-container",
-      "explanation": "The runtime reports a host PID for the container's init process. Running does not prove HTTP behavior.",
+      "explanation": "The runtime reports the init PID from the Docker daemon's Linux host. On native Linux that PID is host-visible; Docker Desktop places it inside a VM. Running does not prove HTTP behavior.",
       "expected_state": "Image ID, running state, and a nonzero PID are printed."
     },
     {
       "type": "output",
       "title": "What the runtime sees",
       "output": "image=sha256:9c9b1f8b1f3e3c8a4a3b5c2c5b3e2f4d6a7b8c9d0e1f2a3b4c5d6e7f8a9b0c1d state=running pid=41278",
-      "interpretation": "Image is an immutable SHA256 digest. State=running is the runtime's view of the container lifecycle. pid=41278 is the host PID; the process is visible to host ps.",
+      "interpretation": "Image is an immutable SHA256 digest. State=running is the runtime's lifecycle view. pid=41278 belongs to the daemon's Linux host; it is directly visible to host ps on native Linux but remains inside the Docker Desktop VM on macOS.",
       "variability_note": "PID and digest change every time you re-run."
     },
     {
       "type": "command",
-      "title": "Find the container's process on the host",
+      "title": "Find the container's process through the runtime",
       "context": {
         "machine": "Disposable workstation",
         "user": "normal user authorized for local runtime",
         "directory": "any directory",
-        "purpose": "Show that the container is a host process",
+        "purpose": "Show the process table visible on the Docker daemon's Linux host",
         "changes_state": false,
         "safe_to_rerun": true
       },
-      "command": "ps -p $(docker inspect --format '{{.State.Pid}}' clusterwise-container) -o pid,ppid,user,comm",
-      "explanation": "Take the host PID the runtime reported and ask host ps about it.",
-      "expected_state": "A row showing the nginx process with the same PID, parent equal to the runtime, and the nginx command name."
+      "command": "docker top clusterwise-container -eo pid,ppid,user,comm",
+      "explanation": "Ask the runtime for the process table on the daemon's Linux host. On native Linux you may correlate the init PID with host ps; on macOS the daemon host is a VM, so macOS ps cannot see that PID.",
+      "expected_state": "Rows show the nginx init process and worker processes inside the daemon host."
     },
     {
       "type": "command",

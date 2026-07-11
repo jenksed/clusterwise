@@ -17,7 +17,7 @@
     "last_technical_review": "2026-07-10",
     "reviewer": "Clusterwise maintainers",
     "tested_environments": [
-      "Manifest, command, and safety review only; no live cluster execution recorded in this repository environment; remaining exact learner-path execution blocked when the approval service reached its usage limit on 2026-07-10"
+      "Executed end to end on macOS 26.5.2 arm64 against Kind v0.32.0 and Kubernetes v1.32.2: both baseline clients reached web, NodePort returned HTTP content from inside the Podman-backed control-plane container, the policy sources applied, and the live kindnet CNI observation recorded that outsider traffic remained allowed because this CNI does not enforce NetworkPolicy"
     ],
     "kubernetes_versions": [
       "Designed for supported v1.32–v1.36 clusters; documentation reviewed at v1.36"

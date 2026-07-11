@@ -16,7 +16,7 @@
     "last_technical_review": "2026-07-10",
     "reviewer": "Clusterwise maintainers",
     "tested_environments": [
-      "Kustomize render and command review; live Kind execution blocked after the approval service reached its usage limit on 2026-07-10"
+      "Executed, corrected, and rerun on macOS 26.5.2 arm64 with Podman 6.0.1, Kind v0.32.0, and Kubernetes v1.32.2: the labeled Recreate candidate stayed Running but Ready false, EndpointSlice ready=false, health returned 200, dependency readiness returned 503 with bounded JSON, and source restoration returned a ready endpoint plus HTTP 200"
     ],
     "kubernetes_versions": [
       "v1.32–v1.36; v1.36 docs reviewed"
@@ -217,7 +217,7 @@
         "changes_state": false,
         "safe_to_rerun": true
       },
-      "command": "date -u +'%Y-%m-%dT%H:%M:%SZ'; kubectl get deployment,pod,endpointslice -n clusterwise-operations -o wide; kubectl describe pod -n clusterwise-operations -l app=field-notes-api; kubectl logs deployment/field-notes-api -n clusterwise-operations --tail=30; kubectl exec deployment/field-notes-api -n clusterwise-operations -- python3 -c 'import urllib.request; print(urllib.request.urlopen(\"http://127.0.0.1:18765/healthz\").read().decode())'; kubectl exec deployment/field-notes-api -n clusterwise-operations -- python3 -c 'import urllib.request; print(urllib.request.urlopen(\"http://127.0.0.1:18765/readyz\").read().decode())' || true",
+      "command": "date -u +'%Y-%m-%dT%H:%M:%SZ'; kubectl get deployment,pod,endpointslice -n clusterwise-operations -o wide; kubectl get endpointslice -n clusterwise-operations -o jsonpath='{range .items[*].endpoints[*]}{.addresses[0]} ready={.conditions.ready}{\"\\n\"}{end}'; kubectl describe pod -n clusterwise-operations -l app=field-notes-api,scenario=dependency-outage; kubectl logs -n clusterwise-operations -l app=field-notes-api,scenario=dependency-outage --tail=30; POD=$(kubectl get pod -n clusterwise-operations -l app=field-notes-api,scenario=dependency-outage -o name); kubectl exec \"$POD\" -n clusterwise-operations -- python3 -c 'import http.client; c=http.client.HTTPConnection(\"127.0.0.1\",18765); c.request(\"GET\",\"/healthz\"); r=c.getresponse(); print(r.status,r.read().decode())'; kubectl exec \"$POD\" -n clusterwise-operations -- python3 -c 'import http.client; c=http.client.HTTPConnection(\"127.0.0.1\",18765); c.request(\"GET\",\"/readyz\"); r=c.getresponse(); print(r.status,r.read().decode())'",
       "explanation": "Conditions, endpoint membership, events, logs, health, and readiness observe different boundaries. The expected readiness HTTP failure is retained as evidence.",
       "expected_state": "Health succeeds; readiness reports unreachable dependency; Ready is false; endpoint is not eligible."
     },

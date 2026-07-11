@@ -16,7 +16,7 @@
     "last_technical_review": "2026-07-10",
     "reviewer": "Clusterwise maintainers",
     "tested_environments": [
-      "Field Notes path executed from generated site assets on macOS 26.5.2 arm64 with Python 3.14.6, curl 8.7.1, Apple nc, lsof 4.91, route, and dig; listener, route, TCP, /api/status, and cleanup verified; remaining exact learner-path execution blocked when the approval service reached its usage limit on 2026-07-10"
+      "Field Notes path executed from generated site assets on macOS 26.5.2 arm64 with Python 3.14.6, curl 8.7.1, Apple nc, lsof 4.91, route, and dig; listener, route, TCP, /api/status, and cleanup verified"
     ],
     "kubernetes_versions": [
       "Not applicable; foundational lab"

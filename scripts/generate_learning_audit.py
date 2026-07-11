@@ -45,14 +45,18 @@ def tested_live(doc: Document) -> bool:
     unexecuted_markers = (
         "not executed", "no live", "not run", "unexecuted", "execution blocked",
         "execution remains dependent", "execution remains environment-dependent",
-        "requires a disposable cluster", "review only",
+        "requires a disposable cluster", "review only", "blocked on", "was blocked",
     )
     return not any(marker in text for marker in unexecuted_markers)
 
 
 def externally_blocked(doc: Document) -> bool:
     text = " ".join(doc.data.get("review", {}).get("tested_environments", [])).lower()
-    return "approval service" in text or "approval-usage limit" in text
+    return (
+        "approval service" in text
+        or "approval-usage limit" in text
+        or "blocked on the macos authoring host because" in text
+    )
 
 
 def lifecycle_stage(doc: Document, primary: bool) -> tuple[str, str, str]:
@@ -70,6 +74,13 @@ def lifecycle_stage(doc: Document, primary: bool) -> tuple[str, str, str]:
                 "Run in a second supported environment and conduct editorial and learner review.",
             )
         if externally_blocked(doc):
+            tested_environment = " ".join(doc.data.get("review", {}).get("tested_environments", [])).lower()
+            if "blocked on the macos authoring host because" in tested_environment:
+                return (
+                    "technically-reviewed",
+                    "Manifest, command, reset, and safety review passed; exact execution is blocked because the macOS authoring host does not provide the required Linux systemd environment.",
+                    "Execute the complete procedure on the named Debian 12 systemd environment before lab validation.",
+                )
             return (
                 "technically-reviewed",
                 "Manifest, command, reset, and safety review passed; live execution is individually blocked by the recorded approval-service limit.",
@@ -83,8 +94,8 @@ def lifecycle_stage(doc: Document, primary: bool) -> tuple[str, str, str]:
     if doc.id in CONTROLLER_EXEMPLAR_LESSONS | CONTROLLER_EXEMPLAR_MODULES | CONTROLLER_EXEMPLAR_EVIDENCE:
         return (
             "editorially-reviewed",
-            "The bounded Field Notes sequence has current primary-source review, an explicit learning arc, evidence boundaries, and editorial review; its Kubernetes labs remain below lab-validated.",
-            "Execute the disposable-cluster path, revise from observed output, then conduct target-learner testing.",
+            "The bounded Field Notes sequence has current primary-source review, an explicit learning arc, evidence boundaries, editorial review, and live-validated Kubernetes labs.",
+            "Conduct target-learner testing before considering stability.",
         )
     if doc.kind == "kth":
         return (

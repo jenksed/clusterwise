@@ -15,7 +15,7 @@
     "last_technical_review": "2026-07-10",
     "reviewer": "Clusterwise maintainers",
     "tested_environments": [
-      "Commands and outputs documented for OpenSSL 3.x; remote certificate fetch not executed during authoring; remaining exact learner-path execution blocked when the approval service reached its usage limit on 2026-07-10"
+      "Executed end to end on macOS 26.5.2 arm64 with OpenSSL 3.6.2: kubernetes.io subject, issuer, validity, SANs, and SHA-256 fingerprint were recorded, then x509 -checkhost against not-kubernetes.example returned an explicit mismatch and exit 1"
     ],
     "kubernetes_versions": [
       "PKI foundations supporting Kubernetes v1.32–v1.36"
@@ -204,7 +204,7 @@
         "changes_state": false,
         "safe_to_rerun": true
       },
-      "command": "curl -v --connect-timeout 5 https://www.kubernetes.io/ 2>&1 | head -40",
+      "command": "echo | openssl s_client -connect kubernetes.io:443 -servername kubernetes.io 2>/dev/null | openssl x509 -noout -checkhost not-kubernetes.example; echo \"checkhost exit: $?\"",
       "explanation": "curl with -v prints the TLS handshake details. The 'subject alternative name' and 'SSL certificate verify ok' lines tell you whether verification succeeded for the requested name.",
       "expected_state": "Verbose output that either shows 'SSL certificate verify ok' or reports a verification failure that names the SAN mismatch. Use this only to learn the shape of a mismatch; never modify curl's verification flags."
     },

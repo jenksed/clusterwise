@@ -96,7 +96,8 @@ class ValidationTests(unittest.TestCase):
 
     def test_unexecuted_lab_cannot_be_lab_validated(self):
         project = self.project()
-        lab = next(doc for doc in project.documents if doc.id == "lab-inspect-tls-identity")
+        lab = next(doc for doc in project.documents if doc.id == "lab-observe-workload-patterns")
+        lab.data["review"]["tested_environments"] = ["not executed"]
         record = next(item for item in project.registries["lifecycle"]["records"] if item["content_id"] == lab.id)
         record["stage"] = "lab-validated"
         self.assert_error_contains(project, "unexecuted lab cannot advance")
@@ -120,9 +121,9 @@ class ValidationTests(unittest.TestCase):
         del recovery["context"]["recovery"]
         self.assert_error_contains(project, "state-changing command missing context.recovery")
 
-    def test_externally_blocked_advanced_lab_cannot_claim_lab_validation(self):
+    def test_platform_blocked_lab_cannot_claim_lab_validation(self):
         project = self.project()
-        record = next(item for item in project.registries["lifecycle"]["records"] if item["content_id"] == "lab-field-notes-integrated-incident")
+        record = next(item for item in project.registries["lifecycle"]["records"] if item["content_id"] == "lab-inspect-process-service-boundary")
         record["stage"] = "lab-validated"
         self.assert_error_contains(project, "unexecuted lab cannot advance")
 

@@ -379,8 +379,8 @@
         "outputs": 0,
         "callouts": 4
       },
-      "gap": "The required lab has complete manifests, commands, interpretation, recovery, and cleanup; its exact live-execution blocker is recorded separately from content quality.",
-      "next_action": "Run the named lab when approval capacity returns and promote lifecycle state only from observed evidence."
+      "gap": "The required lab has complete instructional structure and recorded successful execution in a named supported environment.",
+      "next_action": "Re-run on version changes and revise from target-learner evidence."
     },
     {
       "content_id": "lab-build-learning-evidence-plan",
@@ -398,8 +398,8 @@
         "outputs": 0,
         "callouts": 5
       },
-      "gap": "The required lab has complete manifests, commands, interpretation, recovery, and cleanup; its exact live-execution blocker is recorded separately from content quality.",
-      "next_action": "Run the named lab when approval capacity returns and promote lifecycle state only from observed evidence."
+      "gap": "The required lab has complete instructional structure and recorded successful execution in a named supported environment.",
+      "next_action": "Re-run on version changes and revise from target-learner evidence."
     },
     {
       "content_id": "lab-controller-transfer-challenge",
@@ -436,8 +436,8 @@
         "outputs": 1,
         "callouts": 5
       },
-      "gap": "The required lab has complete manifests, commands, interpretation, recovery, and cleanup; its exact live-execution blocker is recorded separately from content quality.",
-      "next_action": "Run the named lab when approval capacity returns and promote lifecycle state only from observed evidence."
+      "gap": "The required lab has complete instructional structure and recorded successful execution in a named supported environment.",
+      "next_action": "Re-run on version changes and revise from target-learner evidence."
     },
     {
       "content_id": "lab-field-notes-access-boundaries",
@@ -455,8 +455,8 @@
         "outputs": 0,
         "callouts": 4
       },
-      "gap": "The required lab has complete manifests, commands, interpretation, recovery, and cleanup; its exact live-execution blocker is recorded separately from content quality.",
-      "next_action": "Run the named lab when approval capacity returns and promote lifecycle state only from observed evidence."
+      "gap": "The required lab has complete instructional structure and recorded successful execution in a named supported environment.",
+      "next_action": "Re-run on version changes and revise from target-learner evidence."
     },
     {
       "content_id": "lab-field-notes-config-persistence",
@@ -474,8 +474,8 @@
         "outputs": 0,
         "callouts": 4
       },
-      "gap": "The required lab has complete manifests, commands, interpretation, recovery, and cleanup; its exact live-execution blocker is recorded separately from content quality.",
-      "next_action": "Run the named lab when approval capacity returns and promote lifecycle state only from observed evidence."
+      "gap": "The required lab has complete instructional structure and recorded successful execution in a named supported environment.",
+      "next_action": "Re-run on version changes and revise from target-learner evidence."
     },
     {
       "content_id": "lab-field-notes-controlled-change",
@@ -493,8 +493,8 @@
         "outputs": 0,
         "callouts": 4
       },
-      "gap": "The required lab has complete manifests, commands, interpretation, recovery, and cleanup; its exact live-execution blocker is recorded separately from content quality.",
-      "next_action": "Run the named lab when approval capacity returns and promote lifecycle state only from observed evidence."
+      "gap": "The required lab has complete instructional structure and recorded successful execution in a named supported environment.",
+      "next_action": "Re-run on version changes and revise from target-learner evidence."
     },
     {
       "content_id": "lab-field-notes-integrated-incident",
@@ -512,8 +512,8 @@
         "outputs": 0,
         "callouts": 4
       },
-      "gap": "The required lab has complete manifests, commands, interpretation, recovery, and cleanup; its exact live-execution blocker is recorded separately from content quality.",
-      "next_action": "Run the named lab when approval capacity returns and promote lifecycle state only from observed evidence."
+      "gap": "The required lab has complete instructional structure and recorded successful execution in a named supported environment.",
+      "next_action": "Re-run on version changes and revise from target-learner evidence."
     },
     {
       "content_id": "lab-field-notes-observability-incident",
@@ -531,8 +531,8 @@
         "outputs": 0,
         "callouts": 4
       },
-      "gap": "The required lab has complete manifests, commands, interpretation, recovery, and cleanup; its exact live-execution blocker is recorded separately from content quality.",
-      "next_action": "Run the named lab when approval capacity returns and promote lifecycle state only from observed evidence."
+      "gap": "The required lab has complete instructional structure and recorded successful execution in a named supported environment.",
+      "next_action": "Re-run on version changes and revise from target-learner evidence."
     },
     {
       "content_id": "lab-inspect-process-service-boundary",
@@ -569,8 +569,8 @@
         "outputs": 0,
         "callouts": 5
       },
-      "gap": "The required lab has complete manifests, commands, interpretation, recovery, and cleanup; its exact live-execution blocker is recorded separately from content quality.",
-      "next_action": "Run the named lab when approval capacity returns and promote lifecycle state only from observed evidence."
+      "gap": "The required lab has complete instructional structure and recorded successful execution in a named supported environment.",
+      "next_action": "Re-run on version changes and revise from target-learner evidence."
     },
     {
       "content_id": "lab-kubectl-first-steps",
@@ -588,8 +588,8 @@
         "outputs": 0,
         "callouts": 5
       },
-      "gap": "The required lab has complete manifests, commands, interpretation, recovery, and cleanup; its exact live-execution blocker is recorded separately from content quality.",
-      "next_action": "Run the named lab when approval capacity returns and promote lifecycle state only from observed evidence."
+      "gap": "The required lab has complete instructional structure and recorded successful execution in a named supported environment.",
+      "next_action": "Re-run on version changes and revise from target-learner evidence."
     },
     {
       "content_id": "lab-meet-your-machine",
@@ -607,8 +607,8 @@
         "outputs": 0,
         "callouts": 4
       },
-      "gap": "The required lab has complete manifests, commands, interpretation, recovery, and cleanup; its exact live-execution blocker is recorded separately from content quality.",
-      "next_action": "Run the named lab when approval capacity returns and promote lifecycle state only from observed evidence."
+      "gap": "The required lab has complete instructional structure and recorded successful execution in a named supported environment.",
+      "next_action": "Re-run on version changes and revise from target-learner evidence."
     },
     {
       "content_id": "lab-observe-container-process-boundary",
@@ -626,8 +626,8 @@
         "outputs": 1,
         "callouts": 4
       },
-      "gap": "The required lab has complete manifests, commands, interpretation, recovery, and cleanup; its exact live-execution blocker is recorded separately from content quality.",
-      "next_action": "Run the named lab when approval capacity returns and promote lifecycle state only from observed evidence."
+      "gap": "The required lab has complete instructional structure and recorded successful execution in a named supported environment.",
+      "next_action": "Re-run on version changes and revise from target-learner evidence."
     },
     {
       "content_id": "lab-observe-field-notes-reconciliation",
@@ -664,8 +664,8 @@
         "outputs": 0,
         "callouts": 4
       },
-      "gap": "The required lab has complete manifests, commands, interpretation, recovery, and cleanup; its exact live-execution blocker is recorded separately from content quality.",
-      "next_action": "Run the named lab when approval capacity returns and promote lifecycle state only from observed evidence."
+      "gap": "The required lab has complete instructional structure and recorded successful execution in a named supported environment.",
+      "next_action": "Re-run on version changes and revise from target-learner evidence."
     },
     {
       "content_id": "lab-observe-workload-patterns",
@@ -702,8 +702,8 @@
         "outputs": 0,
         "callouts": 5
       },
-      "gap": "The required lab has complete manifests, commands, interpretation, recovery, and cleanup; its exact live-execution blocker is recorded separately from content quality.",
-      "next_action": "Run the named lab when approval capacity returns and promote lifecycle state only from observed evidence."
+      "gap": "The required lab has complete instructional structure and recorded successful execution in a named supported environment.",
+      "next_action": "Re-run on version changes and revise from target-learner evidence."
     },
     {
       "content_id": "lab-repair-selector-scope",
@@ -740,8 +740,8 @@
         "outputs": 1,
         "callouts": 5
       },
-      "gap": "The required lab has complete manifests, commands, interpretation, recovery, and cleanup; its exact live-execution blocker is recorded separately from content quality.",
-      "next_action": "Run the named lab when approval capacity returns and promote lifecycle state only from observed evidence."
+      "gap": "The required lab has complete instructional structure and recorded successful execution in a named supported environment.",
+      "next_action": "Re-run on version changes and revise from target-learner evidence."
     },
     {
       "content_id": "lab-rollout-probe-recovery",
@@ -797,8 +797,8 @@
         "outputs": 1,
         "callouts": 5
       },
-      "gap": "The required lab has complete manifests, commands, interpretation, recovery, and cleanup; its exact live-execution blocker is recorded separately from content quality.",
-      "next_action": "Run the named lab when approval capacity returns and promote lifecycle state only from observed evidence."
+      "gap": "The required lab has complete instructional structure and recorded successful execution in a named supported environment.",
+      "next_action": "Re-run on version changes and revise from target-learner evidence."
     },
     {
       "content_id": "lab-trace-local-network-request",
@@ -816,8 +816,8 @@
         "outputs": 1,
         "callouts": 4
       },
-      "gap": "The required lab has complete manifests, commands, interpretation, recovery, and cleanup; its exact live-execution blocker is recorded separately from content quality.",
-      "next_action": "Run the named lab when approval capacity returns and promote lifecycle state only from observed evidence."
+      "gap": "The required lab has complete instructional structure and recorded successful execution in a named supported environment.",
+      "next_action": "Re-run on version changes and revise from target-learner evidence."
     },
     {
       "content_id": "lab-trace-service-request",

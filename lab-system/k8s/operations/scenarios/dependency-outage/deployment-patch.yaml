@@ -4,7 +4,13 @@ metadata:
   name: field-notes-api
   namespace: clusterwise-operations
 spec:
+  strategy:
+    type: Recreate
+    rollingUpdate: null
   template:
+    metadata:
+      labels:
+        scenario: dependency-outage
     spec:
       containers:
         - name: api

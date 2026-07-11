@@ -15,7 +15,7 @@
     "last_technical_review": "2026-07-10",
     "reviewer": "Clusterwise maintainers",
     "tested_environments": [
-      "Linux commands and outputs documented for a Debian 12 systemd baseline; not executed on the macOS authoring host; remaining exact learner-path execution blocked when the approval service reached its usage limit on 2026-07-10"
+      "Technically reviewed against a Debian 12 systemd baseline; exact live execution is blocked on the macOS authoring host because PID 1 is launchd and systemd-run, systemctl, journalctl, and Linux ss are unavailable"
     ],
     "kubernetes_versions": [
       "Not applicable; prepares for kubelet and containerd service inspection"

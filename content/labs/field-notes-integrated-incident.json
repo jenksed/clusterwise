@@ -17,7 +17,7 @@
     "last_technical_review": "2026-07-10",
     "reviewer": "Clusterwise maintainers",
     "tested_environments": [
-      "Kustomize render and command review; live Kind execution blocked after the approval service reached its usage limit on 2026-07-10"
+      "Executed, corrected, and rerun on macOS 26.5.2 arm64 with Podman 6.0.1, Kind v0.32.0, and Kubernetes v1.32.2: explicit FQDN resolution succeeded, Pod-direct HTTP remained healthy, the Service failed with targetPort 18799, source repair restored targetPort 18765 and HTTP 200, the PVC remained Bound, and Secret access remained denied"
     ],
     "kubernetes_versions": [
       "v1.32–v1.36; v1.36 docs reviewed"
@@ -206,7 +206,7 @@
         "changes_state": false,
         "safe_to_rerun": true
       },
-      "command": "kubectl exec operations-client -n clusterwise-operations -- nslookup field-notes-api; kubectl get service,endpointslice,pod -n clusterwise-operations -o wide; POD_IP=$(kubectl get pod -n clusterwise-operations -l app=field-notes-api -o jsonpath='{.items[0].status.podIP}'); kubectl exec operations-client -n clusterwise-operations -- wget -q -O- \"http://${POD_IP}:18765/api/status\"; kubectl exec operations-client -n clusterwise-operations -- sh -c 'wget -q -O- --timeout=3 http://field-notes-api/api/status; echo service-exit=$?'",
+      "command": "kubectl exec operations-client -n clusterwise-operations -- nslookup field-notes-api.clusterwise-operations.svc.cluster.local; kubectl get service,endpointslice,pod -n clusterwise-operations -o wide; POD_IP=$(kubectl get pod -n clusterwise-operations -l app=field-notes-api -o jsonpath='{.items[0].status.podIP}'); kubectl exec operations-client -n clusterwise-operations -- wget -q -O- \"http://${POD_IP}:18765/api/status\"; kubectl exec operations-client -n clusterwise-operations -- sh -c 'wget -q -O- --timeout=3 http://field-notes-api/api/status; echo service-exit=$?'",
       "explanation": "Resolution, ready membership, and direct Pod success progressively narrow the failed edge. The final Service request preserves the symptom.",
       "expected_state": "DNS resolves; endpoint is ready; direct Pod request succeeds; Service request fails."
     },
@@ -224,7 +224,7 @@
         "recovery": "Reapply lab-system/k8s/operations/base or delete the namespace.",
         "verification": "Live Service targetPort matches the endpoint listener."
       },
-      "command": "kubectl get service field-notes-api -n clusterwise-operations -o yaml; kubectl kustomize lab-system/k8s/operations/scenarios/integrated-port-failure | grep -A6 'kind: Service'; kubectl apply -k lab-system/k8s/operations/base && sleep 3",
+      "command": "kubectl get service field-notes-api -n clusterwise-operations -o yaml; kubectl kustomize lab-system/k8s/operations/scenarios/integrated-port-failure | grep -A12 '^kind: Service$'; kubectl apply -k lab-system/k8s/operations/base && sleep 3",
       "explanation": "Live and rendered source should show targetPort 18799. Reapplying base restores the named http target port at source.",
       "expected_state": "Service targetPort returns to http/18765."
     },
